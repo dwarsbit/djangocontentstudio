@@ -894,6 +894,7 @@ class ContentStudioSite:
         fields.MultipleChoiceField: widgets.MultiSelectWidget,
         fields.URLPathField: widgets.URLPathWidget,
         fields.ColorField: widgets.ColorPickerWidget,
+        fields.MonthField: widgets.MonthWidget,
         ml_fields.MediaField: widgets.MediaWidget,
         ml_fields.ManyMediaField: widgets.ManyMediaWidget,
         # Common third-party fields
@@ -938,6 +939,7 @@ class ContentStudioSite:
         fields.MultipleChoiceField: formats.TextFormat,
         fields.URLPathField: formats.TextFormat,
         fields.ColorField: formats.ColorFormat,
+        fields.MonthField: formats.MonthFormat,
         ml_fields.MediaField: formats.MediaFormat,
         ml_fields.ManyMediaField: formats.ManyMediaFormat,
         # Common third-party fields

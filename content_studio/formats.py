@@ -20,6 +20,7 @@ __all__ = [
     "ManyMediaFormat",
     "ManyToManyFormat",
     "MediaFormat",
+    "MonthFormat",
     "NumberFormat",
     "PercentFormat",
     "ProgressFormat",
@@ -48,6 +49,10 @@ BADGE_COLORS = ("gray", "blue", "green", "yellow", "red", "purple")
 # language: "short" is 03/11/2026, "medium" 3 Nov 2026, "long"
 # 3 November 2026 (in English).
 DATE_STYLES = ("short", "medium", "long")
+
+# The styles of MonthFormat, in the editor's language: "long" is
+# March 2026, "short" Mar 2026, "numeric" 03/2026 (in English).
+MONTH_STYLES = ("long", "short", "numeric")
 
 # The styles of DurationFormat, in the editor's language: "narrow" is
 # 1h 20m, "short" 1 hr, 20 min, "long" 1 hour, 20 minutes (in English).
@@ -242,31 +247,73 @@ class BadgeFormat(BaseFormat):
 
 
 class DateFormat(BaseFormat):
-    """A date in the editor's language, in one of DATE_STYLES."""
+    """
+    A date in the editor's language, in one of DATE_STYLES.
+    highlight_past shows a date before today in red, with "Expired" on
+    hover, such as for expiry dates.
+    """
 
-    def __init__(self, *, style: str = "medium"):
+    def __init__(self, *, style: str = "medium", highlight_past: bool = False):
         check_style("DateFormat", style)
+        check_bool("DateFormat", "highlight_past", highlight_past)
         self.style = style
+        self.highlight_past = highlight_past
 
     def get_options(self) -> dict[str, Any]:
-        return {"style": self.style}
+        return {"style": self.style, "highlight_past": self.highlight_past or None}
 
 
 class DateTimeFormat(BaseFormat):
     """
     A date and time. relative (the default) shows it relative to now,
     such as "3 hours ago", with the exact time on hover; relative=False
-    shows the date in style, with the time.
+    shows the date in style, with the time. highlight_past shows a
+    moment before now in red, with "Expired" on hover.
     """
 
-    def __init__(self, *, relative: bool = True, style: str = "medium"):
+    def __init__(
+        self,
+        *,
+        relative: bool = True,
+        style: str = "medium",
+        highlight_past: bool = False,
+    ):
         check_bool("DateTimeFormat", "relative", relative)
         check_style("DateTimeFormat", style)
+        check_bool("DateTimeFormat", "highlight_past", highlight_past)
         self.relative = relative
         self.style = style
+        self.highlight_past = highlight_past
 
     def get_options(self) -> dict[str, Any]:
-        return {"relative": self.relative, "style": self.style}
+        return {
+            "relative": self.relative,
+            "style": self.style,
+            "highlight_past": self.highlight_past or None,
+        }
+
+
+class MonthFormat(BaseFormat):
+    """
+    A month and year in the editor's language, in one of MONTH_STYLES.
+    Without a style a table shows "short" (Mar 2026) and a read-only
+    field "long" (March 2026). highlight_past shows a month before the
+    current one in red, with "Expired" on hover.
+    """
+
+    def __init__(self, *, style: str | None = None, highlight_past: bool = False):
+        if style is not None and style not in MONTH_STYLES:
+            raise ValueError(
+                f"MonthFormat style must be one of {list(MONTH_STYLES)!r} or "
+                f"None; got {style!r}."
+            )
+
+        check_bool("MonthFormat", "highlight_past", highlight_past)
+        self.style = style
+        self.highlight_past = highlight_past
+
+    def get_options(self) -> dict[str, Any]:
+        return {"style": self.style, "highlight_past": self.highlight_past or None}
 
 
 class TimeFormat(BaseFormat):

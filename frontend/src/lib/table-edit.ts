@@ -1,7 +1,7 @@
 import { FieldType, FieldWidget, type ModelField } from "@/types";
 
 export type CellKind =
-  "boolean" | "choice" | "relation" | "date" | "datetime" | "text";
+  "boolean" | "choice" | "relation" | "date" | "month" | "datetime" | "text";
 
 /** How a table cell edits a field. */
 export function getCellKind(field: ModelField | undefined): CellKind {
@@ -23,6 +23,13 @@ export function getCellKind(field: ModelField | undefined): CellKind {
     (field.type as string) === "OneToOneField"
   ) {
     return "relation";
+  }
+
+  if (
+    field.type === FieldType.MonthField ||
+    field.widget_class === FieldWidget.MonthWidget
+  ) {
+    return "month";
   }
 
   if (field.type === FieldType.DateField) {

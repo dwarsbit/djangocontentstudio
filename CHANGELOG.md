@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.28.0 (unreleased)
+
+### Features
+
+- **Month fields.** `content_studio.fields.MonthField` stores a month of a
+  year, such as an expiry date or the month an issue came out. It is a
+  `DateField` that always saves the first day of the month, so sorting,
+  date filters and lookups such as `__year` keep working; text may name
+  the month alone (`"2026-03"`). Its widget, `MonthWidget(min_date=None,
+  max_date=None)`, shows the month in full and opens a grid of months
+  with a year stepper; the year opens a grid of twelve years, and This
+  month and Clear sit below. On a plain `DateField` the widget saves the
+  first day of the picked month. The list page shows months as Mar 2026
+  (`MonthFormat(style="long" | "short" | "numeric")`, "long" in
+  read-only fields), filters them on a From and To month, and edits them
+  in place with the same grid.
+- `DateFormat`, `DateTimeFormat` and `MonthFormat` take
+  `highlight_past=True`: a date, moment or month in the past shows in red,
+  with "Expired" on hover, such as for expiry dates.
+
 ## 1.27.0 (2026-11-28)
 
 ### Features

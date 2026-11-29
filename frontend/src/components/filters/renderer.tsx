@@ -14,6 +14,7 @@ import { DateRangeFilter } from "./date-range-filter";
 import { DistinctValuesFilter } from "./distinct-values-filter";
 import { ForeignKeyFilter } from "./foreign-key-filter";
 import { ManyToManyFilter } from "./many-to-many-filter";
+import { MonthRangeFilter } from "./month-range-filter";
 import { MultiSelectFilter } from "./multi-select-filter";
 import { NumberFilter } from "./number-filter";
 import type {
@@ -40,6 +41,7 @@ const CONTROLS: Record<FilterControl, FilterComponent> = {
   choices: MultiSelectFilter,
   boolean: BooleanFilter,
   date: DateRangeFilter,
+  month: MonthRangeFilter,
   number: NumberFilter,
   relation: ForeignKeyFilter,
   many: ManyToManyFilter,
@@ -80,6 +82,12 @@ export function FilterRenderer({
     }
     if (field.type === FieldType.BooleanField) {
       return BooleanFilter;
+    }
+    if (
+      field.type === FieldType.MonthField ||
+      widgetClass === FieldWidget.MonthWidget
+    ) {
+      return MonthRangeFilter;
     }
     if (
       field.type === FieldType.DateField ||

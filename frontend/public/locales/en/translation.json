@@ -183,7 +183,9 @@
       "clear": "Clear {{field}}",
       "more_values": "Showing the first 100 values. Search to find others.",
       "remove": "Remove {{field}}",
-      "more": "+{{count}} more"
+      "more": "+{{count}} more",
+      "from": "From",
+      "to": "To"
     },
     "tabs_all": "All {{model}}",
     "count_one": "{{count, number}} {{singular}}",
@@ -422,6 +424,13 @@
     "date_picker": {
       "placeholder": "Select a date"
     },
+    "month_picker": {
+      "placeholder": "Select a month",
+      "this_month": "This month",
+      "pick_year": "Pick a year",
+      "previous_years": "Previous years",
+      "next_years": "Next years"
+    },
     "block_widget": {
       "add_block": "Add block",
       "search": "Search blocks",
@@ -541,7 +550,8 @@
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copy"
+    "copy": "Copy",
+    "expired": "Expired"
   },
   "dashboard": {
     "greetings": {

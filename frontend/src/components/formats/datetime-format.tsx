@@ -3,7 +3,10 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { useTranslation } from "react-i18next";
 
 import { formatDateTime, parseDateValue } from "@/lib/format-date";
+import { isPast } from "@/lib/format-month";
 import type { DateTimeFormatOptions } from "@/types";
+
+import { PastHighlight } from "./past-highlight";
 
 dayjs.extend(relativeTime);
 
@@ -24,8 +27,23 @@ export function DatetimeFormat({
   if (!date) {
     return null;
   }
-  const { relative = true, style } = (options ?? {}) as DateTimeFormatOptions;
+  const {
+    relative = true,
+    style,
+    highlight_past,
+  } = (options ?? {}) as DateTimeFormatOptions;
   const exact = formatDateTime(date, { style, locale: i18n?.language });
+
+  if (highlight_past && isPast(date, "moment")) {
+    // The tooltip says Expired, with the exact time of a relative one.
+    return (
+      <PastHighlight past detail={relative ? exact : undefined}>
+        <time dateTime={String(value)}>
+          {relative ? dayjs(date).fromNow() : exact}
+        </time>
+      </PastHighlight>
+    );
+  }
 
   return relative ? (
     <time

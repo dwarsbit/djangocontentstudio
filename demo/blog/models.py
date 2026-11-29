@@ -15,7 +15,7 @@ from django.conf import settings
 from django.db import models
 
 from content_studio.blocks import Block, BlockField
-from content_studio.fields import ColorField, HTMLField
+from content_studio.fields import ColorField, HTMLField, MonthField
 from content_studio.media_library.fields import MediaField
 
 
@@ -142,6 +142,9 @@ class Article(models.Model):
         related_name="+",
     )
     featured = models.BooleanField(default=False)
+    # The month of the printed magazine the article also appears in:
+    # a MonthField, picked with the month grid and filtered by months.
+    print_issue = MonthField(null=True, blank=True, verbose_name="print issue")
     views = models.PositiveIntegerField(default=0)
     # The soft-delete timestamp; see ArticleStudio.soft_delete.
     removed_at = models.DateTimeField(null=True, blank=True, editable=False)

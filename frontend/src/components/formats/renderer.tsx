@@ -27,6 +27,7 @@ import { JSONFormat } from "./json-format";
 import { EmailFormat, LinkFormat } from "./link-format";
 import { ManyToManyFormat } from "./many-to-many-format";
 import { ManyMediaFormat, MediaFormat } from "./media-format";
+import { MonthFormat } from "./month-format";
 import { CurrencyFormat, NumberFormat, PercentFormat } from "./number-format";
 import { ProgressFormat } from "./progress-format";
 import { TagFormat } from "./tag-format";
@@ -62,6 +63,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.ManyMediaFormat]: ManyMediaFormat,
   [FieldFormat.ManyToManyFormat]: ManyToManyFormat,
   [FieldFormat.MediaFormat]: MediaFormat,
+  [FieldFormat.MonthFormat]: MonthFormat,
   [FieldFormat.NumberFormat]: NumberFormat,
   [FieldFormat.PercentFormat]: PercentFormat,
   [FieldFormat.ProgressFormat]: ProgressFormat,
