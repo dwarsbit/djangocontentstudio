@@ -546,12 +546,26 @@
       "loading": "Vorschau wird geladen…",
       "no_preview": "Keine Vorschau für diese Adresse. Sie wird wie eingegeben gespeichert.",
       "load_error": "Die Vorschau konnte nicht geladen werden."
+    },
+    "range_widget": {
+      "from": "Von",
+      "to": "Bis",
+      "lower_label": "{{name}} von",
+      "upper_label": "{{name}} bis",
+      "order": "Der Anfang darf nicht nach dem Ende liegen.",
+      "order_exclusive": "Der Anfang muss vor dem Ende liegen.",
+      "exclusive_hint": "(nicht enthalten)"
     }
   },
   "formats": {
     "more": "+{{count}}",
     "copy": "Kopieren",
-    "expired": "Abgelaufen"
+    "expired": "Abgelaufen",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

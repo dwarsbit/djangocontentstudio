@@ -445,6 +445,20 @@ export interface ModelField {
   blocks?: BlockDefinition[];
   min_num?: number | null;
   max_num?: number | null;
+  // ArrayField: the type of its items and the most items it takes.
+  base_field?: { type: string; max_length?: number };
+  size?: number;
+  // A PostgreSQL range field: the kind of its two ends.
+  range_kind?: RangeKind;
+}
+
+export type RangeKind = "integer" | "decimal" | "date" | "datetime";
+
+// A range field's value: either end null for an open end. Integer and
+// date ranges include their upper end.
+export interface RangeValue {
+  lower: number | string | null;
+  upper: number | string | null;
 }
 
 export interface BlockDefinition {
@@ -1041,6 +1055,14 @@ export interface ButtonResult {
 }
 
 export enum FieldType {
+  // PostgreSQL fields (django.contrib.postgres).
+  ArrayField = "ArrayField",
+  BigIntegerRangeField = "BigIntegerRangeField",
+  DateRangeField = "DateRangeField",
+  DateTimeRangeField = "DateTimeRangeField",
+  DecimalRangeField = "DecimalRangeField",
+  HStoreField = "HStoreField",
+  IntegerRangeField = "IntegerRangeField",
   BlockField = "BlockField",
   BooleanField = "BooleanField",
   CharField = "CharField",
@@ -1098,6 +1120,8 @@ export enum FieldFormat {
   TextFormat = "TextFormat",
   TimeFormat = "TimeFormat",
   JSONFormat = "JSONFormat",
+  KeyValueFormat = "KeyValueFormat",
+  RangeFormat = "RangeFormat",
   // The Status column of studios with publishing.
   PublishingFormat = "PublishingFormat",
 }
@@ -1135,6 +1159,7 @@ export enum FieldWidget {
   PermissionMatrixWidget = "PermissionMatrixWidget",
   PhoneWidget = "PhoneWidget",
   RadioButtonWidget = "RadioButtonWidget",
+  RangeWidget = "RangeWidget",
   RatingWidget = "RatingWidget",
   RichTextWidget = "RichTextWidget",
   SelectWidget = "SelectWidget",

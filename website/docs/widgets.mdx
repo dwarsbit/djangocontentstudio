@@ -29,9 +29,13 @@ the widget from the field's type, so most models need no configuration.
 | `ColorField` (built-in)                   | `ColorPickerWidget`                          |
 | `MonthField` (built-in)                   | `MonthWidget`                                |
 | `MediaField`, `ManyMediaField` (built-in) | `MediaWidget`, `ManyMediaWidget`             |
+| `ArrayField` (PostgreSQL)                 | `ListWidget`                                 |
+| `HStoreField` (PostgreSQL)                | `KeyValueWidget`                             |
+| Number range fields (PostgreSQL)          | `RangeWidget`                                |
 | `AutoSlugField` (django-extensions)       | `SlugWidget`                                 |
 
 Fields with choices get a select. Fields of other types get a plain input.
+The PostgreSQL fields are described under [PostgreSQL fields](#postgresql-fields).
 The permission matrix is described under
 [User management](/docs/users#permissions-and-groups).
 
@@ -63,11 +67,12 @@ These widgets are not used by default but are there to choose:
   `<i class="ph-bold ph-star"></i>` on your site with the Phosphor Bold
   font.
 - **`KeyValueWidget`**: a `JSONField` dict of strings, edited as rows of
-  a key and a value. A key that is empty or used twice keeps the form from
+  a key and a value (the default for an `HStoreField`). A key that is empty or used twice keeps the form from
   saving. JSON objects have no order (PostgreSQL sorts their keys), so the
   rows cannot be reordered.
 - **`ListWidget`**: a `JSONField` list of strings, edited as rows that can
-  be added, removed and dragged into order. Enter adds a row. Unlike
+  be added, removed and dragged into order (the default for an
+  `ArrayField`). Enter adds a row. Unlike
   `TagWidget`, the order is kept and the same value can appear twice.
 - **`RatingWidget`**: stars for a small integer, such as a review score.
   Clicking the current star again clears an optional field.
@@ -728,6 +733,65 @@ class LicenceStudio(ModelStudio):
     ]
 ```
 
+## PostgreSQL fields
+
+The fields of `django.contrib.postgres` have their own widgets and
+formats. Nothing needs installing: Content Studio maps them by name and
+only uses them when your models do.
+
+```python
+# events/models.py
+from django.contrib.postgres.fields import (
+    ArrayField,
+    DecimalRangeField,
+    HStoreField,
+    IntegerRangeField,
+)
+from django.db import models
+
+
+class Event(models.Model):
+    DAYS = [("sat", "Saturday"), ("sun", "Sunday")]
+
+    title = models.CharField(max_length=200)
+    speakers = ArrayField(models.CharField(max_length=100), blank=True, default=list)
+    scores = ArrayField(models.IntegerField(), size=5, blank=True, default=list)
+    days = ArrayField(models.CharField(max_length=3, choices=DAYS), blank=True, default=list)
+    details = HStoreField(blank=True, null=True)
+    ages = IntegerRangeField(blank=True, null=True)
+    prices = DecimalRangeField(blank=True, null=True)
+```
+
+- **`ArrayField`** is edited with `ListWidget`: one row per item, in
+  order, and the same value can appear twice. Rows take numbers for an
+  integer or decimal base field, a date picker for a `DateField` and a
+  time for a `TimeField`. With a `size`, no rows can be added past it. An
+  `ArrayField` whose base field has choices, such as `days` above, is a
+  multi-select of them instead. On the list page the items show as pills
+  (`TagFormat`), or their choice labels.
+- **`HStoreField`** is edited with `KeyValueWidget` and shows as
+  "key: value" pills (`KeyValueFormat`).
+- **`IntegerRangeField`**, **`BigIntegerRangeField`** and
+  **`DecimalRangeField`** are edited with `RangeWidget`: two boxes, from
+  and to. Either box can stay empty for a range without a start or an end,
+  such as 18 or older; both empty is no value. They show as 1–5, ≥ 18 or
+  ≤ 9 (`RangeFormat`).
+
+An integer range includes the number in its **To** box: 1 to 5 is
+saved as PostgreSQL's `[1,6)`, so `ages__contains=5` matches it. A decimal
+range does not include its end, as PostgreSQL stores it: 1.50 to 10.00
+holds every price from 1.50 up to, but not including, 10.00. A start after
+the end keeps the form from saving.
+
+Exports show a range as 1–5. The export **For import** writes it as JSON,
+`{"lower": 1, "upper": 5}`, and arrays as comma-separated values, so the
+file imports again.
+
+A nested `ArrayField` (an array of arrays) is edited as JSON.
+`DateRangeField` and `DateTimeRangeField` are edited as JSON for now,
+such as `{"lower": "2026-01-03", "upper": "2026-01-09"}`; a date range
+picker is on its way.
+
 ## Change the default for a field type
 
 To change the widget for every field of a type, extend the site's
@@ -780,6 +844,9 @@ Content Studio picks the format from the field's type:
 | `MonthField` (built-in)                   | `MonthFormat`                    | Mar 2026 on the list page, March 2026 in a read-only field              |
 | `BlockField` (built-in)                   | `BlockFormat`                    | The number of blocks                                                    |
 | `MediaField`, `ManyMediaField` (built-in) | `MediaFormat`, `ManyMediaFormat` | The thumbnails                                                          |
+| `ArrayField` (PostgreSQL)                 | `TagFormat`                      | The items as pills                                                      |
+| `HStoreField` (PostgreSQL)                | `KeyValueFormat`                 | The pairs as "key: value" pills                                         |
+| Number range fields (PostgreSQL)          | `RangeFormat`                    | 1–5, ≥ 18 or ≤ 9                                                        |
 
 Fields with choices show the choice's label. Lists of tags, related objects
 and media show the first three, then "+2" for the rest.

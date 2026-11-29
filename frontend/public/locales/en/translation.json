@@ -546,12 +546,26 @@
       "loading": "Loading the preview…",
       "no_preview": "No preview for this address. It is saved as typed.",
       "load_error": "The preview could not be loaded."
+    },
+    "range_widget": {
+      "from": "From",
+      "to": "To",
+      "lower_label": "{{name}} from",
+      "upper_label": "{{name}} to",
+      "order": "The start must not be after the end.",
+      "order_exclusive": "The start must be before the end.",
+      "exclusive_hint": "(not included)"
     }
   },
   "formats": {
     "more": "+{{count}}",
     "copy": "Copy",
-    "expired": "Expired"
+    "expired": "Expired",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

@@ -4,6 +4,21 @@
 
 ### Features
 
+- **PostgreSQL fields.** The fields of `django.contrib.postgres` now get a
+  widget and a format by default. An `ArrayField` is edited as rows
+  (`ListWidget`) that take numbers, dates or times as its base field does
+  and stop at its `size`, and shows its items as pills; an `ArrayField`
+  whose base field has choices is a multi-select of them. An `HStoreField`
+  is edited as key and value rows (`KeyValueWidget`) and shows as
+  "key: value" pills (new `KeyValueFormat`). `IntegerRangeField`,
+  `BigIntegerRangeField` and `DecimalRangeField` are edited with the new
+  `RangeWidget`, a from and a to box where either may stay empty for an
+  open end, and show as 1–5, ≥ 18 or ≤ 9 (new `RangeFormat`). An integer
+  range includes its "to" number (1 to 5 is saved as `[1,6)`); a decimal
+  range keeps its end exclusive. Exports show ranges as text, and the
+  export for import writes them so they import again. `DateRangeField` and
+  `DateTimeRangeField` are edited as JSON until the date range picker
+  lands.
 - **Month fields.** `content_studio.fields.MonthField` stores a month of a
   year, such as an expiry date or the month an issue came out. It is a
   `DateField` that always saves the first day of the month, so sorting,

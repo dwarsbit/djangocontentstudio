@@ -555,12 +555,26 @@
       "loading": "Chargement de l’aperçu…",
       "no_preview": "Pas d’aperçu pour cette adresse. Elle est enregistrée telle quelle.",
       "load_error": "L’aperçu n’a pas pu être chargé."
+    },
+    "range_widget": {
+      "from": "De",
+      "to": "À",
+      "lower_label": "{{name}} de",
+      "upper_label": "{{name}} à",
+      "order": "Le début ne doit pas être après la fin.",
+      "order_exclusive": "Le début doit être avant la fin.",
+      "exclusive_hint": "(non inclus)"
     }
   },
   "formats": {
     "more": "+{{count}}",
     "copy": "Copier",
-    "expired": "Expiré"
+    "expired": "Expiré",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

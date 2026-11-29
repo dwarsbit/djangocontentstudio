@@ -23,7 +23,42 @@ import { DragHandle } from "@/components/ui/drag-handle";
 import { Input } from "@/components/ui/input";
 import { useReorderableRow } from "@/hooks/use-reorderable-row";
 import { rowsToList } from "@/lib/widget-values";
-import type { ModelField, WidgetProps } from "@/types";
+import type { DateString, ModelField, WidgetProps } from "@/types";
+
+import { DateWidget } from "./date-widget";
+
+// What a row holds: an ArrayField's rows follow its base field.
+type ItemKind = "text" | "integer" | "number" | "date" | "time";
+
+const NUMBER_TYPES = ["FloatField", "DecimalField"];
+
+function itemKind(field?: ModelField): ItemKind {
+  const type = field?.base_field?.type;
+
+  if (!type) return "text";
+  if (type.endsWith("IntegerField")) return "integer";
+  if (NUMBER_TYPES.includes(type)) return "number";
+  if (type === "DateField") return "date";
+  if (type === "TimeField") return "time";
+  return "text";
+}
+
+/** The rows as the field's list: integers and floats as numbers. */
+function rowsToItems(rows: ListRow[], kind: ItemKind, field?: ModelField) {
+  const list = rowsToList(rows);
+
+  if (
+    kind === "integer" ||
+    (kind === "number" && field?.base_field?.type === "FloatField")
+  ) {
+    return list.map((item) => {
+      const number = Number(item);
+      return Number.isNaN(number) ? item : number;
+    });
+  }
+
+  return list;
+}
 
 let lastRowId = 0;
 
@@ -46,12 +81,16 @@ function rowsOf(value: unknown): ListRow[] {
 function Row({
   row: r,
   index,
+  kind,
+  field,
   onChange,
   onRemove,
   onEnter,
 }: {
   row: ListRow;
   index: number;
+  kind: ItemKind;
+  field?: ModelField;
   onChange(value: string): void;
   onRemove(): void;
   onEnter(): void;
@@ -65,18 +104,36 @@ function Row({
         {...handleProps}
         aria-label={t("widgets.list_widget.move", { n: index + 1 })}
       />
-      <Input
-        value={r.value}
-        data-row={r.id}
-        aria-label={t("widgets.list_widget.item", { n: index + 1 })}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            onEnter();
+      {kind === "date" && field ? (
+        <div className="flex-1" data-row={r.id}>
+          <DateWidget
+            field={field}
+            value={(r.value || null) as DateString | null}
+            onChange={(date) => onChange(date ?? "")}
+          />
+        </div>
+      ) : (
+        <Input
+          value={r.value}
+          data-row={r.id}
+          type={
+            kind === "integer" || kind === "number"
+              ? "number"
+              : kind === "time"
+                ? "time"
+                : "text"
           }
-        }}
-      />
+          step={kind === "integer" ? 1 : kind === "number" ? "any" : undefined}
+          aria-label={t("widgets.list_widget.item", { n: index + 1 })}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onEnter();
+            }
+          }}
+        />
+      )}
       <Button
         type="button"
         size="icon"
@@ -91,8 +148,10 @@ function Row({
 }
 
 /**
- * A JSONField list of strings, edited as rows that can be added,
- * removed and dragged into order. Enter adds a row below.
+ * A list edited as rows that can be added, removed and dragged into
+ * order: a JSONField list of strings, or an ArrayField, whose rows take
+ * numbers, dates or times as its base field does and stop at its size.
+ * Enter adds a row below.
  */
 export function ListWidget({
   field,
@@ -106,6 +165,8 @@ export function ListWidget({
   "aria-describedby"?: string;
 } & WidgetProps<unknown>) {
   const { t } = useTranslation();
+  const kind = itemKind(field);
+  const size = field?.size;
   const [rows, setRows] = useState(() => rowsOf(value));
   const [reported, setReported] = useState<unknown>(value);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -119,20 +180,31 @@ export function ListWidget({
   if (value !== reported) {
     setReported(value);
 
-    if (!R.equals(rowsToList(rows), Array.isArray(value) ? value : [])) {
+    if (
+      !R.equals(
+        rowsToItems(rows, kind, field),
+        Array.isArray(value) ? value : [],
+      )
+    ) {
       setRows(rowsOf(value));
     }
   }
 
   function update(next: ListRow[]) {
-    const list = rowsToList(next);
+    const list = rowsToItems(next, kind, field);
 
     setRows(next);
     setReported(list);
     onChange(list);
   }
 
+  const full = size !== undefined && rows.length >= size;
+
   function addAfter(index: number) {
+    if (full) {
+      return;
+    }
+
     const added = row();
 
     setRows(R.insert(index + 1, added, rows));
@@ -177,6 +249,8 @@ export function ListWidget({
               key={r.id}
               row={r}
               index={index}
+              kind={kind}
+              field={field}
               onChange={(next) =>
                 update(R.update(index, { ...r, value: next }, rows))
               }
@@ -186,15 +260,17 @@ export function ListWidget({
           ))}
         </SortableContext>
       </DndContext>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={() => addAfter(rows.length - 1)}
-      >
-        <PiPlusBold />
-        {t("widgets.list_widget.add")}
-      </Button>
+      {!full && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => addAfter(rows.length - 1)}
+        >
+          <PiPlusBold />
+          {t("widgets.list_widget.add")}
+        </Button>
+      )}
     </div>
   );
 }

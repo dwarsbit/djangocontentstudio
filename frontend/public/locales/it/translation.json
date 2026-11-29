@@ -555,12 +555,26 @@
       "loading": "Caricamento dell’anteprima…",
       "no_preview": "Nessuna anteprima per questo indirizzo. Viene salvato così come è stato digitato.",
       "load_error": "Non è stato possibile caricare l’anteprima."
+    },
+    "range_widget": {
+      "from": "Da",
+      "to": "A",
+      "lower_label": "{{name}} da",
+      "upper_label": "{{name}} a",
+      "order": "L'inizio non può essere dopo la fine.",
+      "order_exclusive": "L'inizio deve essere prima della fine.",
+      "exclusive_hint": "(escluso)"
     }
   },
   "formats": {
     "more": "+{{count}}",
     "copy": "Copia",
-    "expired": "Scaduto"
+    "expired": "Scaduto",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

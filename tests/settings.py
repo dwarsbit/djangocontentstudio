@@ -19,6 +19,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # HStoreField's type on PostgreSQL (the Postgres field tests).
+    "django.contrib.postgres",
     "rest_framework",
     "content_studio",
     "content_studio.contrib.password_reset",

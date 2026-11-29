@@ -1,15 +1,17 @@
 import copy
 import inspect
+import json
 import posixpath
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.fields import SkipField
 from rest_framework.relations import RelatedField
 
-from content_studio import custom_components
+from content_studio import custom_components, postgres
 from content_studio.formats import CustomFormat
 from content_studio.permission_matrix import (
     check_permission_changes,
@@ -302,6 +304,85 @@ class WriteOnlyCharField(serializers.CharField):
             raise SkipField()
 
         return super().to_internal_value(data)
+
+
+class RangeSerializerField(serializers.Field):
+    """
+    A PostgreSQL range field (IntegerRangeField, DecimalRangeField, ...)
+    as {"lower": ..., "upper": ...}, None for an open end. Integer and
+    date ranges have an inclusive upper bound here (1-5 is stored as
+    [1, 6)); decimal and datetime ranges keep it exclusive. Both ends
+    empty is no value.
+    """
+
+    default_error_messages = {
+        "invalid": _("Enter a range as a start and an end."),
+        "order": _("The start must not be after the end."),
+        "order_exclusive": _("The start must be before the end."),
+    }
+
+    def __init__(self, model_field, **kwargs):
+        self.model_field = model_field
+        self.kind = postgres.range_kind(model_field)
+        super().__init__(**kwargs)
+
+        if self.kind == postgres.DECIMAL:
+            self.child = serializers.DecimalField(max_digits=None, decimal_places=None)
+        elif self.kind == postgres.DATE:
+            self.child = serializers.DateField()
+        elif self.kind == postgres.DATETIME:
+            self.child = serializers.DateTimeField()
+        else:
+            self.child = serializers.IntegerField()
+
+        self.child.bind(field_name="", parent=self)
+
+    def to_representation(self, value):
+        bounds = postgres.range_to_bounds(self.model_field, value)
+
+        if bounds is None:
+            return None
+
+        lower, upper = (
+            None if bound is None else self.child.to_representation(bound)
+            for bound in bounds
+        )
+        return {"lower": lower, "upper": upper}
+
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            # A cell of an import: the range as JSON.
+            try:
+                data = json.loads(data)
+            except ValueError:
+                self.fail("invalid")
+
+        if not isinstance(data, dict):
+            self.fail("invalid")
+
+        lower = self.bound(data.get("lower"))
+        upper = self.bound(data.get("upper"))
+
+        if lower is None and upper is None:
+            if self.allow_null:
+                return None
+
+            self.fail("required")
+
+        if lower is not None and upper is not None:
+            if self.kind in postgres.DISCRETE_KINDS:
+                if lower > upper:
+                    self.fail("order")
+            elif lower >= upper:
+                self.fail("order_exclusive")
+
+        return postgres.bounds_to_range(self.model_field, lower, upper)
+
+    def bound(self, value):
+        if value is None or value == "":
+            return None
+
+        return self.child.run_validation(value)
 
 
 class ContentSerializer(serializers.ModelSerializer):
@@ -606,6 +687,15 @@ class ContentSerializer(serializers.ModelSerializer):
             # A blank file field can be cleared.
             field_kwargs["allow_null"] = model_field.blank
 
+        if postgres.is_range_field(model_field):
+            field_class = RangeSerializerField
+            field_kwargs = {
+                key: value
+                for key, value in field_kwargs.items()
+                if key in ("required", "read_only", "label", "help_text", "allow_null")
+            }
+            field_kwargs["model_field"] = model_field
+
         return field_class, field_kwargs
 
     def build_field(self, field_name, info, model_class, nested_depth):
@@ -717,6 +807,32 @@ def get_session_user_serializer():
 
     _session_user_serializers[user_model] = SessionUserSerializer
     return SessionUserSerializer
+
+
+def serialize_array_field(field, data: dict) -> dict:
+    """
+    The model info of an ArrayField: its base field (the type of the
+    items) and its size, the most items it takes. Items with choices
+    are picked from them in a multi-select.
+    """
+    base = field.base_field
+    base_data: dict = {"type": base.__class__.__name__}
+
+    if getattr(base, "max_length", None) is not None:
+        base_data["max_length"] = base.max_length
+
+    extra: dict = {"base_field": base_data}
+
+    if field.size is not None:
+        extra["size"] = field.size
+
+    if getattr(base, "choices", None) and not getattr(field, "choices", None):
+        extra["choices"] = base.choices
+
+        if "widget_class" not in data:
+            extra["widget_class"] = "MultiSelectWidget"
+
+    return extra
 
 
 class ModelSerializer:
@@ -875,6 +991,12 @@ class ModelSerializer:
 
         if getattr(field, "max_length", None) is not None:
             data["max_length"] = field.max_length
+
+        if postgres.is_array_field(field):
+            data.update(serialize_array_field(field, data))
+
+        if postgres.is_range_field(field):
+            data["range_kind"] = postgres.range_kind(field)
 
         # A plain field with a ColorValidator gets the color picker's
         # notation from the validator; a ColorField sets its own below.

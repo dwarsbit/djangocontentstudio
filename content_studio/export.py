@@ -30,6 +30,7 @@ from django.utils.http import content_disposition_header
 from django.utils.text import capfirst, slugify
 from django.utils.translation import gettext as _
 
+from . import postgres
 from .fields import HTMLField, MultipleChoiceField
 from .form import TableColumn
 
@@ -164,6 +165,15 @@ def get_field_value(obj, field):
 
     if isinstance(field, HTMLField) and isinstance(value, str):
         return html.unescape(strip_tags(value)).strip()
+
+    if postgres.is_array_field(field) and isinstance(value, list):
+        choices = dict(field.base_field.flatchoices or [])
+
+        if choices:
+            return ", ".join(str(choices.get(item, item)) for item in value)
+
+    if postgres.is_range_field(field):
+        return postgres.range_text(field, value)
 
     return value
 

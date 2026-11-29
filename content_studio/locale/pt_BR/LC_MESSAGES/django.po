@@ -2619,3 +2619,15 @@ msgstr "Navegador"
 #: contrib/audit_log
 msgid "Changed"
 msgstr "Alterado"
+
+#: serializers.py
+msgid "Enter a range as a start and an end."
+msgstr "Informe um intervalo com início e fim."
+
+#: serializers.py
+msgid "The start must not be after the end."
+msgstr "O início não pode ser depois do fim."
+
+#: serializers.py
+msgid "The start must be before the end."
+msgstr "O início deve ser antes do fim."

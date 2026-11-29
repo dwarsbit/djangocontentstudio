@@ -2668,3 +2668,15 @@ msgstr "Navigateur"
 #: contrib/audit_log
 msgid "Changed"
 msgstr "Modifié"
+
+#: serializers.py
+msgid "Enter a range as a start and an end."
+msgstr "Saisissez une plage avec un début et une fin."
+
+#: serializers.py
+msgid "The start must not be after the end."
+msgstr "Le début ne doit pas être après la fin."
+
+#: serializers.py
+msgid "The start must be before the end."
+msgstr "Le début doit être avant la fin."

@@ -897,12 +897,23 @@ class ContentStudioSite:
         fields.MonthField: widgets.MonthWidget,
         ml_fields.MediaField: widgets.MediaWidget,
         ml_fields.ManyMediaField: widgets.ManyMediaWidget,
+        # PostgreSQL fields (django.contrib.postgres), by name: the
+        # module cannot be imported without psycopg.
+        "ArrayField": widgets.ListWidget,
+        "HStoreField": widgets.KeyValueWidget,
+        "IntegerRangeField": widgets.RangeWidget,
+        "BigIntegerRangeField": widgets.RangeWidget,
+        "DecimalRangeField": widgets.RangeWidget,
+        # Until the date range picker: the range as JSON.
+        "DateRangeField": widgets.JSONWidget,
+        "DateTimeRangeField": widgets.JSONWidget,
         # Common third-party fields
         "AutoSlugField": widgets.SlugWidget,
     }
 
     default_format_mapping: dict[
-        Type[models.Field], Union[Type[formats.BaseFormat], formats.BaseFormat]
+        Union[Type[models.Field], str],
+        Union[Type[formats.BaseFormat], formats.BaseFormat],
     ] = {
         models.CharField: formats.TextFormat,
         models.EmailField: formats.EmailFormat,
@@ -942,6 +953,14 @@ class ContentStudioSite:
         fields.MonthField: formats.MonthFormat,
         ml_fields.MediaField: formats.MediaFormat,
         ml_fields.ManyMediaField: formats.ManyMediaFormat,
+        # PostgreSQL fields (django.contrib.postgres), by name.
+        "ArrayField": formats.TagFormat,
+        "HStoreField": formats.KeyValueFormat,
+        "IntegerRangeField": formats.RangeFormat,
+        "BigIntegerRangeField": formats.RangeFormat,
+        "DecimalRangeField": formats.RangeFormat,
+        "DateRangeField": formats.JSONFormat,
+        "DateTimeRangeField": formats.JSONFormat,
         # Common third-party fields
         "AutoSlugField": formats.TextFormat,
     }
