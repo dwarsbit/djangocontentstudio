@@ -561,6 +561,7 @@
       "from": "Dal {{date}}",
       "until": "Fino al {{date}}",
       "days_one": "{{count}} giorno",
+      "days_many": "{{count}} giorni",
       "days_other": "{{count}} giorni",
       "presets_label": "Scorciatoie",
       "presets": {

@@ -561,6 +561,7 @@
       "from": "À partir du {{date}}",
       "until": "Jusqu’au {{date}}",
       "days_one": "{{count}} jour",
+      "days_many": "{{count}} jours",
       "days_other": "{{count}} jours",
       "presets_label": "Raccourcis",
       "presets": {

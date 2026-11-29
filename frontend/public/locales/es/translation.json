@@ -561,6 +561,7 @@
       "from": "Desde el {{date}}",
       "until": "Hasta el {{date}}",
       "days_one": "{{count}} día",
+      "days_many": "{{count}} días",
       "days_other": "{{count}} días",
       "presets_label": "Atajos",
       "presets": {

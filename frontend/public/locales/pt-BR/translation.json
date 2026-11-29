@@ -561,6 +561,7 @@
       "from": "A partir de {{date}}",
       "until": "Até {{date}}",
       "days_one": "{{count}} dia",
+      "days_many": "{{count}} dias",
       "days_other": "{{count}} dias",
       "presets_label": "Atalhos",
       "presets": {
