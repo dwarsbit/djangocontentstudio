@@ -15,6 +15,7 @@ import { BooleanFormat } from "./boolean-format";
 import { ChoiceFormat } from "./choice-format";
 import { CodeFormat } from "./code-format";
 import { ColorFormat } from "./color-format";
+import { CustomFormat } from "./custom-format";
 import { DateFormat } from "./date-format";
 import { DatetimeFormat } from "./datetime-format";
 import { DurationFormat } from "./duration-format";
@@ -90,9 +91,8 @@ export function FormatRenderer({
   display?: FormatDisplay;
 }) {
   const { data: info } = useAdminInfo();
-  const format: FormatConfig = (field?.format_class
-    ? { name: field.format_class }
-    : null) ??
+  const format: FormatConfig = field?.format ??
+    (field?.format_class ? { name: field.format_class } : null) ??
     formatOverride ??
     (field ? info?.formats[field.type] : undefined) ?? {
       name: FieldFormat.TextFormat,
@@ -107,6 +107,18 @@ export function FormatRenderer({
     }
     return FORMATS[formatClass] ?? TextFormat;
   }, [field?.choices, formatClass]);
+
+  if (formatClass === FieldFormat.CustomFormat) {
+    return (
+      <CustomFormat
+        config={format}
+        value={value}
+        field={field}
+        emptyValue={emptyValue}
+        display={display}
+      />
+    );
+  }
 
   return (
     <FormatComp

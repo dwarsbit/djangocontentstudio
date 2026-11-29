@@ -52,11 +52,28 @@ from content_studio.form import (
     Text,
     Title,
 )
-from content_studio.formats import DateTimeFormat, NumberFormat
+from content_studio.formats import CustomFormat, DateTimeFormat, NumberFormat
+from content_studio.widgets import CustomWidget as StudioCustomWidget
 from content_studio.signals import record_change
 from tests.testapp.models import Article, Category, Review
 
 # Components and conditions
+
+
+class HandleWidget(StudioCustomWidget):
+    component = "blog.Handle"
+    js = "blog/studio/components.js"
+
+
+class BarFormat(CustomFormat):
+    component = "blog.Bar"
+    js = "blog/studio/components.js"
+
+    def __init__(self, *, max: int = 100) -> None:
+        self.max = max
+
+    def get_options(self) -> dict:
+        return {"max": self.max}
 
 
 class MeetsHouseStyle(Condition):
@@ -132,6 +149,7 @@ class ArticleStudio(ModelStudio):
         TableColumn(field="published_at", header=_("Published")),
         TableColumn(field="views", format=NumberFormat(decimals=0)),
         TableColumn(field="edited_at", format=DateTimeFormat),
+        TableColumn(field="views", header="Reach", format=BarFormat(max=10)),
     ]
     list_filter = ["status", "author__username", PopularityFilter]
     search_fields = ["title"]
@@ -150,6 +168,7 @@ class ArticleStudio(ModelStudio):
                         Field("title", label=_("Headline"), widget=widgets.InputWidget),
                         Text(_("Short paragraphs, **one idea** each.")),
                         Field("body", widget=widgets.TextAreaWidget(rows=12)),
+                        Field("slug", widget=HandleWidget),
                         FieldLayout(["status", Field("views", col_span=2)], columns=3),
                         Subtitle("Publishing"),
                         Field(

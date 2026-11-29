@@ -6,6 +6,7 @@ __all__ = [
     "ColorFormat",
     "CodeFormat",
     "CurrencyFormat",
+    "CustomFormat",
     "DateFormat",
     "DateTimeFormat",
     "DurationFormat",
@@ -31,6 +32,7 @@ __all__ = [
 
 import re
 from typing import Any, Mapping, Union
+from . import custom_components
 from ._types import StrOrPromise
 
 ###
@@ -470,3 +472,27 @@ class JSONFormat(BaseFormat):
 
 class BlockFormat(BaseFormat):
     pass
+
+
+class CustomFormat(BaseFormat):
+    """
+    A format of your own: a React component in a static JavaScript file
+    that shows a value, in table cells and read-only fields. Subclass it
+    and set component, the name the file registers the component under
+    (registerFormat from "@content-studio/admin"), and js, the file's
+    path in your static files. The admin loads the file the first time a
+    page shows the format.
+    """
+
+    # The name the script registers the component under, such as
+    # "acme.Sparkline".
+    component: str | None = None
+    # The script's path in your static files.
+    js: str | None = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        custom_components.check_class(cls)
+
+    def serialize(self) -> dict[str, Any]:
+        return custom_components.serialize(self, "CustomFormat")

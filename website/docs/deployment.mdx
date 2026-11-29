@@ -194,6 +194,7 @@ probably not as you intended. Neither stops the server from starting, but
 | `content_studio.E066` | A [captcha](/docs/captcha#system-checks) setting that cannot work: `CAPTCHA` that is not `True` or `False`, `CAPTCHA_CHALLENGES` or `CAPTCHA_DIFFICULTY` out of range, or a `CAPTCHA_THROTTLE_RATE` that is not a rate or `None`. |
 | `content_studio.E068` | A site's [`accent_color` or `accent_color_dark`](/docs/branding#the-accent-color) that is not an opaque CSS color, or an [`ENVIRONMENT`](/docs/settings#environment) that is not a name or a dict with a `label` and one of the badge colors. |
 | `content_studio.E067` | An [`AUDIT_LOG_KEEP_DAYS`](/docs/settings#audit_log_keep_days) that is not a whole number of 1 or more, or `None`. |
+| `content_studio.E069` | A [custom widget or format](/docs/widgets#custom-widgets-and-formats) that cannot load: `CustomWidget` or `CustomFormat` used without a subclass, a subclass that does not set `component` and `js`, a `js` file no static files finder has, or one `component` name used for two different files. |
 
 ### Warnings
 

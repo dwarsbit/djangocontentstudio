@@ -149,13 +149,16 @@ admonitions or the README.
 
   Name DRF there and link to its documentation; explain nothing else about
   it.
+  React only on the custom widgets and formats page, where you write React
+  components: name the modules the admin provides and how to build a
+  script, nothing about how the admin itself is built.
 - **The internal API.** No endpoints, URLs under `api/`, wire formats,
   request headers (such as the tenant header) or the generated REST backend.
   It is plumbing for the admin, not a feature.
-- **Unsupported extension points.** Custom widgets, formats, login backends,
-  token backends and custom component types (anything beyond `Link`,
-  `ButtonLink` and `ActivityLog`): say they are not supported, never how to
-  build one.
+- **Unsupported extension points.** Custom login backends, token backends
+  and custom component types (anything beyond `Link`, `ButtonLink` and
+  `ActivityLog`): say they are not supported, never how to build one.
+  Custom widgets and formats are supported (`CustomWidget`, `CustomFormat`).
 - **Roadmap promises.** No "coming soon", "planned for", dates or versions
   for features that do not ship. Describe what exists.
 - **Version history in prose.** No "formerly", "used to", "since 1.1",

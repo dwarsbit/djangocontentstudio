@@ -18,7 +18,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 
-from . import __version__, branding, devtools
+from . import __version__, branding, custom_components, devtools
 from .admin import AdminSerializer, ModelStudio, ModelGroup
 from .exceptions import NotConfigured
 from .extensions import MainMenuButton
@@ -65,6 +65,9 @@ class ContentStudioWebAppView(TemplateView):
         # with the version but does not reveal it, and the debug tools
         # learn they are on from discover, behind sign-in.
         context["asset_token"] = asset_token()
+        # Custom widgets and formats import "react" and the admin's
+        # modules by name; the import map points them at the admin's.
+        context["import_map"] = custom_components.import_map(context["asset_token"])
         # The browser tab and the accent color, right before the app loads.
         site = cs_settings.ADMIN_SITE
         context["page_title"] = branding.get_page_title(site, self.request)

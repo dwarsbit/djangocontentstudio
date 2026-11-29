@@ -239,7 +239,7 @@ Menu links, menu buttons, embedded pages and dashboard pages.
 
 ## `content_studio.widgets`
 
-The built-in editing widgets, to use in `Field(widget=...)` and `default_widget_mapping`, as classes or as instances with [options](/docs/widgets#widget-options). `BaseWidget` is their base type; custom widgets are not supported.
+The built-in editing widgets, to use in `Field(widget=...)` and `default_widget_mapping`, as classes or as instances with [options](/docs/widgets#widget-options). `BaseWidget` is their base type. `CustomWidget` is the base of [custom widgets](/docs/custom-widgets).
 
 - `BaseWidget`
 - `BlockWidget`
@@ -247,6 +247,7 @@ The built-in editing widgets, to use in `Field(widget=...)` and `default_widget_
 - `CodeWidget`
 - `ColorPickerWidget`
 - `CoverImageWidget`
+- `CustomWidget`
 - `DateTimeWidget`
 - `DateWidget`
 - `DurationWidget`
@@ -286,7 +287,7 @@ The built-in editing widgets, to use in `Field(widget=...)` and `default_widget_
 
 ## `content_studio.formats`
 
-The built-in display formats, to use in `TableColumn(format=...)` and `default_format_mapping`, as classes or as instances. `BaseFormat` is their base type; custom formats are not supported.
+The built-in display formats, to use in `TableColumn(format=...)` and `default_format_mapping`, as classes or as instances. `BaseFormat` is their base type. `CustomFormat` is the base of [custom formats](/docs/custom-widgets#a-custom-format).
 
 - `BadgeFormat`
 - `BaseFormat`
@@ -295,6 +296,7 @@ The built-in display formats, to use in `TableColumn(format=...)` and `default_f
 - `CodeFormat`
 - `ColorFormat`
 - `CurrencyFormat`
+- `CustomFormat`
 - `DateFormat`
 - `DateTimeFormat`
 - `DurationFormat`

@@ -13,6 +13,7 @@ import { CheckboxWidget } from "./checkbox-widget";
 import { CodeWidget, JSONWidget } from "./code-widget";
 import { ColorPickerWidget } from "./color-picker-widget";
 import { CoverImageWidget } from "./cover-image-widget/cover-image-widget";
+import { CustomWidget } from "./custom-widget";
 import { DateTimeWidget } from "./date-time-widget";
 import { DateWidget } from "./date-widget";
 import { DurationWidget } from "./duration-widget";
@@ -136,6 +137,7 @@ export function WidgetRenderer({
   const field = model.fields[name];
   const widget: WidgetConfig | null =
     widgetOverride ??
+    field.widget ??
     (field.widget_class ? { name: field.widget_class } : null) ??
     info?.widgets[field.type] ??
     null;
@@ -150,6 +152,21 @@ export function WidgetRenderer({
     }
     return WIDGETS[widgetClass] ?? FallbackWidget;
   }, [field.choices, widgetClass]);
+
+  if (widget && widgetClass === FieldWidget.CustomWidget) {
+    return (
+      <CustomWidget
+        config={widget}
+        value={value}
+        onChange={onChange}
+        field={field}
+        name={name}
+        id={id}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
+      />
+    );
+  }
 
   return (
     <WidgetComp

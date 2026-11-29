@@ -12,6 +12,7 @@
         window.DCS_LANGUAGE = "{{ language|escapejs }}";
         window.DCS_ASSET_TOKEN = "{{ asset_token|escapejs }}";
     </script>
+    <script type="importmap">{{ import_map|safe }}</script>
     <script type="module" crossorigin src="{% static 'content_studio/assets/index.js' %}?v={{ asset_token }}"></script>
     <link rel="stylesheet" crossorigin href="{% static 'content_studio/assets/index.css' %}?v={{ asset_token }}">
     <link rel="stylesheet" crossorigin href="{% static 'content_studio/fonts/inter/index.css' %}?v={{ asset_token }}">

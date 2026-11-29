@@ -24,9 +24,14 @@ before using an option this skill does not show.
   `content_studio.utils`, `serializers`, `viewsets`, `views`, `router` or
   other modules that are not listed, and do not call the admin's internal
   REST endpoints. For an API for your own clients, use django-headless.
-- **Built-in types only.** Custom widgets, formats, component types and
-  dashboard widget types are not supported: the admin has no renderer for
-  them. Subclass the built-in components and widgets instead.
+- **Built-in types first.** Custom component types and dashboard widget
+  types are not supported: subclass the built-in ones. Custom widgets and
+  formats are: a `CustomWidget` or `CustomFormat` subclass sets
+  `component` (the name a static ES module registers with
+  `registerWidget`/`registerFormat` from `"@content-studio/admin"`) and
+  `js` (the module's static path). The module imports `react` and
+  `@content-studio/ui` from the admin, never its own copy. See
+  https://djangocontentstudio.org/docs/custom-widgets.md.
 - **Plain Django first.** Every feature works with plain Django models and
   fields. The built-in fields (`content_studio.fields`) and base models
   (`content_studio.models`) are optional. Never import the `blueprint`

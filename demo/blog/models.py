@@ -209,6 +209,9 @@ class SiteSettings(models.Model):
     social_links = models.JSONField(default=dict, blank=True)
     # Edited with a CodeWidget: an analytics or verification snippet.
     head_code = models.TextField(blank=True)
+    # Edited with a custom widget (demo/blog/studio_widgets.py): a
+    # Fediverse handle such as "@demo@example.social".
+    fediverse_handle = models.CharField(max_length=100, blank=True)
     # Edited with a MapWidget: {"lat": 52.37, "lng": 4.89}.
     office_location = models.JSONField(null=True, blank=True)
 

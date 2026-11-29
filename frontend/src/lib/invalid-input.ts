@@ -11,6 +11,9 @@ export class InvalidInput {
     // What the editor typed, so the widget can show it again.
     readonly text: string,
     readonly message: string,
+    // What a custom widget last reported, given back to it while the
+    // error stands (setError).
+    readonly value?: unknown,
   ) {}
 }
 

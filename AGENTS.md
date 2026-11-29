@@ -47,8 +47,9 @@ content_studio/
 ├── branding.py          # Branding: the site's logo, favicon, accent color (CSS variables rendered in index.html, black or white text by contrast) and login text, the ENVIRONMENT badge (names, tones, get_environment) and the tab title; sent in api/info as branding
 ├── colors.py            # Color parsing and conversion (hex/rgb/hsl) for ColorField; mirrored by frontend/src/lib/colors.ts
 ├── widgets.py           # Widget definitions for field rendering
+├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
-├── checks.py            # System checks (content_studio.E001-E064, E068, W001-W039, W044-W045; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
+├── checks.py            # System checks (content_studio.E001-E064, E068-E069, W001-W039, W044-W045; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions
 ├── action_forms.py      # Action input forms: fields= on @bulk_action/Button, serialized for the dialog and validated (model fields through the serializer, form fields through form_field.clean)
@@ -265,8 +266,13 @@ in sync. Adding, renaming or removing a public name means updating both
 not listed is internal: the REST backend (serializers, viewsets, views,
 router, permissions, filters, search), `utils`, `checks` (only the check
 IDs are public), the login/token backend internals and the helpers in
-`admin.py`. Custom widgets, formats, login backends and token backends are
-not supported in v1.
+`admin.py`. Custom login backends and token backends are not supported in
+v1. Custom widgets and formats are: `CustomWidget`/`CustomFormat`
+(`custom_components.py`) name a React component and a static script; the
+frontend shares React and a fixed set of modules with them through an
+import map (`frontend/src/runtime/`, the `runtime/*.js` shims the build
+writes, and `frontend/runtime-types/content-studio.d.ts`). Every name in
+`src/runtime/modules.ts` is public: removing one breaks projects' scripts.
 
 The package ships its type hints (`content_studio/py.typed`), so hints on
 public names are part of what users see: a too-narrow hint is a false error

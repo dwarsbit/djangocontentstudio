@@ -16,6 +16,25 @@
   (`MonthFormat(style="long" | "short" | "numeric")`, "long" in
   read-only fields), filters them on a From and To month, and edits them
   in place with the same grid.
+- **Custom widgets and formats.** Subclass
+  `content_studio.widgets.CustomWidget` or
+  `content_studio.formats.CustomFormat` and set `component` and `js` to
+  edit or show a field with a React component of your own, in a JavaScript
+  module in your static files. The admin loads the module the first time a
+  page shows the widget or format. The module imports `react` and the
+  admin's `@content-studio/admin` (`registerWidget`, `registerFormat`,
+  `useLanguage`) and `@content-studio/ui` (inputs, buttons, selects,
+  checkboxes, switches, badges, tooltips, popovers, dialogs, a spinner and
+  toasts) by name, so the component uses the admin's own React and looks
+  like the built-ins. Widgets get the same props as the built-ins, plus
+  `setError(message)`, which blocks Save while the input can't be saved.
+  `get_options()` reaches the component as `options`. A script that fails
+  to load or a component that throws shows the value as read-only text, and
+  the developer tools report it. Type declarations ship in
+  `content_studio/static/content_studio/runtime/content-studio.d.ts`. The
+  new check `content_studio.E069` reports the base class used directly, a
+  subclass without `component` or `js`, a script no static files finder
+  has, and one name for two scripts.
 - `DateFormat`, `DateTimeFormat` and `MonthFormat` take
   `highlight_past=True`: a date, moment or month in the past shows in red,
   with "Expired" on hover, such as for expiry dates.

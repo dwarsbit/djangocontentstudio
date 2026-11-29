@@ -19,6 +19,7 @@ from content_studio.form import (
     FormSet,
     SEOPreview,
     Subtitle,
+    TableColumn,
     Text,
     TranslationStatus,
 )
@@ -28,6 +29,7 @@ from content_studio.publishing import Publishing
 from content_studio.list_views import BoardView
 
 from . import models
+from .studio_widgets import BarFormat, FediverseHandleWidget
 
 
 class ReviewInline(InlineModelStudio):
@@ -55,9 +57,19 @@ class UserStudio(user_studios.UserStudio):
 @register(models.Category)
 class CategoryStudio(ModelStudio):
     icon = "ph-bold ph-tag"
-    table_display = ["name", "color", "description"]
+    table_display = [
+        "name",
+        "color",
+        "description",
+        # A custom format: a bar of the category's articles.
+        TableColumn("article_count", header="Articles", format=BarFormat(max=10)),
+    ]
     search_fields = ["name"]
     edit_main = ["name", "description", "color"]
+
+    def article_count(self, obj, request):
+        return obj.article_set.count()
+
     # Categories are dragged into order; the list follows it.
     reorder_field = "position"
 
@@ -324,6 +336,7 @@ class SiteSettingsStudio(ModelStudio):
         Subtitle("Integrations"),
         Field("social_links", widget=widgets.KeyValueWidget),
         Field("head_code", widget=widgets.CodeWidget(language="html")),
+        Field("fediverse_handle", widget=FediverseHandleWidget),
         Subtitle("Office"),
         Field(
             "office_location",

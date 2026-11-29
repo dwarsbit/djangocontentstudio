@@ -13,6 +13,7 @@ const sidebars: SidebarsConfig = {
     "previews",
     "translations",
     "widgets",
+    "custom-widgets",
     "block-fields",
     "media-library",
     "dashboard",
