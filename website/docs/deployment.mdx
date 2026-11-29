@@ -195,6 +195,7 @@ probably not as you intended. Neither stops the server from starting, but
 | `content_studio.E068` | A site's [`accent_color` or `accent_color_dark`](/docs/branding#the-accent-color) that is not an opaque CSS color, or an [`ENVIRONMENT`](/docs/settings#environment) that is not a name or a dict with a `label` and one of the badge colors. |
 | `content_studio.E067` | An [`AUDIT_LOG_KEEP_DAYS`](/docs/settings#audit_log_keep_days) that is not a whole number of 1 or more, or `None`. |
 | `content_studio.E069` | A [custom widget or format](/docs/widgets#custom-widgets-and-formats) that cannot load: `CustomWidget` or `CustomFormat` used without a subclass, a subclass that does not set `component` and `js`, a `js` file no static files finder has, or one `component` name used for two different files. |
+| `content_studio.E070` | A [date range](/docs/widgets#date-ranges) that cannot work: a `DateRangeWidget` on a field that is not a `DateField` or without `end_field` on one, an `end_field` that is not another `DateField` of the model, a `DateRangeFormat` column without a last day, or a [`DateRangeFilter`](/docs/list-page#filter-on-a-range-of-days) on fields that are not two different `DateField`s or with a `parameter_name` another filter uses. |
 
 ### Warnings
 

@@ -1,15 +1,14 @@
 import dayjs from "dayjs";
 import localizedFormat from "dayjs/plugin/localizedFormat";
-import { useTranslation } from "react-i18next";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { dateRangeBound } from "@/lib/date-range";
+import { dateRangeBound, FILTER_PRESETS } from "@/lib/date-range";
 import { FieldType } from "@/types";
 
 import { FilterTrigger } from "./filter-trigger";
@@ -18,9 +17,10 @@ import type { FilterComponentProps } from "./types";
 dayjs.extend(localizedFormat);
 
 /**
- * A date range filter: the calendar's from/to become `__gte`/`__lte`
- * bounds. A DateField filters on plain dates; a DateTimeField bounds
- * the range to the start and end of the picked days.
+ * A date range filter: the days picked on the calendar, or by a preset
+ * such as Last 7 days, become `__gte`/`__lte` bounds. A DateField
+ * filters on plain dates; a DateTimeField bounds the range to the start
+ * and end of the picked days.
  */
 export function DateRangeFilter({
   field,
@@ -28,7 +28,7 @@ export function DateRangeFilter({
   onChange,
   defaultOpen,
 }: FilterComponentProps) {
-  const { t } = useTranslation();
+  const [open, setOpen] = useState(!!defaultOpen);
   const isDateTime = field.type === FieldType.DateTimeField;
   const from = values["gte"] ? dayjs(values["gte"]) : null;
   const to = values["lte"] ? dayjs(values["lte"]) : null;
@@ -41,7 +41,7 @@ export function DateRangeFilter({
     .join(" – ");
 
   return (
-    <Popover defaultOpen={defaultOpen}>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <FilterTrigger
           label={field.verbose_name}
@@ -50,34 +50,20 @@ export function DateRangeFilter({
         />
       </PopoverTrigger>
       <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-        <Calendar
-          mode="range"
-          numberOfMonths={2}
-          defaultMonth={from?.toDate()}
-          selected={
-            from || to ? { from: from?.toDate(), to: to?.toDate() } : undefined
-          }
-          onSelect={(selected) => {
+        <DateRangePicker
+          value={{ from: from?.toDate(), to: to?.toDate() }}
+          presets={FILTER_PRESETS}
+          onChange={(selected, done) => {
+            if (!done) {
+              return;
+            }
             onChange({
               gte: selected?.from ? bound(selected.from, "gte") : null,
               lte: selected?.to ? bound(selected.to, "lte") : null,
             });
+            setOpen(false);
           }}
         />
-        {(values["gte"] || values["lte"]) && (
-          <div className="p-3 border-t">
-            <Button
-              variant="outline"
-              className="w-full"
-              size="sm"
-              onClick={() => {
-                onChange({ gte: null, lte: null });
-              }}
-            >
-              {t("common.clear")}
-            </Button>
-          </div>
-        )}
       </PopoverContent>
     </Popover>
   );

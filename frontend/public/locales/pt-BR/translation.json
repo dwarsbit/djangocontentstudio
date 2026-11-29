@@ -555,6 +555,30 @@
       "loading": "Carregando a prévia…",
       "no_preview": "Sem prévia para este endereço. Ele é salvo como foi digitado.",
       "load_error": "Não foi possível carregar a prévia."
+    },
+    "date_range": {
+      "placeholder": "Escolher datas",
+      "from": "A partir de {{date}}",
+      "until": "Até {{date}}",
+      "days_one": "{{count}} dia",
+      "days_other": "{{count}} dias",
+      "presets_label": "Atalhos",
+      "presets": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "tomorrow": "Amanhã",
+        "this_week": "Esta semana",
+        "last_week": "Semana passada",
+        "next_week": "Próxima semana",
+        "this_month": "Este mês",
+        "last_month": "Mês passado",
+        "next_month": "Próximo mês",
+        "last_7_days": "Últimos 7 dias",
+        "last_30_days": "Últimos 30 dias",
+        "next_7_days": "Próximos 7 dias",
+        "next_30_days": "Próximos 30 dias",
+        "this_year": "Este ano"
+      }
     }
   },
   "formats": {

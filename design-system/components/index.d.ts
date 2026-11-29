@@ -175,6 +175,14 @@ export declare function MonthPicker(props: {
   startMonth?: Date; endMonth?: Date; className?: string;
 }): React.ReactElement;
 
+/** Two months with presets; onChange gets done once a range is complete (range null: cleared). */
+export declare function DateRangePicker(props: {
+  value: { from?: Date; to?: Date };
+  onChange: (range: { from?: Date; to?: Date } | null, done: boolean) => void;
+  presets?: string[]; clearable?: boolean; disabled?: unknown;
+  startMonth?: Date; endMonth?: Date; className?: string;
+}): React.ReactElement;
+
 /** react-hook-form's useForm; pass its result to Form. */
 export declare function useForm(options?: { defaultValues?: Record<string, unknown> }): any;
 export declare function Form(props: Children & Record<string, unknown>): React.ReactElement;

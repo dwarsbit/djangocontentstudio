@@ -546,6 +546,30 @@
       "loading": "Voorbeeld laden…",
       "no_preview": "Geen voorbeeld voor dit adres. Het wordt opgeslagen zoals getypt.",
       "load_error": "Het voorbeeld kon niet worden geladen."
+    },
+    "date_range": {
+      "placeholder": "Kies datums",
+      "from": "Vanaf {{date}}",
+      "until": "Tot {{date}}",
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dagen",
+      "presets_label": "Snelkeuzes",
+      "presets": {
+        "today": "Vandaag",
+        "yesterday": "Gisteren",
+        "tomorrow": "Morgen",
+        "this_week": "Deze week",
+        "last_week": "Vorige week",
+        "next_week": "Volgende week",
+        "this_month": "Deze maand",
+        "last_month": "Vorige maand",
+        "next_month": "Volgende maand",
+        "last_7_days": "Afgelopen 7 dagen",
+        "last_30_days": "Afgelopen 30 dagen",
+        "next_7_days": "Komende 7 dagen",
+        "next_30_days": "Komende 30 dagen",
+        "this_year": "Dit jaar"
+      }
     }
   },
   "formats": {

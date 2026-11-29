@@ -1,0 +1,22 @@
+<!-- @dsCard group="Forms" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DateRangePicker preview</title>
+<style>body{margin:0;padding:16px;font-family:var(--font-sans);font-size:13px;line-height:1.5;color:var(--foreground);background:var(--background)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var C = window.ContentStudio, h = React.createElement;
+function Demo() {
+  var s = React.useState({ from: new Date(2026, 11, 3), to: new Date(2026, 11, 9) });
+  return h(C.DateRangePicker, {
+    value: s[0] || {},
+    onChange: function (range) { s[1](range); },
+    presets: ["today", "tomorrow", "this_week", "next_week", "this_month", "next_month"],
+    className: "rounded-md border w-fit",
+  });
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
+</script>
+</body>
+</html>

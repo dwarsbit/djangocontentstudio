@@ -192,6 +192,7 @@ class DjangoContentStudioConfig(AppConfig):
             get_write_only_field_names,
             is_computed_column,
         )
+        from .date_ranges import list_row_fields
         from .export import fetch_related
         from .form import TableColumn
         from .list_views import (
@@ -281,6 +282,10 @@ class DjangoContentStudioConfig(AppConfig):
                     for board in get_boards(self._admin_model):
                         if board.field and board.field not in available_fields:
                             available_fields.append(board.field)
+                    # A range column shows its end field's value too.
+                    for name in list_row_fields(self._admin_model, columns):
+                        if name not in available_fields:
+                            available_fields.append(name)
                     # A translated column carries every language's value
                     # (the serializer adds those kept outside the
                     # model's columns).
@@ -494,6 +499,18 @@ class DjangoContentStudioConfig(AppConfig):
                                         field.read_only = True
 
                             return super().to_internal_value(data)
+
+                        def validate(self, attrs):
+                            from .date_ranges import range_errors
+
+                            attrs = super().validate(attrs)
+                            # A range of days ends on or after its first.
+                            errors = range_errors(admin_model, self._get_obj(), attrs)
+
+                            if errors:
+                                raise serializers.ValidationError(errors)
+
+                            return attrs
 
                         def _condition_values(self, data, names):
                             """
