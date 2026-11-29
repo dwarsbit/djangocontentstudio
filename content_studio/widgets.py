@@ -23,6 +23,7 @@ __all__ = [
     "MapWidget",
     "MarkdownWidget",
     "MediaWidget",
+    "MonthWidget",
     "MultiSelectWidget",
     "PasswordWidget",
     "PermissionMatrixWidget",
@@ -609,6 +610,16 @@ class DateWidget(DateLimitsWidget):
 
 class DateTimeWidget(DateLimitsWidget):
     """A date and time picker."""
+
+
+class MonthWidget(DateLimitsWidget):
+    """
+    A month and year picker: a grid of months with a year stepper, and
+    a grid of years for larger jumps. The default for MonthField; on a
+    plain DateField it saves the first day of the picked month.
+    min_date and max_date limit the months it offers to those with a
+    day in that range.
+    """
 
 
 class TimeWidget(BaseWidget):

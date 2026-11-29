@@ -225,13 +225,15 @@ NUMBER_FIELD_TYPES = ("IntegerField", "DecimalField", "FloatField")
 def get_filter_control(field) -> Optional[str]:
     """
     The control the list page filters a field with: "choices" (its
-    choices), "boolean", "date" (a date range), "number" (a number
+    choices), "boolean", "date" (a date range), "month" (a range of
+    months, for a MonthField or a MonthWidget), "number" (a number
     range), "relation" (a picker of one related object), "many" (a
     picker of several), "distinct" (a dropdown of the values in the
     table, for text without choices) or None, for a field the list page
     cannot filter on (such as JSON, files or media). The frontend
     renders the control by this name (components/filters/renderer.tsx).
     """
+    from .fields import MonthField
     from .permission_matrix import is_permission_field
     from .settings import cs_settings
 
@@ -263,6 +265,9 @@ def get_filter_control(field) -> Optional[str]:
 
     if type_name == "BooleanField":
         return "boolean"
+
+    if widget == "MonthWidget" or isinstance(field, MonthField):
+        return "month"
 
     if type_name in ("DateField", "DateTimeField"):
         return "date"

@@ -1,3 +1,6 @@
+import datetime
+import re
+
 import jsonschema
 from django.core.validators import RegexValidator
 from django.db import models
@@ -18,6 +21,7 @@ __all__ = [
     "FlexField",
     "HTMLField",
     "HashTagField",
+    "MonthField",
     "MultipleChoiceField",
     "TagField",
     "URLPathField",
@@ -196,6 +200,47 @@ class ColorField(models.CharField):
     def cs_get_field_attributes(self):
         # The color picker writes colors in the field's notation.
         return {"color_format": self.color_format, "alpha": self.alpha}
+
+
+# A month typed as text: "2026-03".
+MONTH_TEXT = re.compile(r"(\d{4})-(\d{1,2})")
+
+
+def first_of_month(value):
+    """A date as the first day of its month; None stays None."""
+    if isinstance(value, datetime.datetime):
+        value = value.date()
+
+    if isinstance(value, datetime.date) and value.day != 1:
+        return value.replace(day=1)
+
+    return value
+
+
+class MonthField(models.DateField):
+    """
+    A month of a year, such as an expiry date or "published in". It is a
+    DateField that always saves the first day of the month, so sorting,
+    date filters and lookups such as __year work as on any date. Text
+    may name the month alone: "2026-03".
+    """
+
+    description = "A month of a year, saved as its first day."
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            match = MONTH_TEXT.fullmatch(value.strip())
+
+            if match:
+                value = f"{match.group(1)}-{int(match.group(2)):02d}-01"
+
+        return first_of_month(super().to_python(value))
+
+    def pre_save(self, model_instance, add):
+        value = first_of_month(super().pre_save(model_instance, add))
+        setattr(model_instance, self.attname, value)
+
+        return value
 
 
 class MultipleChoiceField(models.JSONField):

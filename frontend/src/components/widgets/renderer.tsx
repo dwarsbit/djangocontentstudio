@@ -30,6 +30,7 @@ import { ManyToManyWidget } from "./many-to-many-widget";
 import { MapWidget } from "./map-widget";
 import { MarkdownWidget } from "./markdown-widget";
 import { MediaWidget } from "./media-widget";
+import { MonthWidget } from "./month-widget";
 import { MultiSelectWidget } from "./multi-select-widget";
 import { PasswordWidget } from "./password-widget";
 import { PermissionMatrixWidget } from "./permission-matrix-widget";
@@ -91,6 +92,7 @@ const WIDGETS = {
   [FieldWidget.MapWidget]: MapWidget,
   [FieldWidget.ManyMediaWidget]: ManyMediaWidget,
   [FieldWidget.MediaWidget]: MediaWidget,
+  [FieldWidget.MonthWidget]: MonthWidget,
   [FieldWidget.MultiSelectWidget]: MultiSelectWidget,
   [FieldWidget.PasswordWidget]: PasswordWidget,
   [FieldWidget.PermissionMatrixWidget]: PermissionMatrixWidget,

@@ -187,7 +187,9 @@
       "clear": "Rimuovi {{field}}",
       "more_values": "I primi 100 valori. Cerca per trovarne altri.",
       "remove": "Rimuovi {{field}}",
-      "more": "+{{count}} altri"
+      "more": "+{{count}} altri",
+      "from": "Da",
+      "to": "A"
     },
     "tabs_all": "Tutti: {{model}}",
     "count_one": "{{count, number}} {{singular}}",
@@ -428,6 +430,13 @@
     "date_picker": {
       "placeholder": "Seleziona una data"
     },
+    "month_picker": {
+      "placeholder": "Seleziona un mese",
+      "this_month": "Questo mese",
+      "pick_year": "Scegli un anno",
+      "previous_years": "Anni precedenti",
+      "next_years": "Anni successivi"
+    },
     "block_widget": {
       "add_block": "Aggiungi blocco",
       "search": "Cerca blocchi",
@@ -550,7 +559,8 @@
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copia"
+    "copy": "Copia",
+    "expired": "Scaduto"
   },
   "dashboard": {
     "greetings": {

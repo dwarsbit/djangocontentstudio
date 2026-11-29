@@ -397,7 +397,14 @@ export interface UniqueSet {
  * (text without choices).
  */
 export type FilterControl =
-  "choices" | "boolean" | "date" | "number" | "relation" | "many" | "distinct";
+  | "choices"
+  | "boolean"
+  | "date"
+  | "month"
+  | "number"
+  | "relation"
+  | "many"
+  | "distinct";
 
 export interface ListFilter {
   name: string;
@@ -514,11 +521,23 @@ export interface BooleanFormatOptions {
 
 export interface DateFormatOptions {
   style?: DateStyle;
+  // Dates before today in red, with "Expired" on hover.
+  highlight_past?: boolean;
 }
 
 export interface DateTimeFormatOptions {
   relative?: boolean;
   style?: DateStyle;
+  highlight_past?: boolean;
+}
+
+export type MonthStyle = "long" | "short" | "numeric";
+
+export interface MonthFormatOptions {
+  // Unset: "short" in a table, "long" in a read-only field.
+  style?: MonthStyle;
+  // Months before the current one in red, with "Expired" on hover.
+  highlight_past?: boolean;
 }
 
 // The character counter of a text field. Unset, it shows once the text
@@ -1028,6 +1047,7 @@ export enum FieldType {
   IntegerField = "IntegerField",
   JSONField = "JSONField",
   ManyToManyField = "ManyToManyField",
+  MonthField = "MonthField",
   SlugField = "SlugField",
   TextField = "TextField",
   TimeField = "TimeField",
@@ -1056,6 +1076,7 @@ export enum FieldFormat {
   ManyMediaFormat = "ManyMediaFormat",
   ManyToManyFormat = "ManyToManyFormat",
   MediaFormat = "MediaFormat",
+  MonthFormat = "MonthFormat",
   NumberFormat = "NumberFormat",
   PercentFormat = "PercentFormat",
   ProgressFormat = "ProgressFormat",
@@ -1089,6 +1110,7 @@ export enum FieldWidget {
   ManyToManyWidget = "ManyToManyWidget",
   MapWidget = "MapWidget",
   MediaWidget = "MediaWidget",
+  MonthWidget = "MonthWidget",
   CoverImageWidget = "CoverImageWidget",
   ManyMediaWidget = "ManyMediaWidget",
   MultiSelectWidget = "MultiSelectWidget",

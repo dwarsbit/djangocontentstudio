@@ -163,11 +163,12 @@ class ArticleStudio(ModelStudio):
     # (views), date range (published_at), foreign key (author) and many
     # to many (categories); a path across a reverse relation
     # (review__stars) and a custom filter (ReachFilter). Publishing adds
-    # the Status filter.
+    # the Status filter. print_issue filters on a range of months.
     list_filter = [
         "featured",
         "views",
         "published_at",
+        "print_issue",
         "author",
         "categories",
         "review__stars",
@@ -265,6 +266,7 @@ class ArticleStudio(ModelStudio):
         ReadingTime(),
         "stage",
         "author",
+        "print_issue",
         "featured",
         Callout(
             "Featured articles lead the home page.",

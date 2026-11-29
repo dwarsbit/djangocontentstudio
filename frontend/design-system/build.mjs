@@ -44,6 +44,7 @@ const COMPONENTS = {
   Switch: "switch",
   InputOTP: "input-otp",
   Calendar: "calendar",
+  MonthPicker: "month-picker",
   Form: "form",
   Badge: "badge",
   Avatar: "avatar",

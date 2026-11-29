@@ -2,7 +2,7 @@ from django.db import models
 from django.db.models.functions import Lower
 
 from content_studio.blocks import Block, BlockField
-from content_studio.fields import HTMLField, TagField, URLPathField
+from content_studio.fields import HTMLField, MonthField, TagField, URLPathField
 from content_studio.models import ManualOrderModel, PublishableModel
 
 
@@ -439,3 +439,14 @@ class Feature(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Licence(models.Model):
+    """A MonthField next to a plain DateField, for the month field tests."""
+
+    name = models.CharField(max_length=50)
+    expires = MonthField(null=True, blank=True)
+    starts = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name

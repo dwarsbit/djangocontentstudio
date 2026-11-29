@@ -343,6 +343,7 @@ Widgets to choose (all in `content_studio.widgets`):
 | `RichTextWidget(features, heading_levels, link_models, image_sizes)` | `HTMLField`; features include `image` (media library) and `table`; render with `{{ value\|rich_text }}` |
 | `SliderWidget(min_value, max_value, step=1, suffix=None)`, `RatingWidget(max_value=5)` | numbers |
 | `DateWidget` / `DateTimeWidget(min_date, max_date)`, `DurationWidget(show_days, show_seconds)` | dates, durations |
+| `MonthWidget(min_date, max_date)` | a month and year: `MonthField`, or a `DateField` that saves the month's first day |
 | `PasswordWidget(write_only=False)` | secrets such as API keys |
 | `EmailWidget`, `URLWidget`, `PhoneWidget`, `EmbedWidget` | addresses, phone numbers, oEmbed URLs |
 | `KeyValueWidget`, `ListWidget`, `MapWidget(lng_field, center, zoom)` | `JSONField` dicts, lists, locations |
@@ -369,8 +370,9 @@ read-only fields. Defaults follow the field type. Use them in
 `NumberFormat(decimals, compact, prefix, suffix)`, `CurrencyFormat("EUR")`,
 `PercentFormat(fraction=False)`, `BadgeFormat(colors={...})` (colors
 `gray`, `blue`, `green`, `yellow`, `red`, `purple`),
-`DateFormat(style="short" | "medium" | "long")`,
-`DateTimeFormat(relative=False)`, `TextFormat(max_length, lines)`,
+`DateFormat(style="short" | "medium" | "long", highlight_past=False)`,
+`DateTimeFormat(relative=False, highlight_past=False)`,
+`MonthFormat(style="long" | "short" | "numeric", highlight_past=False)`, `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
 `CodeFormat`, `FileSizeFormat`. Docs:
@@ -532,7 +534,8 @@ https://djangocontentstudio.org/docs/analytics.md.
 
 - **Built-in fields** (`content_studio.fields`): `HTMLField` (sanitized
   rich text), `TagField`, `HashTagField`, `FlexField` (JSON with a schema),
-  `MultipleChoiceField`, `URLPathField`, `ColorField(color_format="hex", alpha=False)`.
+  `MultipleChoiceField`, `URLPathField`, `ColorField(color_format="hex", alpha=False)`,
+  `MonthField` (a `DateField` that saves the first day of the month).
 - **Base models** (`content_studio.models`): `ContentModel`,
   `SingletonModel`, `SoftDeletableModel` (`removed_at`), `ManualOrderModel`
   (`order_key`), `TimeStampedModel`, `UUIDModel`, `EditorModel`.

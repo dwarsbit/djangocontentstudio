@@ -169,6 +169,12 @@ export declare function Calendar(props: {
   defaultMonth?: Date; captionLayout?: "label" | "dropdown"; disabled?: any; className?: string;
 }): React.ReactElement;
 
+/** A grid of months with a year stepper; onSelect gets the month's first day. */
+export declare function MonthPicker(props: {
+  selected?: Date | null; onSelect?: (month: Date) => void; defaultYear?: number;
+  startMonth?: Date; endMonth?: Date; className?: string;
+}): React.ReactElement;
+
 /** react-hook-form's useForm; pass its result to Form. */
 export declare function useForm(options?: { defaultValues?: Record<string, unknown> }): any;
 export declare function Form(props: Children & Record<string, unknown>): React.ReactElement;

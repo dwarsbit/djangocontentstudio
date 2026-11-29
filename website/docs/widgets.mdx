@@ -27,6 +27,7 @@ the widget from the field's type, so most models need no configuration.
 | `MultipleChoiceField` (built-in)          | `MultiSelectWidget`                          |
 | `URLPathField` (built-in)                 | `URLPathWidget`                              |
 | `ColorField` (built-in)                   | `ColorPickerWidget`                          |
+| `MonthField` (built-in)                   | `MonthWidget`                                |
 | `MediaField`, `ManyMediaField` (built-in) | `MediaWidget`, `ManyMediaWidget`             |
 | `AutoSlugField` (django-extensions)       | `SlugWidget`                                 |
 
@@ -172,6 +173,9 @@ an error when the studio is defined, not when an editor opens the page.
   **`DateTimeWidget(min_date=None, max_date=None)`**: limit the days the
   picker offers. Pass a date, or a callable that returns one, such as
   `datetime.date.today`, for a limit that moves with time.
+- **`MonthWidget(min_date=None, max_date=None)`**: see
+  [Months](#months). The limits work as for `DateWidget`: the picker
+  offers the months with a day between them.
 - **`CoverImageWidget(aspect_ratio=None, min_width=None, min_height=None)`**:
   see [Cover images](#cover-images).
 - **`ColorPickerWidget(show_input=True, swatches=None)`**: see
@@ -669,6 +673,61 @@ class TagStudio(ModelStudio):
     ]
 ```
 
+## Months
+
+`MonthField` stores a month of a year, such as an expiry date or the
+month an issue came out. It is a `DateField` that always saves the first
+day of the month (2026-03-01), so sorting, date filters and lookups such
+as `expires__year` work as on any date. Text may name the month alone,
+such as `"2026-03"`.
+
+```python
+# shop/models.py
+from django.db import models
+
+from content_studio.fields import MonthField
+
+
+class Licence(models.Model):
+    name = models.CharField(max_length=100)
+    expires = MonthField(null=True, blank=True)
+```
+
+`MonthWidget` shows the month in full (March 2026) and opens a grid of
+months. The arrows step a year; the year itself opens a grid of twelve
+years for larger jumps. Below the grid are **This month** and, for an
+optional field, **Clear**.
+
+On the list page a month shows as Mar 2026 (`MonthFormat`), and the
+filter takes a **From** and a **To** month; either may stay empty. The
+table edits a month in place with the same grid.
+
+To keep a plain `DateField`, choose the widget. It saves the first day of
+the picked month, and the filter and table pick months too:
+
+```python
+# shop/admin.py
+from datetime import date
+
+from content_studio import register, widgets
+from content_studio.admin import ModelStudio
+from content_studio.form import Field, FormSet
+
+from .models import Licence
+
+
+@register(Licence)
+class LicenceStudio(ModelStudio):
+    edit_main = [
+        FormSet(
+            fields=[
+                "name",
+                Field("starts", widget=widgets.MonthWidget(max_date=date.today)),
+            ]
+        ),
+    ]
+```
+
 ## Change the default for a field type
 
 To change the widget for every field of a type, extend the site's
@@ -718,6 +777,7 @@ Content Studio picks the format from the field's type:
 | `HTMLField` (built-in)                    | `HtmlFormat`                     | An excerpt on the list page, the formatted text in a read-only field    |
 | `TagField` (built-in)                     | `TagFormat`                      | The tags as pills                                                       |
 | `ColorField` (built-in)                   | `ColorFormat`                    | A swatch with the value                                                 |
+| `MonthField` (built-in)                   | `MonthFormat`                    | Mar 2026 on the list page, March 2026 in a read-only field              |
 | `BlockField` (built-in)                   | `BlockFormat`                    | The number of blocks                                                    |
 | `MediaField`, `ManyMediaField` (built-in) | `MediaFormat`, `ManyMediaFormat` | The thumbnails                                                          |
 
@@ -794,9 +854,20 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
   badge per value.
 - **`DateFormat`**: `style` is `"short"` (10/9/26), `"medium"` (Oct 9,
   2026, the default) or `"long"` (October 9, 2026), in the editor's
-  language.
+  language. `highlight_past=True` shows a date before today in red, with
+  "Expired" on hover, such as for expiry dates.
 - **`DateTimeFormat`**: `relative=False` shows the date and time instead of
   "3 hours ago"; `style` sets the date's style, as for `DateFormat`.
+  `highlight_past=True` shows a moment before now in red.
+- **`MonthFormat`**: `style` is `"long"` (March 2026), `"short"` (Mar
+  2026) or `"numeric"` (03/2026), in the editor's language. Without a
+  style, the list page shows `"short"` and a read-only field `"long"`.
+  `highlight_past=True` shows a month before the current one in red, with
+  "Expired" on hover:
+
+  ```python
+  TableColumn("expires", format=formats.MonthFormat(highlight_past=True))
+  ```
 - **`TextFormat`**: `max_length` cuts the text at that many characters and
   `lines` clamps it to that many lines. The full text shows on hover. A
   read-only field on the edit page always shows all of it.

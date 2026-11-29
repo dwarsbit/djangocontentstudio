@@ -183,7 +183,9 @@
       "clear": "{{field}} wissen",
       "more_values": "De eerste 100 waarden. Zoek om andere te vinden.",
       "remove": "{{field}} verwijderen",
-      "more": "+{{count}} meer"
+      "more": "+{{count}} meer",
+      "from": "Van",
+      "to": "Tot en met"
     },
     "tabs_all": "Alle {{model}}",
     "count_one": "{{count, number}} {{singular}}",
@@ -422,6 +424,13 @@
     "date_picker": {
       "placeholder": "Selecteer een datum"
     },
+    "month_picker": {
+      "placeholder": "Kies een maand",
+      "this_month": "Deze maand",
+      "pick_year": "Kies een jaar",
+      "previous_years": "Vorige jaren",
+      "next_years": "Volgende jaren"
+    },
     "block_widget": {
       "add_block": "Blok toevoegen",
       "search": "Blokken zoeken",
@@ -541,7 +550,8 @@
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Kopiëren"
+    "copy": "Kopiëren",
+    "expired": "Verlopen"
   },
   "dashboard": {
     "greetings": {

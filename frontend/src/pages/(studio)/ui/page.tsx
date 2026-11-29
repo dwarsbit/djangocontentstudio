@@ -124,6 +124,13 @@ const WIDGET_FIXTURES: Record<
     },
     value: "2026-10-09",
   },
+  "Month field (MonthWidget)": {
+    field: {
+      type: FieldType.MonthField,
+      widget_class: FieldWidget.MonthWidget,
+    },
+    value: "2026-03-01",
+  },
   "Date-time field (DateTimeWidget)": {
     field: {
       type: FieldType.DateTimeField,
@@ -404,6 +411,24 @@ const FORMAT_FIXTURES: Record<
   "DateFormat (DateField)": {
     field: { type: FieldType.DateField },
     value: "2026-10-09",
+  },
+  "DateFormat with highlight_past": {
+    field: { type: FieldType.DateField },
+    format: { name: FieldFormat.DateFormat, options: { highlight_past: true } },
+    value: "2025-10-09",
+  },
+  "MonthFormat (MonthField)": {
+    field: { type: FieldType.MonthField },
+    format: { name: FieldFormat.MonthFormat },
+    value: "2026-03-01",
+  },
+  "MonthFormat with highlight_past": {
+    field: { type: FieldType.MonthField },
+    format: {
+      name: FieldFormat.MonthFormat,
+      options: { highlight_past: true },
+    },
+    value: "2025-10-01",
   },
   "DateTimeFormat (DateTimeField)": {
     field: { type: FieldType.DateTimeField },

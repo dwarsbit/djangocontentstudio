@@ -18,6 +18,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
+import { MonthPicker } from "@/components/ui/month-picker";
 import {
   Popover,
   PopoverContent,
@@ -40,6 +41,8 @@ import {
 import { RelationOption } from "@/components/widgets/relation-option";
 import { TimeWidget } from "@/components/widgets/time-widget";
 import { useHttp } from "@/hooks/use-http";
+import { parseDateValue } from "@/lib/format-date";
+import { monthValue } from "@/lib/format-month";
 import { getCellKind } from "@/lib/table-edit";
 import { cn } from "@/lib/utils";
 import { FieldType, type Model, type ModelField, type Resource } from "@/types";
@@ -195,6 +198,23 @@ export function EditableCell({
           <span className="truncate">{children}</span>
           {marker}
         </RelationCell>
+      </div>
+    );
+  }
+
+  if (kind === "month" && field) {
+    return (
+      <div {...cell} className="contents">
+        <MonthCell
+          field={field}
+          value={value as string | null}
+          onChange={onChange}
+          className={frame}
+          onKeyDown={onKeyDown}
+        >
+          <span className="truncate">{children}</span>
+          {marker}
+        </MonthCell>
       </div>
     );
   }
@@ -570,6 +590,59 @@ function RelationCell({
             </div>
           )}
         </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function MonthCell({
+  field,
+  value,
+  onChange,
+  className,
+  onKeyDown,
+  children,
+}: {
+  field: ModelField;
+  value: string | null;
+  onChange(value: unknown): void;
+  className: string;
+  onKeyDown(event: React.KeyboardEvent): void;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = parseDateValue(value);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        data-cell-control
+        aria-label={field.verbose_name}
+        onKeyDown={onKeyDown}
+        className={cn(className, "group/date cursor-pointer text-left")}
+      >
+        {children}
+        <PiCaretDownBold
+          className={cn(
+            "size-3.5 shrink-0 opacity-0 group-hover/date:opacity-50",
+            open && "opacity-50",
+          )}
+        />
+      </PopoverTrigger>
+      <PopoverContent
+        className="w-auto overflow-hidden p-0"
+        align="start"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <MonthPicker
+          selected={current}
+          onSelect={(month) => {
+            if (!current || monthValue(current) !== monthValue(month)) {
+              onChange(monthValue(month));
+            }
+            setOpen(false);
+          }}
+        />
       </PopoverContent>
     </Popover>
   );
