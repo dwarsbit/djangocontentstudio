@@ -375,9 +375,11 @@ read-only fields. Defaults follow the field type. Use them in
 `NumberFormat(decimals, compact, prefix, suffix)`, `CurrencyFormat("EUR")`,
 `PercentFormat(fraction=False)`, `BadgeFormat(colors={...})` (colors
 `gray`, `blue`, `green`, `yellow`, `red`, `purple`),
-`DateFormat(style="short" | "medium" | "long", highlight_past=False)`,
-`DateTimeFormat(relative=False, highlight_past=False)`,
-`MonthFormat(style="long" | "short" | "numeric", highlight_past=False)`, `TextFormat(max_length, lines)`,
+`DateFormat(style="short" | "medium" | "long", highlight_past=None, highlight_future=None)`,
+`DateTimeFormat(relative=False, highlight_past=None, highlight_future=None)`,
+`MonthFormat(style="long" | "short" | "numeric", highlight_past=None, highlight_future=None)`
+(each highlight a `formats.Highlight(color, label=None)` with a badge color,
+such as `Highlight("blue", _("Scheduled"))`), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
 `CodeFormat`, `FileSizeFormat`. Docs:

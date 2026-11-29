@@ -414,8 +414,19 @@ const FORMAT_FIXTURES: Record<
   },
   "DateFormat with highlight_past": {
     field: { type: FieldType.DateField },
-    format: { name: FieldFormat.DateFormat, options: { highlight_past: true } },
+    format: {
+      name: FieldFormat.DateFormat,
+      options: { highlight_past: { color: "red", label: "Expired" } },
+    },
     value: "2025-10-09",
+  },
+  "DateFormat with highlight_future": {
+    field: { type: FieldType.DateField },
+    format: {
+      name: FieldFormat.DateFormat,
+      options: { highlight_future: { color: "blue", label: "Scheduled" } },
+    },
+    value: "2099-10-09",
   },
   "MonthFormat (MonthField)": {
     field: { type: FieldType.MonthField },
@@ -426,7 +437,7 @@ const FORMAT_FIXTURES: Record<
     field: { type: FieldType.MonthField },
     format: {
       name: FieldFormat.MonthFormat,
-      options: { highlight_past: true },
+      options: { highlight_past: { color: "gray", label: "Published" } },
     },
     value: "2025-10-01",
   },

@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { PiCalendarBlankBold } from "react-icons/pi";
 
 import { formatDate, parseDateValue } from "@/lib/format-date";
-import { isPast } from "@/lib/format-month";
+import { pickHighlight } from "@/lib/format-month";
 import type { DateFormatOptions } from "@/types";
 
-import { PastHighlight } from "./past-highlight";
+import { Highlight } from "./highlight";
 
 export function DateFormat({
   value,
@@ -20,17 +20,17 @@ export function DateFormat({
   if (!date) {
     return null;
   }
-  const { style, highlight_past } = (options ?? {}) as DateFormatOptions;
-  const past = !!highlight_past && isPast(date, "day");
+  const { style, ...highlights } = (options ?? {}) as DateFormatOptions;
+  const highlight = pickHighlight(date, "day", highlights);
 
   return (
-    <PastHighlight past={past}>
+    <Highlight highlight={highlight}>
       <span className="inline-flex items-center gap-1 whitespace-nowrap">
         <PiCalendarBlankBold
-          className={past ? undefined : "text-muted-foreground"}
+          className={highlight ? undefined : "text-muted-foreground"}
         />
         {formatDate(date, { style, locale: i18n?.language })}
       </span>
-    </PastHighlight>
+    </Highlight>
   );
 }

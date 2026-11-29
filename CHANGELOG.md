@@ -35,9 +35,13 @@
   new check `content_studio.E069` reports the base class used directly, a
   subclass without `component` or `js`, a script no static files finder
   has, and one name for two scripts.
-- `DateFormat`, `DateTimeFormat` and `MonthFormat` take
-  `highlight_past=True`: a date, moment or month in the past shows in red,
-  with "Expired" on hover, such as for expiry dates.
+- `DateFormat`, `DateTimeFormat` and `MonthFormat` take `highlight_past`
+  and `highlight_future`, each a `content_studio.formats.Highlight(color,
+  label=None)`: a date, moment or month in the past or the future shows in
+  one of the `BadgeFormat` colors, with the label on hover and for screen
+  readers, such as `highlight_past=Highlight("gray", _("Published"))` and
+  `highlight_future=Highlight("blue", _("Scheduled"))` for a publish date.
+  Today, or the current month, is neither past nor future.
 
 ## 1.27.0 (2026-11-28)
 

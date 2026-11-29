@@ -550,8 +550,7 @@
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copy",
-    "expired": "Expired"
+    "copy": "Copy"
   },
   "dashboard": {
     "greetings": {

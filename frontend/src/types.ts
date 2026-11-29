@@ -530,25 +530,35 @@ export interface BooleanFormatOptions {
   colors?: [BadgeColor, BadgeColor];
 }
 
-export interface DateFormatOptions {
-  style?: DateStyle;
-  // Dates before today in red, with "Expired" on hover.
-  highlight_past?: boolean;
+// How a date, date-time or month in the past or the future is shown:
+// in a palette color, with an optional label on hover and for screen
+// readers (Python's content_studio.formats.Highlight).
+export interface HighlightOption {
+  color: BadgeColor;
+  label?: string;
 }
 
-export interface DateTimeFormatOptions {
+export interface DateHighlightOptions {
+  // Before today (a date), now (a date-time) or this month (a month).
+  highlight_past?: HighlightOption;
+  // After today, now or this month.
+  highlight_future?: HighlightOption;
+}
+
+export interface DateFormatOptions extends DateHighlightOptions {
+  style?: DateStyle;
+}
+
+export interface DateTimeFormatOptions extends DateHighlightOptions {
   relative?: boolean;
   style?: DateStyle;
-  highlight_past?: boolean;
 }
 
 export type MonthStyle = "long" | "short" | "numeric";
 
-export interface MonthFormatOptions {
+export interface MonthFormatOptions extends DateHighlightOptions {
   // Unset: "short" in a table, "long" in a read-only field.
   style?: MonthStyle;
-  // Months before the current one in red, with "Expired" on hover.
-  highlight_past?: boolean;
 }
 
 // The character counter of a text field. Unset, it shows once the text
