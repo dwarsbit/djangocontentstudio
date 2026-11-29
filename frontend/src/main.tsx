@@ -27,6 +27,10 @@ import { NotificationsPage } from "@/pages/(studio)/notifications/page";
 import { NotificationSettingsPage } from "@/pages/(studio)/notifications/settings/page";
 import { ProfilePage } from "@/pages/(studio)/profile/page";
 import { StatusPage } from "@/pages/(studio)/status/page";
+import { installRuntime } from "@/runtime";
+
+// The modules custom widgets and formats import, before anything renders.
+installRuntime();
 
 const queryClient = new QueryClient();
 

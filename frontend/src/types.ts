@@ -429,6 +429,11 @@ export interface ModelField {
   help_text?: string;
   widget_class?: FieldWidget;
   format_class?: FieldFormat;
+  // The whole config of a custom widget or format class set on the
+  // model field (widget_class/format_class is then CustomWidget or
+  // CustomFormat).
+  widget?: WidgetConfig;
+  format?: FormatConfig;
   related_model?: string;
   json_schema?: Record<string, unknown>;
   multiple?: boolean;
@@ -463,12 +468,18 @@ export interface BlockValue {
 export interface WidgetConfig {
   name: FieldWidget;
   options?: Record<string, unknown>;
+  // A CustomWidget's: the name its script registers the component
+  // under, and the script's URL.
+  component?: string;
+  script?: string;
 }
 
 /** A format as configured on the server, like WidgetConfig. */
 export interface FormatConfig {
   name: FieldFormat;
   options?: Record<string, unknown>;
+  component?: string;
+  script?: string;
 }
 
 // Where a format is shown: a table cell (the list page, inlines) or a
@@ -1063,6 +1074,9 @@ export enum FieldFormat {
   CodeFormat = "CodeFormat",
   ColorFormat = "ColorFormat",
   CurrencyFormat = "CurrencyFormat",
+  // A format of the project's own (CustomFormat): its component and
+  // script come with the config.
+  CustomFormat = "CustomFormat",
   DateFormat = "DateFormat",
   DateTimeFormat = "DateTimeFormat",
   DurationFormat = "DurationFormat",
@@ -1093,6 +1107,9 @@ export enum FieldWidget {
   CheckboxWidget = "CheckboxWidget",
   CodeWidget = "CodeWidget",
   ColorPickerWidget = "ColorPickerWidget",
+  // A widget of the project's own (CustomWidget): its component and
+  // script come with the config.
+  CustomWidget = "CustomWidget",
   DateTimeWidget = "DateTimeWidget",
   DateWidget = "DateWidget",
   DurationWidget = "DurationWidget",

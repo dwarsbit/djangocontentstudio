@@ -4126,6 +4126,28 @@ def check_error_reports(app_configs=None, **kwargs) -> list[checks.CheckMessage]
 
 
 @checks.register()
+def check_custom_components(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
+    """
+    Custom widgets and formats the site uses that cannot load (E069):
+    the base class itself, a subclass without component or js, a script
+    no static files finder has, or one component name for two scripts.
+    """
+    from . import custom_components
+
+    site = cs_settings.ADMIN_SITE
+    hint = (
+        "Subclass CustomWidget or CustomFormat, set component to the name the "
+        "script registers and js to the script's path in your static files."
+    )
+
+    return [
+        checks.Error(message, hint=hint, id="content_studio.E069")
+        for base in (widgets.CustomWidget, formats.CustomFormat)
+        for message in custom_components.errors(site, base)
+    ]
+
+
+@checks.register()
 def check_branding(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
     """
     The site's branding: an accent color that is not a color, or an

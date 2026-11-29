@@ -1,9 +1,16 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "fs";
 import path from "path";
 /// <reference types="vitest" />
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+import {
+  OWN_MODULES,
+  PACKAGE_MODULES,
+  RUNTIME_GLOBAL,
+} from "./src/runtime/modules.ts";
 
 /**
  * Fails the build when a lazy chunk imports the entry chunk. Django
@@ -36,9 +43,85 @@ function noEntryImports(): Plugin {
   };
 }
 
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+function shim(
+  specifier: string,
+  names: readonly string[],
+  withDefault: boolean,
+) {
+  const exported = names.filter(
+    (name) => name !== "default" && IDENTIFIER.test(name),
+  );
+  const lines = [
+    `// ${specifier}, shared by the admin with custom widgets and formats.`,
+    `const m = window[${JSON.stringify(RUNTIME_GLOBAL)}][${JSON.stringify(specifier)}];`,
+  ];
+
+  if (withDefault) {
+    lines.push("export default m.default ?? m;");
+  }
+  lines.push(`export const { ${exported.join(", ")} } = m;`);
+
+  return lines.join("\n") + "\n";
+}
+
+/**
+ * Writes the modules custom widgets and formats import (runtime/*.js):
+ * each re-exports what installRuntime() put on the window, so
+ * "react" in a project's script is the admin's own copy. Also copies
+ * their TypeScript declarations.
+ */
+function runtimeModules(): Plugin {
+  return {
+    name: "dcs-runtime-modules",
+    apply: "build",
+    async generateBundle() {
+      for (const [specifier, file] of Object.entries(PACKAGE_MODULES)) {
+        const names =
+          specifier === "react/jsx-dev-runtime"
+            ? ["Fragment", "jsxDEV"]
+            : Object.keys(await import(specifier));
+
+        this.emitFile({
+          type: "asset",
+          fileName: `runtime/${file}.js`,
+          source: shim(
+            specifier,
+            names,
+            specifier === "react" || specifier === "react-dom",
+          ),
+        });
+      }
+
+      for (const [specifier, { file, exports }] of Object.entries(
+        OWN_MODULES,
+      )) {
+        this.emitFile({
+          type: "asset",
+          fileName: `runtime/${file}.js`,
+          source: shim(specifier, exports, false),
+        });
+      }
+
+      this.emitFile({
+        type: "asset",
+        fileName: "runtime/content-studio.d.ts",
+        source: readFileSync(
+          path.resolve(
+            import.meta.dirname,
+            "runtime-types/content-studio.d.ts",
+          ),
+          "utf8",
+        ),
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), noEntryImports()],
+  plugins: [react(), tailwindcss(), noEntryImports(), runtimeModules()],
   build: {
     outDir: path.resolve(
       import.meta.dirname,

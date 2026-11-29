@@ -9,6 +9,8 @@ from rest_framework import serializers
 from rest_framework.fields import SkipField
 from rest_framework.relations import RelatedField
 
+from content_studio import custom_components
+from content_studio.formats import CustomFormat
 from content_studio.permission_matrix import (
     check_permission_changes,
     is_permission_field,
@@ -16,7 +18,9 @@ from content_studio.permission_matrix import (
 from content_studio.settings import cs_settings
 from content_studio.uniqueness import get_unique_sets
 from content_studio.validators import ColorValidator
+from content_studio.widgets import CustomWidget
 from content_studio.utils import (
+    as_instance,
     get_tenant_field_name,
     get_tenant_scoped_queryset,
     is_jsonable,
@@ -823,12 +827,21 @@ class ModelSerializer:
 
         if hasattr(field, "widget_class"):
             data["widget_class"] = field.widget_class.__name__
+
+            # A custom widget needs its component and script too.
+            if custom_components.custom_kind(field.widget_class, CustomWidget):
+                data["widget_class"] = "CustomWidget"
+                data["widget"] = as_instance(field.widget_class).serialize()
         elif is_permission_field(field):
             # Permissions are picked in a matrix of models and actions.
             data["widget_class"] = "PermissionMatrixWidget"
 
         if hasattr(field, "format_class"):
             data["format_class"] = field.format_class.__name__
+
+            if custom_components.custom_kind(field.format_class, CustomFormat):
+                data["format_class"] = "CustomFormat"
+                data["format"] = as_instance(field.format_class).serialize()
 
         if field.help_text:
             data["help_text"] = field.help_text

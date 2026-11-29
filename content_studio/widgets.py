@@ -5,6 +5,7 @@ __all__ = [
     "CodeWidget",
     "ColorPickerWidget",
     "CoverImageWidget",
+    "CustomWidget",
     "DateTimeWidget",
     "DateWidget",
     "DurationWidget",
@@ -48,6 +49,7 @@ from typing import Any, Callable, Iterable, Optional, Union
 
 from django.utils import timezone
 
+from . import custom_components
 from .colors import parse_color
 from ._types import StrOrPromise
 
@@ -870,3 +872,31 @@ class TagWidget(BaseWidget):
 
 class BlockWidget(BaseWidget):
     pass
+
+
+class CustomWidget(BaseWidget):
+    """
+    A widget of your own: a React component in a static JavaScript file.
+    Subclass it and set component, the name the file registers the
+    component under (registerWidget from "@content-studio/admin"), and
+    js, the file's path in your static files. The admin loads the file
+    the first time a page shows the widget.
+
+    Options from get_options() reach the component as its options prop.
+    The value is saved through the model field as usual, so the field's
+    validation still applies.
+    """
+
+    # The name the script registers the component under, such as
+    # "acme.StarMap".
+    component: str | None = None
+    # The script's path in your static files, such as
+    # "blog/studio/star-map.js".
+    js: str | None = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        custom_components.check_class(cls)
+
+    def serialize(self) -> dict[str, Any]:
+        return custom_components.serialize(self, "CustomWidget")
