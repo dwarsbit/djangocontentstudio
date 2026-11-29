@@ -25,7 +25,6 @@ export {
   ButtonGroupText,
 } from "@/components/ui/button-group";
 export { Calendar } from "@/components/ui/calendar";
-export { MonthPicker } from "@/components/ui/month-picker";
 export { Checkbox } from "@/components/ui/checkbox";
 export { CodeEditor } from "@/components/ui/code-editor";
 export { ColorPicker } from "@/components/ui/color-picker";
@@ -98,6 +97,7 @@ export {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 export { Label } from "@/components/ui/label";
+export { MonthPicker } from "@/components/ui/month-picker";
 export { MultiSelect } from "@/components/ui/multi-select";
 export { PageBody, PageHeader, Toolbar } from "@/components/ui/page-header";
 export { Pagination } from "@/components/ui/pagination";
