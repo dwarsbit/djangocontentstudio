@@ -546,6 +546,30 @@
       "loading": "Loading the preview…",
       "no_preview": "No preview for this address. It is saved as typed.",
       "load_error": "The preview could not be loaded."
+    },
+    "date_range": {
+      "placeholder": "Select dates",
+      "from": "From {{date}}",
+      "until": "Until {{date}}",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "presets_label": "Presets",
+      "presets": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "tomorrow": "Tomorrow",
+        "this_week": "This week",
+        "last_week": "Last week",
+        "next_week": "Next week",
+        "this_month": "This month",
+        "last_month": "Last month",
+        "next_month": "Next month",
+        "last_7_days": "Last 7 days",
+        "last_30_days": "Last 30 days",
+        "next_7_days": "Next 7 days",
+        "next_30_days": "Next 30 days",
+        "this_year": "This year"
+      }
     }
   },
   "formats": {

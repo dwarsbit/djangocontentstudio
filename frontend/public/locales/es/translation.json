@@ -555,6 +555,31 @@
       "loading": "Cargando la vista previa…",
       "no_preview": "No hay vista previa para esta dirección. Se guarda tal como se ha escrito.",
       "load_error": "No se pudo cargar la vista previa."
+    },
+    "date_range": {
+      "placeholder": "Elegir fechas",
+      "from": "Desde el {{date}}",
+      "until": "Hasta el {{date}}",
+      "days_one": "{{count}} día",
+      "days_many": "{{count}} días",
+      "days_other": "{{count}} días",
+      "presets_label": "Atajos",
+      "presets": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "tomorrow": "Mañana",
+        "this_week": "Esta semana",
+        "last_week": "La semana pasada",
+        "next_week": "La próxima semana",
+        "this_month": "Este mes",
+        "last_month": "El mes pasado",
+        "next_month": "El próximo mes",
+        "last_7_days": "Últimos 7 días",
+        "last_30_days": "Últimos 30 días",
+        "next_7_days": "Próximos 7 días",
+        "next_30_days": "Próximos 30 días",
+        "this_year": "Este año"
+      }
     }
   },
   "formats": {

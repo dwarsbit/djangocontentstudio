@@ -1,3 +1,4 @@
+import datetime
 import re
 from dataclasses import dataclass
 from decimal import Decimal
@@ -110,6 +111,67 @@ def make_custom_filter(studio, entry) -> Optional[ListFilter]:
     return None
 
 
+class DateRangeFilter:
+    """
+    A filter on a range of days kept in two date fields, such as an
+    event's first and last day. Editors pick days on a calendar, or a
+    preset such as This month, and the list keeps the objects whose
+    range overlaps the picked days: those that start on or before the
+    last picked day and end on or after the first. An empty end field
+    is an open range, still running.
+
+        list_filter = [DateRangeFilter("starts_on", "ends_on", title="Dates")]
+
+    title defaults to the start field's verbose name; parameter_name,
+    the query parameter, to "<start>_range".
+    """
+
+    def __init__(
+        self,
+        start: str,
+        end: str,
+        *,
+        title: Optional[StrOrPromise] = None,
+        parameter_name: Optional[str] = None,
+    ):
+        for name, value in (("start", start), ("end", end)):
+            if not isinstance(value, str) or not value:
+                raise TypeError(
+                    f"DateRangeFilter {name} must be a field name; got {value!r}."
+                )
+
+        if parameter_name is not None and (
+            not isinstance(parameter_name, str) or not parameter_name
+        ):
+            raise TypeError(
+                "DateRangeFilter parameter_name must be a non-empty string; got "
+                f"{parameter_name!r}."
+            )
+
+        self.start = start
+        self.end = end
+        self.title = title
+        self.parameter_name = parameter_name or f"{start}_range"
+
+    def fields(self, model) -> tuple:
+        """The start and end model fields; FieldDoesNotExist if missing."""
+        return model._meta.get_field(self.start), model._meta.get_field(self.end)
+
+    def queryset(self, queryset, first, last):
+        """The objects whose range overlaps first to last (either None)."""
+        query = models.Q(**{f"{self.start}__isnull": False})
+
+        if last is not None:
+            query &= models.Q(**{f"{self.start}__lte": last})
+
+        if first is not None:
+            query &= models.Q(**{f"{self.end}__gte": first}) | models.Q(
+                **{f"{self.end}__isnull": True}
+            )
+
+        return queryset.filter(query)
+
+
 def option_value(value) -> str:
     """An option's value as it travels in the query string."""
     if isinstance(value, bool):
@@ -120,6 +182,13 @@ def option_value(value) -> str:
 
 def serialize_options(options) -> list[list[str]]:
     return [[option_value(value), str(label)] for value, label in options or ()]
+
+
+def is_date_only(field) -> bool:
+    """A DateField that is not a DateTimeField."""
+    return isinstance(field, models.DateField) and not isinstance(
+        field, models.DateTimeField
+    )
 
 
 class FilterPathError(ValueError):
@@ -342,9 +411,19 @@ class CustomFilterSpec:
         return self.filter.parameter_name
 
 
+@dataclass
+class DateRangeFilterSpec:
+    filter: DateRangeFilter
+    fields: tuple
+
+    @property
+    def name(self) -> str:
+        return self.filter.parameter_name
+
+
 def get_filter_specs(
     studio, model=None
-) -> list[Union[FieldFilterSpec, CustomFilterSpec]]:
+) -> list[Union[FieldFilterSpec, CustomFilterSpec, DateRangeFilterSpec]]:
     """
     The usable list_filter entries of a studio: field paths that resolve
     (a (field, class) tuple counts as its field; the class is ignored)
@@ -372,6 +451,17 @@ def get_filter_specs(
             except FilterPathError:
                 continue
             specs.append(FieldFilterSpec(entry, fields))
+            continue
+
+        if isinstance(entry, DateRangeFilter):
+            if model is None:
+                continue
+            try:
+                fields = entry.fields(model)
+            except FieldDoesNotExist:
+                continue
+            if all(is_date_only(field) for field in fields):
+                specs.append(DateRangeFilterSpec(entry, fields))
             continue
 
         custom = make_custom_filter(studio, entry)
@@ -420,6 +510,22 @@ def serialize_list_filters(studio, request) -> list[dict[str, Any]]:
     serialized = []
 
     for spec in get_filter_specs(studio):
+        if isinstance(spec, DateRangeFilterSpec):
+            start = spec.fields[0]
+            data = ModelSerializer(start.model).get_field(start)
+            data["verbose_name"] = str(
+                spec.filter.title or capfirst(start.verbose_name)
+            )
+            serialized.append(
+                {
+                    "name": spec.name,
+                    "label": data["verbose_name"],
+                    "field": data,
+                    "control": "date",
+                }
+            )
+            continue
+
         if isinstance(spec, CustomFilterSpec):
             serialized.append(
                 {
@@ -519,6 +625,55 @@ class LookupFilter(BaseFilterBackend):
             if isinstance(spec, CustomFilterSpec)
         }
 
+    def get_date_range_filters(self, view) -> dict[str, DateRangeFilter]:
+        return {
+            spec.name: spec.filter
+            for spec in get_filter_specs(view._admin_model, model=view.queryset.model)
+            if isinstance(spec, DateRangeFilterSpec)
+        }
+
+    @staticmethod
+    def pop_date_range_values(query_params, range_filters) -> dict[str, dict]:
+        """
+        Take the bounds of the date range filters out of the query
+        parameters: <parameter>__gte (the first picked day) and
+        <parameter>__lte (the last), as dates.
+        """
+        values: dict[str, dict] = {}
+        keys = {
+            f"{name}__{bound}": (name, bound)
+            for name in range_filters
+            for bound in ("gte", "lte")
+        }
+
+        for key in list(query_params.keys()):
+            if key.removeprefix(LookupFilter.EXCLUDE_SYMBOL) not in keys:
+                continue
+
+            name, bound = keys[key.removeprefix(LookupFilter.EXCLUDE_SYMBOL)]
+
+            if key.startswith(LookupFilter.EXCLUDE_SYMBOL):
+                raise ParseError(
+                    detail=f"Invalid filter parameters: the filter '{name}' "
+                    "cannot be excluded."
+                )
+
+            raw = query_params.get(key)
+            del query_params[key]
+
+            if not raw:
+                continue
+
+            try:
+                values.setdefault(name, {})[bound] = datetime.date.fromisoformat(raw)
+            except ValueError:
+                raise ParseError(
+                    detail=f"Invalid filter parameters: '{raw}' is not a date "
+                    f"(YYYY-MM-DD) for the filter '{name}'."
+                )
+
+        return values
+
     def filter_queryset(self, request, queryset, view):
         """
         Build the queryset based on the query params and the view's model.
@@ -550,6 +705,8 @@ class LookupFilter(BaseFilterBackend):
 
             custom_filters = self.get_custom_filters(view)
             custom_values = {}
+            range_filters = self.get_date_range_filters(view)
+            range_values = self.pop_date_range_values(query_params, range_filters)
 
             for name in list(query_params.keys()):
                 if name in custom_filters:
@@ -575,6 +732,11 @@ class LookupFilter(BaseFilterBackend):
                 for name, raw in custom_values.items():
                     queryset = self.apply_custom_filter(
                         request, queryset, custom_filters[name], raw
+                    )
+
+                for name, bounds in range_values.items():
+                    queryset = range_filters[name].queryset(
+                        queryset, bounds.get("gte"), bounds.get("lte")
                     )
 
                 return queryset.distinct()

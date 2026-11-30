@@ -3034,6 +3034,7 @@ def list_filter_entry_warnings(studio) -> list[tuple[str, str]]:
     a JSON, file or media field; the list leaves it out.
     """
     from .filters import (
+        DateRangeFilter,
         FilterPathError,
         get_filter_control,
         is_django_simple_list_filter,
@@ -3069,6 +3070,10 @@ def list_filter_entry_warnings(studio) -> list[tuple[str, str]]:
             continue
 
         if is_list_filter_class(entry) or is_django_simple_list_filter(entry):
+            continue
+
+        # E070 reports a DateRangeFilter that cannot work.
+        if isinstance(entry, DateRangeFilter):
             continue
 
         if isinstance(entry, (tuple, list)) and entry and isinstance(entry[0], str):
@@ -4715,6 +4720,121 @@ def map_widget_errors(studio) -> list[tuple[str, str]]:
     return errors
 
 
+def is_date_only(field) -> bool:
+    return isinstance(field, models.DateField) and not isinstance(
+        field, models.DateTimeField
+    )
+
+
+def is_range_value_field(field) -> bool:
+    """A field holding one range of days, such as Postgres DateRangeField."""
+    return field is not None and field.__class__.__name__ == "DateRangeField"
+
+
+def date_range_errors(studio) -> list[tuple[str, str]]:
+    """
+    E070: a date range that cannot work, as (check id, message) pairs.
+    DateRangeWidget sits on a DateField and names the DateField of the
+    last day with end_field, or edits one range field (a Postgres
+    DateRangeField) without it; DateRangeFormat columns name an end
+    field the same way, or show a field the edit page edits with a
+    DateRangeWidget; DateRangeFilter names two DateFields of the model
+    and a parameter_name no other filter uses.
+    """
+    from .date_ranges import column_end_field, is_range_format
+    from .filters import DateRangeFilter, LookupFilter
+
+    model = getattr(studio, "model", None)
+
+    if model is None:
+        return []
+
+    errors = []
+    fields = {
+        field.name: field
+        for field in model._meta.get_fields()
+        if isinstance(field, models.Field)
+    }
+    label = model._meta.label_lower
+
+    def error(message):
+        errors.append(("content_studio.E070", f"{config_name(studio)}: {message}"))
+
+    def check_pair(owner, start, end_field):
+        if end_field is None:
+            if not is_range_value_field(fields.get(start)):
+                error(
+                    f"{owner} on {start!r} needs end_field, the DateField "
+                    "holding the last day, or a DateRangeField."
+                )
+            return
+
+        if not is_date_only(fields.get(start)):
+            error(
+                f"{owner} on {start!r} has end_field {end_field!r}, but "
+                f"{start!r} is not a DateField on {label}."
+            )
+        elif end_field == start or not is_date_only(fields.get(end_field)):
+            error(
+                f"{owner} on {start!r} has end_field {end_field!r}, which is "
+                f"not another DateField on {label}."
+            )
+
+    for field in iter_edit_fields(studio):
+        widget = as_instance(field.widget) if field.widget is not None else None
+
+        if isinstance(widget, widgets.DateRangeWidget):
+            check_pair("DateRangeWidget", field.name, widget.end_field)
+
+    for column in get_table_display_columns(studio):
+        if column.format is None or not is_range_format(column.format):
+            continue
+
+        end_field = column_end_field(studio, column)
+
+        if column.field not in fields:
+            error(
+                f"the DateRangeFormat column {column.field!r} is not a field "
+                f"on {label}."
+            )
+        else:
+            check_pair("DateRangeFormat", column.field, end_field)
+
+    taken = set(LookupFilter.NON_FILTER_FIELDS) | {
+        entry
+        for entry in getattr(studio, "list_filter", None) or []
+        if isinstance(entry, str)
+    }
+
+    for entry in getattr(studio, "list_filter", None) or []:
+        if not isinstance(entry, DateRangeFilter):
+            continue
+
+        for name in (entry.start, entry.end):
+            if not is_date_only(fields.get(name)):
+                error(
+                    f"DateRangeFilter({entry.start!r}, {entry.end!r}) names "
+                    f"{name!r}, which is not a DateField on {label}."
+                )
+
+        if entry.start == entry.end:
+            error(
+                f"DateRangeFilter({entry.start!r}, {entry.end!r}) needs two "
+                "different fields."
+            )
+
+        if entry.parameter_name in taken:
+            error(
+                f"DateRangeFilter({entry.start!r}, {entry.end!r}) has the "
+                f"parameter_name {entry.parameter_name!r}, which another filter "
+                "or a reserved query parameter already uses."
+            )
+
+        taken.add(entry.parameter_name)
+
+    return errors
+
+
 def iter_edit_components(studio):
     """
     Yield the Component objects declared in a model studio's edit_main
@@ -4953,6 +5073,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
         for check_id, error in map_widget_errors(studio):
+            messages.append(checks.Error(error, obj=obj, id=check_id))
+
+        for check_id, error in date_range_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
         for check_id, error in seo_preview_errors(studio):

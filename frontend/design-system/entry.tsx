@@ -48,6 +48,7 @@ export {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+export { DateRangePicker } from "@/components/ui/date-range-picker";
 export { DebouncedInput } from "@/components/ui/debounced-input";
 export {
   Dialog,

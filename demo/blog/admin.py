@@ -24,7 +24,7 @@ from content_studio.form import (
     TranslationStatus,
 )
 from content_studio.actions import bulk_action
-from content_studio.filters import ListFilter
+from content_studio.filters import DateRangeFilter, ListFilter
 from content_studio.publishing import Publishing
 from content_studio.list_views import BoardView
 
@@ -175,12 +175,14 @@ class ArticleStudio(ModelStudio):
     # (views), date range (published_at), foreign key (author) and many
     # to many (categories); a path across a reverse relation
     # (review__stars) and a custom filter (ReachFilter). Publishing adds
-    # the Status filter. print_issue filters on a range of months.
+    # the Status filter. print_issue filters on a range of months, and
+    # the featured period on the days it overlaps.
     list_filter = [
         "featured",
         "views",
         "published_at",
         "print_issue",
+        DateRangeFilter("featured_from", "featured_until", title="Featured period"),
         "author",
         "categories",
         "review__stars",
@@ -280,6 +282,12 @@ class ArticleStudio(ModelStudio):
         "author",
         "print_issue",
         "featured",
+        # Two date fields picked as one range, with presets.
+        Field(
+            "featured_from",
+            label="Featured period",
+            widget=widgets.DateRangeWidget(end_field="featured_until"),
+        ),
         Callout(
             "Featured articles lead the home page.",
             variant="info",
