@@ -584,8 +584,7 @@
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copier",
-    "expired": "Expiré"
+    "copy": "Copier"
   },
   "dashboard": {
     "greetings": {

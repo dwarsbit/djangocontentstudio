@@ -2,10 +2,10 @@ import { useTranslation } from "react-i18next";
 import { PiCalendarBlankBold } from "react-icons/pi";
 
 import { parseDateValue } from "@/lib/format-date";
-import { formatMonth, isPast } from "@/lib/format-month";
+import { formatMonth, pickHighlight } from "@/lib/format-month";
 import type { FormatDisplay, MonthFormatOptions } from "@/types";
 
-import { PastHighlight } from "./past-highlight";
+import { Highlight } from "./highlight";
 
 /**
  * A month and year. Without a style a table shows "Mar 2026" and a
@@ -26,21 +26,21 @@ export function MonthFormat({
   if (!date) {
     return null;
   }
-  const { style, highlight_past } = (options ?? {}) as MonthFormatOptions;
-  const past = !!highlight_past && isPast(date, "month");
+  const { style, ...highlights } = (options ?? {}) as MonthFormatOptions;
+  const highlight = pickHighlight(date, "month", highlights);
   const text = formatMonth(date, {
     style: style ?? (display === "cell" ? "short" : "long"),
     locale: i18n?.language,
   });
 
   return (
-    <PastHighlight past={past}>
+    <Highlight highlight={highlight}>
       <span className="inline-flex items-center gap-1 whitespace-nowrap">
         <PiCalendarBlankBold
-          className={past ? undefined : "text-muted-foreground"}
+          className={highlight ? undefined : "text-muted-foreground"}
         />
         {text}
       </span>
-    </PastHighlight>
+    </Highlight>
   );
 }

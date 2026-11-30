@@ -1,6 +1,6 @@
 """
 Tests for MonthField, MonthWidget, MonthFormat and the highlight_past
-option of the date formats.
+and highlight_future options of the date formats.
 """
 
 import datetime
@@ -8,6 +8,8 @@ import datetime
 import pytest
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import translation
+from django.utils.translation import gettext_lazy
 
 from content_studio import formats, widgets
 from content_studio.admin import admin_site
@@ -96,19 +98,31 @@ def test_month_widget_takes_date_limits():
         )
 
 
+EXPIRED = formats.Highlight("red", "Expired")
+SCHEDULED = formats.Highlight("blue", "Scheduled")
+
+
 def test_month_format_options():
     assert options(formats.MonthFormat()) == {}
     assert options(formats.MonthFormat(style="numeric")) == {"style": "numeric"}
-    assert options(formats.MonthFormat(highlight_past=True)) == {"highlight_past": True}
+    assert options(formats.MonthFormat(highlight_past=EXPIRED)) == {
+        "highlight_past": {"color": "red", "label": "Expired"}
+    }
 
 
 @pytest.mark.parametrize(
     "make",
     [
         lambda: formats.MonthFormat(style="medium"),
-        lambda: formats.MonthFormat(highlight_past="yes"),
-        lambda: formats.DateFormat(highlight_past=1),
+        lambda: formats.MonthFormat(highlight_past=True),
+        lambda: formats.MonthFormat(highlight_future="blue"),
+        lambda: formats.DateFormat(highlight_past=True),
+        lambda: formats.DateFormat(highlight_future={"color": "blue"}),
         lambda: formats.DateTimeFormat(highlight_past="no"),
+        lambda: formats.DateTimeFormat(highlight_future=True),
+        lambda: formats.Highlight("orange"),
+        lambda: formats.Highlight("destructive", "Expired"),
+        lambda: formats.Highlight("red", 3),
     ],
 )
 def test_month_and_date_formats_reject_invalid_options(make):
@@ -116,16 +130,34 @@ def test_month_and_date_formats_reject_invalid_options(make):
         make()
 
 
-def test_date_formats_highlight_the_past_when_asked():
-    assert options(formats.DateFormat(highlight_past=True)) == {
+def test_date_formats_highlight_the_past_and_the_future():
+    assert options(formats.DateFormat(highlight_past=formats.Highlight("gray"))) == {
         "style": "medium",
-        "highlight_past": True,
+        "highlight_past": {"color": "gray"},
     }
-    assert options(formats.DateTimeFormat(highlight_past=True)) == {
+    assert options(
+        formats.DateTimeFormat(highlight_past=EXPIRED, highlight_future=SCHEDULED)
+    ) == {
         "relative": True,
         "style": "medium",
-        "highlight_past": True,
+        "highlight_past": {"color": "red", "label": "Expired"},
+        "highlight_future": {"color": "blue", "label": "Scheduled"},
     }
+    assert options(formats.MonthFormat(highlight_future=SCHEDULED)) == {
+        "highlight_future": {"color": "blue", "label": "Scheduled"}
+    }
+
+
+def test_a_highlight_label_is_translated_per_request():
+    fmt = formats.DateFormat(
+        highlight_past=formats.Highlight("green", gettext_lazy("Published"))
+    )
+
+    with translation.override("en"):
+        assert options(fmt)["highlight_past"] == {
+            "color": "green",
+            "label": "Published",
+        }
 
 
 class StubStudio:

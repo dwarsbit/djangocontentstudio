@@ -15,6 +15,7 @@ __all__ = [
     "FileFormat",
     "FileSizeFormat",
     "ForeignKeyFormat",
+    "Highlight",
     "HtmlFormat",
     "ImageFormat",
     "JSONFormat",
@@ -33,6 +34,9 @@ __all__ = [
 
 import re
 from typing import Any, Mapping, Union
+
+from django.utils.functional import Promise
+
 from . import custom_components
 from ._types import StrOrPromise
 
@@ -255,29 +259,89 @@ class BadgeFormat(BaseFormat):
         }
 
 
+class Highlight:
+    """
+    How DateFormat, DateTimeFormat and MonthFormat highlight a value in
+    the past (highlight_past) or the future (highlight_future). color is
+    one of BADGE_COLORS; label, if given, shows on hover and is read
+    out by screen readers, such as _("Expired") or _("Scheduled").
+    """
+
+    def __init__(self, color: str, label: StrOrPromise | None = None):
+        if color not in BADGE_COLORS:
+            raise ValueError(
+                f"Highlight color must be one of {list(BADGE_COLORS)!r}; "
+                f"got {color!r}."
+            )
+
+        if label is not None and not isinstance(label, (str, Promise)):
+            raise TypeError(f"Highlight label must be a string; got {label!r}.")
+
+        self.color = color
+        self.label = label
+
+    def serialize(self) -> dict[str, Any]:
+        # A lazy label is translated per request.
+        if self.label is None:
+            return {"color": self.color}
+
+        return {"color": self.color, "label": str(self.label)}
+
+    def __repr__(self) -> str:
+        return f"Highlight({self.color!r}, {self.label!r})"
+
+
+def check_highlight(owner: str, name: str, value: Any) -> None:
+    if value is not None and not isinstance(value, Highlight):
+        raise TypeError(
+            f"{owner} {name} must be a Highlight, such as "
+            f'Highlight("red", _("Expired")); got {value!r}.'
+        )
+
+
+def highlight_options(fmt: Any) -> dict[str, Any]:
+    return {
+        "highlight_past": (
+            fmt.highlight_past.serialize() if fmt.highlight_past else None
+        ),
+        "highlight_future": (
+            fmt.highlight_future.serialize() if fmt.highlight_future else None
+        ),
+    }
+
+
 class DateFormat(BaseFormat):
     """
     A date in the editor's language, in one of DATE_STYLES.
-    highlight_past shows a date before today in red, with "Expired" on
-    hover, such as for expiry dates.
+    highlight_past highlights a date before today, highlight_future one
+    after today, each with a Highlight; today is neither.
     """
 
-    def __init__(self, *, style: str = "medium", highlight_past: bool = False):
+    def __init__(
+        self,
+        *,
+        style: str = "medium",
+        highlight_past: Highlight | None = None,
+        highlight_future: Highlight | None = None,
+    ):
         check_style("DateFormat", style)
-        check_bool("DateFormat", "highlight_past", highlight_past)
+        check_highlight("DateFormat", "highlight_past", highlight_past)
+        check_highlight("DateFormat", "highlight_future", highlight_future)
         self.style = style
         self.highlight_past = highlight_past
+        self.highlight_future = highlight_future
 
     def get_options(self) -> dict[str, Any]:
-        return {"style": self.style, "highlight_past": self.highlight_past or None}
+        return {"style": self.style, **highlight_options(self)}
 
 
 class DateTimeFormat(BaseFormat):
     """
     A date and time. relative (the default) shows it relative to now,
     such as "3 hours ago", with the exact time on hover; relative=False
-    shows the date in style, with the time. highlight_past shows a
-    moment before now in red, with "Expired" on hover.
+    shows the date in style, with the time. highlight_past highlights a
+    moment before now, highlight_future one after now, each with a
+    Highlight.
     """
 
     def __init__(
@@ -285,20 +349,23 @@ class DateTimeFormat(BaseFormat):
         *,
         relative: bool = True,
         style: str = "medium",
-        highlight_past: bool = False,
+        highlight_past: Highlight | None = None,
+        highlight_future: Highlight | None = None,
     ):
         check_bool("DateTimeFormat", "relative", relative)
         check_style("DateTimeFormat", style)
-        check_bool("DateTimeFormat", "highlight_past", highlight_past)
+        check_highlight("DateTimeFormat", "highlight_past", highlight_past)
+        check_highlight("DateTimeFormat", "highlight_future", highlight_future)
         self.relative = relative
         self.style = style
         self.highlight_past = highlight_past
+        self.highlight_future = highlight_future
 
     def get_options(self) -> dict[str, Any]:
         return {
             "relative": self.relative,
             "style": self.style,
-            "highlight_past": self.highlight_past or None,
+            **highlight_options(self),
         }
 
 
@@ -351,23 +418,32 @@ class MonthFormat(BaseFormat):
     """
     A month and year in the editor's language, in one of MONTH_STYLES.
     Without a style a table shows "short" (Mar 2026) and a read-only
-    field "long" (March 2026). highlight_past shows a month before the
-    current one in red, with "Expired" on hover.
+    field "long" (March 2026). highlight_past highlights a month before
+    the current one, highlight_future one after it, each with a
+    Highlight; the current month is neither.
     """
 
-    def __init__(self, *, style: str | None = None, highlight_past: bool = False):
+    def __init__(
+        self,
+        *,
+        style: str | None = None,
+        highlight_past: Highlight | None = None,
+        highlight_future: Highlight | None = None,
+    ):
         if style is not None and style not in MONTH_STYLES:
             raise ValueError(
                 f"MonthFormat style must be one of {list(MONTH_STYLES)!r} or "
                 f"None; got {style!r}."
             )
 
-        check_bool("MonthFormat", "highlight_past", highlight_past)
+        check_highlight("MonthFormat", "highlight_past", highlight_past)
+        check_highlight("MonthFormat", "highlight_future", highlight_future)
         self.style = style
         self.highlight_past = highlight_past
+        self.highlight_future = highlight_future
 
     def get_options(self) -> dict[str, Any]:
-        return {"style": self.style, "highlight_past": self.highlight_past or None}
+        return {"style": self.style, **highlight_options(self)}
 
 
 class TimeFormat(BaseFormat):

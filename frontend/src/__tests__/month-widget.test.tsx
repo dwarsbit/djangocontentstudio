@@ -8,6 +8,7 @@ import { FormatRenderer } from "@/components/formats/renderer";
 import { MonthPicker } from "@/components/ui/month-picker";
 import { MonthWidget } from "@/components/widgets/month-widget";
 import {
+  isFuture,
   isMonthInRange,
   isPast,
   lastDayValue,
@@ -101,6 +102,17 @@ describe("format-month", () => {
     expect(isPast(new Date(2026, 10, 29), "day", now)).toBe(false);
     expect(isPast(new Date(2026, 10, 28), "day", now)).toBe(true);
     expect(isPast(new Date(2026, 10, 29, 11), "moment", now)).toBe(true);
+  });
+
+  it("tells the future by month, day or moment", () => {
+    const now = new Date(2026, 10, 29, 12);
+
+    expect(isFuture(new Date(2026, 10, 30), "month", now)).toBe(false);
+    expect(isFuture(new Date(2026, 11, 1), "month", now)).toBe(true);
+    expect(isFuture(new Date(2026, 10, 29, 23), "day", now)).toBe(false);
+    expect(isFuture(new Date(2026, 10, 30), "day", now)).toBe(true);
+    expect(isFuture(new Date(2026, 10, 29, 13), "moment", now)).toBe(true);
+    expect(isFuture(new Date(2026, 10, 29, 11), "moment", now)).toBe(false);
   });
 });
 
@@ -253,38 +265,62 @@ describe("month and past formats", () => {
     expect(screen.getByText("03/2026")).toBeInTheDocument();
   });
 
-  it("highlights months before this one only when asked", () => {
+  const EXPIRED = { color: "red", label: "Expired" };
+  const SCHEDULED = { color: "blue", label: "Scheduled" };
+
+  it("highlights months before this one in the color and label asked", () => {
     const { container } = renderFormat("2026-10-01", FieldFormat.MonthFormat, {
-      highlight_past: true,
+      highlight_past: EXPIRED,
     });
-    expect(container.querySelector(".text-destructive")).toBeInTheDocument();
-    expect(screen.getByText("(formats.expired)")).toBeInTheDocument();
+    expect(container.querySelector("[data-highlight=red]")).toHaveClass(
+      "text-red-700",
+    );
+    expect(screen.getByText("(Expired)")).toBeInTheDocument();
+  });
+
+  it("highlights without a label", () => {
+    const { container } = renderFormat("2026-10-01", FieldFormat.MonthFormat, {
+      highlight_past: { color: "gray" },
+    });
+    expect(container.querySelector("[data-highlight=gray]")).toHaveClass(
+      "text-zinc-700",
+    );
+    expect(container.querySelector(".sr-only")).toBeNull();
   });
 
   it("leaves this month and plain formats alone", () => {
     const { container } = renderFormat("2026-11-01", FieldFormat.MonthFormat, {
-      highlight_past: true,
+      highlight_past: EXPIRED,
+      highlight_future: SCHEDULED,
     });
     renderFormat("2025-01-01", FieldFormat.MonthFormat);
-    expect(container.querySelector(".text-destructive")).toBeNull();
-    expect(screen.queryByText("(formats.expired)")).not.toBeInTheDocument();
+    expect(container.querySelector("[data-highlight]")).toBeNull();
+    expect(screen.queryByText("(Expired)")).not.toBeInTheDocument();
   });
 
-  it("highlights past dates and date-times", () => {
-    renderFormat("2026-11-28", FieldFormat.DateFormat, {
-      highlight_past: true,
+  it("highlights months after this one with highlight_future", () => {
+    renderFormat("2026-12-01", FieldFormat.MonthFormat, {
+      highlight_past: EXPIRED,
+      highlight_future: SCHEDULED,
     });
-    renderFormat("2026-11-29", FieldFormat.DateFormat, {
-      highlight_past: true,
+    renderFormat("2026-10-01", FieldFormat.MonthFormat, {
+      highlight_future: SCHEDULED,
     });
-    renderFormat("2026-11-29T11:00:00", FieldFormat.DateTimeFormat, {
-      highlight_past: true,
-    });
-    renderFormat("2026-11-29T13:00:00", FieldFormat.DateTimeFormat, {
-      highlight_past: true,
-    });
+    expect(screen.getAllByText("(Scheduled)")).toHaveLength(1);
+    expect(screen.queryByText("(Expired)")).not.toBeInTheDocument();
+  });
 
-    expect(screen.getAllByText("(formats.expired)")).toHaveLength(2);
+  it("highlights past and future dates and date-times", () => {
+    const both = { highlight_past: EXPIRED, highlight_future: SCHEDULED };
+
+    renderFormat("2026-11-28", FieldFormat.DateFormat, both);
+    renderFormat("2026-11-29", FieldFormat.DateFormat, both);
+    renderFormat("2026-11-30", FieldFormat.DateFormat, both);
+    renderFormat("2026-11-29T11:00:00", FieldFormat.DateTimeFormat, both);
+    renderFormat("2026-11-29T13:00:00", FieldFormat.DateTimeFormat, both);
+
+    expect(screen.getAllByText("(Expired)")).toHaveLength(2);
+    expect(screen.getAllByText("(Scheduled)")).toHaveLength(2);
   });
 });
 

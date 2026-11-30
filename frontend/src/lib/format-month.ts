@@ -1,4 +1,9 @@
-import type { DateWidgetOptions, MonthStyle } from "@/types";
+import type {
+  DateHighlightOptions,
+  DateWidgetOptions,
+  HighlightOption,
+  MonthStyle,
+} from "@/types";
 
 import { parseDateValue } from "./format-date";
 
@@ -96,4 +101,42 @@ export function isPast(
     return date < startOfDay(now);
   }
   return date < now;
+}
+
+/**
+ * Whether date lies after now: after this month, after today or after
+ * this moment. This month and today are neither past nor future.
+ */
+export function isFuture(
+  date: Date,
+  unit: "month" | "day" | "moment",
+  now: Date = new Date(),
+): boolean {
+  if (unit === "month") {
+    return date >= new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  }
+  if (unit === "day") {
+    return (
+      date >= new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+    );
+  }
+  return date > now;
+}
+
+/**
+ * The highlight of a date, date-time or month: highlight_past when it
+ * lies before now, highlight_future when after, by unit.
+ */
+export function pickHighlight(
+  date: Date,
+  unit: "month" | "day" | "moment",
+  options: DateHighlightOptions,
+): HighlightOption | undefined {
+  if (options.highlight_past && isPast(date, unit)) {
+    return options.highlight_past;
+  }
+  if (options.highlight_future && isFuture(date, unit)) {
+    return options.highlight_future;
+  }
+  return undefined;
 }

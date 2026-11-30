@@ -379,9 +379,11 @@ read-only fields. Defaults follow the field type. Use them in
 `NumberFormat(decimals, compact, prefix, suffix)`, `CurrencyFormat("EUR")`,
 `PercentFormat(fraction=False)`, `BadgeFormat(colors={...})` (colors
 `gray`, `blue`, `green`, `yellow`, `red`, `purple`),
-`DateFormat(style="short" | "medium" | "long", highlight_past=False)`,
-`DateTimeFormat(relative=False, highlight_past=False)`,
-`MonthFormat(style="long" | "short" | "numeric", highlight_past=False)`,
+`DateFormat(style="short" | "medium" | "long", highlight_past=None, highlight_future=None)`,
+`DateTimeFormat(relative=False, highlight_past=None, highlight_future=None)`,
+`MonthFormat(style="long" | "short" | "numeric", highlight_past=None, highlight_future=None)`
+(each highlight a `formats.Highlight(color, label=None)` with a badge color,
+such as `Highlight("blue", _("Scheduled"))`),
 `DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
