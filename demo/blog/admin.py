@@ -6,7 +6,7 @@ configured in CONTENT_STUDIO (demo.blog.studio.admin_site).
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.db.models import Q
+from django.db.models import F, Q
 
 from content_studio import register, user_studios, widgets
 from content_studio.admin import ModelStudio, RelationDisplay, InlineModelStudio
@@ -358,3 +358,32 @@ class LandingPageStudio(ModelStudio):
     icon = "ph-bold ph-browser"
     table_display = ["title"]
     edit_main = ["title", "body", "sections"]
+
+
+@register(models.Country)
+class CountryStudio(ModelStudio):
+    icon = "ph-bold ph-globe-hemisphere-west"
+    table_display = ["name"]
+    search_fields = ["name"]
+
+
+@register(models.City)
+class CityStudio(ModelStudio):
+    icon = "ph-bold ph-buildings"
+    table_display = ["name", "country"]
+    search_fields = ["name"]
+    edit_main = ["name", "country"]
+
+
+@register(models.Meetup)
+class MeetupStudio(ModelStudio):
+    icon = "ph-bold ph-users-three"
+    table_display = ["title", "city", "starts_at"]
+    search_fields = ["title"]
+    edit_main = [
+        "title",
+        "country",
+        # Dependent choices: only the chosen country's cities.
+        Field("city", limit_choices_to=Q(country=F("country"))),
+        "starts_at",
+    ]

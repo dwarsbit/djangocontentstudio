@@ -1,7 +1,9 @@
 from content_studio import filters, register, widgets
 from content_studio.actions import bulk_action
 from content_studio.admin import InlineModelStudio, ModelStudio
-from content_studio.form import Field, FormSet, TableColumn
+from django.db.models import F, Q
+
+from content_studio.form import DependentChoices, Field, FormSet, TableColumn
 
 from content_studio.publishing import Publishing
 from content_studio.translations import (
@@ -12,6 +14,8 @@ from content_studio.translations import (
 )
 
 from .models import (
+    City,
+    Country,
     Feature,
     Attachment,
     Article,
@@ -37,6 +41,7 @@ from .models import (
     Step,
     Story,
     Track,
+    Trip,
     Venue,
 )
 
@@ -305,3 +310,37 @@ class FestivalAdmin(ModelStudio):
     table_display = ["name", "starts_on"]
     list_filter = [filters.DateRangeFilter("starts_on", "ends_on", title="Dates")]
     search_fields = ["name"]
+
+
+@register(Country)
+class CountryAdmin(ModelStudio):
+    table_display = ["name"]
+    search_fields = ["name"]
+
+
+@register(City)
+class CityAdmin(ModelStudio):
+    table_display = ["name", "country"]
+    search_fields = ["name"]
+
+
+@register(Trip)
+class TripAdmin(ModelStudio):
+    """Dependent choices; see test_dependent_choices."""
+
+    table_display = ["title"]
+    edit_main = [
+        "title",
+        "land",
+        "country",
+        Field("city", limit_choices_to=Q(country=F("country"))),
+        Field("stops", limit_choices_to=Q(country=F("country"), active=True)),
+        Field(
+            "region",
+            limit_choices_to=DependentChoices(
+                "land",
+                {"nl": ["noord-holland", "zuid-holland"], "be": ["vlaanderen"]},
+            ),
+        ),
+        "plan",
+    ]

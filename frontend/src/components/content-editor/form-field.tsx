@@ -27,6 +27,7 @@ import { WidgetRenderer } from "@/components/widgets/renderer";
 import { useAdminInfo } from "@/hooks/use-admin-info";
 import { useContentLanguage, useTranslatedName } from "@/lib/content-language";
 import { withRangeEnd } from "@/lib/date-range";
+import { fieldLabel } from "@/lib/dependent-choices";
 import { cn } from "@/lib/utils";
 import {
   FieldFormat,
@@ -42,6 +43,7 @@ import {
   TranslationReference,
   TranslationStatus,
 } from "./content-language";
+import { DependentChoices } from "./dependent-choices";
 import { EditorReadOnlyContext } from "./editor-read-only";
 import { UniqueSetWarning, UniqueWarning } from "./unique-warning";
 
@@ -225,6 +227,26 @@ export function FormField({
                   />
                 )}
               </div>
+            ) : formField.limit_choices_to ? (
+              // Options that depend on other values of the form.
+              <DependentChoices
+                limit={formField.limit_choices_to}
+                model={model}
+                name={formField.name}
+                value={field.value}
+                onChange={field.onChange}
+                labelOf={(name) => fieldLabel(model.fields[name], name)}
+              >
+                {(dependentModel) => (
+                  <FormControl>
+                    <WidgetRenderer
+                      model={dependentModel}
+                      {...field}
+                      widget={formField.widget}
+                    />
+                  </FormControl>
+                )}
+              </DependentChoices>
             ) : (
               <FormControl>
                 <WidgetRenderer

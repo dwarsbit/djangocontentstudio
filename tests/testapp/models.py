@@ -461,3 +461,62 @@ class Festival(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Country(models.Model):
+    """Countries and their cities, for the dependent choices tests."""
+
+    name = models.CharField(max_length=50)
+    code = models.CharField(max_length=2)
+
+    def __str__(self):
+        return self.name
+
+
+class City(models.Model):
+    name = models.CharField(max_length=50)
+    country = models.ForeignKey(
+        Country, on_delete=models.CASCADE, related_name="cities"
+    )
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class TripStopBlock(Block):
+    """A block whose city depends on its country."""
+
+    country = models.ForeignKey(
+        Country, null=True, blank=True, on_delete=models.CASCADE
+    )
+    city = models.ForeignKey(City, null=True, blank=True, on_delete=models.CASCADE)
+
+    class Meta:
+        limit_choices_to = {"city": models.Q(country=models.F("country"))}
+
+
+class Trip(models.Model):
+    """A city, cities and a region that depend on a country."""
+
+    class Region(models.TextChoices):
+        NOORD_HOLLAND = "noord-holland", "Noord-Holland"
+        ZUID_HOLLAND = "zuid-holland", "Zuid-Holland"
+        VLAANDEREN = "vlaanderen", "Vlaanderen"
+
+    title = models.CharField(max_length=50)
+    land = models.CharField(
+        max_length=2, blank=True, choices=[("nl", "Netherlands"), ("be", "Belgium")]
+    )
+    country = models.ForeignKey(
+        Country, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    city = models.ForeignKey(
+        City, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    stops = models.ManyToManyField(City, blank=True, related_name="trips")
+    region = models.CharField(max_length=20, blank=True, choices=Region.choices)
+    plan = BlockField(blocks=[TripStopBlock], blank=True, default=list)
+
+    def __str__(self):
+        return self.title

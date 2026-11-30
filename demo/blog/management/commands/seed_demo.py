@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from demo.blog.models import Article, Category, Review
+from demo.blog.models import Article, Category, City, Country, Review
 
 DEMO_PASSWORD = "admin1234"
 
@@ -168,6 +168,15 @@ class Command(BaseCommand):
 
             if apps.is_installed("content_studio.notifications"):
                 self.seed_notifications(user, editor, article)
+
+        # Countries and their cities, for the meetups' dependent city picker.
+        for country_name, city_names in (
+            ("Netherlands", ("Amsterdam", "Rotterdam", "Utrecht")),
+            ("Belgium", ("Antwerp", "Brussels", "Ghent")),
+        ):
+            country, _ = Country.objects.get_or_create(name=country_name)
+            for city_name in city_names:
+                City.objects.get_or_create(name=city_name, country=country)
 
         self.stdout.write("Demo seed complete.")
 

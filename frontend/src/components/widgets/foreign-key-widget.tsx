@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import * as R from "ramda";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FiChevronDown } from "react-icons/fi";
@@ -20,6 +20,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useHttp } from "@/hooks/use-http";
 import { useRelatedObjectDialog } from "@/hooks/use-related-object-dialog";
+import { DependentPickerContext } from "@/lib/dependent-choices";
 import type { Model, Resource, WidgetProps } from "@/types";
 
 import { CreateRelatedItem, EditRelatedButton } from "./related-object-dialog";
@@ -47,6 +48,11 @@ export function ForeignKeyWidget({
   const [formValues, setFormValues] = useState<Record<string, unknown>>({});
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
+  // A field whose options depend on other form values
+  // (limit_choices_to) sends those values, to its editor's endpoint.
+  const dependent = useContext(DependentPickerContext);
+  const relationsPath = dependent?.relationsPath ?? `/content/${model.label}`;
+  const depends = dependent?.depends;
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
       setFormValues(form.getValues());
@@ -56,12 +62,24 @@ export function ForeignKeyWidget({
   };
   const { data = [], isLoading } = useQuery({
     enabled: open,
-    queryKey: ["related-model", model.label, name, formValues, search],
+    queryKey: [
+      "related-model",
+      model.label,
+      name,
+      formValues,
+      relationsPath,
+      depends ?? null,
+      search,
+    ],
     placeholderData: keepPreviousData,
     async queryFn() {
       const { data } = await http.post<Resource[]>(
-        `/content/${model.label}/relations/${name}`,
-        { search, form: formValues },
+        `${relationsPath}/relations/${name}`,
+        {
+          search,
+          form: formValues,
+          ...(depends && { depends }),
+        },
       );
 
       return data;
