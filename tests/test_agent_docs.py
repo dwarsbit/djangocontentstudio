@@ -114,7 +114,7 @@ def test_skill_links_to_existing_pages(path):
 def test_skill_check_ids_exist(path):
     documented = set(
         re.findall(
-            r"content_studio\.([EW]\d{3})", (DOCS / "deployment.mdx").read_text()
+            r"content_studio\.([EW]\d{3})", (DOCS / "system-checks.mdx").read_text()
         )
     )
     text = path.read_text()
