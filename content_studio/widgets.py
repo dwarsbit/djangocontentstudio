@@ -31,6 +31,7 @@ __all__ = [
     "PermissionMatrixWidget",
     "PhoneWidget",
     "RadioButtonWidget",
+    "RangeWidget",
     "RatingWidget",
     "RichTextWidget",
     "SelectWidget",
@@ -323,16 +324,29 @@ class IconPickerWidget(BaseWidget):
 
 class KeyValueWidget(BaseWidget):
     """
-    A JSONField dict of strings, edited as rows of a key and a value.
-    A key that is empty or used twice keeps the form from saving. Not
-    used by default.
+    A dict of strings, edited as rows of a key and a value: a JSONField,
+    or a PostgreSQL HStoreField (the default there). A key that is
+    empty or used twice keeps the form from saving.
     """
 
 
 class ListWidget(BaseWidget):
     """
-    A JSONField list of strings, edited as rows that can be added,
-    removed and dragged into order. Not used by default.
+    A list edited as rows that can be added, removed and dragged into
+    order: a JSONField list of strings, or a PostgreSQL ArrayField
+    (the default there), whose rows take numbers or dates when its base
+    field does and stop at its size.
+    """
+
+
+class RangeWidget(BaseWidget):
+    """
+    Two number boxes, from and to, for a PostgreSQL IntegerRangeField,
+    BigIntegerRangeField or DecimalRangeField, and two date and time
+    pickers for a DateTimeRangeField (the default for them). Either can
+    stay empty for an open end. For integer ranges "to" is the last
+    number in the range: 1 to 5 is stored as [1, 6); decimal and
+    datetime ranges keep their end out of the range.
     """
 
 

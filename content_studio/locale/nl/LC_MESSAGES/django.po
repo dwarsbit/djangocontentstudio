@@ -2629,3 +2629,15 @@ msgstr "Browser"
 #: contrib/audit_log
 msgid "Changed"
 msgstr "Gewijzigd"
+
+#: serializers.py
+msgid "Enter a range as a start and an end."
+msgstr "Voer een bereik in als begin en einde."
+
+#: serializers.py
+msgid "The start must not be after the end."
+msgstr "Het begin mag niet na het einde liggen."
+
+#: serializers.py
+msgid "The start must be before the end."
+msgstr "Het begin moet voor het einde liggen."

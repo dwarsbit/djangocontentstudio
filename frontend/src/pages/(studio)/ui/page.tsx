@@ -298,6 +298,24 @@ const WIDGET_FIXTURES: Record<
       "Bake for 20 minutes",
     ],
   },
+  "Integer array field (ListWidget)": {
+    field: {
+      type: FieldType.ArrayField,
+      base_field: { type: "IntegerField" },
+      size: 4,
+    },
+    widget: { name: FieldWidget.ListWidget },
+    value: [3, 5, 8],
+  },
+  "Integer range field (RangeWidget)": {
+    field: {
+      type: FieldType.IntegerRangeField,
+      verbose_name: "ages",
+      range_kind: "integer",
+    },
+    widget: { name: FieldWidget.RangeWidget },
+    value: { lower: 18, upper: null },
+  },
   "Integer field (RatingWidget)": {
     field: { type: FieldType.IntegerField },
     widget: { name: FieldWidget.RatingWidget, options: { max_value: 5 } },
@@ -402,6 +420,16 @@ const FORMAT_FIXTURES: Record<
     field: { type: FieldType.EmailField },
     format: { name: FieldFormat.EmailFormat },
     value: "ada@example.com",
+  },
+  "RangeFormat (IntegerRangeField)": {
+    field: { type: FieldType.IntegerRangeField, range_kind: "integer" },
+    format: { name: FieldFormat.RangeFormat },
+    value: { lower: 1, upper: 5 },
+  },
+  "KeyValueFormat (HStoreField)": {
+    field: { type: FieldType.HStoreField },
+    format: { name: FieldFormat.KeyValueFormat },
+    value: { color: "Blue", size: "Large", wifi: "Yes", parking: "No" },
   },
   "TagFormat (TagField)": {
     field: { type: FieldType.CharField },

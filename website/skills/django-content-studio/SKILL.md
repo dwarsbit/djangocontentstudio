@@ -355,7 +355,8 @@ Widgets to choose (all in `content_studio.widgets`):
 | `DateRangeWidget(end_field, presets, min_date, max_date)` | a range of days in one picker: on the first day's `DateField` with `end_field` (fills both, an optional end saves an open range, refuses an end before the start), or one `{lower, upper}` value such as a Postgres `DateRangeField`; presets such as `today`, `this_week`, `next_month`, `last_7_days` (E070) |
 | `PasswordWidget(write_only=False)` | secrets such as API keys |
 | `EmailWidget`, `URLWidget`, `PhoneWidget`, `EmbedWidget` | addresses, phone numbers, oEmbed URLs |
-| `KeyValueWidget`, `ListWidget`, `MapWidget(lng_field, center, zoom)` | `JSONField` dicts, lists, locations |
+| `KeyValueWidget`, `ListWidget`, `MapWidget(lng_field, center, zoom)` | `JSONField` dicts, lists, locations (also the defaults for PostgreSQL `HStoreField` and `ArrayField`) |
+| `RangeWidget` | PostgreSQL `IntegerRangeField`, `BigIntegerRangeField`, `DecimalRangeField`, `DateTimeRangeField` (default): from and to, either open; integer "to" is inclusive (1 to 5 is saved as `[1,6)`); a `DateRangeField` gets `DateRangeWidget` with an inclusive last day |
 | `ColorPickerWidget(show_input, swatches)`, `IconPickerWidget` | colors, Phosphor icon classes |
 | `CoverImageWidget(aspect_ratio, min_width, min_height)` | a `MediaField` cover image |
 | `FileWidget` | `FileField`, `ImageField` |
@@ -387,7 +388,7 @@ such as `Highlight("blue", _("Scheduled"))`),
 `DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
-`CodeFormat`, `FileSizeFormat`. Docs:
+`CodeFormat`, `FileSizeFormat`, `KeyValueFormat` (`HStoreField`), `RangeFormat` (number ranges: 1–5, ≥ 18). Docs:
 https://djangocontentstudio.org/docs/widgets.md#formats.
 
 ## The site: menus, dashboard, extensions

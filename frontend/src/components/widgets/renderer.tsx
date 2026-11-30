@@ -37,6 +37,7 @@ import { MultiSelectWidget } from "./multi-select-widget";
 import { PasswordWidget } from "./password-widget";
 import { PermissionMatrixWidget } from "./permission-matrix-widget";
 import { RadioButtonWidget } from "./radio-button-widget";
+import { RangeWidget } from "./range-widget";
 import { RatingWidget } from "./rating-widget";
 import { RichTextWidget } from "./rich-text-widget";
 import { SelectWidget } from "./select-widget";
@@ -101,6 +102,7 @@ const WIDGETS = {
   [FieldWidget.PermissionMatrixWidget]: PermissionMatrixWidget,
   [FieldWidget.PhoneWidget]: PhoneWidget,
   [FieldWidget.RadioButtonWidget]: RadioButtonWidget,
+  [FieldWidget.RangeWidget]: RangeWidget,
   [FieldWidget.RatingWidget]: RatingWidget,
   [FieldWidget.RichTextWidget]: RichTextWidget,
   [FieldWidget.SelectWidget]: SelectWidget,

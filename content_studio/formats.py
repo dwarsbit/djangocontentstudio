@@ -19,6 +19,7 @@ __all__ = [
     "HtmlFormat",
     "ImageFormat",
     "JSONFormat",
+    "KeyValueFormat",
     "LinkFormat",
     "ManyMediaFormat",
     "ManyToManyFormat",
@@ -27,6 +28,7 @@ __all__ = [
     "NumberFormat",
     "PercentFormat",
     "ProgressFormat",
+    "RangeFormat",
     "TagFormat",
     "TextFormat",
     "TimeFormat",
@@ -596,6 +598,20 @@ class TagFormat(BaseFormat):
 
 class JSONFormat(BaseFormat):
     pass
+
+
+class KeyValueFormat(BaseFormat):
+    """
+    A dict as "key: value" pills, the first three, then "+N". The
+    default for a PostgreSQL HStoreField.
+    """
+
+
+class RangeFormat(BaseFormat):
+    """
+    A range as "1–5", "≥ 3" or "≤ 9" (an open end). The default for
+    the PostgreSQL number and datetime range fields.
+    """
 
 
 class BlockFormat(BaseFormat):

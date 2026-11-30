@@ -2,6 +2,7 @@
 Django settings for testing content_studio.
 """
 
+import importlib.util
 import os
 import tempfile
 from pathlib import Path
@@ -91,6 +92,13 @@ if os.environ.get("TEST_POSTGRES_HOST"):
         # which PostgreSQL checks at once: make every table in one go.
         "TEST": {"MIGRATE": False},
     }
+
+# HStoreField's type on PostgreSQL (the Postgres field tests). It needs
+# psycopg, which the type-hint check installs without.
+if importlib.util.find_spec("psycopg") or importlib.util.find_spec("psycopg2"):
+    INSTALLED_APPS.insert(
+        INSTALLED_APPS.index("rest_framework"), "django.contrib.postgres"
+    )
 
 AUTH_PASSWORD_VALIDATORS = [
     {

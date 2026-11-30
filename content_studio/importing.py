@@ -51,6 +51,7 @@ from rest_framework.exceptions import ValidationError
 
 from .contrib.status.registry import register_task
 from .export import CHUNK_SIZE, FORMULA_PREFIXES, _Echo
+from . import postgres
 from .fields import MultipleChoiceField, TagField
 from .settings import cs_settings
 from .utils import get_tenant_field_name, get_tenant_scoped_queryset
@@ -295,12 +296,36 @@ def get_raw_value(field, obj, lookups: dict[str, str]):
     if isinstance(value, models.fields.files.FieldFile):
         return value.name or None
 
+    if postgres.is_range_field(field):
+        return postgres.range_to_dict(field, value)
+
     return value
 
 
 def _is_list_field(field) -> bool:
     """A field whose value is a list of plain values, written comma-separated."""
-    return field.many_to_many or isinstance(field, (TagField, MultipleChoiceField))
+    return (
+        field.many_to_many
+        or isinstance(field, (TagField, MultipleChoiceField))
+        or _is_flat_array_field(field)
+    )
+
+
+def _is_json_cell(field) -> bool:
+    """A field whose cells are JSON: JSON, hstore, ranges and nested arrays."""
+    return (
+        isinstance(field, models.JSONField)
+        or postgres.is_hstore_field(field)
+        or postgres.is_range_field(field)
+        or (postgres.is_array_field(field) and not _is_flat_array_field(field))
+    )
+
+
+def _is_flat_array_field(field) -> bool:
+    """A PostgreSQL ArrayField of plain values (not of arrays)."""
+    return postgres.is_array_field(field) and not postgres.is_array_field(
+        field.base_field
+    )
 
 
 def to_raw_cell(field, value, native: bool = False):
@@ -342,7 +367,7 @@ def to_raw_cell(field, value, native: bool = False):
             value = json.dumps(items, ensure_ascii=False)
         else:
             value = ", ".join(items)
-    elif isinstance(value, (dict, list, tuple)) or isinstance(field, models.JSONField):
+    elif isinstance(value, (dict, list, tuple)) or _is_json_cell(field):
         value = json.dumps(value, cls=DjangoJSONEncoder, ensure_ascii=False)
 
     value = str(value)
@@ -905,6 +930,18 @@ class ValueReader:
 
             return items
 
+        if _is_flat_array_field(field):
+            if _is_blank(value):
+                return []
+
+            choices = list(field.base_field.flatchoices or [])
+            items = [_number(item) for item in _split_list(value)]
+
+            if choices:
+                items = [_string_choice(field, item, choices) for item in items]
+
+            return items
+
         if _is_blank(value):
             # An empty text field is the empty string, as on the edit page.
             return "" if _is_text_field(field) and not field.null else None
@@ -915,7 +952,7 @@ class ValueReader:
         if field.choices:
             return _string_choice(field, value, _flat_choices(field))
 
-        if isinstance(field, models.JSONField):
+        if _is_json_cell(field):
             if isinstance(value, str) and self.file_format != JSON:
                 try:
                     return json.loads(value)

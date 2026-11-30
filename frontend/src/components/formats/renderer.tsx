@@ -26,12 +26,14 @@ import { ForeignKeyFormat } from "./foreign-key-format";
 import { HtmlFormat } from "./html-format";
 import { ImageFormat } from "./image-format";
 import { JSONFormat } from "./json-format";
+import { KeyValueFormat } from "./key-value-format";
 import { EmailFormat, LinkFormat } from "./link-format";
 import { ManyToManyFormat } from "./many-to-many-format";
 import { ManyMediaFormat, MediaFormat } from "./media-format";
 import { MonthFormat } from "./month-format";
 import { CurrencyFormat, NumberFormat, PercentFormat } from "./number-format";
 import { ProgressFormat } from "./progress-format";
+import { RangeFormat } from "./range-format";
 import { TagFormat } from "./tag-format";
 import { TextFormat } from "./text-format";
 import { TimeFormat } from "./time-format";
@@ -62,6 +64,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.HtmlFormat]: HtmlFormat,
   [FieldFormat.ImageFormat]: ImageFormat,
   [FieldFormat.JSONFormat]: JSONFormat,
+  [FieldFormat.KeyValueFormat]: KeyValueFormat,
   [FieldFormat.LinkFormat]: LinkFormat,
   [FieldFormat.ManyMediaFormat]: ManyMediaFormat,
   [FieldFormat.ManyToManyFormat]: ManyToManyFormat,
@@ -71,6 +74,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.PercentFormat]: PercentFormat,
   [FieldFormat.ProgressFormat]: ProgressFormat,
   [FieldFormat.PublishingFormat]: PublishingFormat,
+  [FieldFormat.RangeFormat]: RangeFormat,
   [FieldFormat.TagFormat]: TagFormat,
   [FieldFormat.TextFormat]: TextFormat,
   [FieldFormat.TimeFormat]: TimeFormat,

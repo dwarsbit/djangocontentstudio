@@ -570,11 +570,25 @@
         "next_30_days": "Komende 30 dagen",
         "this_year": "Dit jaar"
       }
+    },
+    "range_widget": {
+      "from": "Van",
+      "to": "Tot en met",
+      "lower_label": "{{name}} van",
+      "upper_label": "{{name}} tot en met",
+      "order": "Het begin mag niet na het einde liggen.",
+      "order_exclusive": "Het begin moet voor het einde liggen.",
+      "exclusive_hint": "(niet inbegrepen)"
     }
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Kopiëren"
+    "copy": "Kopiëren",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

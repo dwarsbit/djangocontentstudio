@@ -49,6 +49,7 @@ content_studio/
 ├── widgets.py           # Widget definitions for field rendering
 ├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
+├── postgres.py          # django.contrib.postgres fields (ArrayField, HStoreField, ranges), imported lazily: the range helpers (inclusive upper end for integer/date ranges, stored [)) used by RangeSerializerField, exports and imports
 ├── checks.py            # System checks (content_studio.E001-E064, E068-E069, W001-W039, W044-W045; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions

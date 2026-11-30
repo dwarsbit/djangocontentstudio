@@ -580,11 +580,25 @@
         "next_30_days": "Próximos 30 días",
         "this_year": "Este año"
       }
+    },
+    "range_widget": {
+      "from": "Desde",
+      "to": "Hasta",
+      "lower_label": "{{name}} desde",
+      "upper_label": "{{name}} hasta",
+      "order": "El inicio no puede ser posterior al final.",
+      "order_exclusive": "El inicio debe ser anterior al final.",
+      "exclusive_hint": "(no incluido)"
     }
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

@@ -570,11 +570,25 @@
         "next_30_days": "Next 30 days",
         "this_year": "This year"
       }
+    },
+    "range_widget": {
+      "from": "From",
+      "to": "To",
+      "lower_label": "{{name}} from",
+      "upper_label": "{{name}} to",
+      "order": "The start must not be after the end.",
+      "order_exclusive": "The start must be before the end.",
+      "exclusive_hint": "(not included)"
     }
   },
   "formats": {
     "more": "+{{count}}",
-    "copy": "Copy"
+    "copy": "Copy",
+    "range": {
+      "at_least": "≥ {{value}}",
+      "at_most": "≤ {{value}}",
+      "below": "< {{value}}"
+    }
   },
   "dashboard": {
     "greetings": {

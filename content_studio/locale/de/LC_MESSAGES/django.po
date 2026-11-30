@@ -2645,3 +2645,15 @@ msgstr "Browser"
 #: contrib/audit_log
 msgid "Changed"
 msgstr "Geändert"
+
+#: serializers.py
+msgid "Enter a range as a start and an end."
+msgstr "Gib einen Bereich mit Anfang und Ende ein."
+
+#: serializers.py
+msgid "The start must not be after the end."
+msgstr "Der Anfang darf nicht nach dem Ende liegen."
+
+#: serializers.py
+msgid "The start must be before the end."
+msgstr "Der Anfang muss vor dem Ende liegen."
