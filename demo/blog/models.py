@@ -267,3 +267,45 @@ class LandingPage(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Country(models.Model):
+    name = models.CharField(max_length=60)
+
+    class Meta:
+        verbose_name_plural = "countries"
+
+    def __str__(self):
+        return self.name
+
+
+class City(models.Model):
+    name = models.CharField(max_length=60)
+    country = models.ForeignKey(
+        Country, on_delete=models.CASCADE, related_name="cities"
+    )
+
+    class Meta:
+        verbose_name_plural = "cities"
+
+    def __str__(self):
+        return self.name
+
+
+class Meetup(models.Model):
+    """
+    A meetup in a city of its country: the city picker only offers the
+    chosen country's cities (dependent choices, see MeetupStudio).
+    """
+
+    title = models.CharField(max_length=100)
+    country = models.ForeignKey(
+        Country, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    city = models.ForeignKey(
+        City, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    starts_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.title

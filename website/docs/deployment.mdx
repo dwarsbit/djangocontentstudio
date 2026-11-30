@@ -196,6 +196,7 @@ probably not as you intended. Neither stops the server from starting, but
 | `content_studio.E067` | An [`AUDIT_LOG_KEEP_DAYS`](/docs/settings#audit_log_keep_days) that is not a whole number of 1 or more, or `None`. |
 | `content_studio.E069` | A [custom widget or format](/docs/widgets#custom-widgets-and-formats) that cannot load: `CustomWidget` or `CustomFormat` used without a subclass, a subclass that does not set `component` and `js`, a `js` file no static files finder has, or one `component` name used for two different files. |
 | `content_studio.E070` | A [date range](/docs/widgets#date-ranges) that cannot work: a `DateRangeWidget` on a field that is not a `DateField` or without `end_field` on one, an `end_field` that is not another `DateField` of the model, a `DateRangeFormat` column without a last day, or a [`DateRangeFilter`](/docs/list-page#filter-on-a-range-of-days) on fields that are not two different `DateField`s or with a `parameter_name` another filter uses. |
+| `content_studio.E071` | [Dependent choices](/docs/edit-page#dependent-choices) that cannot work: `limit_choices_to` with a `Q` object or `ChoiceFilter` on a field that is not a `ForeignKey` or `ManyToManyField`, `DependentChoices` on a field without choices, a form value the model does not have or never sends (excluded or write-only), a field that reads itself, a lookup the related model does not have, or a block's `Meta.limit_choices_to` on a field the block does not have. |
 
 ### Warnings
 
@@ -245,6 +246,7 @@ probably not as you intended. Neither stops the server from starting, but
 | `content_studio.W043` | [`content_studio.contrib.captcha`](/docs/captcha#setup) is installed, but its URLs are not included, so the widget cannot get a challenge. |
 | `content_studio.W044` | A site's [`site_logo`, `site_logo_dark` or `site_favicon`](/docs/branding#the-site) static file that no static files finder has. |
 | `content_studio.W045` | An [accent color](/docs/branding#the-accent-color) with less than 3:1 contrast against a theme's background, so buttons and the focus ring are hard to see. |
+| `content_studio.W046` | A field's [dependent choices](/docs/edit-page#dependent-choices) read a field that is not on the edit page, so editors can never change what the options depend on. |
 
 ## Reporting a vulnerability
 

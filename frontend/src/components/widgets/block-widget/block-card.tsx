@@ -11,6 +11,7 @@ import {
   PiWarningBold,
 } from "react-icons/pi";
 
+import { DependentChoices } from "@/components/content-editor/dependent-choices";
 import { Button } from "@/components/ui/button";
 import { DragHandle } from "@/components/ui/drag-handle";
 import {
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/form";
 import { WidgetRenderer } from "@/components/widgets/renderer";
 import { useAdminInfo } from "@/hooks/use-admin-info";
+import { fieldLabel } from "@/lib/dependent-choices";
 import { cn } from "@/lib/utils";
 import {
   type BlockDefinition,
@@ -306,15 +308,33 @@ function BlockFieldInput({
       control={form.control}
       name={path}
       render={({ field }) => {
-        const control = (
+        const renderWidget = (widgetModel: Model) => (
           <FormControl>
             <WidgetRenderer
-              model={blockModel}
+              model={widgetModel}
               name={relationName}
               value={field.value}
               onChange={field.onChange}
             />
           </FormControl>
+        );
+        // Options that depend on the block's other values
+        // (Meta.limit_choices_to): those fields are siblings in the form.
+        const limit = definition.limit_choices_to?.[fieldName];
+        const control = limit ? (
+          <DependentChoices
+            limit={limit}
+            model={blockModel}
+            name={relationName}
+            value={field.value}
+            onChange={field.onChange}
+            pathOf={(name) => path.replace(/[^.]+$/, name)}
+            labelOf={(name) => fieldLabel(definition.fields[name], name)}
+          >
+            {renderWidget}
+          </DependentChoices>
+        ) : (
+          renderWidget(blockModel)
         );
 
         return (

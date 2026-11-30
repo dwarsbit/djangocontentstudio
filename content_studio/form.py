@@ -9,8 +9,9 @@ from django.db.models import Model
 from django.utils.translation import gettext_lazy as _
 from rest_framework.response import Response
 
-from . import conditions
+from . import conditions, dependent_choices
 from .conditions import Condition, When
+from .dependent_choices import ChoiceFilter, DependentChoices, LimitChoicesTo
 from .utils import as_instance, derive_uuid
 from ._types import StrOrPromise
 
@@ -20,8 +21,10 @@ __all__ = [
     "ButtonLink",
     "ButtonResult",
     "Callout",
+    "ChoiceFilter",
     "Component",
     "Condition",
+    "DependentChoices",
     "Field",
     "FieldLayout",
     "FormSet",
@@ -50,6 +53,7 @@ class Field:
         widget: Union[Type, object] | None = None,
         when: When = None,
         form_field: Any = None,
+        limit_choices_to: LimitChoicesTo = None,
     ):
         self.name = name
         self.col_span = col_span
@@ -67,6 +71,12 @@ class Field:
         # Django form field (forms.CharField(), forms.ModelChoiceField(),
         # ...). Only action fields take one.
         self.form_field = form_field
+        # The field's options by other values of the form: a Q object
+        # over the related model with F("<form field>") for a form
+        # value, a ChoiceFilter, or DependentChoices for a field with
+        # choices. Checked again when the object is saved.
+        dependent_choices.validate(limit_choices_to, f"Field({name!r})")
+        self.limit_choices_to = limit_choices_to
 
     def serialize(self) -> dict[str, Any]:
         data: dict[str, Any] = {
@@ -77,6 +87,7 @@ class Field:
             "readonly": self.readonly,
             "widget": as_instance(self.widget).serialize() if self.widget else None,
             "when": conditions.serialize(self.when),
+            "limit_choices_to": dependent_choices.serialize(self.limit_choices_to),
         }
 
         # A form field describes itself like a model field would.

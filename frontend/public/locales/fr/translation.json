@@ -1811,5 +1811,11 @@
     "open_change": "Voir ce qui a changé",
     "open_object": "Ouvrir",
     "object_deleted": "Cet objet a été supprimé."
+  },
+  "dependent_choices": {
+    "choose_first": "Choisissez d’abord {{field}}",
+    "cleared_one": "{{items}} a été effacé : indisponible pour la valeur choisie de {{fields}}.",
+    "cleared_many": "{{items}} ont été retirés : indisponibles pour la valeur choisie de {{fields}}.",
+    "cleared_other": "{{items}} ont été retirés : indisponibles pour la valeur choisie de {{fields}}."
   }
 }

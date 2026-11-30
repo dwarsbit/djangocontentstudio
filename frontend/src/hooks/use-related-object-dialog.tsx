@@ -1,12 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as R from "ramda";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { RelatedObjectDialog } from "@/components/widgets/related-object-dialog";
 import { useDiscover } from "@/hooks/use-discover";
 import { useHttp } from "@/hooks/use-http";
+import { DependentPickerContext } from "@/lib/dependent-choices";
 import type { Model, Resource } from "@/types";
 
 /**
@@ -18,8 +19,10 @@ import type { Model, Resource } from "@/types";
  *
  * Saved objects come back as the picker's options, looked up through the
  * picker's relations endpoint: a created object outside what the picker
- * offers (its get_related_<field> hook, tenant scoping) is not chosen,
- * and a warning says so.
+ * offers (its get_related_<field> hook, limit_choices_to, tenant
+ * scoping) is not chosen, and a warning says so. A picker whose options
+ * depend on other form values starts the new object with those values
+ * (country for a city of the chosen country).
  */
 export function useRelatedObjectDialog({
   model,
@@ -47,6 +50,7 @@ export function useRelatedObjectDialog({
   const permissions = related?.admin?.permissions;
   const canCreate = enabled && !!permissions?.add_permission;
   const canEdit = enabled && !!permissions?.view_permission;
+  const dependent = useContext(DependentPickerContext);
   const [open, setOpen] = useState(false);
   // Kept while the dialog closes, so its content does not change during
   // the closing animation.
@@ -57,8 +61,13 @@ export function useRelatedObjectDialog({
 
   const resolveOption = async (id: Resource["id"]) => {
     const { data } = await http.post<Resource[]>(
-      `/content/${model.label}/relations/${name}`,
-      { ...getRelationsBody(), search: "", pk: id },
+      `${dependent?.relationsPath ?? `/content/${model.label}`}/relations/${name}`,
+      {
+        ...getRelationsBody(),
+        ...(dependent && { depends: dependent.depends }),
+        search: "",
+        pk: id,
+      },
     );
 
     return data[0] ?? null;
@@ -68,7 +77,12 @@ export function useRelatedObjectDialog({
     const field = related?.admin.list.search_field;
     const text = search.trim();
 
-    setTarget({ prefill: field && text ? { [field]: text } : undefined });
+    const prefill = {
+      ...dependent?.prefill,
+      ...(field && text ? { [field]: text } : {}),
+    };
+
+    setTarget({ prefill: R.isEmpty(prefill) ? undefined : prefill });
     setOpen(true);
   };
 

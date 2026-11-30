@@ -195,7 +195,9 @@ class BlockSerializerField(serializers.JSONField):
 
         try:
             self.block_field.validate(value, None)
-            return self.block_field.clean_blocks(value, self.get_related_queryset)
+            return self.block_field.clean_blocks(
+                value, self.get_related_queryset, self.context.get("request")
+            )
         except DjangoValidationError as e:
             raise serializers.ValidationError(e.messages)
         except BlockErrors as e:

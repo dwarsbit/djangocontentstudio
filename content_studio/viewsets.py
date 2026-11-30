@@ -24,6 +24,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from .conditions import normalize as normalize_pk
 from .parsers import ObjectJSONParser
 from .actions import (
     EXPORT_ACTION_ID,
@@ -78,6 +79,10 @@ from .utils import (
 )
 
 logger = logging.getLogger("content_studio.viewsets")
+
+# The most chosen objects of a many-to-many field the relations endpoint
+# checks at once ("pks").
+MAX_RELATED_PKS = 500
 
 
 def _is_true(value) -> bool:
@@ -2433,13 +2438,24 @@ class BaseModelViewSet(ModelViewSet):
         # tenant only, like any list.
         if isinstance(qs, models.QuerySet):
             qs = get_tenant_scoped_queryset(request, related_model, qs)
+        # Options that depend on other values of the form
+        # (limit_choices_to): narrowed for the values the picker sends.
+        if not is_filter_path and isinstance(qs, models.QuerySet):
+            qs = self._limit_related(request, field_name, related_model, qs)
         # One object the picker just created or edited: its option, or
         # none when it is outside what the picker offers.
         pk = request.data.get("pk")
         if pk is not None:
             qs = self._filter_related_pk(related_model, qs, pk)
+        # The chosen objects of a many-to-many field that still fit,
+        # once another value of the form changed.
+        pks = request.data.get("pks")
+        limit = 20
+        if isinstance(pks, list):
+            qs = self._filter_related_pks(related_model, qs, pks[:MAX_RELATED_PKS])
+            limit = MAX_RELATED_PKS
         items = []
-        for obj in qs[:20]:
+        for obj in qs[:limit]:
             display = get_relation_display_for(related_model, obj, request)
             item = {"id": obj.pk, "__str__": display.title}
 
@@ -2460,6 +2476,56 @@ class BaseModelViewSet(ModelViewSet):
         serializer = RelatedItemSerializer(items, many=True)
 
         return Response(data=serializer.data)
+
+    def _limit_related(self, request, field_name, related_model, qs):
+        """
+        The related objects narrowed by the field's limit_choices_to for
+        the form values the picker sends ("depends", else the whole
+        "form"); unchanged for a field without one.
+        """
+        from .admin import get_dependent_fields
+        from .dependent_choices import DependentChoices, filter_queryset
+
+        if "." in field_name:
+            limit = get_block_limit(self.queryset.model, field_name)
+        elif self._admin_model is not None:
+            limit = get_dependent_fields(self._admin_model, request).get(field_name)
+        else:
+            limit = None
+
+        if limit is None or isinstance(limit, DependentChoices):
+            return qs
+
+        values = request.data.get("depends")
+        if not isinstance(values, dict):
+            values = request.data.get("form")
+        if not isinstance(values, dict):
+            values = {}
+
+        try:
+            narrowed = filter_queryset(limit, qs, values, request)
+            # Evaluated here, so a value of the wrong type for a lookup
+            # offers nothing instead of failing later.
+            narrowed.exists()
+        except (ValueError, TypeError, DjangoValidationError):
+            return related_model._default_manager.none()
+
+        return narrowed
+
+    def _filter_related_pks(self, related_model, qs, pks):
+        """The related objects narrowed to these primary keys."""
+        valid = []
+
+        for pk in pks:
+            try:
+                valid.append(related_model._meta.pk.to_python(normalize_pk(pk)))
+            except DjangoValidationError:
+                continue
+
+        if isinstance(qs, models.QuerySet):
+            return qs.filter(pk__in=valid)
+
+        return [obj for obj in qs if obj.pk in valid]
 
     def _filter_related_pk(self, related_model, qs, pk):
         """
@@ -2548,3 +2614,29 @@ def get_relation_field(model, field_name):
         field = field.block_types[block_type].get_fields()[block_field]
 
     return field
+
+
+def get_block_limit(model, field_name):
+    """
+    The limit_choices_to of a block's field named as get_relation_field
+    names it, from its block's Meta.limit_choices_to; None for a model
+    field or a block field without one.
+    """
+    from .blocks import BlockField
+
+    name, *block_path = field_name.split(".")
+
+    if not block_path or len(block_path) % 2:
+        return None
+
+    field = model._meta.get_field(name)
+    block = None
+
+    for block_type, block_field in zip(block_path[::2], block_path[1::2]):
+        if not isinstance(field, BlockField):
+            return None
+
+        block = field.block_types[block_type]
+        field = block.get_fields()[block_field]
+
+    return block._meta.limit_choices_to.get(block_path[-1]) if block else None

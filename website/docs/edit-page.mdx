@@ -33,7 +33,7 @@ class ArticleStudio(ModelStudio):
 
 ## Building blocks
 
-- **`Field(name, col_span=1, label=None, readonly=False, widget=None, when=None)`**:
+- **`Field(name, col_span=1, label=None, readonly=False, widget=None, when=None, limit_choices_to=None)`**:
   one model field. A string is short for `Field(name)`.
 - **`FieldLayout(fields=[...], columns=1)`**: a group of fields shown in
   `columns` columns. Where the card is too narrow, such as on a phone or
@@ -43,7 +43,9 @@ class ArticleStudio(ModelStudio):
 - **`FormSetGroup(label, formsets=[...], when=None)`**: a group of form sets.
 
 `when` shows the item only under a condition; see
-[Conditional fields](#conditional-fields).
+[Conditional fields](#conditional-fields). `limit_choices_to` limits a
+field's options by other values of the form; see
+[Dependent choices](#dependent-choices).
 
 You do not have to wrap everything: a list of fields becomes a form set,
 and a list of form sets becomes a group.
@@ -354,6 +356,137 @@ related objects as their primary key (a list for many-to-many fields),
 dates and times as ISO 8601 strings, and `None` for empty fields. It runs
 for every pause in typing, and again on save for conditions that guard
 fields, so keep it fast and without side effects.
+
+## Dependent choices
+
+A field's options can depend on another value of the same form: once an
+editor picks a country, the city picker only offers that country's cities.
+Give the field `limit_choices_to`, a `Q` object over the related model in
+which `F("<field>")` reads a value of the form:
+
+```python
+# shop/admin.py
+from django.db.models import F, Q
+
+from content_studio import register
+from content_studio.admin import ModelStudio
+from content_studio.form import Field
+
+from .models import Address
+
+
+@register(Address)
+class AddressStudio(ModelStudio):
+    edit_main = [
+        "street",
+        "country",
+        Field("city", limit_choices_to=Q(country=F("country"))),
+        Field("stores", limit_choices_to=Q(country=F("country"), is_open=True)),
+    ]
+```
+
+The lookups are the related model's, as in Django's own
+`limit_choices_to`, so any lookup works: `Q(region__country=F("country"))`,
+`Q(pk__in=F("favorites"))`. `F()` gives a relation's primary key, a list of
+them for a many-to-many field. It works for `ForeignKey` and
+`ManyToManyField` pickers.
+
+In the editor:
+
+- While a value the field depends on is empty, the field is disabled, with
+  "Choose Country first" under it.
+- When that value changes and the chosen city no longer fits, the city is
+  cleared, with a note under the field that says why. For a many-to-many
+  field, only the objects that no longer fit are removed. Values loaded
+  with the form stay as they are.
+- "New city" in the picker starts the new city with the chosen country,
+  for each field the `Q` object sets to a form value outright.
+- Chains work field by field: a region that depends on the country and a
+  city that depends on the region. Clearing the region clears the city.
+
+The limit narrows what the picker offers anyway: the related studio's
+queryset, search, soft delete and tenant still apply. Saving checks each
+chosen value against the submitted values, and rejects one that does not
+fit with "This option is not available for the chosen country." A value
+is only checked when it, or a value it depends on, changes, so objects
+saved before the limit keep saving.
+
+### Choice filters
+
+For a rule a `Q` object cannot express, subclass `ChoiceFilter`. `fields`
+lists the form values `filter` reads; it gets the picker's options and
+narrows them:
+
+```python
+from content_studio.form import ChoiceFilter, Field
+
+
+class CitiesInDeliveryArea(ChoiceFilter):
+    fields = ["country", "postcode"]
+
+    def filter(self, queryset, values, request):
+        areas = delivery_areas(values["country"], values["postcode"])
+        return queryset.filter(area__in=areas)
+
+
+Field("city", limit_choices_to=CitiesInDeliveryArea())
+```
+
+`values` holds the form's values as the editor has them, related objects
+as their primary key, and `filter` only runs once every one of them is
+filled in. It runs whenever the picker opens and again on save, so keep it
+fast and without side effects.
+
+### Fields with choices
+
+A field with `choices` takes `DependentChoices`: the other field's values,
+each with the choices it allows. The admin filters them in the browser:
+
+```python
+from content_studio.form import DependentChoices, Field
+
+Field(
+    "region",
+    limit_choices_to=DependentChoices(
+        "land",
+        {
+            "nl": ["noord-holland", "zuid-holland"],
+            "be": ["vlaanderen", "wallonie"],
+        },
+    ),
+)
+```
+
+The keys are values of the other field (a primary key when it is a
+relation); a value without a key offers no choices. It works with every
+widget for choices: the select, radio buttons, the toggle group and the
+multi-select.
+
+### In inlines and blocks
+
+An inline studio's `Field` takes `limit_choices_to` the same way; `F()`
+reads the inline row's own values. A block declares its limits in its
+`Meta`, with `F()` reading the block's own fields:
+
+```python
+class StoreBlock(Block):
+    country = models.ForeignKey(Country, on_delete=models.CASCADE)
+    store = models.ForeignKey(Store, on_delete=models.CASCADE)
+
+    class Meta:
+        limit_choices_to = {"store": Q(country=F("country"))}
+```
+
+For full control over a picker's options, a studio can also define
+`get_related_<field>(search, form_data, related_model, request)`, which
+returns the options itself (a queryset) from the whole form's values. A
+`limit_choices_to` narrows that queryset further.
+
+System check `content_studio.E071` reports a limit that cannot work: the
+wrong kind for the field, a value the form does not have (or never sends,
+like an excluded field), or a lookup the related model does not have.
+`content_studio.W046` warns when the value a limit reads is not on the
+edit page, so editors could never change it.
 
 ## Prepopulated fields
 

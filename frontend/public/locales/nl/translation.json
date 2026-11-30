@@ -1745,5 +1745,10 @@
     "open_change": "Bekijk wat er veranderde",
     "open_object": "Openen",
     "object_deleted": "Dit object is verwijderd."
+  },
+  "dependent_choices": {
+    "choose_first": "Kies eerst {{field}}",
+    "cleared_one": "{{items}} is gewist: het is niet beschikbaar voor de gekozen {{fields}}.",
+    "cleared_other": "{{items}} zijn verwijderd: ze zijn niet beschikbaar voor de gekozen {{fields}}."
   }
 }

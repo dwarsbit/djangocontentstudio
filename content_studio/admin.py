@@ -1650,6 +1650,37 @@ def get_field_placements(studio, request: HttpRequest) -> dict[str, list[list[An
     return placements
 
 
+def get_dependent_fields(studio, request: HttpRequest) -> dict[str, Any]:
+    """
+    The fields of the edit page whose options depend on other form
+    values (Field(limit_choices_to=...)), by name, with their limit.
+    """
+    # Fields listed by name (get_fields) have no limit: only Field
+    # objects of edit_main and edit_sidebar can set one.
+    edit_main = list(getattr(studio, "edit_main", None) or [])
+    edit_sidebar = getattr(studio, "edit_sidebar", None)
+    limits: dict[str, Any] = {}
+
+    if not edit_main and not edit_sidebar:
+        return limits
+
+    serializer = AdminSerializer(studio)
+
+    def visit(form_set):
+        for field in form_set.get_fields():
+            if isinstance(field, Field) and field.limit_choices_to is not None:
+                limits.setdefault(field.name, field.limit_choices_to)
+
+    for group in serializer.get_edit_main(edit_main):
+        for form_set in group.formsets:
+            visit(form_set)
+
+    for form_set in serializer.get_edit_sidebar(edit_sidebar):
+        visit(form_set)
+
+    return limits
+
+
 def iter_conditions(studio):
     """
     Yield the server-side Conditions of a studio's edit page: in the

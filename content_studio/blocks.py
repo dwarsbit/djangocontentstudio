@@ -28,7 +28,14 @@ __all__ = [
 # have no table, and all block data lives in the BlockField's JSON column.
 ###
 
-META_OPTIONS = {"name", "verbose_name", "description", "icon", "template_name"}
+META_OPTIONS = {
+    "name",
+    "verbose_name",
+    "description",
+    "icon",
+    "template_name",
+    "limit_choices_to",
+}
 
 # Field kinds a block cannot store as a JSON value.
 UNSUPPORTED_FIELDS = (
@@ -62,6 +69,17 @@ class BlockOptions:
         self.description = getattr(meta, "description", "")
         self.icon = getattr(meta, "icon", None)
         self.template_name = getattr(meta, "template_name", None)
+        # The options of the block's fields by other values of the block,
+        # as Field(limit_choices_to=...) takes them: {"city":
+        # Q(country=F("country"))}. F() names a field of the same block.
+        self.limit_choices_to = dict(getattr(meta, "limit_choices_to", None) or {})
+
+        from . import dependent_choices
+
+        for name, limit in self.limit_choices_to.items():
+            dependent_choices.validate(
+                limit, f"{cls.__name__}.Meta.limit_choices_to[{name!r}]"
+            )
 
 
 class BlockMeta(type):
@@ -141,12 +159,15 @@ class Block(metaclass=BlockMeta):
         return {"block": block, "value": block.value}
 
     @classmethod
-    def clean(cls, data, get_queryset=None) -> dict:
+    def clean(cls, data, get_queryset=None, request=None) -> dict:
         """
         Validates the block's data and returns it as stored: declared
         fields only, relations as primary keys, JSON-serializable values.
         Raises BlockErrors with a dict of field errors; the errors of a
         block field in the block are that field's BlockErrors.
+
+        With get_queryset (the admin's save), the values of fields in
+        Meta.limit_choices_to must also fit the block's other values.
         """
         if not isinstance(data, dict):
             data = {}
@@ -160,7 +181,7 @@ class Block(metaclass=BlockMeta):
 
                 try:
                     field.validate(value, None)
-                    cleaned[name] = field.clean_blocks(value, get_queryset)
+                    cleaned[name] = field.clean_blocks(value, get_queryset, request)
                 except ValidationError as e:
                     errors[name] = e.messages
                 except BlockErrors as e:
@@ -181,13 +202,38 @@ class Block(metaclass=BlockMeta):
 
             cleaned[name] = to_json(value)
 
+        if get_queryset is not None:
+            errors.update(cls._dependent_errors(cleaned, errors, request))
+
         if errors:
             raise BlockErrors(errors)
 
         return cleaned
 
     @classmethod
+    def _dependent_errors(cls, cleaned, errors, request) -> dict:
+        """The fields whose values do not fit the block's other values."""
+        from .dependent_choices import allows, error_message, referenced_fields
+
+        fields = cls.get_fields()
+        found = {}
+
+        for name, limit in cls._meta.limit_choices_to.items():
+            field = fields.get(name)
+            names = referenced_fields(limit)
+
+            if field is None or name in errors or any(n in errors for n in names):
+                continue
+
+            if not allows(limit, field, cleaned.get(name), cleaned, request):
+                labels = [fields[n].verbose_name if n in fields else n for n in names]
+                found[name] = [error_message(None, labels)]
+
+        return found
+
+    @classmethod
     def serialize(cls) -> dict:
+        from .dependent_choices import serialize as serialize_limit
         from .serializers import ModelSerializer
 
         serializer = ModelSerializer(model=None)
@@ -202,6 +248,10 @@ class Block(metaclass=BlockMeta):
             "fields": {
                 name: serializer.get_field(field)
                 for name, field in cls.get_fields().items()
+            },
+            "limit_choices_to": {
+                name: serialize_limit(limit)
+                for name, limit in cls._meta.limit_choices_to.items()
             },
         }
 
@@ -465,11 +515,11 @@ class BlockField(models.JSONField):
     def block_types(self) -> dict[str, type[Block]]:
         return {block._meta.name: block for block in self.blocks}
 
-    def clean_blocks(self, value, get_queryset=None) -> list[dict] | None:
+    def clean_blocks(self, value, get_queryset=None, request=None) -> list[dict] | None:
         """
         Validates a list of blocks and returns it as stored. Raises
         BlockErrors. `get_queryset(model)` limits which related objects
-        blocks may refer to.
+        blocks may refer to; request is the admin's, for ChoiceFilter.
         """
         if value is None:
             return None
@@ -531,7 +581,7 @@ class BlockField(models.JSONField):
             block = block_types[item["type"]]
 
             try:
-                data = block.clean(item.get("data"), get_queryset)
+                data = block.clean(item.get("data"), get_queryset, request)
             except BlockErrors as e:
                 block_errors[index] = e.errors
                 continue
@@ -663,6 +713,8 @@ class BlockField(models.JSONField):
                             f"{field.remote_field.model!r} is not installed."
                         )
 
+            errors.extend(self._check_block_limits(block, obj or self, prefix))
+
         for option in ("min_num", "max_num"):
             num = getattr(self, option)
             if num is not None and (
@@ -678,6 +730,38 @@ class BlockField(models.JSONField):
             error("min_num cannot be greater than max_num.")
 
         return errors
+
+    @staticmethod
+    def _check_block_limits(block, obj, prefix=""):
+        """E071 for a block's Meta.limit_choices_to (dependent choices)."""
+        from .checks import limit_errors
+
+        if not block._meta.limit_choices_to:
+            return []
+
+        try:
+            fields = block.get_fields()
+        except (LookupError, ValueError):
+            # E018 reports a related model that is not installed.
+            return []
+
+        messages = []
+
+        for name, limit in block._meta.limit_choices_to.items():
+            owner = f"{prefix}{block.__name__}.Meta.limit_choices_to[{name!r}]"
+            field = fields.get(name)
+
+            if field is None:
+                found = [f"{owner}: {name!r} is not a field of the block."]
+            else:
+                found = limit_errors(owner, limit, field, fields)
+
+            messages.extend(
+                checks.Error(message, obj=obj, id="content_studio.E071")
+                for message in found
+            )
+
+        return messages
 
     def cs_get_field_attributes(self):
         return {

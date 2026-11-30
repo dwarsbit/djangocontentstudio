@@ -14,6 +14,7 @@ from django import forms
 from django.core import checks
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
+from django.db.models import Q
 
 from . import formats, widgets
 from .actions import (
@@ -4971,6 +4972,158 @@ def condition_errors(studio) -> list[tuple[str, str]]:
     return errors
 
 
+def iter_limits(studio):
+    """Yield the Fields of a studio's edit page with limit_choices_to."""
+
+    def visit(entry):
+        if isinstance(entry, Field) and entry.limit_choices_to is not None:
+            yield entry
+
+        if isinstance(entry, FormSetGroup):
+            for form_set in entry.formsets:
+                yield from visit(form_set)
+
+        if isinstance(entry, (FormSet, FieldLayout)):
+            for field in entry.fields:
+                yield from visit(field)
+
+    for entry in list(getattr(studio, "edit_main", None) or []) + list(
+        getattr(studio, "edit_sidebar", None) or []
+    ):
+        yield from visit(entry)
+
+
+def limit_errors(owner: str, limit, field, fields, unreadable=()) -> list[str]:
+    """
+    The problems of one limit_choices_to: on field (a model field, or a
+    block's), reading the form values named in fields ({name: field}).
+    """
+    from django.core.exceptions import FieldError
+
+    from .dependent_choices import (
+        DependentChoices,
+        referenced_fields,
+        resolve,
+    )
+
+    errors = []
+    has_choices = bool(getattr(field, "choices", None))
+
+    if isinstance(limit, DependentChoices):
+        if not has_choices or field.is_relation:
+            errors.append(
+                f"{owner}: DependentChoices limits a field with choices, and "
+                f"{field.name!r} has none; use a Q object or a ChoiceFilter "
+                "for a relation."
+            )
+    elif not (field.is_relation and field.related_model is not None):
+        errors.append(
+            f"{owner}: limit_choices_to with a Q object or a ChoiceFilter "
+            f"limits a ForeignKey or ManyToManyField, and {field.name!r} is "
+            "not one; use DependentChoices for a field with choices."
+        )
+
+    for name in referenced_fields(limit):
+        if name == field.name:
+            errors.append(f"{owner}: limit_choices_to reads the field itself.")
+        elif name not in fields:
+            errors.append(
+                f"{owner}: limit_choices_to reads {name!r}, which is not a "
+                "field of the form."
+            )
+        elif name in unreadable:
+            errors.append(
+                f"{owner}: limit_choices_to reads {name!r}, which is excluded "
+                "or write-only, so its value never reaches the admin."
+            )
+
+    # The lookups must exist on the related model: build the query
+    # (without running it) for empty values.
+    if isinstance(limit, Q) and field.is_relation and field.related_model:
+        try:
+            field.related_model._default_manager.filter(resolve(limit, {})).query
+        except FieldError as error:
+            errors.append(f"{owner}: limit_choices_to: {error}")
+        except Exception:
+            pass
+
+    return errors
+
+
+def dependent_choices_errors(studio) -> list[tuple[str, str]]:
+    """
+    Fields with limit_choices_to (dependent choices) that cannot work,
+    as (check id, message) pairs: the wrong kind for the field, a form
+    value the model does not have or never sends, or a lookup the
+    related model does not have.
+    """
+    model = getattr(studio, "model", None)
+
+    if model is None:
+        return []
+
+    names = model_field_names(model)
+    fields = {}
+
+    for name in names:
+        try:
+            fields[name] = model._meta.get_field(name)
+        except FieldDoesNotExist:
+            continue
+
+    unreadable = set(getattr(studio, "exclude", None) or []) | (
+        get_write_only_field_names(studio, model)
+    )
+    errors = []
+
+    for entry in iter_limits(studio):
+        owner = f"{config_name(studio)}: Field({entry.name!r})"
+        field = fields.get(entry.name)
+
+        if field is None:
+            continue
+
+        for error in limit_errors(
+            owner, entry.limit_choices_to, field, fields, unreadable
+        ):
+            errors.append(("content_studio.E071", error))
+
+    return errors
+
+
+def dependent_choices_warnings(studio) -> list[tuple[str, str]]:
+    """
+    Fields whose limit_choices_to reads a field that is not on the edit
+    page: the editor can never change it, so the options never change.
+    """
+    from .dependent_choices import referenced_fields
+
+    if getattr(studio, "model", None) is None:
+        return []
+
+    try:
+        placed = set(get_field_placements(studio, None))
+    except Exception:
+        return []
+
+    warnings = []
+
+    for entry in iter_limits(studio):
+        for name in referenced_fields(entry.limit_choices_to):
+            if name != entry.name and name not in placed:
+                warnings.append(
+                    (
+                        "content_studio.W046",
+                        f"{config_name(studio)}: Field({entry.name!r}) "
+                        f"limit_choices_to reads {name!r}, which is not on the "
+                        "edit page, so editors cannot change what it depends "
+                        "on. Add the field to the edit page.",
+                    )
+                )
+
+    return warnings
+
+
 def condition_warnings(studio) -> list[tuple[str, str]]:
     """
     Required model fields that only show under a condition, as (check
@@ -5084,6 +5237,10 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         for check_id, error in condition_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
+        for owner in [studio, *(getattr(studio, "inlines", None) or [])]:
+            for check_id, error in dependent_choices_errors(owner):
+                messages.append(checks.Error(error, obj=obj, id=check_id))
+
         for check_id, error in duplication_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
@@ -5155,6 +5312,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
             messages.append(checks.Warning(warning, obj=obj, id=check_id))
 
         for check_id, warning in condition_warnings(studio):
+            messages.append(checks.Warning(warning, obj=obj, id=check_id))
+
+        for check_id, warning in dependent_choices_warnings(studio):
             messages.append(checks.Warning(warning, obj=obj, id=check_id))
 
     for check_id, error in duplicate_id_errors(site):
