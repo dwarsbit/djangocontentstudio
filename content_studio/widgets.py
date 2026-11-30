@@ -342,9 +342,11 @@ class ListWidget(BaseWidget):
 class RangeWidget(BaseWidget):
     """
     Two number boxes, from and to, for a PostgreSQL IntegerRangeField,
-    BigIntegerRangeField or DecimalRangeField (the default for them).
-    Either box can stay empty for an open end. For integer ranges "to"
-    is the last number in the range: 1 to 5 is stored as [1, 6).
+    BigIntegerRangeField or DecimalRangeField, and two date and time
+    pickers for a DateTimeRangeField (the default for them). Either can
+    stay empty for an open end. For integer ranges "to" is the last
+    number in the range: 1 to 5 is stored as [1, 6); decimal and
+    datetime ranges keep their end out of the range.
     """
 
 

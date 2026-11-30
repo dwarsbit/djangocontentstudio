@@ -33,7 +33,7 @@ from content_studio.serializers import (
 
 with isolate_apps("tests.testapp"):
 
-    class Festival(models.Model):
+    class PgShowcase(models.Model):
         """
         PostgreSQL fields. Not managed and kept out of the app registry:
         SQLite cannot make the table, the tests make it on PostgreSQL.
@@ -73,23 +73,23 @@ postgresql = pytest.mark.skipif(
 
 
 def field(name):
-    return Festival._meta.get_field(name)
+    return PgShowcase._meta.get_field(name)
 
 
-class FestivalSerializer(ContentSerializer):
+class PgShowcaseSerializer(ContentSerializer):
     class Meta:
-        model = Festival
+        model = PgShowcase
         fields = "__all__"
 
 
 def range_field(name, **kwargs):
     serializer_field = RangeSerializerField(model_field=field(name), **kwargs)
-    serializer_field.bind(field_name=name, parent=FestivalSerializer())
+    serializer_field.bind(field_name=name, parent=PgShowcaseSerializer())
     return serializer_field
 
 
 def info(name):
-    return ModelSerializer(Festival).get_field(field(name))
+    return ModelSerializer(PgShowcase).get_field(field(name))
 
 
 # Mapping
@@ -112,11 +112,14 @@ def test_postgres_fields_have_a_default_widget_and_format(name, widget, format):
     assert admin_site.default_format_mapping[type_name] is format
 
 
-def test_date_ranges_are_edited_as_json_for_now():
-    # They get the date range picker in a follow-up.
-    for name in ("DateRangeField", "DateTimeRangeField"):
-        assert admin_site.default_widget_mapping[name] is widgets.JSONWidget
-        assert admin_site.default_format_mapping[name] is formats.JSONFormat
+def test_date_ranges_have_a_picker():
+    mapping = admin_site.default_widget_mapping
+    format_mapping = admin_site.default_format_mapping
+
+    assert mapping["DateRangeField"] is widgets.DateRangeWidget
+    assert format_mapping["DateRangeField"] is formats.DateRangeFormat
+    assert mapping["DateTimeRangeField"] is widgets.RangeWidget
+    assert format_mapping["DateTimeRangeField"] is formats.RangeFormat
 
 
 def test_helpers_tell_the_postgres_fields_apart():
@@ -163,7 +166,7 @@ def test_range_field_info_has_its_kind():
 
 
 def test_the_serializer_uses_the_range_field_for_ranges():
-    fields = FestivalSerializer().get_fields()
+    fields = PgShowcaseSerializer().get_fields()
 
     for name in ("ages", "seats", "prices", "season", "opening"):
         assert isinstance(fields[name], RangeSerializerField), name
@@ -277,7 +280,7 @@ def test_a_range_can_come_as_json():
 
 
 def test_export_shows_ranges_as_text():
-    festival = Festival(
+    showcase = PgShowcase(
         name="Hall",
         ages=NumericRange(18, None, "[)"),
         seats=NumericRange(1, 101, "[)"),
@@ -286,15 +289,15 @@ def test_export_shows_ranges_as_text():
         days=["mon", "tue"],
     )
 
-    assert get_field_value(festival, field("ages")) == "≥ 18"
-    assert get_field_value(festival, field("seats")) == "1–100"
-    assert get_field_value(festival, field("prices")) == "< 10"
-    assert get_field_value(festival, field("season")) == "2026-01-03–2026-01-09"
-    assert to_cell(get_field_value(festival, field("days"))) == "Monday, Tuesday"
+    assert get_field_value(showcase, field("ages")) == "≥ 18"
+    assert get_field_value(showcase, field("seats")) == "1–100"
+    assert get_field_value(showcase, field("prices")) == "< 10"
+    assert get_field_value(showcase, field("season")) == "2026-01-03–2026-01-09"
+    assert to_cell(get_field_value(showcase, field("days"))) == "Monday, Tuesday"
 
 
 def test_raw_export_writes_arrays_as_lists_and_the_rest_as_json():
-    festival = Festival(
+    showcase = PgShowcase(
         tags=["a", "b"],
         attributes={"color": "red"},
         ages=NumericRange(1, 6, "[)"),
@@ -302,7 +305,7 @@ def test_raw_export_writes_arrays_as_lists_and_the_rest_as_json():
     )
 
     def cell(name):
-        return to_raw_cell(field(name), get_raw_value(field(name), festival, {}))
+        return to_raw_cell(field(name), get_raw_value(field(name), showcase, {}))
 
     assert cell("tags") == "a, b"
     assert json.loads(cell("attributes")) == {"color": "red"}
@@ -311,7 +314,7 @@ def test_raw_export_writes_arrays_as_lists_and_the_rest_as_json():
 
 
 def test_import_reads_arrays_hstore_and_ranges():
-    reader = ValueReader(ModelStudio(Festival, admin_site), None, "csv")
+    reader = ValueReader(ModelStudio(PgShowcase, admin_site), None, "csv")
 
     assert reader.read(field("tags"), "a, b") == ["a", "b"]
     assert reader.read(field("tags"), "") == []
@@ -329,22 +332,22 @@ def test_import_reads_arrays_hstore_and_ranges():
 
 
 @pytest.fixture
-def festival_table(db):
+def pg_showcase_table(db):
     with connection.cursor() as cursor:
         cursor.execute("CREATE EXTENSION IF NOT EXISTS hstore")
 
     with connection.schema_editor() as editor:
-        editor.create_model(Festival)
+        editor.create_model(PgShowcase)
 
     yield
 
     with connection.schema_editor() as editor:
-        editor.delete_model(Festival)
+        editor.delete_model(PgShowcase)
 
 
 @postgresql
-def test_postgres_fields_round_trip_through_the_serializer(festival_table):
-    serializer = FestivalSerializer(
+def test_postgres_fields_round_trip_through_the_serializer(pg_showcase_table):
+    serializer = PgShowcaseSerializer(
         data={
             "name": "Hall",
             "tags": ["a", "b"],
@@ -359,15 +362,17 @@ def test_postgres_fields_round_trip_through_the_serializer(festival_table):
         }
     )
     assert serializer.is_valid(), serializer.errors
-    festival = serializer.save()
-    festival.refresh_from_db()
+    showcase = serializer.save()
+    showcase.refresh_from_db()
 
-    assert festival.seats == NumericRange(1, 101, "[)")
-    assert Festival.objects.filter(seats__contains=100).exists()
-    assert not Festival.objects.filter(seats__contains=101).exists()
-    assert Festival.objects.filter(season__contains=datetime.date(2026, 1, 9)).exists()
+    assert showcase.seats == NumericRange(1, 101, "[)")
+    assert PgShowcase.objects.filter(seats__contains=100).exists()
+    assert not PgShowcase.objects.filter(seats__contains=101).exists()
+    assert PgShowcase.objects.filter(
+        season__contains=datetime.date(2026, 1, 9)
+    ).exists()
 
-    data = FestivalSerializer(festival).data
+    data = PgShowcaseSerializer(showcase).data
     assert data["tags"] == ["a", "b"]
     assert data["scores"] == [1, 2, 3]
     assert data["attributes"] == {"color": "red", "size": ""}

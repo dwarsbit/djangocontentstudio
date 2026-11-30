@@ -48,8 +48,11 @@ export function boxesToRange(
   }
 
   if (lower && upper) {
-    const a = Number(lower);
-    const b = Number(upper);
+    // Dates and datetimes compare as instants, numbers as numbers.
+    const toValue = (text: string) =>
+      kind === "date" || kind === "datetime" ? Date.parse(text) : Number(text);
+    const a = toValue(lower);
+    const b = toValue(upper);
     const inclusive = isInclusive(kind);
 
     if (!Number.isNaN(a) && !Number.isNaN(b) && (inclusive ? a > b : a >= b)) {

@@ -904,9 +904,8 @@ class ContentStudioSite:
         "IntegerRangeField": widgets.RangeWidget,
         "BigIntegerRangeField": widgets.RangeWidget,
         "DecimalRangeField": widgets.RangeWidget,
-        # Until the date range picker: the range as JSON.
-        "DateRangeField": widgets.JSONWidget,
-        "DateTimeRangeField": widgets.JSONWidget,
+        "DateRangeField": widgets.DateRangeWidget,
+        "DateTimeRangeField": widgets.RangeWidget,
         # Common third-party fields
         "AutoSlugField": widgets.SlugWidget,
     }
@@ -959,8 +958,8 @@ class ContentStudioSite:
         "IntegerRangeField": formats.RangeFormat,
         "BigIntegerRangeField": formats.RangeFormat,
         "DecimalRangeField": formats.RangeFormat,
-        "DateRangeField": formats.JSONFormat,
-        "DateTimeRangeField": formats.JSONFormat,
+        "DateRangeField": formats.DateRangeFormat,
+        "DateTimeRangeField": formats.RangeFormat,
         # Common third-party fields
         "AutoSlugField": formats.TextFormat,
     }

@@ -356,7 +356,7 @@ Widgets to choose (all in `content_studio.widgets`):
 | `PasswordWidget(write_only=False)` | secrets such as API keys |
 | `EmailWidget`, `URLWidget`, `PhoneWidget`, `EmbedWidget` | addresses, phone numbers, oEmbed URLs |
 | `KeyValueWidget`, `ListWidget`, `MapWidget(lng_field, center, zoom)` | `JSONField` dicts, lists, locations (also the defaults for PostgreSQL `HStoreField` and `ArrayField`) |
-| `RangeWidget` | PostgreSQL `IntegerRangeField`, `BigIntegerRangeField`, `DecimalRangeField` (default): from and to, either open; integer "to" is inclusive (1 to 5 is saved as `[1,6)`) |
+| `RangeWidget` | PostgreSQL `IntegerRangeField`, `BigIntegerRangeField`, `DecimalRangeField`, `DateTimeRangeField` (default): from and to, either open; integer "to" is inclusive (1 to 5 is saved as `[1,6)`); a `DateRangeField` gets `DateRangeWidget` with an inclusive last day |
 | `ColorPickerWidget(show_input, swatches)`, `IconPickerWidget` | colors, Phosphor icon classes |
 | `CoverImageWidget(aspect_ratio, min_width, min_height)` | a `MediaField` cover image |
 | `FileWidget` | `FileField`, `ImageField` |

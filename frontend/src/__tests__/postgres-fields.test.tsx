@@ -81,6 +81,26 @@ describe("ranges", () => {
     ).toMatchObject({ message: "order exclusive" });
   });
 
+  it("compares datetimes as instants", () => {
+    expect(
+      boxesToRange(
+        { lower: "2026-12-03T17:00:00+01:00", upper: "2026-12-03T09:00:00Z" },
+        "datetime",
+        messages,
+      ),
+    ).toMatchObject({ message: "order exclusive" });
+    expect(
+      boxesToRange(
+        { lower: "2026-12-03T09:00:00Z", upper: "2026-12-03T17:00:00Z" },
+        "datetime",
+        messages,
+      ),
+    ).toEqual({
+      lower: "2026-12-03T09:00:00Z",
+      upper: "2026-12-03T17:00:00Z",
+    });
+  });
+
   it("shows what was typed again for an invalid range", () => {
     const invalid = boxesToRange(
       { lower: "5", upper: "1" },

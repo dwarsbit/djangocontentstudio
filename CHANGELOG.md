@@ -16,9 +16,10 @@
   open end, and show as 1–5, ≥ 18 or ≤ 9 (new `RangeFormat`). An integer
   range includes its "to" number (1 to 5 is saved as `[1,6)`); a decimal
   range keeps its end exclusive. Exports show ranges as text, and the
-  export for import writes them so they import again. `DateRangeField` and
-  `DateTimeRangeField` are edited as JSON until the date range picker
-  lands.
+  export for import writes them so they import again. A `DateRangeField`
+  gets the date range picker (`DateRangeWidget`, `DateRangeFormat`) with
+  an inclusive last day, and a `DateTimeRangeField` gets `RangeWidget`
+  with two date and time pickers.
 - **Month fields.** `content_studio.fields.MonthField` stores a month of a
   year, such as an expiry date or the month an issue came out. It is a
   `DateField` that always saves the first day of the month, so sorting,

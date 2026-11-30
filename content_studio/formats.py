@@ -534,7 +534,7 @@ class KeyValueFormat(BaseFormat):
 class RangeFormat(BaseFormat):
     """
     A range as "1–5", "≥ 3" or "≤ 9" (an open end). The default for
-    the PostgreSQL number range fields.
+    the PostgreSQL number and datetime range fields.
     """
 
 
