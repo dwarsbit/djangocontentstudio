@@ -202,6 +202,21 @@ def test_command_reads_items_without_metadata(media_root):
 
 
 @pytest.mark.django_db
+def test_command_reads_the_file_size_again(media_root):
+    """Sizes stored another way (in KB, by an import) are put right."""
+    content = image_bytes(64, 48)
+    item = Media(name="imported", type="image")
+    item.file.save("imported.jpg", ContentFile(content), save=False)
+    item.save()
+    Media.objects.filter(pk=item.pk).update(size=len(content) // 1024)
+
+    with override_settings(CONTENT_STUDIO=SETTINGS):
+        call_command("content_studio_media_metadata", "--all", stdout=io.StringIO())
+
+    assert Media.objects.get(pk=item.pk).size == len(content)
+
+
+@pytest.mark.django_db
 def test_command_reports_files_it_cannot_read(media_root):
     missing = Media(name="missing", type="image")
     missing.file.name = "gone.jpg"

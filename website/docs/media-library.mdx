@@ -352,7 +352,9 @@ to warn about images that are too small.
    ```
 
    The command reads the items without metadata. Pass `--all` to read every
-   item again, for example after you change what is read.
+   item again, for example after you change what is read. The items it reads
+   also get their file size again from storage, in bytes, which puts right
+   sizes stored another way, such as in KB by an import from an older site.
 
 Images get `{"width": 1600, "height": 900}`, in pixels as the image is shown,
 after its EXIF orientation. Other files get no metadata by default: a video's
