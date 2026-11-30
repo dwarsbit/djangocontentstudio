@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.28.0 (unreleased)
+## 1.28.0 (2026-11-30)
 
 ### Features
 
