@@ -47,7 +47,7 @@ from content_studio.contrib.settings import configure
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 CONTENT_STUDIO = {
-    "ADMIN_SITE": "config.studio.admin_site",
+    "ADMIN_SITE": "mysite.studio.admin_site",
 }
 
 configure(globals(), base_dir=BASE_DIR)
@@ -68,8 +68,8 @@ INSTALLED_APPS = [
 
 {middleware}
 
-ROOT_URLCONF = "config.urls"
-ASGI_APPLICATION = "config.asgi.application"
+ROOT_URLCONF = "mysite.urls"
+ASGI_APPLICATION = "mysite.asgi.application"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -154,20 +154,20 @@ def create_project(project: Path) -> None:
     middleware = re.search(r"^MIDDLEWARE = \[\n.*?^\]$", page, re.S | re.M)
     assert middleware, "No MIDDLEWARE block on the page."
 
-    (project / "config").mkdir(parents=True)
+    (project / "mysite").mkdir(parents=True)
     (project / "pyproject.toml").write_text(PYPROJECT)
-    (project / "config" / "__init__.py").write_text("")
-    (project / "config" / "settings.py").write_text(
+    (project / "mysite" / "__init__.py").write_text("")
+    (project / "mysite" / "settings.py").write_text(
         SETTINGS.replace("{middleware}", middleware.group(0))
     )
-    (project / "config" / "urls.py").write_text(URLS)
-    (project / "config" / "studio.py").write_text(STUDIO)
+    (project / "mysite" / "urls.py").write_text(URLS)
+    (project / "mysite" / "studio.py").write_text(STUDIO)
     run("uv", "lock", cwd=project)
     run("uv", "sync", cwd=project)
-    run("uv", "run", "django-admin", "startproject", "config", "tmp", cwd=project)
+    run("uv", "run", "django-admin", "startproject", "mysite", "tmp", cwd=project)
     tmp = project / "tmp"
     (tmp / "manage.py").rename(project / "manage.py")
-    (tmp / "config" / "asgi.py").rename(project / "config" / "asgi.py")
+    (tmp / "mysite" / "asgi.py").rename(project / "mysite" / "asgi.py")
 
     for match in FILE_BLOCK.finditer(page):
         path = project / match.group(1)
