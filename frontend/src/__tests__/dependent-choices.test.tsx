@@ -157,7 +157,8 @@ describe("DependentChoices", () => {
     expect(screen.getByRole("note")).toHaveTextContent(
       'dependent_choices.choose_first {"field":"COUNTRY"}',
     );
-    expect(screen.queryByTestId("picker")).not.toBeInTheDocument();
+    // The widget shows, disabled.
+    expect(screen.getByTestId("picker").closest("[inert]")).not.toBeNull();
   });
 
   it("gives relation pickers the values it reads and the prefill", () => {

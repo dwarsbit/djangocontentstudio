@@ -393,8 +393,8 @@ them for a many-to-many field. It works for `ForeignKey` and
 
 In the editor:
 
-- While a value the field depends on is empty, the field waits with "Choose
-  Country first".
+- While a value the field depends on is empty, the field is disabled, with
+  "Choose Country first" under it.
 - When that value changes and the chosen city no longer fits, the city is
   cleared, with a note under the field that says why. For a many-to-many
   field, only the objects that no longer fit are removed. Values loaded

@@ -10,7 +10,8 @@
   cities. `Field("city", limit_choices_to=Q(country=F("country")))` takes
   a `Q` object over the related model in which `F("<field>")` reads a
   form value, for `ForeignKey` and `ManyToManyField` pickers. While the
-  value it reads is empty the field waits with "Choose Country first";
+  value it reads is empty the field is disabled, with "Choose Country
+  first" under it;
   when that value changes, a chosen city that no longer fits is cleared
   with a note under the field, and "New city" in the picker starts with
   the chosen country. Saving rejects a value that does not fit the

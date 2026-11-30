@@ -227,21 +227,35 @@ export function DependentChoices({
 
   return (
     <div className="space-y-1.5">
-      {waiting ? (
-        <div
+      <DependentPickerContext value={picker}>
+        {waiting ? (
+          // The field's own widget, disabled until the values it reads
+          // are filled in.
+          <div
+            aria-disabled
+            data-slot="dependent-choices-waiting"
+            className="cursor-not-allowed"
+          >
+            <div inert className="pointer-events-none select-none opacity-50">
+              {children(narrowed)}
+            </div>
+          </div>
+        ) : (
+          children(narrowed)
+        )}
+      </DependentPickerContext>
+      {waiting && (
+        <p
           role="note"
-          aria-disabled
-          data-slot="dependent-choices-waiting"
-          className="min-h-9 flex items-center px-3 rounded-md border border-dashed bg-muted/40 text-sm text-muted-foreground cursor-not-allowed select-none"
+          className="flex items-start gap-1.5 text-xs text-muted-foreground"
         >
-          {t("dependent_choices.choose_first", {
-            field: labelOf(missing[0]),
-          })}
-        </div>
-      ) : (
-        <DependentPickerContext value={picker}>
-          {children(narrowed)}
-        </DependentPickerContext>
+          <PiInfo className="size-3.5 mt-px shrink-0" />
+          <span>
+            {t("dependent_choices.choose_first", {
+              field: labelOf(missing[0]),
+            })}
+          </span>
+        </p>
       )}
       {note && (
         <p

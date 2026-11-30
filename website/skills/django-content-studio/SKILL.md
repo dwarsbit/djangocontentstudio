@@ -342,7 +342,7 @@ values of the same form (Country, then City):
 - Fields with `choices`: `DependentChoices("land", {"nl": [...], "be": [...]})`;
   keys are the other field's values (primary keys for a relation).
 - Blocks: `Meta.limit_choices_to = {"city": Q(country=F("country"))}`.
-- The editor disables the field until the values it reads are filled in,
+- The editor disables the field (with a hint) until the values it reads are filled in,
   clears a value that no longer fits (with a note), and saving rejects a
   value that does not fit. Checks: `E071` (cannot work), `W046` (reads a
   field not on the edit page).
