@@ -42,6 +42,7 @@ def test_field_serialization():
         "readonly": True,
         "widget": None,
         "when": None,
+        "limit_choices_to": None,
     }
 
 
@@ -71,6 +72,7 @@ def test_field_layout_wraps_and_normalizes():
                 "readonly": False,
                 "widget": None,
                 "when": None,
+                "limit_choices_to": None,
             },
             {
                 "type": "field",
@@ -80,6 +82,7 @@ def test_field_layout_wraps_and_normalizes():
                 "readonly": False,
                 "widget": None,
                 "when": None,
+                "limit_choices_to": None,
             },
         ],
         "columns": 2,

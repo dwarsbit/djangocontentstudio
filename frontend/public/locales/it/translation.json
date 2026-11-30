@@ -1815,6 +1815,7 @@
   "dependent_choices": {
     "choose_first": "Scegli prima {{field}}",
     "cleared_one": "{{items}} è stato cancellato: non è disponibile per il valore scelto di {{fields}}.",
+    "cleared_many": "{{items}} sono stati rimossi: non sono disponibili per il valore scelto di {{fields}}.",
     "cleared_other": "{{items}} sono stati rimossi: non sono disponibili per il valore scelto di {{fields}}."
   }
 }
