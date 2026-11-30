@@ -17,6 +17,7 @@ import { CodeFormat } from "./code-format";
 import { ColorFormat } from "./color-format";
 import { CustomFormat } from "./custom-format";
 import { DateFormat } from "./date-format";
+import { DateRangeFormat } from "./date-range-format";
 import { DatetimeFormat } from "./datetime-format";
 import { DurationFormat } from "./duration-format";
 import { FileFormat } from "./file-format";
@@ -53,6 +54,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.ColorFormat]: ColorFormat,
   [FieldFormat.CurrencyFormat]: CurrencyFormat,
   [FieldFormat.DateFormat]: DateFormat,
+  [FieldFormat.DateRangeFormat]: DateRangeFormat,
   [FieldFormat.DateTimeFormat]: DatetimeFormat,
   [FieldFormat.DurationFormat]: DurationFormat,
   [FieldFormat.EmailFormat]: EmailFormat,

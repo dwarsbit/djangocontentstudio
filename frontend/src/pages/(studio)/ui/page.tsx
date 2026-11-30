@@ -131,6 +131,23 @@ const WIDGET_FIXTURES: Record<
     },
     value: "2026-03-01",
   },
+  "Date range (DateRangeWidget)": {
+    field: { type: FieldType.DateField, verbose_name: "dates" },
+    widget: {
+      name: FieldWidget.DateRangeWidget,
+      options: {
+        presets: [
+          "today",
+          "tomorrow",
+          "this_week",
+          "next_week",
+          "this_month",
+          "next_month",
+        ],
+      },
+    },
+    value: { lower: "2026-12-03", upper: "2026-12-09" },
+  },
   "Date-time field (DateTimeWidget)": {
     field: {
       type: FieldType.DateTimeField,
@@ -457,6 +474,19 @@ const FORMAT_FIXTURES: Record<
       options: { highlight_past: true },
     },
     value: "2025-10-01",
+  },
+  DateRangeFormat: {
+    field: { type: FieldType.DateField },
+    format: { name: FieldFormat.DateRangeFormat },
+    value: { lower: "2026-12-03", upper: "2026-12-09" },
+  },
+  "DateRangeFormat with an open end and show_length": {
+    field: { type: FieldType.DateField },
+    format: {
+      name: FieldFormat.DateRangeFormat,
+      options: { style: "long", show_length: true },
+    },
+    value: { lower: "2026-12-03", upper: null },
   },
   "DateTimeFormat (DateTimeField)": {
     field: { type: FieldType.DateTimeField },

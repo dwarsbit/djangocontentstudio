@@ -1,5 +1,7 @@
 import colors from "tailwindcss/colors";
 
+import type { DateRangePreset } from "@/lib/date-range";
+
 export type Id = string;
 export type DateString = string;
 export type DateTimeString = string;
@@ -556,6 +558,15 @@ export interface DateTimeFormatOptions {
   highlight_past?: boolean;
 }
 
+export interface DateRangeFormatOptions {
+  // The DateField of the last day, for a range kept in two fields; the
+  // table and form hand the format both values as {lower, upper}.
+  end_field?: string;
+  style?: "short" | "medium" | "long";
+  // Adds the number of days, both ends counted.
+  show_length?: boolean;
+}
+
 export type MonthStyle = "long" | "short" | "numeric";
 
 export interface MonthFormatOptions {
@@ -728,6 +739,14 @@ export interface DateWidgetOptions {
   // ISO dates (YYYY-MM-DD) bounding the days the picker offers.
   min_date?: DateString;
   max_date?: DateString;
+}
+
+export interface DateRangeWidgetOptions extends DateWidgetOptions {
+  // The DateField of the last day; without it the value is one range,
+  // {lower, upper}.
+  end_field?: string;
+  // Preset names (DATE_RANGE_PRESETS), in order; empty shows none.
+  presets?: DateRangePreset[];
 }
 
 /**
@@ -1100,6 +1119,7 @@ export enum FieldFormat {
   // script come with the config.
   CustomFormat = "CustomFormat",
   DateFormat = "DateFormat",
+  DateRangeFormat = "DateRangeFormat",
   DateTimeFormat = "DateTimeFormat",
   DurationFormat = "DurationFormat",
   EmailFormat = "EmailFormat",
@@ -1134,6 +1154,7 @@ export enum FieldWidget {
   // A widget of the project's own (CustomWidget): its component and
   // script come with the config.
   CustomWidget = "CustomWidget",
+  DateRangeWidget = "DateRangeWidget",
   DateTimeWidget = "DateTimeWidget",
   DateWidget = "DateWidget",
   DurationWidget = "DurationWidget",

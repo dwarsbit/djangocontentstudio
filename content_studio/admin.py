@@ -1516,7 +1516,7 @@ def get_readonly_field_names(
         if isinstance(field, Field) and field.readonly:
             names.add(field.name)
 
-    return with_translation_columns(studio, names)
+    return with_translation_columns(studio, with_companion_fields(studio, names))
 
 
 def get_form_field_names(
@@ -1545,7 +1545,52 @@ def get_form_field_names(
         elif isinstance(field, Field):
             names.add(field.name)
 
-    return with_translation_columns(studio, names)
+    return with_translation_columns(studio, with_companion_fields(studio, names))
+
+
+def get_companion_fields(studio) -> dict[str, list[str]]:
+    """
+    The fields the edit page's widgets fill along with their own, by
+    the name of the field the widget sits on: a DateRangeWidget's
+    end_field, a MapWidget's lng_field (BaseWidget.companion_fields).
+    """
+    from .utils import as_instance
+
+    entries = list(getattr(studio, "edit_main", None) or []) + list(
+        getattr(studio, "edit_sidebar", None) or []
+    )
+    flat_fields = flatten(
+        [f.get_fields() if hasattr(f, "get_fields") else [f] for f in entries]
+    )
+    companions = {}
+
+    for field in flat_fields:
+        if not isinstance(field, Field) or field.widget is None:
+            continue
+
+        widget = as_instance(field.widget)
+        names = widget.companion_fields() if hasattr(widget, "companion_fields") else []
+
+        if names:
+            companions[field.name] = list(names)
+
+    return companions
+
+
+def with_companion_fields(studio, names: set[str]) -> set[str]:
+    """The names plus the companion fields of the fields among them."""
+    companions = get_companion_fields(studio)
+
+    if not companions:
+        return names
+
+    names = set(names)
+
+    for name, extra in companions.items():
+        if name in names:
+            names.update(extra)
+
+    return names
 
 
 def with_translation_columns(studio, names: set[str]) -> set[str]:
@@ -1675,7 +1720,8 @@ def get_hidden_field_names(
         if not any(shows(whens) for whens in placements):
             hidden.add(name)
 
-    return hidden
+    # A hidden widget's companion fields are not written either.
+    return with_companion_fields(studio, hidden)
 
 
 def get_condition_field_names(studio, request: HttpRequest) -> list[str]:
@@ -2057,7 +2103,15 @@ class AdminSerializer:
     def get_table_display(self) -> list[dict[str, Any]]:
         from .publishing import STATUS_COLUMN, get_publishing
 
-        columns = [column.serialize() for column in self.get_columns()]
+        from .date_ranges import serialize_column_format
+
+        columns = []
+
+        for column in self.get_columns():
+            data = column.serialize()
+            # A two-field range shows as one: its format names the end.
+            data["format"] = serialize_column_format(self.admin_class, column)
+            columns.append(data)
         config = get_publishing(self.admin_class)
 
         if config is None:

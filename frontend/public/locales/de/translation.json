@@ -547,6 +547,30 @@
       "no_preview": "Keine Vorschau für diese Adresse. Sie wird wie eingegeben gespeichert.",
       "load_error": "Die Vorschau konnte nicht geladen werden."
     },
+    "date_range": {
+      "placeholder": "Daten auswählen",
+      "from": "Ab {{date}}",
+      "until": "Bis {{date}}",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "presets_label": "Vorgaben",
+      "presets": {
+        "today": "Heute",
+        "yesterday": "Gestern",
+        "tomorrow": "Morgen",
+        "this_week": "Diese Woche",
+        "last_week": "Letzte Woche",
+        "next_week": "Nächste Woche",
+        "this_month": "Dieser Monat",
+        "last_month": "Letzter Monat",
+        "next_month": "Nächster Monat",
+        "last_7_days": "Letzte 7 Tage",
+        "last_30_days": "Letzte 30 Tage",
+        "next_7_days": "Nächste 7 Tage",
+        "next_30_days": "Nächste 30 Tage",
+        "this_year": "Dieses Jahr"
+      }
+    },
     "range_widget": {
       "from": "Von",
       "to": "Bis",

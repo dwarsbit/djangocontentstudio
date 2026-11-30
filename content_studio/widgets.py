@@ -6,6 +6,7 @@ __all__ = [
     "ColorPickerWidget",
     "CoverImageWidget",
     "CustomWidget",
+    "DateRangeWidget",
     "DateTimeWidget",
     "DateWidget",
     "DurationWidget",
@@ -88,6 +89,14 @@ CODE_LANGUAGES = ("css", "html", "javascript", "json")
 
 
 class BaseWidget:
+    def companion_fields(self) -> list[str]:
+        """
+        Other model fields the widget fills along with its own, such as
+        a map's longitude field. The API writes them with the field the
+        widget sits on, though the form does not show them.
+        """
+        return []
+
     def get_options(self) -> dict:
         """
         The widget's options for the admin, as JSON-safe values. Unset
@@ -465,6 +474,9 @@ class MapWidget(BaseWidget):
         self.center = center
         self.zoom = zoom
 
+    def companion_fields(self) -> list[str]:
+        return [self.lng_field] if self.lng_field else []
+
     def get_options(self) -> dict[str, Any]:
         return {
             "lng_field": self.lng_field,
@@ -634,6 +646,100 @@ class MonthWidget(DateLimitsWidget):
     min_date and max_date limit the months it offers to those with a
     day in that range.
     """
+
+
+# The presets a DateRangeWidget offers, by name: each picks a range of
+# days relative to today in the editor's browser.
+DATE_RANGE_PRESETS = (
+    "today",
+    "yesterday",
+    "tomorrow",
+    "this_week",
+    "last_week",
+    "next_week",
+    "this_month",
+    "last_month",
+    "next_month",
+    "last_7_days",
+    "last_30_days",
+    "next_7_days",
+    "next_30_days",
+    "this_year",
+)
+
+# The presets of a DateRangeWidget that sets none: forms mostly plan
+# ahead.
+DEFAULT_DATE_RANGE_PRESETS = (
+    "today",
+    "tomorrow",
+    "this_week",
+    "next_week",
+    "this_month",
+    "next_month",
+)
+
+
+class DateRangeWidget(DateLimitsWidget):
+    """
+    A range of days picked in one popover: presets on the left, two
+    months on the right; the first click picks the first day, the
+    second the last. Both days are part of the range.
+
+    On a DateField, end_field names the DateField holding the last day:
+    the widget sits on the first day's field and fills both. Leave the
+    end field out of the form. Without end_field the widget edits one
+    range value, {"lower": "2026-12-03", "upper": "2026-12-09"}, such as
+    a Postgres DateRangeField; an empty end is an open range.
+
+    presets lists names from DATE_RANGE_PRESETS, in order; unset, the
+    DEFAULT_DATE_RANGE_PRESETS; an empty list shows none. min_date and
+    max_date limit the days it offers.
+    """
+
+    def __init__(
+        self,
+        *,
+        end_field: str | None = None,
+        presets: Iterable[str] | None = None,
+        min_date: DateOption | None = None,
+        max_date: DateOption | None = None,
+    ):
+        super().__init__(min_date=min_date, max_date=max_date)
+
+        if end_field is not None and (not isinstance(end_field, str) or not end_field):
+            raise TypeError(
+                f"DateRangeWidget end_field must be a field name; got {end_field!r}."
+            )
+
+        if presets is None:
+            presets = DEFAULT_DATE_RANGE_PRESETS
+        elif isinstance(presets, str):
+            raise TypeError(
+                "DateRangeWidget presets must be a list of preset names, not a "
+                f"string; got {presets!r}."
+            )
+
+        presets = list(presets)
+        unknown = [name for name in presets if name not in DATE_RANGE_PRESETS]
+
+        if unknown:
+            raise ValueError(
+                f"DateRangeWidget has unknown presets {unknown!r}; choose from "
+                f"{list(DATE_RANGE_PRESETS)!r}."
+            )
+
+        self.end_field = end_field
+        self.presets = presets
+
+    def companion_fields(self) -> list[str]:
+        return [self.end_field] if self.end_field else []
+
+    def get_options(self) -> dict[str, Any]:
+        return {
+            **super().get_options(),
+            "end_field": self.end_field,
+            "presets": self.presets,
+        }
 
 
 class TimeWidget(BaseWidget):

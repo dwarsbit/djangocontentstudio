@@ -1,7 +1,7 @@
-from content_studio import register
+from content_studio import filters, register, widgets
 from content_studio.actions import bulk_action
 from content_studio.admin import InlineModelStudio, ModelStudio
-from content_studio.form import FormSet, TableColumn
+from content_studio.form import Field, FormSet, TableColumn
 
 from content_studio.publishing import Publishing
 from content_studio.translations import (
@@ -20,6 +20,7 @@ from .models import (
     Coupon,
     Edition,
     Event,
+    Festival,
     Guide,
     Label,
     LandingPage,
@@ -289,3 +290,18 @@ class FeatureAdmin(ModelStudio):
         super().save_model(request, obj, data, change)
 
     saves: list = []
+
+
+@register(Festival)
+class FestivalAdmin(ModelStudio):
+    edit_main = [
+        "name",
+        Field(
+            "starts_on",
+            label="Dates",
+            widget=widgets.DateRangeWidget(end_field="ends_on"),
+        ),
+    ]
+    table_display = ["name", "starts_on"]
+    list_filter = [filters.DateRangeFilter("starts_on", "ends_on", title="Dates")]
+    search_fields = ["name"]

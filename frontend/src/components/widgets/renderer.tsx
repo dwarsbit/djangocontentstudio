@@ -14,6 +14,7 @@ import { CodeWidget, JSONWidget } from "./code-widget";
 import { ColorPickerWidget } from "./color-picker-widget";
 import { CoverImageWidget } from "./cover-image-widget/cover-image-widget";
 import { CustomWidget } from "./custom-widget";
+import { DateRangeWidget } from "./date-range-widget";
 import { DateTimeWidget } from "./date-time-widget";
 import { DateWidget } from "./date-widget";
 import { DurationWidget } from "./duration-widget";
@@ -77,6 +78,7 @@ const WIDGETS = {
   [FieldWidget.ColorPickerWidget]: ColorPickerWidget,
   [FieldWidget.CoverImageWidget]: CoverImageWidget,
   [FieldWidget.DateWidget]: DateWidget,
+  [FieldWidget.DateRangeWidget]: DateRangeWidget,
   [FieldWidget.DateTimeWidget]: DateTimeWidget,
   [FieldWidget.DurationWidget]: DurationWidget,
   [FieldWidget.EmailWidget]: EmailWidget,

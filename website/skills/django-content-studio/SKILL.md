@@ -133,7 +133,10 @@ and offered back; `False` or excluded fields for sensitive data) and `icon`.
 `content_studio.filters.ListFilter` with `title`, `parameter_name`,
 `options` or `get_options(request)`, optional `multiple = True`, and
 `queryset(request, queryset, value)`. Django's `SimpleListFilter` classes
-work unchanged.
+work unchanged. `DateRangeFilter("starts_on", "ends_on", title=...)`
+filters a range kept in two `DateField`s on the days it overlaps (an
+empty end counts as still running). Date filters offer presets such as
+Today and Last 7 days.
 
 Hooks, as in the classic Django admin: `has_view_permission`,
 `has_add_permission`, `has_change_permission`, `has_delete_permission`
@@ -349,6 +352,7 @@ Widgets to choose (all in `content_studio.widgets`):
 | `SliderWidget(min_value, max_value, step=1, suffix=None)`, `RatingWidget(max_value=5)` | numbers |
 | `DateWidget` / `DateTimeWidget(min_date, max_date)`, `DurationWidget(show_days, show_seconds)` | dates, durations |
 | `MonthWidget(min_date, max_date)` | a month and year: `MonthField`, or a `DateField` that saves the month's first day |
+| `DateRangeWidget(end_field, presets, min_date, max_date)` | a range of days in one picker: on the first day's `DateField` with `end_field` (fills both, an optional end saves an open range, refuses an end before the start), or one `{lower, upper}` value such as a Postgres `DateRangeField`; presets such as `today`, `this_week`, `next_month`, `last_7_days` (E070) |
 | `PasswordWidget(write_only=False)` | secrets such as API keys |
 | `EmailWidget`, `URLWidget`, `PhoneWidget`, `EmbedWidget` | addresses, phone numbers, oEmbed URLs |
 | `KeyValueWidget`, `ListWidget`, `MapWidget(lng_field, center, zoom)` | `JSONField` dicts, lists, locations (also the defaults for PostgreSQL `HStoreField` and `ArrayField`) |
@@ -378,7 +382,8 @@ read-only fields. Defaults follow the field type. Use them in
 `gray`, `blue`, `green`, `yellow`, `red`, `purple`),
 `DateFormat(style="short" | "medium" | "long", highlight_past=False)`,
 `DateTimeFormat(relative=False, highlight_past=False)`,
-`MonthFormat(style="long" | "short" | "numeric", highlight_past=False)`, `TextFormat(max_length, lines)`,
+`MonthFormat(style="long" | "short" | "numeric", highlight_past=False)`,
+`DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
 `CodeFormat`, `FileSizeFormat`, `KeyValueFormat` (`HStoreField`), `RangeFormat` (number ranges: 1–5, ≥ 18). Docs:

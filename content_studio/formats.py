@@ -8,6 +8,7 @@ __all__ = [
     "CurrencyFormat",
     "CustomFormat",
     "DateFormat",
+    "DateRangeFormat",
     "DateTimeFormat",
     "DurationFormat",
     "EmailFormat",
@@ -57,6 +58,12 @@ DATE_STYLES = ("short", "medium", "long")
 # The styles of MonthFormat, in the editor's language: "long" is
 # March 2026, "short" Mar 2026, "numeric" 03/2026 (in English).
 MONTH_STYLES = ("long", "short", "numeric")
+
+# The styles of DateRangeFormat, in the editor's language: "medium" is
+# Dec 3 – 9, 2026, "short" leaves the year out while both days fall in
+# this year (Dec 3 – 9), "long" writes the months in full (December
+# 3 – 9, 2026).
+DATE_RANGE_STYLES = ("short", "medium", "long")
 
 # The styles of DurationFormat, in the editor's language: "narrow" is
 # 1h 20m, "short" 1 hr, 20 min, "long" 1 hour, 20 minutes (in English).
@@ -294,6 +301,51 @@ class DateTimeFormat(BaseFormat):
             "relative": self.relative,
             "style": self.style,
             "highlight_past": self.highlight_past or None,
+        }
+
+
+class DateRangeFormat(BaseFormat):
+    """
+    A range of days in the editor's language, in one of
+    DATE_RANGE_STYLES: Dec 3 – 9, 2026, with the shared month and year
+    written once; From Dec 3, 2026 or Until Dec 9, 2026 when one end is
+    open. show_length adds the number of days, both ends counted
+    (· 7 days).
+
+    On a DateField, end_field names the DateField holding the last day,
+    as for DateRangeWidget; a field edited with DateRangeWidget shows
+    its range without it. Without end_field the value is one range,
+    {"lower": ..., "upper": ...}, such as a Postgres DateRangeField.
+    """
+
+    def __init__(
+        self,
+        *,
+        end_field: str | None = None,
+        style: str = "medium",
+        show_length: bool = False,
+    ):
+        if end_field is not None and (not isinstance(end_field, str) or not end_field):
+            raise TypeError(
+                f"DateRangeFormat end_field must be a field name; got {end_field!r}."
+            )
+
+        if style not in DATE_RANGE_STYLES:
+            raise ValueError(
+                f"DateRangeFormat style must be one of {list(DATE_RANGE_STYLES)!r}; "
+                f"got {style!r}."
+            )
+
+        check_bool("DateRangeFormat", "show_length", show_length)
+        self.end_field = end_field
+        self.style = style
+        self.show_length = show_length
+
+    def get_options(self) -> dict[str, Any]:
+        return {
+            "end_field": self.end_field,
+            "style": self.style,
+            "show_length": self.show_length or None,
         }
 
 

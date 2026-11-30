@@ -86,6 +86,17 @@ def cell_field_error(studio, name: str) -> Optional[str]:
             "change it"
         )
 
+    from .admin import get_table_display_columns
+    from .date_ranges import column_end_field
+
+    # A column showing a range of days (two fields as one) opens the
+    # object to change it.
+    if any(
+        column.field == name and column_end_field(studio, column) is not None
+        for column in get_table_display_columns(studio)
+    ):
+        return "shows a date range, which a table cell cannot edit"
+
     # Content Studio's own content fields (HTMLField, BlockField, ...)
     # bring a widget a cell does not have.
     if hasattr(field, "widget_class"):
