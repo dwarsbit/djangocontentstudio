@@ -145,6 +145,11 @@ class Article(models.Model):
     # The month of the printed magazine the article also appears in:
     # a MonthField, picked with the month grid and filtered by months.
     print_issue = MonthField(null=True, blank=True, verbose_name="print issue")
+    # The days the article leads the home page: two DateFields edited as
+    # one range (DateRangeWidget) and filtered by overlap
+    # (DateRangeFilter). An empty end keeps it featured.
+    featured_from = models.DateField(null=True, blank=True)
+    featured_until = models.DateField(null=True, blank=True)
     views = models.PositiveIntegerField(default=0)
     # The soft-delete timestamp; see ArticleStudio.soft_delete.
     removed_at = models.DateTimeField(null=True, blank=True, editable=False)

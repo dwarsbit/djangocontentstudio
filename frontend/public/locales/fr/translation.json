@@ -555,6 +555,31 @@
       "loading": "Chargement de l’aperçu…",
       "no_preview": "Pas d’aperçu pour cette adresse. Elle est enregistrée telle quelle.",
       "load_error": "L’aperçu n’a pas pu être chargé."
+    },
+    "date_range": {
+      "placeholder": "Choisir des dates",
+      "from": "À partir du {{date}}",
+      "until": "Jusqu’au {{date}}",
+      "days_one": "{{count}} jour",
+      "days_many": "{{count}} jours",
+      "days_other": "{{count}} jours",
+      "presets_label": "Raccourcis",
+      "presets": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier",
+        "tomorrow": "Demain",
+        "this_week": "Cette semaine",
+        "last_week": "La semaine dernière",
+        "next_week": "La semaine prochaine",
+        "this_month": "Ce mois-ci",
+        "last_month": "Le mois dernier",
+        "next_month": "Le mois prochain",
+        "last_7_days": "7 derniers jours",
+        "last_30_days": "30 derniers jours",
+        "next_7_days": "7 prochains jours",
+        "next_30_days": "30 prochains jours",
+        "this_year": "Cette année"
+      }
     }
   },
   "formats": {

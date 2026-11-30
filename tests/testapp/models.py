@@ -450,3 +450,14 @@ class Licence(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Festival(models.Model):
+    """A range of days in two date fields, for the date range tests."""
+
+    name = models.CharField(max_length=50)
+    starts_on = models.DateField(null=True, blank=True)
+    ends_on = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return self.name

@@ -176,6 +176,8 @@ an error when the studio is defined, not when an editor opens the page.
 - **`MonthWidget(min_date=None, max_date=None)`**: see
   [Months](#months). The limits work as for `DateWidget`: the picker
   offers the months with a day between them.
+- **`DateRangeWidget(end_field=None, presets=None, min_date=None, max_date=None)`**:
+  see [Date ranges](#date-ranges).
 - **`CoverImageWidget(aspect_ratio=None, min_width=None, min_height=None)`**:
   see [Cover images](#cover-images).
 - **`ColorPickerWidget(show_input=True, swatches=None)`**: see
@@ -728,6 +730,82 @@ class LicenceStudio(ModelStudio):
     ]
 ```
 
+## Date ranges
+
+`DateRangeWidget` picks a range of days, such as an event's dates or a
+campaign, in one control: two months side by side with presets beside
+them. The first click picks the first day, the second the last. The field
+shows the range as Dec 3 – 9, 2026, with the number of days.
+
+Most models keep a range in two `DateField`s. Put the widget on the first
+day's field and name the last day's field with `end_field`; the widget
+fills both, and the end field needs no place of its own in the form:
+
+```python
+# events/models.py
+from django.db import models
+
+
+class Event(models.Model):
+    name = models.CharField(max_length=200)
+    starts_on = models.DateField()
+    ends_on = models.DateField(null=True, blank=True)
+```
+
+```python
+# events/admin.py
+from content_studio import register, widgets
+from content_studio.admin import ModelStudio
+from content_studio.filters import DateRangeFilter
+from content_studio.form import Field
+
+from .models import Event
+
+
+@register(Event)
+class EventStudio(ModelStudio):
+    table_display = ["name", "starts_on"]
+    list_filter = [DateRangeFilter("starts_on", "ends_on", title="Dates")]
+    edit_main = [
+        "name",
+        Field(
+            "starts_on",
+            label="Dates",
+            widget=widgets.DateRangeWidget(end_field="ends_on"),
+        ),
+    ]
+```
+
+- When the end field is optional (`blank=True`), a first day alone saves
+  an open range: the last day stays empty and the range shows as "From
+  Dec 3, 2026".
+- Saving refuses a last day before the first, on the first day's field.
+- The column of the first day's field shows the whole range
+  (`DateRangeFormat`). A range cannot be edited in place in the table.
+- A read-only first day keeps the end field read-only too.
+- [`DateRangeFilter`](/docs/list-page#filter-on-a-range-of-days) filters the
+  list on the days a range overlaps.
+
+Without `end_field`, the widget edits one value of the shape
+`{"lower": "2026-12-03", "upper": "2026-12-09"}`, with an inclusive last
+day and `null` for an open end, such as a Postgres `DateRangeField`'s.
+
+The presets are Today, Tomorrow, This week, Next week, This month and Next
+month. `presets` picks others, in that order, or `[]` hides them. The
+names are `today`, `yesterday`, `tomorrow`, `this_week`, `last_week`,
+`next_week`, `this_month`, `last_month`, `next_month`, `last_7_days`,
+`last_30_days`, `next_7_days`, `next_30_days` and `this_year`. Weeks start
+on the first day of the editor's language. `min_date` and `max_date` limit
+the days as for `DateWidget`.
+
+```python
+widgets.DateRangeWidget(
+    end_field="ends_on",
+    presets=["last_7_days", "last_30_days", "this_month"],
+    max_date=date.today,
+)
+```
+
 ## Change the default for a field type
 
 To change the widget for every field of a type, extend the site's
@@ -866,6 +944,17 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
   style, the list page shows `"short"` and a read-only field `"long"`.
   `highlight_past` and `highlight_future` highlight a month before or
   after the current one.
+- **`DateRangeFormat`**: a range of days, written the short way: Dec 3 –
+  9, 2026, or Nov 28 – Dec 2, 2026. `style` is `"short"` (Dec 3 – 9),
+  `"medium"` (the default) or `"long"` (December 3 – 9, 2026). An open end
+  shows as "From Dec 3, 2026" or "Until Dec 9, 2026". `show_length=True`
+  adds the number of days. The column of a field with a two-field
+  `DateRangeWidget` gets it by itself; for another column, name the last
+  day's field with `end_field`:
+
+  ```python
+  TableColumn("starts_on", format=formats.DateRangeFormat(end_field="ends_on"))
+  ```
 - **`TextFormat`**: `max_length` cuts the text at that many characters and
   `lines` clamps it to that many lines. The full text shows on hover. A
   read-only field on the edit page always shows all of it.

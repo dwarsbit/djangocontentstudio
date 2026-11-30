@@ -26,6 +26,7 @@ import { useReorderableRow } from "@/hooks/use-reorderable-row";
 import { useRunAction } from "@/hooks/use-run-action";
 import { cellId, type TableEdit } from "@/hooks/use-table-edit";
 import { useContentLanguage } from "@/lib/content-language";
+import { withRangeEnd } from "@/lib/date-range";
 import { getEdges, type Move } from "@/lib/reorder";
 import { cn } from "@/lib/utils";
 import {
@@ -415,7 +416,8 @@ function TableViewRow({
                 >
                   {(value) => (
                     <FormatRenderer
-                      value={value}
+                      // A two-field range shows both of its days.
+                      value={withRangeEnd(format, value, item)}
                       field={model.fields[name]}
                       format={format}
                     />

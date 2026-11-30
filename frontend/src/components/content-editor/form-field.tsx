@@ -26,8 +26,15 @@ import { PermissionMatrixWidget } from "@/components/widgets/permission-matrix-w
 import { WidgetRenderer } from "@/components/widgets/renderer";
 import { useAdminInfo } from "@/hooks/use-admin-info";
 import { useContentLanguage, useTranslatedName } from "@/lib/content-language";
+import { withRangeEnd } from "@/lib/date-range";
 import { cn } from "@/lib/utils";
-import { FieldWidget, type FormField as IFormField, type Model } from "@/types";
+import {
+  FieldFormat,
+  FieldWidget,
+  type FormatConfig,
+  type FormField as IFormField,
+  type Model,
+} from "@/types";
 
 import {
   LanguageBadge,
@@ -95,6 +102,18 @@ export function FormField({
     formField.widget?.name ??
     modelField?.widget_class ??
     info?.widgets[modelField?.type ?? ""]?.name;
+  const rangeEnd =
+    widgetClass === FieldWidget.DateRangeWidget
+      ? formField.widget?.options?.end_field
+      : undefined;
+  // A read-only two-field range shows as a range.
+  const rangeFormat: FormatConfig | null =
+    typeof rangeEnd === "string"
+      ? {
+          name: FieldFormat.DateRangeFormat,
+          options: { end_field: rangeEnd, show_length: true },
+        }
+      : null;
   const isCheckbox =
     modelField !== undefined && widgetClass === FieldWidget.CheckboxWidget;
   const isSwitch =
@@ -187,11 +206,24 @@ export function FormField({
               </FormControl>
             ) : isReadonly ? (
               <div className="min-h-9 flex items-center px-3 rounded-md border border-dashed bg-muted/40 text-muted-foreground cursor-default">
-                <FormatRenderer
-                  value={field.value}
-                  field={modelField}
-                  display="field"
-                />
+                {rangeFormat ? (
+                  // A two-field range reads as one: both of its days.
+                  <FormatRenderer
+                    value={withRangeEnd(
+                      rangeFormat,
+                      field.value,
+                      form.getValues(),
+                    )}
+                    format={rangeFormat}
+                    display="field"
+                  />
+                ) : (
+                  <FormatRenderer
+                    value={field.value}
+                    field={modelField}
+                    display="field"
+                  />
+                )}
               </div>
             ) : (
               <FormControl>

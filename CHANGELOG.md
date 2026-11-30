@@ -42,6 +42,30 @@
   readers, such as `highlight_past=Highlight("gray", _("Published"))` and
   `highlight_future=Highlight("blue", _("Scheduled"))` for a publish date.
   Today, or the current month, is neither past nor future.
+- **Date ranges.** `DateRangeWidget(end_field=None, presets=None,
+  min_date=None, max_date=None)` picks a range of days in one control:
+  two months side by side, the first click picks the first day and the
+  second the last, with presets beside them (Today, Tomorrow, This week,
+  Next week, This month and Next month by default; `presets` picks others
+  or `[]` hides them). On the first day's `DateField` with `end_field` it
+  fills both fields; an optional end field saves a first day alone as an
+  open range, and saving refuses a last day before the first. Without
+  `end_field` it edits one `{"lower", "upper"}` value, such as a Postgres
+  `DateRangeField`'s. `DateRangeFormat(end_field=None, style="medium",
+  show_length=False)` shows a range the short way (Dec 3 – 9, 2026; From
+  Dec 3, 2026 for an open end), and the column of a two-field range shows
+  it by itself. `content_studio.filters.DateRangeFilter("starts_on",
+  "ends_on")` filters the list on the days a range overlaps, where an
+  empty end counts as still running. All date filters now offer presets
+  (Today, Last 7 days, Last 30 days, This month, Last month, Next 7 days,
+  Next 30 days and This year) and pick the range on two months. The new
+  check `content_studio.E070` reports a range widget, format or filter
+  that cannot work.
+
+### Bug fixes
+
+- `MapWidget(lng_field=...)` now saves the longitude field: the edit
+  page sent it, but the field was not among the ones a save writes.
 
 ## 1.27.0 (2026-11-28)
 

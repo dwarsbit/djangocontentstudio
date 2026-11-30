@@ -45,6 +45,7 @@ const COMPONENTS = {
   InputOTP: "input-otp",
   Calendar: "calendar",
   MonthPicker: "month-picker",
+  DateRangePicker: "date-range-picker",
   Form: "form",
   Badge: "badge",
   Avatar: "avatar",

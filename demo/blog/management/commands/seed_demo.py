@@ -157,6 +157,8 @@ class Command(BaseCommand):
                 author=user,
                 created_by=user,
                 featured=True,
+                featured_from=now.date() - timedelta(days=2),
+                featured_until=now.date() + timedelta(days=5),
                 views=120,
                 published_at=now - timedelta(days=2),
             )

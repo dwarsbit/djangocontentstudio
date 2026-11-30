@@ -382,7 +382,8 @@ Each field gets the control that fits it:
 
 - a choice list for fields with choices;
 - Yes and No for booleans;
-- a date range for dates;
+- a date range for dates, with presets such as Today, Last 7 days and
+  This month;
 - a minimum and maximum for numbers;
 - a searchable picker for foreign keys and many-to-many fields;
 - for text without choices (a `CharField`, `TextField`, `SlugField`,
@@ -410,6 +411,34 @@ admin hides:
 - fields that the model's studio leaves out with `exclude`.
 
 `manage.py check` reports such paths as `content_studio.E042`.
+
+### Filter on a range of days
+
+When a row covers a range of days kept in two fields, such as an event's
+first and last day, `DateRangeFilter` filters on the days the range
+overlaps. A filter on December keeps an event that starts in November and
+ends in December, and one without a last day that started before:
+
+```python
+# events/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+from content_studio.filters import DateRangeFilter
+
+from .models import Event
+
+
+@register(Event)
+class EventStudio(ModelStudio):
+    list_filter = [DateRangeFilter("starts_on", "ends_on", title="Dates")]
+```
+
+The editor picks the days, or a preset, with the same control as a date
+filter. An empty last day counts as still running; rows without a first
+day are left out while the filter is on. Both fields must be
+`DateField`s. The filter's name in the list's address is
+`starts_on_range` unless `parameter_name` sets another; `manage.py check`
+reports a wrong setup as `content_studio.E070`.
 
 ### Custom filters
 

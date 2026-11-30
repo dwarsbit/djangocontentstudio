@@ -555,6 +555,31 @@
       "loading": "Caricamento dell’anteprima…",
       "no_preview": "Nessuna anteprima per questo indirizzo. Viene salvato così come è stato digitato.",
       "load_error": "Non è stato possibile caricare l’anteprima."
+    },
+    "date_range": {
+      "placeholder": "Scegli le date",
+      "from": "Dal {{date}}",
+      "until": "Fino al {{date}}",
+      "days_one": "{{count}} giorno",
+      "days_many": "{{count}} giorni",
+      "days_other": "{{count}} giorni",
+      "presets_label": "Scorciatoie",
+      "presets": {
+        "today": "Oggi",
+        "yesterday": "Ieri",
+        "tomorrow": "Domani",
+        "this_week": "Questa settimana",
+        "last_week": "La settimana scorsa",
+        "next_week": "La prossima settimana",
+        "this_month": "Questo mese",
+        "last_month": "Il mese scorso",
+        "next_month": "Il prossimo mese",
+        "last_7_days": "Ultimi 7 giorni",
+        "last_30_days": "Ultimi 30 giorni",
+        "next_7_days": "Prossimi 7 giorni",
+        "next_30_days": "Prossimi 30 giorni",
+        "this_year": "Quest’anno"
+      }
     }
   },
   "formats": {
