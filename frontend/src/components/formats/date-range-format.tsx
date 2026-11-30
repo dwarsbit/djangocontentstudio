@@ -1,7 +1,8 @@
 import { PiCalendarBlankBold } from "react-icons/pi";
 
+import { Highlight } from "@/components/formats/highlight";
 import { useRangeText } from "@/hooks/use-range-text";
-import { parseDay, toRangeValue } from "@/lib/date-range";
+import { parseDay, pickRangeHighlight, toRangeValue } from "@/lib/date-range";
 import type { DateRangeFormatOptions } from "@/types";
 
 /**
@@ -22,16 +23,25 @@ export function DateRangeFormat({
   if (!range) {
     return null;
   }
-  const { style, show_length } = (options ?? {}) as DateRangeFormatOptions;
-  const text = rangeText(parseDay(range.lower), parseDay(range.upper), {
-    style,
-    showLength: !!show_length,
+  const rangeOptions = (options ?? {}) as DateRangeFormatOptions;
+  const from = parseDay(range.lower);
+  const to = parseDay(range.upper);
+  const text = rangeText(from, to, {
+    style: rangeOptions.style,
+    showLength: !!rangeOptions.show_length,
   });
+  const highlight = pickRangeHighlight(from, to, rangeOptions);
 
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
-      <PiCalendarBlankBold className="text-muted-foreground shrink-0" />
-      {text}
-    </span>
+    <Highlight highlight={highlight}>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
+        <PiCalendarBlankBold
+          className={
+            highlight ? "shrink-0 opacity-70" : "text-muted-foreground shrink-0"
+          }
+        />
+        {text}
+      </span>
+    </Highlight>
   );
 }

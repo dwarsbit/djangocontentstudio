@@ -384,7 +384,7 @@ read-only fields. Defaults follow the field type. Use them in
 `MonthFormat(style="long" | "short" | "numeric", highlight_past=None, highlight_future=None)`
 (each highlight a `formats.Highlight(color, label=None)` with a badge color,
 such as `Highlight("blue", _("Scheduled"))`),
-`DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column), `TextFormat(max_length, lines)`,
+`DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False, highlight_past, highlight_future, highlight_current)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column; highlights for ended, upcoming and running ranges), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
 `CodeFormat`, `FileSizeFormat`. Docs:

@@ -54,7 +54,9 @@
   `DateRangeField`'s. `DateRangeFormat(end_field=None, style="medium",
   show_length=False)` shows a range the short way (Dec 3 – 9, 2026; From
   Dec 3, 2026 for an open end), and the column of a two-field range shows
-  it by itself. `content_studio.filters.DateRangeFilter("starts_on",
+  it by itself. Its `highlight_past`, `highlight_future` and
+  `highlight_current` take a `Highlight` for a range that ended before
+  today, starts after today or includes today. `content_studio.filters.DateRangeFilter("starts_on",
   "ends_on")` filters the list on the days a range overlaps, where an
   empty end counts as still running. All date filters now offer presets
   (Today, Last 7 days, Last 30 days, This month, Last month, Next 7 days,

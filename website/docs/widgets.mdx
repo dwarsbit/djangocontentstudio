@@ -955,6 +955,11 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
   ```python
   TableColumn("starts_on", format=formats.DateRangeFormat(end_field="ends_on"))
   ```
+
+  `highlight_past`, `highlight_future` and `highlight_current` highlight
+  a range that ended before today, starts after today or includes
+  today; see [Highlighting the past and the
+  future](#highlighting-the-past-and-the-future).
 - **`TextFormat`**: `max_length` cuts the text at that many characters and
   `lines` clamps it to that many lines. The full text shows on hover. A
   read-only field on the edit page always shows all of it.
@@ -999,6 +1004,22 @@ label shows on hover and is read out by screen readers; without one, only
 the color changes. For a date, today is neither past nor future; for a
 month, the current month is neither. A date and time is compared with
 the current moment.
+
+`DateRangeFormat` takes `highlight_past` for a range that ended before
+today, `highlight_future` for one that starts after today and
+`highlight_current` for one that includes today. A range without a last
+day never ends, and one without a first day has always begun:
+
+```python
+TableColumn(
+    "starts_on",
+    format=formats.DateRangeFormat(
+        highlight_past=Highlight("gray", _("Over")),
+        highlight_current=Highlight("green", _("Now on")),
+        highlight_future=Highlight("blue", _("Coming up")),
+    ),
+)
+```
 
 ### Change the default format for a field type
 

@@ -471,6 +471,14 @@ const FORMAT_FIXTURES: Record<
     },
     value: { lower: "2026-12-03", upper: null },
   },
+  "DateRangeFormat with highlight_current": {
+    field: { type: FieldType.DateField },
+    format: {
+      name: FieldFormat.DateRangeFormat,
+      options: { highlight_current: { color: "green", label: "Now on" } },
+    },
+    value: { lower: "2026-01-01", upper: null },
+  },
   "DateTimeFormat (DateTimeField)": {
     field: { type: FieldType.DateTimeField },
     value: "2026-10-09T12:30:00",

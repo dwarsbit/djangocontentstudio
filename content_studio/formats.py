@@ -377,6 +377,11 @@ class DateRangeFormat(BaseFormat):
     open. show_length adds the number of days, both ends counted
     (· 7 days).
 
+    highlight_past highlights a range that ended before today,
+    highlight_future one that starts after today and highlight_current
+    one that includes today, each with a Highlight. An open end never
+    ends; an open start has always begun.
+
     On a DateField, end_field names the DateField holding the last day,
     as for DateRangeWidget; a field edited with DateRangeWidget shows
     its range without it. Without end_field the value is one range,
@@ -389,6 +394,9 @@ class DateRangeFormat(BaseFormat):
         end_field: str | None = None,
         style: str = "medium",
         show_length: bool = False,
+        highlight_past: Highlight | None = None,
+        highlight_future: Highlight | None = None,
+        highlight_current: Highlight | None = None,
     ):
         if end_field is not None and (not isinstance(end_field, str) or not end_field):
             raise TypeError(
@@ -402,15 +410,25 @@ class DateRangeFormat(BaseFormat):
             )
 
         check_bool("DateRangeFormat", "show_length", show_length)
+        check_highlight("DateRangeFormat", "highlight_past", highlight_past)
+        check_highlight("DateRangeFormat", "highlight_future", highlight_future)
+        check_highlight("DateRangeFormat", "highlight_current", highlight_current)
         self.end_field = end_field
         self.style = style
         self.show_length = show_length
+        self.highlight_past = highlight_past
+        self.highlight_future = highlight_future
+        self.highlight_current = highlight_current
 
     def get_options(self) -> dict[str, Any]:
         return {
             "end_field": self.end_field,
             "style": self.style,
             "show_length": self.show_length or None,
+            **highlight_options(self),
+            "highlight_current": (
+                self.highlight_current.serialize() if self.highlight_current else None
+            ),
         }
 
 
