@@ -506,11 +506,86 @@ class DjangoContentStudioConfig(AppConfig):
                             attrs = super().validate(attrs)
                             # A range of days ends on or after its first.
                             errors = range_errors(admin_model, self._get_obj(), attrs)
+                            # Options that depend on other form values
+                            # (limit_choices_to) fit those values.
+                            errors.update(self._dependent_errors(attrs))
 
                             if errors:
                                 raise serializers.ValidationError(errors)
 
                             return attrs
+
+                        def _dependent_errors(self, attrs):
+                            """
+                            The fields whose chosen values do not fit the
+                            form values their limit_choices_to reads.
+                            Values that stay as they are, with the values
+                            they depend on, are not checked again: data
+                            saved before the limit keeps saving.
+                            """
+                            from .admin import get_dependent_fields
+                            from .dependent_choices import (
+                                allows,
+                                error_message,
+                                referenced_fields,
+                            )
+
+                            request = self.context.get("request")
+                            limits = get_dependent_fields(admin_model, request)
+                            data = getattr(self, "initial_data", None)
+                            obj = self._get_obj()
+                            errors = {}
+
+                            if not limits or not hasattr(data, "get"):
+                                return errors
+
+                            for name, limit in limits.items():
+                                field = self.fields.get(name)
+
+                                if (
+                                    field is None
+                                    or field.read_only
+                                    or name not in attrs
+                                ):
+                                    continue
+
+                                names = referenced_fields(limit)
+                                values = self._condition_values(data, [name, *names])
+
+                                if obj is not None and all(
+                                    self._same(values[n], self._stored(n, obj))
+                                    for n in [name, *names]
+                                ):
+                                    continue
+
+                                try:
+                                    model_field = model._meta.get_field(name)
+                                except Exception:
+                                    continue
+
+                                if not allows(
+                                    limit, model_field, attrs[name], values, request
+                                ):
+                                    errors[name] = [error_message(model, names)]
+
+                            return errors
+
+                        def _stored(self, name, obj):
+                            field = self.fields.get(name)
+
+                            if field is None:
+                                return None
+
+                            return self._stored_value(field, name, obj)
+
+                        @staticmethod
+                        def _same(a, b):
+                            if isinstance(a, list) and isinstance(b, list):
+                                return sorted(map(str, a)) == sorted(map(str, b))
+
+                            return a == b or (
+                                a is not None and b is not None and str(a) == str(b)
+                            )
 
                         def _condition_values(self, data, names):
                             """

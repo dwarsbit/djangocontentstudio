@@ -80,15 +80,17 @@ project registers none, to subclass. See [User management](/docs/users).
 
 ## `content_studio.form`
 
-Edit page layouts, components and table columns. `Component` is the base type of the built-in components; custom component types are not supported, but `Link`, `ButtonLink`, `Button`, the text components (`Title`, `Subtitle`, `Text`, `Callout`) and `SEOPreview` are meant to be subclassed. `Condition` is the base of [server-side conditions](/docs/edit-page#server-side-conditions).
+Edit page layouts, components and table columns. `Component` is the base type of the built-in components; custom component types are not supported, but `Link`, `ButtonLink`, `Button`, the text components (`Title`, `Subtitle`, `Text`, `Callout`) and `SEOPreview` are meant to be subclassed. `Condition` is the base of [server-side conditions](/docs/edit-page#server-side-conditions), and `ChoiceFilter` and `DependentChoices` limit a field's options by other values of the form ([dependent choices](/docs/edit-page#dependent-choices)).
 
 - `ActivityLog`
 - `Button`
 - `ButtonLink`
 - `ButtonResult`
 - `Callout`
+- `ChoiceFilter`
 - `Component`
 - `Condition`
+- `DependentChoices`
 - `Field`
 - `FieldLayout`
 - `FormSet`

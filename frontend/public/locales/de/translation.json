@@ -1745,5 +1745,10 @@
     "open_change": "Änderungen anzeigen",
     "open_object": "Öffnen",
     "object_deleted": "Dieses Objekt wurde gelöscht."
+  },
+  "dependent_choices": {
+    "choose_first": "Wählen Sie zuerst {{field}}",
+    "cleared_one": "{{items}} wurde gelöscht: für die gewählte Auswahl bei {{fields}} nicht verfügbar.",
+    "cleared_other": "{{items}} wurden entfernt: für die gewählte Auswahl bei {{fields}} nicht verfügbar."
   }
 }

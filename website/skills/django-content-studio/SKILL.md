@@ -1,6 +1,6 @@
 ---
 name: django-content-studio
-description: Set up and configure Django Content Studio, a modern alternative to the classic Django admin. Use when a Django project uses or adds django-content-studio (content_studio in INSTALLED_APPS, ModelStudio, ContentStudioSite), to register models, lay out list and edit pages, pick widgets and formats, add conditional fields, dashboards, menu links, analytics, the media library, block fields, or CMS apps such as publishing, review, previews, translations, comments, backups and the status page.
+description: Set up and configure Django Content Studio, a modern alternative to the classic Django admin. Use when a Django project uses or adds django-content-studio (content_studio in INSTALLED_APPS, ModelStudio, ContentStudioSite), to register models, lay out list and edit pages, pick widgets and formats, add conditional fields, dependent choices, dashboards, menu links, analytics, the media library, block fields, or CMS apps such as publishing, review, previews, translations, comments, backups and the status page.
 ---
 
 # Django Content Studio
@@ -37,7 +37,7 @@ before using an option this skill does not show.
   (`content_studio.models`) are optional. Never import the `blueprint`
   package.
 - **Run `python manage.py check` after every change.** The system checks
-  (`content_studio.E001`–`E070`, `W001`–`W045`, all listed on
+  (`content_studio.E001`–`E071`, `W001`–`W046`, all listed on
   https://djangocontentstudio.org/docs/system-checks.md) report most configuration
   mistakes: unknown fields, required fields missing from the form, duplicate
   IDs, wrong widget types. Treat warnings as bugs.
@@ -222,7 +222,7 @@ https://djangocontentstudio.org/docs/list-page.md.
 `edit_main` and `edit_sidebar` lay out the edit page with the building
 blocks in `content_studio.form`:
 
-- `Field(name, col_span=1, label=None, readonly=False, widget=None, when=None)`;
+- `Field(name, col_span=1, label=None, readonly=False, widget=None, when=None, limit_choices_to=None)`;
   a plain string is short for `Field(name)`.
 - `FieldLayout(fields=[...], columns=1)`: fields side by side.
 - `FormSet(title="", description="", fields=[...], when=None)`: a titled card.
@@ -328,6 +328,25 @@ For a rule a `Q` cannot express, subclass `Condition` from
 `check(self, values, request)`. It runs on the server while the editor
 types and again on save, so keep it fast and free of side effects.
 `Condition` instances combine with `Q` objects: `when=~Q(body="") & ~MeetsHouseStyle()`.
+
+### Dependent choices
+
+`Field(name, limit_choices_to=...)` limits a field's options by other
+values of the same form (Country, then City):
+
+- `ForeignKey`/`ManyToManyField`: a `Q` over the related model, with
+  `F("<form field>")` for a form value: `Q(country=F("country"))`. Any
+  lookup of the related model works; `F()` gives a primary key (a list for
+  many-to-many).
+- Python rules: subclass `ChoiceFilter` (`fields = [...]`,
+  `filter(self, queryset, values, request)` narrows the queryset).
+- Fields with `choices`: `DependentChoices("land", {"nl": [...], "be": [...]})`;
+  keys are the other field's values (primary keys for a relation).
+- Blocks: `Meta.limit_choices_to = {"city": Q(country=F("country"))}`.
+- The editor disables the field (with a hint) until the values it reads are filled in,
+  clears a value that no longer fits (with a note), and saving rejects a
+  value that does not fit. Checks: `E071` (cannot work), `W046` (reads a
+  field not on the edit page).
 
 ## Widgets
 

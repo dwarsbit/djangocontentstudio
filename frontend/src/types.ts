@@ -1,6 +1,7 @@
 import colors from "tailwindcss/colors";
 
 import type { DateRangePreset } from "@/lib/date-range";
+import type { LimitChoicesTo } from "@/lib/dependent-choices";
 
 export type Id = string;
 export type DateString = string;
@@ -469,6 +470,9 @@ export interface BlockDefinition {
   description: string;
   icon: string | null;
   fields: Record<string, ModelField>;
+  // The options of the block's fields by its other values
+  // (Meta.limit_choices_to), by field name.
+  limit_choices_to?: Record<string, LimitChoicesTo>;
 }
 
 export interface BlockValue {
@@ -1037,6 +1041,8 @@ export interface FormField {
   widget: WidgetConfig | null;
   // When the field or component shows; null: always.
   when?: ConditionTree | null;
+  // The field's options by other values of the form; null: fixed.
+  limit_choices_to?: LimitChoicesTo | null;
   component_id: string;
   component_type:
     | "Link"
