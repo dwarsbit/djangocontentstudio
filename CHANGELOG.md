@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.29.1 (unreleased)
+
+### Fixes
+
+- **Media sizes stored in KB.** Media items whose size was stored in
+  another unit than bytes, such as by an import from an older site, showed
+  a size far too small ("2.98KB" for a 3 MB photo).
+  `content_studio_media_metadata` now reads the file size again from
+  storage, in bytes, for every item it reads: run it with `--all` to put
+  existing items right.
+
 ## 1.29.0 (2026-11-30)
 
 ### Features
