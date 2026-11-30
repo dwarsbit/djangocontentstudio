@@ -13,32 +13,53 @@ widgets, inlines, a dashboard and a media library.
   Studio manages the models you already have. There is nothing to migrate
   to and no content model to adopt.
 - **A complete admin for every registered model.** List pages with search,
-  filters and ordering, and edit pages with validation, inlines and audit
+  filters, table, calendar, board and gallery views, bulk actions and
+  export, and edit pages with validation, inlines, autosave and audit
   stamps. Access follows the same permission hooks as the classic Django
   admin, including per-object checks.
 - **Dedicated widgets.** Fields are edited with widgets for dates, rich
-  text, tags, media and structured JSON, and edit pages are laid out with
-  form sets and field layouts.
+  text, tags, media and structured JSON, edit pages are laid out in Python,
+  and you can add widgets and formats of your own.
 - **A dashboard** with statistics, content lists, recent activity and
   scheduled tasks, declared in Python.
-- **A media library** with folders, uploads and image crops, on the media
-  model you choose.
-- **Collaboration**: notifications about other editors' changes, presence
-  avatars on the objects others have open, and a command palette to jump
-  anywhere.
-- **Webhooks** that rebuild a static site or notify another service after
-  editors change content.
+- **Users and login security**: user and group management, two-factor
+  login, password reset and limited login attempts.
 - **Multi-tenancy**: one hook decides which tenants an editor may work in,
   and every page is scoped to the selected tenant.
-- **Batteries included.** Optional fields such as `HTMLField`, `TagField`
-  and `FlexField`, and base models such as `ContentModel` and
-  `SingletonModel`, for content-driven projects.
+
+## CMS building blocks
+
+Content Studio also provides the building blocks of a content management
+system, as apps you switch on one at a time. The
+[apps overview](/docs/apps) lists them all.
+
+- **Content**: a [media library](/docs/media-library),
+  [drafts and scheduled publishing](/docs/publishing),
+  [review and approval](/docs/review), [previews](/docs/previews) and shared
+  draft links, [translated content](/docs/translations) and
+  [history with restore](/docs/history).
+- **Collaboration**: [comments](/docs/comments) with @mentions,
+  [notifications](/docs/notifications) and [presence](/docs/presence)
+  avatars.
+- **Website**: [webhooks](/docs/webhooks) that rebuild a static site,
+  [analytics](/docs/analytics) in the admin and a self-hosted
+  [captcha](/docs/captcha) for public forms.
+- **Operations**: a [system status](/docs/system-status) page,
+  [health checks](/docs/health-checks), [backups](/docs/backups),
+  [email activity](/docs/email-activity), an [audit log](/docs/audit-log)
+  and [error reports](/docs/error-reports).
+
+Optional fields such as `HTMLField`, `TagField` and `FlexField`, and base
+models such as `ContentModel` and `SingletonModel`, help with
+content-driven projects.
 
 ## What it is not
 
-Content Studio does not render your website. It manages content, the way
-the classic Django admin does. The built-in fields and models are optional:
-everything also works with plain Django models and fields.
+Content Studio does not render your website, and it is not a page-tree CMS.
+It manages content, the way the classic Django admin does: your own views
+and templates, or an API, deliver it. The building blocks, fields and
+models are optional: everything also works with plain Django models and
+fields.
 
 ## Requirements
 
@@ -47,16 +68,14 @@ everything also works with plain Django models and fields.
 
 ## See also
 
-- [Django Headless](https://djangoheadless.org), if you need an API for
-  your own clients.
-- [DjangoStack](https://djangostack.org), if you want a ready-to-run
-  project with Content Studio, Django Headless and a frontend from one
-  command.
+[Django Headless](https://djangoheadless.org), if you need an API for your
+own clients.
 
 ## Next steps
 
-Start with [installation](/docs/getting-started), then read about
-[registering models](/docs/registering-models) and
-[access control](/docs/permissions). To see how Content Studio relates to
-admin themes and content management systems, read
-[how it compares](/docs/comparison).
+Start with [installation](/docs/getting-started), or follow the
+[set-up guide](/docs/guides/set-up) for a complete project. Coming from the
+classic Django admin, read
+[moving from the classic Django admin](/docs/guides/moving-from-django-admin).
+To see how Content Studio relates to admin themes and content management
+systems, read [how it compares](/docs/comparison).

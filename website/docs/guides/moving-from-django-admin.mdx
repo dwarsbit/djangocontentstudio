@@ -1,0 +1,165 @@
+# 🚚 Moving from the classic Django admin
+
+Content Studio follows the conventions of `ModelAdmin` where it can, so most
+of a classic Django admin configuration carries over with new names. This
+guide moves a project over one model at a time, with both admins running
+side by side until the last model has moved.
+
+## 1. Run both admins
+
+Content Studio keeps its own registry and its own URLs, so it runs next to
+the classic Django admin. Install it as on
+[Getting started](/docs/getting-started), and give each admin its own
+prefix:
+
+```python
+# mysite/urls.py
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", include("content_studio.urls")),
+    path("django-admin/", admin.site.urls),
+]
+```
+
+Keep `django.contrib.admin` in `INSTALLED_APPS` even after the move:
+Content Studio records its activity log in the classic admin's `LogEntry`
+model, so the history editors already have stays visible.
+
+Staff users, groups and permissions are the same in both admins. An editor
+who may change articles in one may change them in the other.
+
+## 2. Move one model
+
+Content Studio reads registrations from the same `admin.py` files, so the
+classic registration and the new one can live next to each other. Take a
+classic registration:
+
+```python
+# blog/admin.py (before)
+from django.contrib import admin
+
+from .models import Article
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ["title", "status", "published_at"]
+    list_filter = ["status"]
+    search_fields = ["title"]
+    prepopulated_fields = {"slug": ("title",)}
+    fieldsets = [
+        ("Content", {"fields": ["title", "slug", "body"]}),
+        ("Publishing", {"fields": ["status", "published_at"]}),
+    ]
+```
+
+Add a studio for the same model:
+
+```python
+# blog/admin.py (after)
+from django.contrib import admin
+
+from content_studio import register
+from content_studio.admin import ModelStudio
+from content_studio.form import FormSet
+
+from .models import Article
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display = ["title", "status", "published_at"]
+
+
+@register(Article)
+class ArticleStudio(ModelStudio):
+    table_display = ["title", "status", "published_at"]
+    list_filter = ["status"]
+    search_fields = ["title"]
+    prepopulated_fields = {"slug": ("title",)}
+    edit_main = [
+        FormSet(title="Content", fields=["title", "slug", "body"]),
+    ]
+    edit_sidebar = ["status", "published_at"]
+```
+
+Run `manage.py check`. The [system checks](/docs/system-checks) report
+options with an old name (such as `list_display`, W010) and mistakes such
+as a required field missing from the edit page (W001). When the studio does
+what the `ModelAdmin` did, remove the `ModelAdmin`.
+
+## 3. Translate the options
+
+The table maps the classic options to their Content Studio equivalent.
+Options not listed work under the same name, with the same meaning.
+
+| Classic Django admin | Content Studio |
+|---|---|
+| `admin.site.register(Article, ArticleAdmin)`, `@admin.register` | `@register(Article)` from `content_studio` ([Registering models](/docs/registering-models)) |
+| `ModelAdmin` | `ModelStudio`; name the class `ArticleStudio` |
+| `AdminSite` | `ContentStudioSite`, named by the [`ADMIN_SITE`](/docs/settings#admin_site) setting |
+| `list_display` | `table_display`, with `TableColumn` for a header or a [format](/docs/widgets#formats) ([Table columns](/docs/list-page#table-columns)) |
+| A method in `list_display`, `@admin.display` | A studio method `(self, obj, request)` named in `table_display`, or a `TableColumn` with a `header` |
+| `list_display_links` | The first column opens the object |
+| `list_editable` | `table_edit` ([Editing in the table](/docs/list-page#editing-in-the-table)) |
+| `date_hierarchy` | A [calendar view](/docs/list-page#calendar) or a date [filter](/docs/list-page#filters) |
+| `fieldsets`, `fields` | `edit_main` and `edit_sidebar` with `FormSet`, `FieldLayout` and `Field` ([Edit page layout](/docs/edit-page)) |
+| `formfield_overrides` | `Field(name, widget=...)`, or the site's `default_widget_mapping` ([Widgets](/docs/widgets#change-the-default-for-a-field-type)) |
+| `raw_id_fields`, `autocomplete_fields`, `filter_horizontal` | Not needed: foreign keys and many-to-many fields get a searchable picker that can also create the related object ([Related objects](/docs/widgets#related-objects)) |
+| `TabularInline`, `StackedInline` | `InlineModelStudio` in the studio's `inlines` ([Inlines](/docs/registering-models#inlines)) |
+| `actions`, `@admin.action` | `@bulk_action` methods; the return value is the message editors see ([Bulk actions](/docs/list-page#bulk-actions)) |
+| `save_as = True` | `allow_duplication = True` ([Duplicating objects](/docs/registering-models#duplicating-objects)) |
+| `save_model(request, obj, form, change)` | `save_model(request, obj, data, change)`: `data` holds the saved values by field name ([Saving and deleting](/docs/registering-models#saving-and-deleting)) |
+| `ModelAdmin.form`, a custom `ModelForm` | The model's `clean()` and constraints, which the edit page runs ([Model validation](/docs/edit-page#model-validation)), and [conditional fields](/docs/edit-page#conditional-fields) |
+| `get_urls()`, custom admin views | Pages and links in the menu with [extensions](/docs/extensions) |
+| Template overrides | [Components](/docs/edit-page#components) on the edit page, and [custom widgets and formats](/docs/custom-widgets) |
+
+These work as in the classic admin: `search_fields`, `list_filter` (plus
+paths across relations and [filter classes](/docs/list-page#custom-filters)),
+`ordering`, `sortable_by`, `list_per_page`, `readonly_fields`,
+`prepopulated_fields`, `exclude`, `view_on_site`, `get_queryset` and the
+four `has_*_permission` methods ([Access control](/docs/permissions)).
+
+## 4. Move the users
+
+The user model and Django's groups appear in Content Studio without a
+registration, with an invite flow, a password dialog and a permission
+matrix. If your classic admin customizes them, subclass the default
+studios; see
+[User management](/docs/users#the-default-user-and-group-studios).
+
+## 5. Use what is new
+
+With the models moved, editors get what the classic admin does not offer.
+Most of it is a setting or a line in a studio:
+
+- [Drafts and scheduled publishing](/docs/publishing) with
+  `publishing = "published_at"`, and [review](/docs/review) before content
+  goes live.
+- A [media library](/docs/media-library) and `MediaField` for images,
+  instead of plain `ImageField` uploads.
+- [History with restore](/docs/history), field by field.
+- A [dashboard](/docs/dashboard), the [command palette](/docs/command-palette)
+  and [notifications](/docs/notifications).
+
+The [apps overview](/docs/apps) lists every building block.
+
+## 6. Remove the classic admin's URLs
+
+When no `ModelAdmin` is left that editors use, remove
+`path("django-admin/", admin.site.urls)` from your URLs. Keep
+`django.contrib.admin` in `INSTALLED_APPS`, for the activity log.
+
+## What to watch for
+
+- **Only registered models appear.** A model registered only with the
+  classic admin does not show in Content Studio. Register a studio for every
+  model editors work with.
+- **The edit page saves the fields it shows.** As in the classic admin, a
+  required field left out of `edit_main` and `edit_sidebar` makes saving
+  fail; check W001 reports it.
+- **Custom admin templates and JavaScript do not carry over.** Content
+  Studio is a separate admin. Rebuild what they did with components,
+  extensions or custom widgets.

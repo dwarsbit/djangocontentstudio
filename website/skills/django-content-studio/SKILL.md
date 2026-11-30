@@ -1,6 +1,6 @@
 ---
 name: django-content-studio
-description: Set up and configure Django Content Studio, a modern alternative to the classic Django admin. Use when a Django project uses or adds django-content-studio (content_studio in INSTALLED_APPS, ModelStudio, ContentStudioSite), to register models, lay out list and edit pages, pick widgets and formats, add conditional fields, dashboards, menu links, analytics, the media library or block fields.
+description: Set up and configure Django Content Studio, a modern alternative to the classic Django admin. Use when a Django project uses or adds django-content-studio (content_studio in INSTALLED_APPS, ModelStudio, ContentStudioSite), to register models, lay out list and edit pages, pick widgets and formats, add conditional fields, dashboards, menu links, analytics, the media library, block fields, or CMS apps such as publishing, review, previews, translations, comments, backups and the status page.
 ---
 
 # Django Content Studio
@@ -37,7 +37,8 @@ before using an option this skill does not show.
   (`content_studio.models`) are optional. Never import the `blueprint`
   package.
 - **Run `python manage.py check` after every change.** The system checks
-  (`content_studio.E001`–`E041`, `W001`–`W024`) report most configuration
+  (`content_studio.E001`–`E070`, `W001`–`W045`, all listed on
+  https://djangocontentstudio.org/docs/system-checks.md) report most configuration
   mistakes: unknown fields, required fields missing from the form, duplicate
   IDs, wrong widget types. Treat warnings as bugs.
 
@@ -568,7 +569,14 @@ https://djangocontentstudio.org/docs/analytics.md.
 
 ## Other features
 
-Each is optional and has its own page:
+Each is optional and has its own page. The CMS building blocks (media
+library, publishing, review, previews, translations, history, comments,
+notifications, webhooks, analytics, captcha, status, health checks,
+backups, email activity, audit log, error reports) are listed with the app
+or setting that switches each on at https://djangocontentstudio.org/docs/apps.md.
+Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.md
+(also `moving-from-django-admin`, `forms`, `displaying-content`,
+`deploying`).
 
 - Draft, publish and scheduling (`publishing = "published_at"` or
   `Publishing(published_at, unpublish_at=, status=, status_values=)` on a

@@ -17,7 +17,8 @@ export type LlmsTxtOptions = {
   summary: string;
   // Paragraphs after the summary of llms.txt.
   details: string[];
-  // The sidebar's doc IDs, in order.
+  // The sidebars' doc IDs, in order (IDs in a folder, such as
+  // "guides/forms", included).
   docs: string[];
   // Doc IDs listed under "Optional" in llms.txt.
   optional: string[];
@@ -85,7 +86,7 @@ export function mdxToMarkdown(source: string, siteUrl: string): string {
       .replace(/^(#{1,6} .*?)\s*\{#[\w-]+\}\s*$/, "$1")
       // Site links become absolute; docs links point at the Markdown.
       .replace(
-        /\]\(\/docs\/([\w-]+)(#[\w-]+)?\)/g,
+        /\]\(\/docs\/([\w/-]+?)(#[\w-]+)?\)/g,
         (_, id, hash = "") => `](${siteUrl}/docs/${id}.md${hash})`,
       )
       .replace(/\]\((?:pathname:\/\/)?\/(?!\/)/g, `](${siteUrl}/`);

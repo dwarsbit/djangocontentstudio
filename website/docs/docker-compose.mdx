@@ -9,11 +9,11 @@ they are: the walkthrough below says what to change.
 ## Before you start
 
 The files expect a project with this layout, with the settings package
-`config`:
+`mysite`:
 
 ```text
 mysite/
-├── config/
+├── mysite/
 │   ├── asgi.py
 │   ├── settings.py
 │   └── urls.py
@@ -45,7 +45,7 @@ The project also needs:
   lines to Caddy's and serve the static files:
 
 ```python
-# config/settings.py (a fragment)
+# mysite/settings.py (a fragment)
 MIDDLEWARE = [
     "content_studio.logs.RequestIdMiddleware",
     "content_studio.health.middleware.HealthCheckMiddleware",
@@ -60,7 +60,7 @@ MIDDLEWARE = [
 ]
 ```
 
-With another settings package than `config`, change `config.asgi` in the
+With another settings package than `mysite`, change `mysite.asgi` in the
 `Dockerfile`.
 
 ## The files
@@ -137,7 +137,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=5 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz', timeout=4)"
 ENTRYPOINT ["sh", "/app/entrypoint.sh"]
-CMD ["gunicorn", "config.asgi:application", "--worker-class", "uvicorn_worker.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "3", "--no-control-socket"]
+CMD ["gunicorn", "mysite.asgi:application", "--worker-class", "uvicorn_worker.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "3", "--no-control-socket"]
 ```
 
 ### .dockerignore

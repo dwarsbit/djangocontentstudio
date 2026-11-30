@@ -5,7 +5,16 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 import checkYaml from "./plugins/check-yaml";
 import llmsTxt from "./plugins/llms-txt";
-import sidebars from "./sidebars";
+import sidebars, { type Item } from "./sidebars";
+
+// Every doc ID in a sidebar, in reading order, for llms.txt.
+function docIds(items: Item[]): string[] {
+  return items.flatMap((item) => {
+    if (typeof item === "string") return [item];
+    if (item.type === "category") return docIds(item.items);
+    return [];
+  });
+}
 
 // The released version, which the Release workflow writes to pyproject.toml
 // before it redeploys the website.
@@ -46,11 +55,23 @@ const config: Config = {
             "`admin.py`) per model, and a site (a `ContentStudioSite` " +
             "subclass, named by the `ADMIN_SITE` setting) for the dashboard, " +
             "menus and extensions. Only the names on the Public API page are " +
-            "supported; custom widgets, formats, components and dashboard " +
-            "widget types are not. Run `python manage.py check` after a " +
-            "change: the system checks report most configuration mistakes.",
+            "supported. Custom widgets and formats are (`CustomWidget`, " +
+            "`CustomFormat`); custom component and dashboard widget types are " +
+            "not. Run `python manage.py check` after a change: the system " +
+            "checks report most configuration mistakes.",
+          "Next to the admin itself, Content Studio provides the building " +
+            "blocks of a CMS as apps you switch on: a media library, drafts " +
+            "with scheduled publishing, review and approval, previews and " +
+            "shared draft links, translated content, history with restore, " +
+            "comments, notifications, webhooks, analytics, a captcha, and " +
+            "operations pages for system status, health checks, backups, " +
+            "email activity, an audit log and error reports. The Apps page " +
+            "lists them all.",
         ],
-        docs: sidebars.main as string[],
+        docs: [
+          ...docIds(sidebars.docs as Item[]),
+          ...docIds(sidebars.guides as Item[]),
+        ],
         optional: ["comparison"],
         skillsDir: "skills",
       },
@@ -64,7 +85,6 @@ const config: Config = {
           { from: "/docs/forms/widgets", to: "/docs/widgets" },
           { from: "/docs/forms/form-sets", to: "/docs/edit-page" },
           { from: "/docs/security", to: "/docs/deployment" },
-          { from: "/docs/system-checks", to: "/docs/deployment" },
           { from: "/docs/category/content", to: "/docs/registering-models" },
           { from: "/docs/category/widgets--forms", to: "/docs/widgets" },
         ],
@@ -89,18 +109,20 @@ const config: Config = {
           value: `<a class="dcs-version" href="${releaseUrl}" title="Release notes for v${version}">v${version}</a>`,
         },
         {
+          type: "docSidebar",
+          sidebarId: "docs",
           label: "Docs",
           position: "left",
-          to: "docs/intro",
+        },
+        {
+          type: "docSidebar",
+          sidebarId: "guides",
+          label: "Guides",
+          position: "left",
         },
         {
           href: "https://djangoheadless.org",
           label: "Django Headless",
-          position: "right",
-        },
-        {
-          href: "https://djangostack.org",
-          label: "DjangoStack",
           position: "right",
         },
         {
@@ -123,14 +145,11 @@ const config: Config = {
           title: "Docs",
           items: [
             { label: "Introduction", to: "/docs/intro" },
+            { label: "Guides", to: "/docs/guides/set-up" },
             { label: "Getting started", to: "/docs/getting-started" },
-            { label: "Registering models", to: "/docs/registering-models" },
-            { label: "Media library", to: "/docs/media-library" },
-            { label: "Dashboard", to: "/docs/dashboard" },
-            {
-              label: "Settings reference",
-              to: "/docs/settings",
-            },
+            { label: "Apps", to: "/docs/apps" },
+            { label: "Deployment", to: "/docs/deployment" },
+            { label: "Settings reference", to: "/docs/settings" },
           ],
         },
         {
@@ -156,10 +175,6 @@ const config: Config = {
             {
               label: "Django Headless",
               href: "https://djangoheadless.org",
-            },
-            {
-              label: "DjangoStack",
-              href: "https://djangostack.org",
             },
           ],
         },

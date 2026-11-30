@@ -242,5 +242,5 @@ class ArticleStudio(ModelStudio):
 | `status_values` | The value of `status` for each state: `"draft"` and `"published"` are needed, `"scheduled"` and `"expired"` fall back to the draft value. |
 | `pending_changes` | Keep edits to published objects as [unpublished changes](#unpublished-changes) until **Publish changes**. Needs `content_studio.history`. Default `False`. |
 
-The [system checks](/docs/deployment#system-checks) report a configuration
+The [system checks](/docs/system-checks) report a configuration
 that cannot work as `content_studio.E054`.

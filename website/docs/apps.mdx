@@ -1,0 +1,68 @@
+# 📦 Apps overview
+
+Next to the admin itself, Content Studio provides the building blocks of a
+content management system: a media library, drafts and scheduled
+publishing, review, previews, translations, comments and the pages you need
+to run a site in production. Each one is optional. Switch on the ones your
+project needs and leave out the rest; none of them asks you to remodel your
+content.
+
+Most building blocks are Django apps: add the app to `INSTALLED_APPS`, run
+`manage.py migrate` and follow the setup on its page. The others are
+switched on in a studio or a setting, as the tables say.
+
+## Content
+
+| Building block | What editors get | Switch it on |
+|---|---|---|
+| [Media library](/docs/media-library) | Folders of images, video, audio and documents, with crops, focal points and image sizes, picked from `MediaField` | `MEDIA_LIBRARY_MODEL` setting, with your models or those of `content_studio.media_library` |
+| [Draft, publish and scheduling](/docs/publishing) | Drafts, **Publish** with one click or on a date, unpublish dates and a publication state on the list page | `publishing` on the studio |
+| [Review and approval](/docs/review) | Submit for review, approve or ask for changes, and a review queue on the dashboard | `content_studio.review` |
+| [Previews and shared draft links](/docs/previews) | **Preview** of a draft on your site, and draft links for people outside the admin | `content_studio.previews` |
+| [Translated content](/docs/translations) | A language menu on the edit page, and missing translations on the list page | `translations` on the studio |
+| [History and restore](/docs/history) | What each change did, field by field, and restoring an earlier version | `content_studio.history` |
+
+## Collaboration
+
+| Building block | What editors get | Switch it on |
+|---|---|---|
+| [Comments](/docs/comments) | Comment threads on an object, with replies, @mentions and resolving | `content_studio.comments` |
+| [Notifications](/docs/notifications) | Changes by other editors, subscriptions, follows, your own events and an email digest | `content_studio.notifications` |
+
+Presence avatars, which show who else has an object open, are part of the
+core admin: see [Presence](/docs/presence).
+
+## Website
+
+| Building block | What it does | Switch it on |
+|---|---|---|
+| [Webhooks](/docs/webhooks) | Calls a URL after editors change content, to rebuild a static site or clear a cache | `content_studio.webhooks` |
+| [Analytics](/docs/analytics) | Visitor statistics in the admin: an analytics page, per object and on the dashboard | `AnalyticsExtension` on the site |
+| [Captcha](/docs/captcha) | A self-hosted proof of work captcha for your site's public forms, with no third party | `content_studio.contrib.captcha` |
+
+## Operations
+
+| Building block | What it does | Switch it on |
+|---|---|---|
+| [System status](/docs/system-status) | One page with the state of the database, cache, storage, task queue and email, and the tasks that run | `content_studio.contrib.status` |
+| [Health checks](/docs/health-checks) | `/healthz`, `/readyz` and `/statusz` for a container orchestrator, and a worker heartbeat | `content_studio.health.urls` in your URLs |
+| [Backups](/docs/backups) | Scheduled database backups in your media storage, downloads and restores from the admin | `content_studio.contrib.backups` |
+| [Email activity](/docs/email-activity) | A log of every email your site sends, and a test email | `content_studio.contrib.email_activity` |
+| [Audit log](/docs/audit-log) | Every change and sign-in on one page, with filters and export | `content_studio.contrib.audit_log` |
+| [Error reports](/docs/error-reports) | New server errors by email and as a notification, or to Sentry | `ERROR_REPORTS` setting |
+
+## Also included
+
+- **Login security**: two-factor login and password reset by email, as the
+  apps `content_studio.contrib.two_factor` and
+  `content_studio.contrib.password_reset`; see
+  [Authentication](/docs/authentication).
+- **User management**: users, groups and a permission matrix in the admin;
+  see [User management](/docs/users).
+- **Environment settings**: `content_studio.contrib.settings` configures a
+  project from environment variables; see
+  [Environment settings](/docs/environment-settings).
+- **Built-in fields and models**: `HTMLField`, `TagField`, `FlexField`,
+  `ContentModel`, `SingletonModel` and others, for content-driven projects;
+  see [Registering models](/docs/registering-models) and
+  [Block fields](/docs/block-fields).

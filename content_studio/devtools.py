@@ -279,7 +279,7 @@ def run_system_checks():
             code=message.id or "",
             title=f"System check {message.id}" if message.id else "System check",
             hint=message.hint or "",
-            docs=f"{DOCS_URL}/deployment#system-checks",
+            docs=f"{DOCS_URL}/system-checks",
             studio=obj or "",
             key=f"check:{message.id}:{obj}:{message.msg}",
             source="check",
