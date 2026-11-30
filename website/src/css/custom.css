@@ -264,6 +264,40 @@ html {
   color: var(--dbp-muted);
 }
 
+/* CMS building blocks */
+.blocks-dbp {
+  padding-top: 0;
+}
+
+.section-lead {
+  max-width: 44rem;
+  margin: 0.5rem 0 0;
+  color: var(--dbp-muted);
+}
+
+.blocks-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 1200px) {
+  .blocks-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .blocks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature-card ul {
+  margin: 0.8rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
 .section-title {
   font-family: var(--ifm-heading-font-family);
   font-size: 1.6rem;

@@ -1,7 +1,7 @@
 """
 The captcha (content_studio.contrib.captcha): the Cap endpoints, the
 proof of work, one-time tokens, the DRF and Django forms fields, the
-widget, its CSP and the system checks. Ported from DjangoStack's tests.
+widget, its CSP and the system checks.
 """
 
 import base64

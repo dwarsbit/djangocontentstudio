@@ -55,15 +55,15 @@ const features = [
   },
   {
     title: "A complete admin",
-    text: "List pages with search, filters and sorting, and edit pages with validation, inlines and audit stamps, configured in Python.",
+    text: "List pages with search, filters, calendar, board and gallery views, and edit pages with validation, inlines and autosave, configured in Python.",
   },
   {
     title: "Dedicated widgets",
-    text: "Dates, rich text, tags, media and structured JSON each get their own widget, and edit pages are laid out with form sets.",
+    text: "Dates, rich text, tags, media and structured JSON each get their own widget, and you can add widgets and formats of your own.",
   },
   {
     title: "Familiar permissions",
-    text: "The permission hooks of the classic Django admin, down to single objects, with multi-tenancy and limited login attempts.",
+    text: "The permission hooks of the classic Django admin, down to single objects, with user management, two-factor login and multi-tenancy.",
   },
   {
     title: "A dashboard you compose",
@@ -72,6 +72,51 @@ const features = [
   {
     title: "Batteries included",
     text: "Optional fields for rich text, tags, structured JSON, URL paths and media, and base models such as ContentModel and SingletonModel.",
+  },
+];
+
+const buildingBlocks = [
+  {
+    title: "Content",
+    text: "Publish on a schedule, review before it goes live and preview drafts on your site.",
+    links: [
+      ["Media library", "/docs/media-library"],
+      ["Draft, publish and scheduling", "/docs/publishing"],
+      ["Review and approval", "/docs/review"],
+      ["Previews and draft links", "/docs/previews"],
+      ["Translated content", "/docs/translations"],
+      ["History and restore", "/docs/history"],
+    ],
+  },
+  {
+    title: "Collaboration",
+    text: "See who works on what, talk about it on the object and hear about changes.",
+    links: [
+      ["Comments and mentions", "/docs/comments"],
+      ["Notifications", "/docs/notifications"],
+      ["Presence", "/docs/presence"],
+    ],
+  },
+  {
+    title: "Website",
+    text: "Connect the admin to the site it feeds: builds, visitor statistics and safe public forms.",
+    links: [
+      ["Webhooks", "/docs/webhooks"],
+      ["Analytics", "/docs/analytics"],
+      ["Captcha", "/docs/captcha"],
+    ],
+  },
+  {
+    title: "Operations",
+    text: "Run the site in production and know when something needs attention.",
+    links: [
+      ["System status", "/docs/system-status"],
+      ["Health checks", "/docs/health-checks"],
+      ["Backups", "/docs/backups"],
+      ["Email activity", "/docs/email-activity"],
+      ["Audit log", "/docs/audit-log"],
+      ["Error reports", "/docs/error-reports"],
+    ],
   },
 ];
 
@@ -141,6 +186,32 @@ export default function Home(): React.JSX.Element {
                 <div className="feature-card" key={feature.title}>
                   <h3>{feature.title}</h3>
                   <p>{feature.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="features-dbp blocks-dbp">
+          <div className="container">
+            <h2>CMS building blocks</h2>
+            <p className="section-lead">
+              The pieces of a content management system, as apps you switch
+              on one at a time. Your models stay as they are.{" "}
+              <Link to="/docs/apps">See all apps</Link>
+            </p>
+            <div className="features-grid blocks-grid">
+              {buildingBlocks.map((block) => (
+                <div className="feature-card" key={block.title}>
+                  <h3>{block.title}</h3>
+                  <p>{block.text}</p>
+                  <ul>
+                    {block.links.map(([label, to]) => (
+                      <li key={to}>
+                        <Link to={to}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>

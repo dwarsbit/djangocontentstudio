@@ -99,7 +99,7 @@ content_studio/
 ├── contrib/
 │   ├── huey.py          # HueyAdapter: the task dashboard for a Huey queue
 │   ├── backups/         # Optional automatic backups: the Backup and Restore records (models.py), dumping/pruning/restoring fixtures (backup.py), reading dumpdata files for a restore (fixtures.py), BACKUP_SCHEDULE cron parsing (schedule.py), Huey's periodic task (huey.py), the status page rows (status.py), the Backups page endpoints (views.py), content_studio_backup/content_studio_restore
-│   ├── captcha/         # Optional self-hosted captcha (the Cap protocol, ported from DjangoStack): Challenge and Token (models.py), Cap's proof of work (pow.py), one-time tokens and verify_captcha() (tokens.py), the challenge/redeem/solver.wasm endpoints and CaptchaThrottle (views.py, urls.py included by the project at any path, reversed by name), the DRF CaptchaField (fields.py), the forms CaptchaField/CaptchaWidget and CAPTCHA_CSP (forms.py), captcha_token() (testing.py), DailyCount solved/failed per day (counts.py) and CaptchaStatisticWidget (dashboard.py), E066/W043 (checks.py); vendored @cap.js/widget and @cap.js/wasm (Apache-2.0, NOTICE)
+│   ├── captcha/         # Optional self-hosted captcha (the Cap protocol): Challenge and Token (models.py), Cap's proof of work (pow.py), one-time tokens and verify_captcha() (tokens.py), the challenge/redeem/solver.wasm endpoints and CaptchaThrottle (views.py, urls.py included by the project at any path, reversed by name), the DRF CaptchaField (fields.py), the forms CaptchaField/CaptchaWidget and CAPTCHA_CSP (forms.py), captcha_token() (testing.py), DailyCount solved/failed per day (counts.py) and CaptchaStatisticWidget (dashboard.py), E066/W043 (checks.py); vendored @cap.js/widget and @cap.js/wasm (Apache-2.0, NOTICE)
 │   ├── audit_log/       # Optional audit log page: SignInEvent and EntryAction (models.py), the sign-in signal receivers, record_action(), pruning and describe_user_agent() (recording.py), filters and the merged cursor-paged timeline (entries.py), the list/change/export endpoints (views.py), content_studio_prune_audit_log, E067 in content_studio/checks.py
 │   ├── email_activity/  # Optional email log: the logging EmailBackend that records each email (no body) and delivers it with EMAIL_DELIVERY_BACKEND (backends.py), SentEmail (models.py), writing/masking/pruning and the status row summary (log.py), kinds and email_kind() (kinds.py), the Email activity page and Send test email endpoints (views.py), content_studio_prune_emails
 │   ├── status/          # Optional system status page: register_service/register_task_adapter/register_recurring_task (registry.py), the built-in checks (builtin.py), running and caching the checks (runner.py), the task lists from the task adapters (tasks.py), the endpoints (views.py)
@@ -296,7 +296,7 @@ voice and terminology) follows the writing style guide in
 short: address the reader as "you", never "we"; Content Studio's interface
 is "the admin", the classic one "the classic Django admin"; no stack beyond
 Django, no internal API, no roadmap promises, no version history in prose,
-no django-blueprint; complete, runnable examples in the shared blog example
+no django-blueprint or DjangoStack; complete, runnable examples in the shared blog example
 project.
 
 ### Docs for AI agents
@@ -307,7 +307,11 @@ step with every user-facing change:
 - `website/plugins/llms-txt.ts` generates `llms.txt`, `llms-full.txt` and
   a Markdown copy of each page (`/docs/<page>.md`) from `website/docs` at
   build time, in sidebar order. Nothing to edit by hand; a new docs page
-  only needs its sidebar entry.
+  only needs its sidebar entry. `website/sidebars.ts` has two sidebars:
+  `docs`, grouped into Core, Apps (with Content, Collaboration, Website
+  and Operations), Development and Reference, and `guides`
+  (`website/docs/guides/`). A new app also gets a row on the Apps overview
+  page (`website/docs/apps.mdx`) and the home page's building blocks.
 - `website/skills/django-content-studio/SKILL.md` is the agent skill for
   projects that use Content Studio, served at
   `/skills/django-content-studio/SKILL.md`. Update it when a feature is

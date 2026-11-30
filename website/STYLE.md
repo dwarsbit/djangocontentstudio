@@ -163,7 +163,8 @@ admonitions or the README.
   for features that do not ship. Describe what exists.
 - **Version history in prose.** No "formerly", "used to", "since 1.1",
   "new in", "previously". History belongs in the changelog.
-- **django-blueprint.** Not in the docs, the website or the README.
+- **django-blueprint and DjangoStack.** Not in the docs, the website or the
+  README.
 
 ### Mention, with care
 
@@ -173,8 +174,6 @@ admonitions or the README.
   page, factually and without judging them. Nowhere else.
 - **django-headless**: only as a "see also" link, for readers who need an
   API for their own clients.
-- **DjangoStack**: only as a "see also" link, for readers who want a
-  ready-to-run project with Content Studio, Django Headless and a frontend.
 - **Django**: freely. Link to the Django documentation for Django concepts
   rather than explaining them again.
 
@@ -209,6 +208,11 @@ admonitions or the README.
 4. **Options and variations** after, most used first.
 5. **Caveats** where they apply, each with its fix.
 6. **Related pages** at the end when useful, as plain links.
+
+Guides (`docs/guides/`) walk through one task on the blog example, in
+numbered steps, and link to the feature pages for every option instead of
+repeating them. They follow the same structure, with the task in the title
+("Set up a project", not "Setup").
 
 The README follows the same voice and terminology. It covers what Content
 Studio is, a short feature list without emoji, a quick start that works when

@@ -28,21 +28,32 @@ models help with content-driven projects.
 
 - **Your models, as they are**: register a plain Django model, as in the
   classic Django admin. There is nothing to migrate to.
-- **List pages** with search, filters, sorting, bulk actions, a trash and
-  export.
+- **List pages** with search, filters, sorting, table, calendar, board and
+  gallery views, inline editing, bulk actions, a trash and export.
 - **Edit pages laid out in Python**, with widgets for dates, rich text,
-  tags, colors, media and structured JSON, block fields, and text
-  components.
+  tags, colors, media and structured JSON, conditional fields, block
+  fields, autosave, and widgets of your own.
 - **A dashboard** with statistics, content lists, recent activity and
   background tasks.
-- **A media library** with folders, uploads, crops, focal points and image
-  sizes.
-- **Collaboration**: review and approval before publishing, internal comments with @mentions, notifications, presence avatars and a command palette.
 - **Access control** that follows the permission hooks of the classic
-  Django admin, down to single objects.
-- **Multi-tenancy**: one method decides which tenants an editor may work in.
-- **Extensions, webhooks and built-in fields and models** such as
-  `HTMLField`, `ColorField` and `ContentModel`, all optional.
+  Django admin, down to single objects, with user management, two-factor
+  login and multi-tenancy.
+
+### CMS building blocks
+
+Optional apps, switched on one at a time:
+
+- **Content**: a media library with crops and image sizes, drafts and
+  scheduled publishing, review and approval, previews and shared draft
+  links, translated content, and history with restore.
+- **Collaboration**: comments with @mentions, notifications and presence
+  avatars.
+- **Website**: webhooks, analytics in the admin and a self-hosted captcha.
+- **Operations**: a system status page, health checks, backups, email
+  activity, an audit log and error reports.
+
+Built-in fields and models such as `HTMLField`, `ColorField` and
+`ContentModel` are optional too.
 
 Content Studio does not render your website. It manages content, the way
 the classic Django admin does.
@@ -119,17 +130,17 @@ Good places to start:
 
 - [Introduction](https://djangocontentstudio.org/docs/intro): what Content Studio is, and what it is not
 - [Getting started](https://djangocontentstudio.org/docs/getting-started): installation and your first model
+- [Guides](https://djangocontentstudio.org/docs/guides/set-up): set up a project, move from the classic Django admin, build forms, display content and deploy
+- [Apps overview](https://djangocontentstudio.org/docs/apps): the CMS building blocks and how to switch each one on
 - [Registering models](https://djangocontentstudio.org/docs/registering-models): studio options, singletons and inlines
 - [Edit page layout](https://djangocontentstudio.org/docs/edit-page): form sets, the sidebar and components
 - [Access control](https://djangocontentstudio.org/docs/permissions): model and object permissions
-- [Deployment](https://djangocontentstudio.org/docs/deployment): a deployment checklist and system checks
+- [Deployment](https://djangocontentstudio.org/docs/deployment): a deployment checklist and what Content Studio protects
 - [How it compares](https://djangocontentstudio.org/docs/comparison): Content Studio next to admin themes and content management systems
 - [AI agents](https://djangocontentstudio.org/docs/ai-agents): `llms.txt` and an agent skill for AI coding agents
 
 See also [Django Headless](https://djangoheadless.org), if you need an API
-for your own clients, and [DjangoStack](https://djangostack.org), if you want
-a ready-to-run project with Content Studio, Django Headless and a frontend
-from one command.
+for your own clients.
 
 ## Contributing and support
 

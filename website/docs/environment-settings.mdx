@@ -11,7 +11,7 @@ settings, and gives Content Studio its defaults.
 1. Call `configure()` near the top of your settings module.
 
    ```python
-   # config/settings.py
+   # mysite/settings.py
    from pathlib import Path
 
    from content_studio.contrib.settings import configure
@@ -20,7 +20,7 @@ settings, and gives Content Studio its defaults.
 
    # Assigned before the call: merged over the defaults.
    CONTENT_STUDIO = {
-       "ADMIN_SITE": "config.studio.admin_site",
+       "ADMIN_SITE": "mysite.studio.admin_site",
    }
 
    configure(globals(), base_dir=BASE_DIR)
@@ -270,7 +270,7 @@ sections to read more variables in the same way. A section is a function that
 takes a `Context` and returns settings:
 
 ```python
-# config/settings.py
+# mysite/settings.py
 from content_studio.contrib.settings import Context, configure
 
 

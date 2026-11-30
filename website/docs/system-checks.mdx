@@ -1,0 +1,152 @@
+# 🔎 System checks
+
+Content Studio checks its configuration with Django's system check
+framework: on `manage.py check`, when the development server starts, on
+`makemigrations` and in your CI. An error means the configuration is broken
+and would fail at runtime, often silently. A warning means it works, but
+probably not as you intended. Neither stops the server from starting, but
+`manage.py check` exits with an error code.
+
+Run the checks after every configuration change:
+
+```bash
+python manage.py check
+```
+
+Run them with `--deploy` before you go live. The deployment checks
+(W017, W018 and those of
+[environment settings](/docs/environment-settings#system-checks), W040 to
+W042) look at production concerns and only run then:
+
+```bash
+python manage.py check --deploy
+```
+ To silence a check you have reviewed, add its ID to Django's
+[`SILENCED_SYSTEM_CHECKS`](https://docs.djangoproject.com/en/stable/ref/settings/#silenced-system-checks)
+setting.
+
+## Errors
+
+| ID | Reports |
+|----|---------|
+| `content_studio.E001` | `list_display` set to a mapping. The list view's mapping belongs in `list_item_display`; `list_display` sets the table columns. |
+| `content_studio.E002` | `list_views` with an unknown view name (the names are `table`, `list`, `calendar` and `gallery`), or an entry that is neither a name, a `CalendarView` nor a `BoardView`. |
+| `content_studio.E003` | Two extensions with the same ID. Pass an `extension_id` to tell them apart. |
+| `content_studio.E004` | Two dashboard widgets with the same ID, on the start page and the [dashboard pages](/docs/extensions#dashboardpage) together. Pass a `widget_id` to tell them apart. |
+| `content_studio.E005` | Two components with the same ID on one studio, or on an inline and the inlined model's own studio. Pass a `component_id` to tell them apart; the same component class may serve several studios. |
+| `content_studio.E006` | `table_display` entries that are not field names or `TableColumn` objects, duplicate columns, columns that are not a model field, a model property, `__str__` or a studio method, and formats that are not `content_studio.formats` classes or instances. Inlines are checked too. |
+| `content_studio.E007` | Bulk actions: an `actions`, `row_actions` or `edit_actions` list with unknown or duplicate names, a `@bulk_action` that replaces the built-in delete, export or duplicate, `"export"` in `actions` without export, or an unknown permission. |
+| `content_studio.E008` | `soft_delete` naming an unknown field, or a field that is not a nullable date or date and time. |
+| `content_studio.E009` | A `FOCAL_POINT_ATTR` setting, which is removed: the focal point is one of a media item's [properties](/docs/media-library#properties). |
+| `content_studio.E010` | Edit page fields that are not model fields or properties, which would show as empty read-only boxes, and `Field(widget=...)` values that are not `content_studio.widgets` classes or instances. |
+| `content_studio.E011` | `search_fields`, `ordering` and `list_filter` entries that are not a field, and `list_item_display` values that are not a field or a model method. Inlines are checked too. |
+| `content_studio.E012` | An inline's `fk_name` that is not a field, or not a foreign key (or one-to-one field) to the parent model; or no `fk_name` on an inline whose model has no, or more than one, foreign key to the parent. The inline is not served. |
+| `content_studio.E013` | Values in the site's `default_widget_mapping` or `default_format_mapping` that are not widget or format classes or instances. |
+| `content_studio.E014` | An `UPLOAD_STORAGE` that is not in `STORAGES`, a `MEDIA_LIBRARY_ALLOWED_EXTENSIONS` or `UPLOAD_ALLOWED_EXTENSIONS` that is not a list of extensions without the dot, or a `MEDIA_LIBRARY_MAX_UPLOAD_SIZE` that is not a positive number of bytes. |
+| `content_studio.E015` | `readonly_fields` entries that are not model fields or properties. Inlines are checked too. |
+| `content_studio.E016` | `prepopulated_fields` that is not a mapping, fields or source fields that are not model fields, fields that cannot be prepopulated (`DateTimeField`, `ForeignKey`, `OneToOneField`, `ManyToManyField`) and fields in `readonly_fields`. Inlines are checked too. |
+| `content_studio.E017` | A `reorder_field` that is not a model field or, unless the studio overrides `reorder`, not a number field, and `reorder_scope` entries that are not model fields. Inlines are checked too. |
+| `content_studio.E018` | A `BlockField` without blocks, with entries in `blocks` that are not `Block` subclasses, with two blocks of the same name, with a negative `min_num` or `max_num`, or with `min_num` greater than `max_num`. Also block fields that a block cannot store: `ManyToManyField`, `ManyMediaField`, `FileField` and auto fields, a `BlockField` in a block inside a block (blocks inside blocks go one level deep), and relations to models that are not installed. |
+| `content_studio.E019` | Webhook settings: a `WEBHOOK_ALLOWED_HOSTS` that is not a list of host names, a `WEBHOOK_MAX_ATTEMPTS` that is not a positive whole number, a `WEBHOOK_TIMEOUT` that is not a positive number of seconds, or a `WEBHOOK_DELIVERY_RETENTION` that is not `None` or a positive whole number of days. |
+| `content_studio.E020` | An `edit_header` that is not a list, or entries in it that are not components, such as fields, or are text components (`Title`, `Subtitle`, `Text`, `Callout`) or an `SEOPreview`. Inlines are checked too. |
+| `content_studio.E021` | A `duplicate_inlines` that is not a list, or entries in it that are not in the studio's `inlines`. |
+| `content_studio.E022` | An `export_fields` that is not a list, or entries in it that are not field names or `TableColumn` objects, that appear twice, or that do not resolve to a model field, a model property, `__str__` or a method on the studio. |
+| `content_studio.E023` | A [`PRESENCE_CACHE`](/docs/settings#presence_cache) that is not a cache in `CACHES`. |
+| `content_studio.E024` | An `edit_width` that is not `"default"` or `"wide"`. Inlines are checked too. |
+| `content_studio.E025` | A [`MEDIA_METADATA_ATTR`](/docs/settings#media_metadata_attr) you set without a `MEDIA_LIBRARY_MODEL`, or naming a field that is missing or not a `JSONField`. The default is not checked. |
+| `content_studio.E026` | A [`MEDIA_PROPERTIES_ATTR`](/docs/settings#media_properties_attr) you set without a `MEDIA_LIBRARY_MODEL`, or naming a field that is missing or not a `JSONField`. The default is not checked. |
+| `content_studio.E027` | A [`THUMBNAIL_CACHE`](/docs/settings#thumbnail_cache) that is not a cache in `CACHES`, while thumbnails are on. |
+| `content_studio.E028` | A [`DashboardPage`](/docs/extensions#dashboardpage) path that one of the admin's own pages uses, such as `content/` or `media-library/`. |
+| `content_studio.E029` | A dashboard widget's `refresh_interval` that is not a positive number of seconds or `None`. |
+| `content_studio.E030` | A [`NOTIFICATION_RETENTION`](/docs/settings#notification_retention) or [`NOTIFICATION_UNREAD_RETENTION`](/docs/settings#notification_unread_retention) that is not a positive whole number of days or `None`. |
+| `content_studio.E031` | A notification event registered with `register_event` whose key is not lowercase dotted words (like `blog.article_submitted`), starts with `content.`, has an unknown level, or is registered twice with different definitions. |
+| `content_studio.E032` | A [`NOTIFICATION_EMAIL_DIGEST`](/docs/settings#notification_email_digest) that is not `True` or `False`, an [`ADMIN_URL`](/docs/settings#admin_url) that is not an absolute `http` or `https` URL, or the digest turned on without `ADMIN_URL`. |
+| `content_studio.E033` | An [`IMAGE_SIZES`](/docs/settings#image_sizes) size with an invalid name or option, such as an unknown option, no width or height, or `"cover"` without both. The size is not made. |
+| `content_studio.E034` | A [`MAP_TILE_URL`](/docs/settings#map_tiles) without `{z}`, `{x}` and `{y}`, a `MAP_TILE_ATTRIBUTION` that is not a string, a [`MAP_GEOCODER_URL`](/docs/settings#map_geocoder_url) that is not `None` or an `http(s)` URL, or an [`OEMBED_PROVIDERS`](/docs/settings#oembed_providers) that is not `None` or a list of providers with a name, an `http(s)` endpoint and valid URL patterns. |
+| `content_studio.E035` | A [`MapWidget`](/docs/widgets#maps) on a field that is not a `JSONField`, or a `FloatField` or `DecimalField` with an `lng_field` naming another number field; or `lng_field` on a `JSONField`. |
+| `content_studio.E036` | An [`SEOPreview`](/docs/edit-page#seo-preview) whose `title_field`, `description_field` or `path_field` is not a model field. |
+| `content_studio.E037` | [Analytics](/docs/analytics) set up wrong: an `AnalyticsPage`, link, `Analytics` component or analytics widget without an `AnalyticsExtension`, more than one extension or page, a provider that reports metrics or breakdowns Content Studio does not know, or an analytics page path that another page uses. |
+| `content_studio.E038` | The same model inlined twice on one studio. An inline is served at one endpoint per parent and model, so the second inline is not served. |
+| `content_studio.E039` | With [`TENANT_MODEL`](/docs/settings#tenant_model) set, a registered or inlined model with more than one foreign key to the tenant model. Tenant scoping needs exactly one. |
+| `content_studio.E040` | A [condition](/docs/edit-page#conditional-fields) (`when`) that reads a field the model does not have, or an excluded or write-only field, whose value never reaches the admin. |
+| `content_studio.E041` | A [`profile_fields`](/docs/profile#edit-profile) entry that is not a field name or `Field`, names a field the user model does not have, names the password, names the username or a field that decides what a user may do without `readonly=True`, or has `when`. |
+| `content_studio.E042` | A [`list_filter` path](/docs/list-page#filters-across-relations) through the user model's password or a field that the model's studio excludes, or one that continues past a field that is not a relation. The list refuses such filters. |
+| `content_studio.E043` | A [custom filter](/docs/list-page#custom-filters) without a `title`, a `parameter_name` or a `queryset()` method, or whose `parameter_name` is already a field in `list_filter`, another filter's, or a reserved name (`search`, `page`, `ordering`, ...). |
+| `content_studio.E044` | [`TWO_FACTOR_REQUIRED`](/docs/settings#two_factor_required) is not `None`, `"superusers"` or `"all"`, or is set without `content_studio.contrib.two_factor` in `INSTALLED_APPS`. |
+| `content_studio.E045` | A [`view_on_site`](/docs/edit-page#view-on-site) that is not `True`, `False` or a method. |
+| `content_studio.E046` | An unknown [`list_count`](/docs/list-page#large-tables) value: use `"exact"`, `"estimated"` or `"none"`. |
+| `content_studio.E047` | A [system status](/docs/system-status#add-a-service) service or recurring task registered with a malformed key, without a callable check, or twice with different definitions. |
+| `content_studio.E048` | Import: an `import_fields` that is not a list of fields the edit page writes (or names one twice), an `import_id_fields` entry that is not a concrete field or, other than the primary key, not an import field, or an `import_lookups` entry that is not a relation or names no field of the related model. |
+| `content_studio.E049` | A [`DEVTOOLS`](/docs/settings#devtools) that is not `True` or `False`, or a [`DEVTOOLS_LOGGERS`](/docs/settings#devtools_loggers) that is not a list of logger names. |
+| `content_studio.E050` | A [backup](/docs/backups#settings) setting that cannot work: `BACKUP_STORAGE` not in `STORAGES`, an alias in `BACKUP_DATABASES` not in `DATABASES`, a `BACKUP_SCHEDULE` that is not a cron expression, a `BACKUP_KEEP` below 1, or an unknown app or model in `BACKUP_EXCLUDE`. |
+| `content_studio.E051` | The [`fields`](/docs/list-page#asking-for-values-first) of a `@bulk_action` or `Button`: a name that is not a model field and has no `form_field`, a field that cannot be edited or is excluded, a `form_field` the dialog cannot show, a condition that reads another field or uses a `Condition`, or a method without the `data` argument. |
+| `content_studio.E052` | Backups saved in a storage that may serve them publicly: a file system storage inside `MEDIA_ROOT`, or an object storage with a public ACL or unsigned URLs. See [Keep the backups private](/docs/backups#keep-the-backups-private); silence it only if your web server refuses the backup folder. |
+| `content_studio.E053` | A [`LOGIN_THROTTLE_RATE`](/docs/settings#login_throttle_rate) or [`LOGIN_ACCOUNT_THROTTLE_RATE`](/docs/settings#login_account_throttle_rate) that is not a rate such as `"10/min"` or `None`. |
+| `content_studio.E054` | A studio's [`publishing`](/docs/publishing#options): not a field name or `Publishing`, on a singleton, a date field that is not a nullable `DateTimeField`, the same field for both dates, `status_values` without `status`, an unknown state, no value for draft or published, or a value that is not among the status field's choices. |
+| `content_studio.E055` | A studio's [`translations`](/docs/translations#languages-and-required-languages): not a list of field names or `Translations`, a field the model does not have, a language that is not a content language, a required language the studio does not have, or an unknown adapter. |
+| `content_studio.E056` | A studio's [`preview`](/docs/previews#options) that is not `True` or `False`. |
+| `content_studio.E057` | A studio's [`table_edit`](/docs/list-page#editing-in-the-table) (or `list_editable`) that is not a list of field names, or names a field a table cell cannot edit: not a `table_display` column, the first column, a field the edit page does not write, a read-only field, a many-to-many or reverse relation, a field with its own widget or a field publishing sets. |
+| `content_studio.E058` | A studio's [`review`](/docs/review#set-up-review) that is not `True` or a `Review`, on a studio without publishing, or without `content_studio.review` in `INSTALLED_APPS`. |
+| `content_studio.E059` | `"calendar"` in [`list_views`](/docs/list-page#calendar) on a studio without publishing: name the date field with `CalendarView("<field>")`. |
+| `content_studio.E060` | A [calendar](/docs/list-page#calendar) whose field or end is not a `DateField` or `DateTimeField` of the model, or two calendars of the same field. |
+| `content_studio.E061` | A [board](/docs/list-page#board) whose field has no choices and is not a `ForeignKey`, whose `columns` are not choices of the field, or two boards of the same field. |
+| `content_studio.E062` | An [`EMAIL_DELIVERY_BACKEND`](/docs/email-activity#setup) that cannot be imported or is the logging backend itself, or an `EMAIL_ACTIVITY_KEEP_DAYS` below 1. |
+| `content_studio.E063` | A [`REFRESH_TOKEN_REUSE_INTERVAL`](/docs/settings#refresh_token_reuse_interval) that is not `None` or a number of seconds of at least 0. |
+| `content_studio.E064` | An [error report](/docs/error-reports) setting that cannot work: an unknown `ERROR_REPORTS` mode, an invalid address in `ERROR_EMAIL`, a `SENTRY_TRACES_SAMPLE_RATE` outside 0 to 1, or Sentry mode without the `[sentry]` extra. Nothing is reported until it is fixed. |
+| `content_studio.E065` | `DEBUG` is on in a deployment check (`manage.py check --deploy`), with [environment settings](/docs/environment-settings#system-checks) installed. |
+| `content_studio.E066` | A [captcha](/docs/captcha#system-checks) setting that cannot work: `CAPTCHA` that is not `True` or `False`, `CAPTCHA_CHALLENGES` or `CAPTCHA_DIFFICULTY` out of range, or a `CAPTCHA_THROTTLE_RATE` that is not a rate or `None`. |
+| `content_studio.E068` | A site's [`accent_color` or `accent_color_dark`](/docs/branding#the-accent-color) that is not an opaque CSS color, or an [`ENVIRONMENT`](/docs/settings#environment) that is not a name or a dict with a `label` and one of the badge colors. |
+| `content_studio.E067` | An [`AUDIT_LOG_KEEP_DAYS`](/docs/settings#audit_log_keep_days) that is not a whole number of 1 or more, or `None`. |
+| `content_studio.E069` | A [custom widget or format](/docs/widgets#custom-widgets-and-formats) that cannot load: `CustomWidget` or `CustomFormat` used without a subclass, a subclass that does not set `component` and `js`, a `js` file no static files finder has, or one `component` name used for two different files. |
+| `content_studio.E070` | A [date range](/docs/widgets#date-ranges) that cannot work: a `DateRangeWidget` on a field that is not a `DateField` or without `end_field` on one, an `end_field` that is not another `DateField` of the model, a `DateRangeFormat` column without a last day, or a [`DateRangeFilter`](/docs/list-page#filter-on-a-range-of-days) on fields that are not two different `DateField`s or with a `parameter_name` another filter uses. |
+| `content_studio.E071` | [Dependent choices](/docs/edit-page#dependent-choices) that cannot work: `limit_choices_to` with a `Q` object or `ChoiceFilter` on a field that is not a `ForeignKey` or `ManyToManyField`, `DependentChoices` on a field without choices, a form value the model does not have or never sends (excluded or write-only), a field that reads itself, a lookup the related model does not have, or a block's `Meta.limit_choices_to` on a field the block does not have. |
+
+## Warnings
+
+| ID | Reports |
+|----|---------|
+| `content_studio.W001` | A required model field missing from `edit_main` and `edit_sidebar`, so saving fails. Fields with a default, nullable or blank fields, and fields Content Studio fills in itself do not count. |
+| `content_studio.W002` | A required model field set to `readonly=True` on the edit page or listed in `readonly_fields`, so it can never be filled in and saving fails. |
+| `content_studio.W003` | A choice widget (`SelectWidget`, `MultiSelectWidget`, `ToggleGroupWidget`, `RadioButtonWidget`) on a field without choices, which would show empty. |
+| `content_studio.W004` | `sortable_by` names that are not `table_display` columns. Sorting only applies to table columns. |
+| `content_studio.W005` | `list_filter` entries that are ignored: a `(field, FieldListFilter)` tuple filters on its field without the class, and entries that are not a field name, a path or a [filter class](/docs/list-page#custom-filters) are left out. |
+| `content_studio.W006` | A model group with a model that is not registered with the site, which leaves an empty menu entry. |
+| `content_studio.W007` | A media item model without `file`, `name` or `type`, or a folder model without `name` or `parent`. |
+| `content_studio.W008` | A `crop_image` method on the site without a `MEDIA_LIBRARY_MODEL`, so it is never called. |
+| `content_studio.W009` | An empty `LOGIN_BACKENDS` setting, so nobody can log in. |
+| `content_studio.W010` | `list_display` used for the table columns. It works, but rename it to `table_display`. When both are set, `list_display` is ignored. Inlines are checked too. |
+| `content_studio.W011` | A studio that overrides `get_list_display`, which is never called. The list view uses `get_list_item_display`. |
+| `content_studio.W012` | A dashboard widget that does not subclass a built-in widget, which the admin cannot show. |
+| `content_studio.W013` | An `ordering` that does not start with the `reorder_field` (after any `reorder_scope` fields), so moves do not match the order of the list. Inlines are checked too. |
+| `content_studio.W014` | `allow_duplication` on a singleton, or `duplicate_inlines` without `allow_duplication`. Neither has an effect. |
+| `content_studio.W015` | `export_fields` or `allow_export` on a singleton, an empty `export_fields`, or exported columns that are in `exclude` and are left out. None of them has an effect. |
+| `content_studio.W016` | [Presence](/docs/presence) kept in a `DummyCache`, which keeps nothing, so the admin never shows who has an object open. |
+| `content_studio.W017` | [Presence](/docs/presence) kept in a `LocMemCache`, which each process keeps for itself. A deployment check: `manage.py check --deploy` reports it. |
+| `content_studio.W018` | [Password reset](/docs/authentication#password-reset) emails sent during the request, because no task backend runs Django tasks in a worker. A deployment check: `manage.py check --deploy` reports it. |
+| `content_studio.W019` | `CoverImageWidget` on a field that is not a `MediaField` to the media library model. The widget edits one media item. |
+| `content_studio.W020` | A [Huey task dashboard](/docs/dashboard#huey) without Huey's stats app, so it cannot show runs, durations or errors. |
+| `content_studio.W021` | A [`NotificationsWidget`](/docs/notifications#a-dashboard-widget) on a site without `content_studio.notifications` in `INSTALLED_APPS`, or a [`ReviewQueue`](/docs/review#a-dashboard-widget) without `content_studio.review`; it is not shown. |
+| `content_studio.W022` | [`IMAGE_SIZES`](/docs/settings#image_sizes) set while no sizes can be made: Pillow is not installed, `IMAGE_SIZE_FOLDER` is not set, or the media model has no metadata field. Every size is then the image's own file. |
+| `content_studio.W023` | An analytics provider missing a setting it needs, such as an [`UmamiProvider`](/docs/analytics#umami) without an `api_key` or `website_id`. Its reports show the statistics as unavailable. |
+| `content_studio.W024` | A required model field that only shows under a [condition](/docs/edit-page#conditional-fields). A hidden field is not saved, so creating an object while it is hidden fails. |
+| `content_studio.W025` | A [`RichTextWidget`](/docs/widgets#rich-text) with the image feature without the media library, or with a `link_models` model or an `image_sizes` size that does not exist, has no URL or has no `search_fields`. |
+| `content_studio.W026` | `import_fields` or `allow_import` on a singleton, an empty `import_fields`, or `import_id_fields` that need not be unique. |
+| `content_studio.W028` | `BACKUP_SCHEDULE` is set but Huey is not installed to run it. Run `content_studio_backup` [from cron](/docs/backups#with-cron) and silence the warning. |
+| `content_studio.W029` | A `recover_changes_exclude` that is not a list of field names, or names a field the model does not have, so its [unsaved changes](/docs/edit-page#unsaved-changes) are kept in the browser after all. |
+| `content_studio.W030` | A [translated field](/docs/translations) without a column for one of the content languages, so editors cannot translate it into that language. |
+| `content_studio.W031` | The [`content_studio.previews`](/docs/previews#keep-preview-pages-private) app is installed but `MIDDLEWARE` has no `PreviewMiddleware`, so pages opened with a shared draft link may be cached or indexed. |
+| `content_studio.W032` | A studio's `list_editable`, the Django admin's name for [`table_edit`](/docs/list-page#editing-in-the-table), or `table_edit` on a studio whose `list_views` has no table view. |
+| `content_studio.W033` | `"gallery"` in [`list_views`](/docs/list-page#gallery) while `list_item_display` has no `thumbnail`, so every tile shows a placeholder. |
+| `content_studio.W034` | A field in [`list_filter`](/docs/list-page#filters) that the list page has no filter for, such as a JSON, file or media field, so the list leaves it out. |
+| `content_studio.W035` | The [email activity app](/docs/email-activity) is installed, but email is not sent through its logging backend, so nothing is logged. |
+| `content_studio.W036` | [`HealthCheckMiddleware`](/docs/health-checks#why-the-middleware) comes after `SecurityMiddleware` or `CommonMiddleware`, so a healthcheck on the container's internal IP gets a `400`. |
+| `content_studio.W037` | Tasks run on workers, but the default cache is per process, so the [worker heartbeat](/docs/health-checks#worker-heartbeat) can't be seen. |
+| `content_studio.W038` | Error reports by email while Django's `mail_admins` handler also mails `ADMINS`, so every server error is mailed twice. Leave `ADMINS` empty or drop that handler from `LOGGING`. |
+| `content_studio.W039` | `ERROR_REPORTS` is `"sentry"` but [`SENTRY_DSN`](/docs/settings#sentry_dsn) is empty, so errors are only logged. |
+| `content_studio.W040` | A `SECRET_KEY` that looks like a placeholder, is shorter than 50 characters or has fewer than 5 different characters. A deployment check of [environment settings](/docs/environment-settings#system-checks). |
+| `content_studio.W041` | A per-process default cache (`LocMemCache` or `DummyCache`), so login limits, ended sessions and presence are not shared. A deployment check of [environment settings](/docs/environment-settings#system-checks). |
+| `content_studio.W042` | `SITE_URL` is `https`, but Django does not trust the proxy's `X-Forwarded-Proto` header (`NUM_PROXIES` is not set). A deployment check of [environment settings](/docs/environment-settings#system-checks). |
+| `content_studio.W043` | [`content_studio.contrib.captcha`](/docs/captcha#setup) is installed, but its URLs are not included, so the widget cannot get a challenge. |
+| `content_studio.W044` | A site's [`site_logo`, `site_logo_dark` or `site_favicon`](/docs/branding#the-site) static file that no static files finder has. |
+| `content_studio.W045` | An [accent color](/docs/branding#the-accent-color) with less than 3:1 contrast against a theme's background, so buttons and the focus ring are hard to see. |
+| `content_studio.W046` | A field's [dependent choices](/docs/edit-page#dependent-choices) read a field that is not on the edit page, so editors can never change what the options depend on. |
