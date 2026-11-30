@@ -584,7 +584,6 @@
   "formats": {
     "more": "+{{count}}",
     "copy": "Kopiëren",
-    "expired": "Verlopen",
     "range": {
       "at_least": "≥ {{value}}",
       "at_most": "≤ {{value}}",

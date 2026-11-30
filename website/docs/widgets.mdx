@@ -1003,20 +1003,18 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
   badge per value.
 - **`DateFormat`**: `style` is `"short"` (10/9/26), `"medium"` (Oct 9,
   2026, the default) or `"long"` (October 9, 2026), in the editor's
-  language. `highlight_past=True` shows a date before today in red, with
-  "Expired" on hover, such as for expiry dates.
+  language. `highlight_past` and `highlight_future` highlight a date
+  before or after today; see [Highlighting the past and the
+  future](#highlighting-the-past-and-the-future).
 - **`DateTimeFormat`**: `relative=False` shows the date and time instead of
   "3 hours ago"; `style` sets the date's style, as for `DateFormat`.
-  `highlight_past=True` shows a moment before now in red.
+  `highlight_past` and `highlight_future` highlight a moment before or
+  after now.
 - **`MonthFormat`**: `style` is `"long"` (March 2026), `"short"` (Mar
   2026) or `"numeric"` (03/2026), in the editor's language. Without a
   style, the list page shows `"short"` and a read-only field `"long"`.
-  `highlight_past=True` shows a month before the current one in red, with
-  "Expired" on hover:
-
-  ```python
-  TableColumn("expires", format=formats.MonthFormat(highlight_past=True))
-  ```
+  `highlight_past` and `highlight_future` highlight a month before or
+  after the current one.
 - **`DateRangeFormat`**: a range of days, written the short way: Dec 3 –
   9, 2026, or Nov 28 – Dec 2, 2026. `style` is `"short"` (Dec 3 – 9),
   `"medium"` (the default) or `"long"` (December 3 – 9, 2026). An open end
@@ -1040,6 +1038,38 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
   word for true and the second, muted, for false. Add
   `colors=("green", "red")` to show them as badges, in the colors of
   `BadgeFormat`.
+
+### Highlighting the past and the future
+
+`DateFormat`, `DateTimeFormat` and `MonthFormat` can show a value in the
+past or the future in a color, with a label. Give `highlight_past`,
+`highlight_future` or both a `Highlight`:
+
+```python
+from django.utils.translation import gettext_lazy as _
+
+from content_studio import formats
+from content_studio.formats import Highlight
+
+TableColumn(
+    "publish_at",
+    format=formats.DateTimeFormat(
+        highlight_past=Highlight("gray", _("Published")),
+        highlight_future=Highlight("blue", _("Scheduled")),
+    ),
+)
+TableColumn(
+    "expires",
+    format=formats.MonthFormat(highlight_past=Highlight("red", _("Expired"))),
+)
+```
+
+`Highlight(color, label=None)` takes one of the `BadgeFormat` colors:
+`"gray"`, `"blue"`, `"green"`, `"yellow"`, `"red"` or `"purple"`. The
+label shows on hover and is read out by screen readers; without one, only
+the color changes. For a date, today is neither past nor future; for a
+month, the current month is neither. A date and time is compared with
+the current moment.
 
 ### Change the default format for a field type
 
