@@ -577,6 +577,10 @@ export interface DateRangeFormatOptions {
   style?: "short" | "medium" | "long";
   // Adds the number of days, both ends counted.
   show_length?: boolean;
+  // Ended before today, starts after today, or includes today.
+  highlight_past?: HighlightOption;
+  highlight_future?: HighlightOption;
+  highlight_current?: HighlightOption;
 }
 
 export type MonthStyle = "long" | "short" | "numeric";

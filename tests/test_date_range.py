@@ -108,9 +108,30 @@ def test_date_range_format_options():
     ) == {"end_field": "ends_on", "style": "short", "show_length": True}
 
 
+def test_date_range_format_highlights():
+    highlights = {
+        "highlight_past": formats.Highlight("gray", "Over"),
+        "highlight_future": formats.Highlight("blue"),
+        "highlight_current": formats.Highlight("green", "Now"),
+    }
+
+    assert options(formats.DateRangeFormat(**highlights)) == {
+        "style": "medium",
+        "highlight_past": {"color": "gray", "label": "Over"},
+        "highlight_future": {"color": "blue"},
+        "highlight_current": {"color": "green", "label": "Now"},
+    }
+
+
 @pytest.mark.parametrize(
     "kwargs",
-    [{"style": "numeric"}, {"show_length": "yes"}, {"end_field": ""}],
+    [
+        {"style": "numeric"},
+        {"show_length": "yes"},
+        {"end_field": ""},
+        {"highlight_past": True},
+        {"highlight_current": "green"},
+    ],
 )
 def test_date_range_format_rejects_invalid_options(kwargs):
     with pytest.raises((TypeError, ValueError)):

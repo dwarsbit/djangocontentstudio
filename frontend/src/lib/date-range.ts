@@ -1,5 +1,7 @@
 import dayjs from "dayjs";
 
+import type { DateRangeFormatOptions, HighlightOption } from "@/types";
+
 /**
  * A bound of the date range: a plain date for a DateField; for a
  * DateTimeField, the first or last instant of the picked day in the
@@ -254,4 +256,32 @@ export function withRangeEnd(
   }
 
   return { lower: value ?? null, upper: values[endField] ?? null };
+}
+
+/**
+ * The highlight of a range of days: highlight_past when it ended before
+ * today, highlight_future when it starts after today, and
+ * highlight_current when it includes today. An open end never ends and
+ * an open start has always begun.
+ */
+export function pickRangeHighlight(
+  from: Date | undefined,
+  to: Date | undefined,
+  options: Pick<
+    DateRangeFormatOptions,
+    "highlight_past" | "highlight_future" | "highlight_current"
+  >,
+  now: Date = new Date(),
+): HighlightOption | undefined {
+  if (!from && !to) {
+    return undefined;
+  }
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (to && to < today) {
+    return options.highlight_past;
+  }
+  if (from && from > today) {
+    return options.highlight_future;
+  }
+  return options.highlight_current;
 }

@@ -347,6 +347,52 @@ describe("DateRangeFormat", () => {
     expect(screen.getByText("widgets.date_range.until:Dec 9")).toBeTruthy();
   });
 
+  it("highlights ranges that ended, are coming or include today", () => {
+    const highlights = {
+      highlight_past: { color: "gray", label: "Over" },
+      highlight_future: { color: "blue", label: "Coming" },
+      highlight_current: { color: "green", label: "Now" },
+    };
+    const color = (lower: string | null, upper: string | null) => {
+      const { container, unmount } = render(
+        <FormatRenderer value={{ lower, upper }} format={format(highlights)} />,
+      );
+      const found = container
+        .querySelector("[data-highlight]")
+        ?.getAttribute("data-highlight");
+      unmount();
+      return found ?? null;
+    };
+
+    // Today is Sunday, November 29, 2026.
+    expect(color("2026-11-20", "2026-11-28")).toBe("gray");
+    expect(color("2026-11-30", "2026-12-02")).toBe("blue");
+    expect(color("2026-11-29", "2026-11-29")).toBe("green");
+    expect(color("2026-11-20", "2026-11-29")).toBe("green");
+    // An open end never ends; an open start has always begun.
+    expect(color("2026-01-01", null)).toBe("green");
+    expect(color(null, "2026-11-28")).toBe("gray");
+    expect(color(null, "2026-12-01")).toBe("green");
+
+    render(
+      <FormatRenderer
+        value={{ lower: "2026-11-20", upper: "2026-11-28" }}
+        format={format(highlights)}
+      />,
+    );
+    expect(screen.getByText("(Over)")).toBeTruthy();
+  });
+
+  it("leaves ranges alone without the highlight for them", () => {
+    const { container } = render(
+      <FormatRenderer
+        value={{ lower: "2026-11-20", upper: "2026-11-28" }}
+        format={format({ highlight_current: { color: "green" } })}
+      />,
+    );
+    expect(container.querySelector("[data-highlight]")).toBeNull();
+  });
+
   it("shows nothing without a day", () => {
     const { container } = render(
       <FormatRenderer value={null} format={format()} />,
