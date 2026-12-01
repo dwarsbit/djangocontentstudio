@@ -1275,6 +1275,39 @@
       "succeeded": "Riuscita {{when}}",
       "failed": "Non riuscita {{when}}",
       "never": "Non ancora eseguita"
+    },
+    "maintenance": {
+      "title": "Manutenzione",
+      "description": "Esegui i comandi di manutenzione di Content Studio. Senza backend dei task vengono eseguiti mentre la pagina attende.",
+      "description_background": "Esegui i comandi di manutenzione di Content Studio. Vengono eseguiti nella coda dei task e compaiono in Task recenti.",
+      "never": "Non ancora eseguito da qui",
+      "status": {
+        "queued": "In coda",
+        "running": "In esecuzione"
+      },
+      "line": {
+        "started": "Avviato {{when}}",
+        "started_by": "Avviato {{when}} da {{user}}",
+        "succeeded": "Riuscito {{when}}",
+        "succeeded_by": "Riuscito {{when}} da {{user}}",
+        "failed": "Non riuscito {{when}}",
+        "failed_by": "Non riuscito {{when}} da {{user}}"
+      },
+      "show_output": "Mostra output",
+      "hide_output": "Nascondi output",
+      "run": "Esegui",
+      "run_ellipsis": "Esegui…",
+      "started": "{{label}} avviato",
+      "succeeded": "{{label}} completato",
+      "failed": "{{label}} non riuscito. Mostra l'output per vedere perché.",
+      "confirm_title": "{{label}}?",
+      "cannot_undo": "Questa operazione non può essere annullata.",
+      "long_run": "Viene eseguito mentre la pagina attende, e una libreria grande può richiedere più tempo di quanto il server consenta. Se va in timeout, esegui il comando dalla riga di comando.",
+      "cancel": "Annulla",
+      "delete": "Elimina",
+      "delete_count_one": "Elimina {{formatted}} record",
+      "delete_count_many": "Elimina {{formatted}} record",
+      "delete_count_other": "Elimina {{formatted}} record"
     }
   },
   "backups": {

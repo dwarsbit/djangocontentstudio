@@ -9,12 +9,16 @@ import { StatusPage } from "@/pages/(studio)/status/page";
 const httpMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 const useDiscoverMock = vi.hoisted(() => vi.fn());
 
+const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+
 vi.mock("@/hooks/use-http", () => ({ useHttp: () => httpMock }));
+vi.mock("sonner", () => ({ toast: toastMock }));
 vi.mock("@/hooks/use-discover", () => ({ useDiscover: useDiscoverMock }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
       options ? `${key} ${JSON.stringify(options)}` : key,
+    i18n: { language: "en" },
   }),
 }));
 
@@ -99,10 +103,92 @@ const tasks = {
   errors: [],
 };
 
+function command(overrides: Record<string, unknown>) {
+  return {
+    key: "content_studio.publish",
+    label: "Publish scheduled content",
+    description: "Record content that went live.",
+    group: "Publishing and delivery",
+    icon: null,
+    confirm: false,
+    destructive: false,
+    long_running: false,
+    command: "content_studio_publish",
+    options: [],
+    last_run: null,
+    ...overrides,
+  };
+}
+
+const cleanUp = command({
+  key: "content_studio.clean_up",
+  label: "Clean up old data",
+  group: "Clean-up",
+  confirm: true,
+  destructive: true,
+  command: "",
+  options: [
+    {
+      name: "notifications",
+      label: "Notifications",
+      help: "Read ones older than 90 days",
+      type: "boolean",
+      default: true,
+      counted: true,
+      flag: null,
+    },
+    {
+      name: "uploads",
+      label: "Unused uploads",
+      help: "",
+      type: "boolean",
+      default: true,
+      counted: true,
+      flag: null,
+    },
+  ],
+  last_run: {
+    status: "failed",
+    options: {},
+    output: "Something broke.",
+    user: "Sam de Vries",
+    queued_at: now,
+    started_at: now,
+    finished_at: now,
+    duration: 4,
+  },
+});
+
+const imageSizes = command({
+  key: "content_studio.image_sizes",
+  label: "Make image sizes",
+  group: "Media library",
+  confirm: true,
+  long_running: true,
+  command: "content_studio_image_sizes",
+  options: [
+    {
+      name: "all",
+      label: "Make every size again",
+      help: "",
+      type: "boolean",
+      default: null,
+      counted: false,
+      flag: "--all",
+    },
+  ],
+});
+
+const maintenance = {
+  in_background: false,
+  commands: [imageSizes, command({}), cleanUp],
+};
+
 function respond(overrides: Record<string, unknown> = {}) {
   const responses: Record<string, unknown> = {
     "/status": services,
     "/status/tasks": tasks,
+    "/status/commands": { in_background: false, commands: [] },
     ...overrides,
   };
 
@@ -319,5 +405,95 @@ describe("StatusPage", () => {
     renderPage();
 
     expect(await screen.findByText("status.unavailable_title")).toBeVisible();
+  });
+
+  it("runs a maintenance command without options at once", async () => {
+    respond({ "/status/commands": maintenance });
+    httpMock.post.mockResolvedValue({ data: command({}) });
+    renderPage();
+
+    const group = await screen.findByRole("group", {
+      name: "Publishing and delivery",
+    });
+    expect(group).toHaveTextContent("status.maintenance.never");
+    await userEvent.click(
+      within(group).getByRole("button", { name: "status.maintenance.run" }),
+    );
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      "/status/commands/content_studio.publish/run",
+      { options: {} },
+    );
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalled());
+  });
+
+  it("asks before running a command with options", async () => {
+    respond({ "/status/commands": maintenance });
+    httpMock.post.mockResolvedValue({ data: imageSizes });
+    renderPage();
+
+    const group = await screen.findByRole("group", { name: "Media library" });
+    await userEvent.click(
+      within(group).getByRole("button", {
+        name: "status.maintenance.run_ellipsis",
+      }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("manage.py content_studio_image_sizes");
+    // Runs in the request: a long run may time out.
+    expect(dialog).toHaveTextContent("status.maintenance.long_run");
+
+    await userEvent.click(
+      within(dialog).getByLabelText("Make every size again"),
+    );
+    expect(dialog).toHaveTextContent(
+      "manage.py content_studio_image_sizes --all",
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "status.maintenance.run" }),
+    );
+
+    expect(httpMock.post).toHaveBeenCalledWith(
+      "/status/commands/content_studio.image_sizes/run",
+      { options: { all: true } },
+    );
+  });
+
+  it("counts what a clean-up would delete", async () => {
+    respond({
+      "/status/commands": maintenance,
+      "/status/commands/content_studio.clean_up/counts": {
+        counts: { notifications: 12, uploads: 3 },
+      },
+    });
+    renderPage();
+
+    const group = await screen.findByRole("group", { name: "Clean-up" });
+    // The last run failed: its output can be read.
+    expect(group).toHaveTextContent("Sam de Vries");
+    await userEvent.click(
+      within(group).getByRole("button", {
+        name: "status.maintenance.show_output",
+      }),
+    );
+    expect(within(group).getByText("Something broke.")).toBeVisible();
+
+    await userEvent.click(
+      within(group).getByRole("button", {
+        name: "status.maintenance.run_ellipsis",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    await waitFor(() => expect(dialog).toHaveTextContent('"count":15'));
+    await userEvent.click(within(dialog).getByLabelText("Notifications"));
+    expect(dialog).toHaveTextContent('"count":3');
+
+    // Nothing ticked, nothing to delete.
+    await userEvent.click(within(dialog).getByLabelText("Unused uploads"));
+    expect(
+      within(dialog).getByRole("button", { name: /delete_count/ }),
+    ).toBeDisabled();
   });
 });

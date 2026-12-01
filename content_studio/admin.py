@@ -1155,6 +1155,14 @@ class ContentStudioSite:
         """
         return bool(request.user.is_active and request.user.is_superuser)
 
+    def has_command_permission(self, request: HttpRequest, command: Any) -> bool:
+        """
+        Who may see and run a maintenance command on the status page
+        (status.register_command): superusers, unless overridden. command
+        has the registered key, label and command.
+        """
+        return bool(request.user.is_active and request.user.is_superuser)
+
     def has_backup_permission(self, request: HttpRequest) -> bool:
         """
         Who may open the Backups page (content_studio.contrib.backups),

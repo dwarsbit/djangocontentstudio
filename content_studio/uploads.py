@@ -147,10 +147,10 @@ def discard_upload(upload: TemporaryUpload):
         get_upload_storage().delete(upload.temporary_name)
 
 
-def clear_expired_uploads(max_age: timedelta = MAX_AGE) -> int:
+def clear_expired_uploads(max_age: timedelta = MAX_AGE, dry_run: bool = False) -> int:
     """
     Remove the uploads older than max_age, attached or not; the number
-    of files removed.
+    of files removed. With dry_run, the number that would be.
     """
     folder = cs_settings.UPLOAD_FOLDER
     cutoff = timezone.now() - max_age
@@ -176,7 +176,8 @@ def clear_expired_uploads(max_age: timedelta = MAX_AGE) -> int:
                 modified = timezone.make_aware(modified)
 
             if modified < cutoff:
-                get_upload_storage().delete(file_path)
+                if not dry_run:
+                    get_upload_storage().delete(file_path)
                 removed += 1
 
     return removed

@@ -1,6 +1,12 @@
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   PiArrowRightBold,
@@ -13,17 +19,34 @@ import {
   PiPulseBold,
   PiRepeatBold,
   PiStackBold,
+  PiTerminalWindowBold,
   PiWarningBold,
   PiXCircleBold,
 } from "react-icons/pi";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { PageBody, PageHeader } from "@/components/ui/page-header";
 import { Spinner } from "@/components/ui/spinner";
 import {
+  type CommandRunStatus,
+  isCommandBusy,
+  type MaintenanceCommand,
   type RecentError,
   type RecentErrors as RecentErrorsData,
   type RecurringTask,
@@ -32,13 +55,17 @@ import {
   type StatusTask,
   type StatusTasks,
   type SystemStatus,
+  useCommandCounts,
+  useMaintenanceCommands,
   useRecentErrors,
   useRefreshStatus,
+  useRunCommand,
   useStatusEnabled,
   useStatusTasks,
   useSystemStatus,
 } from "@/hooks/use-status";
-import { cn } from "@/lib/utils";
+import { formatNumber } from "@/lib/format-number";
+import { cn, getErrorMessage } from "@/lib/utils";
 
 dayjs.extend(relativeTime);
 
@@ -143,6 +170,7 @@ export function StatusPage() {
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start">
               <div className="space-y-5 min-w-0">
                 <Services status={status} />
+                <Maintenance now={now} />
                 <RecentErrors errors={errors} now={now} />
               </div>
               <div className="space-y-5 min-w-0">
@@ -758,5 +786,475 @@ function RecurringRow({ task, now }: { task: RecurringTask; now: number }) {
         </div>
       )}
     </li>
+  );
+}
+
+const RUN_DOT: Record<CommandRunStatus, string> = {
+  queued: "bg-muted-foreground/60",
+  running: "bg-muted-foreground/60",
+  succeeded: "bg-success",
+  failed: "bg-destructive",
+};
+
+/**
+ * The maintenance commands the viewer may run, by group, each with its
+ * latest run. Commands with options, or that delete data, ask first.
+ */
+function Maintenance({ now }: { now: number }) {
+  const { t } = useTranslation();
+  const { data, refetch } = useMaintenanceCommands();
+  const runCommand = useRunCommand();
+  const [open, setOpen] = useState<MaintenanceCommand | null>(null);
+
+  if (data && data.commands.length === 0) {
+    return null;
+  }
+
+  const groups: { name: string; commands: MaintenanceCommand[] }[] = [];
+
+  for (const command of data?.commands ?? []) {
+    const group = groups.find((candidate) => candidate.name === command.group);
+
+    if (group) {
+      group.commands.push(command);
+    } else {
+      groups.push({ name: command.group, commands: [command] });
+    }
+  }
+
+  async function run(
+    command: MaintenanceCommand,
+    options: Record<string, boolean | number>,
+  ) {
+    try {
+      await runCommand.mutateAsync({ key: command.key, options });
+    } catch (e) {
+      toast.error(getErrorMessage(e));
+      return false;
+    }
+
+    if (data?.in_background) {
+      toast.success(t("status.maintenance.started", { label: command.label }));
+      return true;
+    }
+
+    // Without a task backend the run finished in the request.
+    const { data: fresh } = await refetch();
+    const last = fresh?.commands.find(
+      (entry) => entry.key === command.key,
+    )?.last_run;
+
+    if (last?.status === "failed") {
+      toast.error(t("status.maintenance.failed", { label: command.label }));
+    } else {
+      toast.success(
+        t("status.maintenance.succeeded", { label: command.label }),
+      );
+    }
+
+    return true;
+  }
+
+  return (
+    <Card
+      title={t("status.maintenance.title")}
+      description={
+        data?.in_background
+          ? t("status.maintenance.description_background")
+          : t("status.maintenance.description")
+      }
+    >
+      {!data ? (
+        <Loading rows={3} />
+      ) : (
+        groups.map((group) => (
+          <div key={group.name} role="group" aria-label={group.name}>
+            {group.name && (
+              <div className="border-t bg-muted/50 px-4 py-1.5 text-xs font-medium text-muted-foreground">
+                {group.name}
+              </div>
+            )}
+            <ul>
+              {group.commands.map((command) => (
+                <CommandRow
+                  key={command.key}
+                  command={command}
+                  now={now}
+                  starting={
+                    runCommand.isPending &&
+                    runCommand.variables?.key === command.key
+                  }
+                  onRun={() =>
+                    command.confirm ? setOpen(command) : void run(command, {})
+                  }
+                />
+              ))}
+            </ul>
+          </div>
+        ))
+      )}
+      <RunCommandDialog
+        command={open}
+        inBackground={data?.in_background ?? false}
+        pending={runCommand.isPending}
+        onRun={async (options) => {
+          if (open && (await run(open, options))) {
+            setOpen(null);
+          }
+        }}
+        onClose={() => setOpen(null)}
+      />
+    </Card>
+  );
+}
+
+function CommandRow({
+  command,
+  now,
+  starting,
+  onRun,
+}: {
+  command: MaintenanceCommand;
+  now: number;
+  starting: boolean;
+  onRun(): void;
+}) {
+  const { t } = useTranslation();
+  const [showOutput, setShowOutput] = useState(false);
+  const last = command.last_run;
+  const busy = isCommandBusy(command);
+
+  return (
+    <li
+      data-command={command.key}
+      className="border-t px-4 py-3 flex items-start gap-3"
+    >
+      <span
+        aria-hidden
+        className="size-8 shrink-0 rounded-md border bg-muted text-muted-foreground flex items-center justify-center [&_svg]:size-4 [&_span]:text-base"
+      >
+        {command.icon ? (
+          <span className={command.icon} />
+        ) : (
+          <PiTerminalWindowBold />
+        )}
+      </span>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium">{command.label}</div>
+        {command.description && (
+          <div className="text-sm text-muted-foreground">
+            {command.description}
+          </div>
+        )}
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          {!last ? (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-muted-foreground/60" />
+              {t("status.maintenance.never")}
+            </span>
+          ) : busy ? (
+            <>
+              <Badge variant="secondary" className="gap-1.5 pl-1.5">
+                <Spinner className="size-3" />
+                {t(`status.maintenance.status.${last.status}`)}
+              </Badge>
+              <span>
+                {runLine(t, {
+                  key: "started",
+                  when: dayjs(last.started_at ?? last.queued_at).from(now),
+                  user: last.user,
+                })}
+              </span>
+            </>
+          ) : (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5",
+                last.status === "failed" && "text-destructive",
+              )}
+            >
+              <span
+                className={cn("size-1.5 rounded-full", RUN_DOT[last.status])}
+              />
+              {[
+                runLine(t, {
+                  key: last.status,
+                  when: dayjs(last.finished_at ?? last.queued_at).from(now),
+                  user: last.user,
+                }),
+                last.duration !== null ? formatSeconds(last.duration) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          )}
+          {last?.output && !busy && (
+            <button
+              type="button"
+              aria-expanded={showOutput}
+              className="underline underline-offset-4 hover:text-foreground"
+              onClick={() => setShowOutput((shown) => !shown)}
+            >
+              {showOutput
+                ? t("status.maintenance.hide_output")
+                : t("status.maintenance.show_output")}
+            </button>
+          )}
+        </div>
+        {showOutput && last?.output && !busy && (
+          <pre className="mt-2 max-h-64 overflow-auto rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs whitespace-pre-wrap break-words">
+            {last.output}
+          </pre>
+        )}
+      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        className="shrink-0"
+        disabled={busy || starting}
+        onClick={onRun}
+      >
+        {starting && <Spinner className="size-3" />}
+        {command.confirm
+          ? t("status.maintenance.run_ellipsis")
+          : t("status.maintenance.run")}
+      </Button>
+    </li>
+  );
+}
+
+/** "Succeeded 3 days ago by Alex Morgan" and the like. */
+function runLine(
+  t: ReturnType<typeof useTranslation>["t"],
+  {
+    key,
+    when,
+    user,
+  }: { key: CommandRunStatus | "started"; when: string; user: string | null },
+) {
+  return user
+    ? t(`status.maintenance.line.${key}_by`, { when, user })
+    : t(`status.maintenance.line.${key}`, { when });
+}
+
+/**
+ * Asks before running: the options with how many items they affect, the
+ * command line it equals, and a warning when a long run happens in the
+ * request.
+ */
+function RunCommandDialog({
+  command,
+  inBackground,
+  pending,
+  onRun,
+  onClose,
+}: {
+  // null when closed.
+  command: MaintenanceCommand | null;
+  inBackground: boolean;
+  pending: boolean;
+  onRun(options: Record<string, boolean | number>): void;
+  onClose(): void;
+}) {
+  return (
+    <Dialog open={command !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        {command && (
+          <RunCommandForm
+            // A fresh form, with the defaults, each time it opens.
+            key={command.key}
+            command={command}
+            inBackground={inBackground}
+            pending={pending}
+            onRun={onRun}
+            onClose={onClose}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RunCommandForm({
+  command,
+  inBackground,
+  pending,
+  onRun,
+  onClose,
+}: {
+  command: MaintenanceCommand;
+  inBackground: boolean;
+  pending: boolean;
+  onRun(options: Record<string, boolean | number>): void;
+  onClose(): void;
+}) {
+  const { t, i18n } = useTranslation();
+  const id = useId();
+  const counted = command.options.some((option) => option.counted);
+  const { data: counts } = useCommandCounts(counted ? command.key : null);
+  const [values, setValues] = useState<Record<string, boolean | number>>(() =>
+    Object.fromEntries(
+      command.options
+        .filter((option) => option.default !== null)
+        .map((option) => [option.name, option.default as boolean | number]),
+    ),
+  );
+
+  const flags = command.options
+    .filter((option) => option.flag && values[option.name] !== undefined)
+    .flatMap((option) =>
+      option.type === "boolean"
+        ? values[option.name]
+          ? [option.flag]
+          : []
+        : [`${option.flag} ${values[option.name]}`],
+    );
+  const total = command.options
+    .filter((option) => option.counted && values[option.name] === true)
+    .reduce((sum, option) => sum + (counts?.[option.name] ?? 0), 0);
+  const nothingTicked =
+    command.destructive &&
+    command.options.length > 0 &&
+    command.options.every(
+      (option) => option.type !== "boolean" || !values[option.name],
+    );
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    onRun(values);
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <DialogHeader>
+        <DialogTitle>
+          {command.destructive
+            ? t("status.maintenance.confirm_title", { label: command.label })
+            : command.label}
+        </DialogTitle>
+        <DialogDescription>
+          {command.description}
+          {command.destructive && ` ${t("status.maintenance.cannot_undo")}`}
+        </DialogDescription>
+      </DialogHeader>
+      {command.options.length > 0 && (
+        <ul
+          className={cn(
+            command.options.length > 1 && "rounded-lg border divide-y",
+          )}
+        >
+          {command.options.map((option) => (
+            <li
+              key={option.name}
+              className={cn(
+                "flex items-start gap-3",
+                command.options.length > 1 && "px-3 py-2.5",
+              )}
+            >
+              {option.type === "boolean" ? (
+                <Checkbox
+                  id={`${id}-${option.name}`}
+                  className="mt-0.5"
+                  checked={values[option.name] === true}
+                  onCheckedChange={(checked) =>
+                    setValues((previous) => ({
+                      ...previous,
+                      [option.name]: checked === true,
+                    }))
+                  }
+                />
+              ) : null}
+              <div className="flex-1 min-w-0 space-y-0.5">
+                <Label htmlFor={`${id}-${option.name}`}>{option.label}</Label>
+                {option.help && (
+                  <div className="text-xs text-muted-foreground">
+                    {option.help}
+                  </div>
+                )}
+                {option.type === "integer" && (
+                  <Input
+                    id={`${id}-${option.name}`}
+                    type="number"
+                    min={0}
+                    className="mt-1.5 w-32"
+                    value={
+                      values[option.name] === undefined
+                        ? ""
+                        : String(values[option.name])
+                    }
+                    onChange={(event) =>
+                      setValues((previous) => {
+                        const next = { ...previous };
+
+                        if (event.target.value === "") {
+                          delete next[option.name];
+                        } else {
+                          next[option.name] = Number(event.target.value);
+                        }
+
+                        return next;
+                      })
+                    }
+                  />
+                )}
+              </div>
+              {option.counted && (
+                <span className="text-sm tabular-nums shrink-0">
+                  {counts === undefined ? (
+                    <Spinner className="size-3" />
+                  ) : counts[option.name] === null ? (
+                    "–"
+                  ) : (
+                    formatNumber(counts[option.name] ?? 0, {
+                      format: "full",
+                      locale: i18n.language,
+                    })
+                  )}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {command.command && (
+        <div className="flex items-center gap-2 rounded-md border px-3 py-2 font-mono text-xs text-muted-foreground overflow-x-auto">
+          <PiTerminalWindowBold className="shrink-0" />
+          <code className="whitespace-nowrap">
+            manage.py {[command.command, ...flags].join(" ")}
+          </code>
+        </div>
+      )}
+      {command.long_running && !inBackground && (
+        <Alert variant="warning">
+          <PiWarningBold />
+          <AlertDescription>
+            {t("status.maintenance.long_run")}
+          </AlertDescription>
+        </Alert>
+      )}
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t("status.maintenance.cancel")}
+        </Button>
+        <Button
+          type="submit"
+          variant={command.destructive ? "destructive" : "default"}
+          disabled={pending || nothingTicked}
+        >
+          {pending && <Spinner className="size-4" />}
+          {command.destructive
+            ? counts && counted
+              ? t("status.maintenance.delete_count", {
+                  count: total,
+                  formatted: formatNumber(total, {
+                    format: "full",
+                    locale: i18n.language,
+                  }),
+                })
+              : t("status.maintenance.delete")
+            : t("status.maintenance.run")}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }

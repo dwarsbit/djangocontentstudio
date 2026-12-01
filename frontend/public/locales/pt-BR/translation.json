@@ -1275,6 +1275,39 @@
       "succeeded": "Concluída {{when}}",
       "failed": "Falhou {{when}}",
       "never": "Ainda não executada"
+    },
+    "maintenance": {
+      "title": "Manutenção",
+      "description": "Execute os comandos de manutenção do Content Studio. Sem backend de tarefas, eles rodam enquanto a página espera.",
+      "description_background": "Execute os comandos de manutenção do Content Studio. Eles rodam na fila de tarefas e aparecem em Tarefas recentes.",
+      "never": "Ainda não executado daqui",
+      "status": {
+        "queued": "Na fila",
+        "running": "Em execução"
+      },
+      "line": {
+        "started": "Iniciado {{when}}",
+        "started_by": "Iniciado {{when}} por {{user}}",
+        "succeeded": "Concluído {{when}}",
+        "succeeded_by": "Concluído {{when}} por {{user}}",
+        "failed": "Falhou {{when}}",
+        "failed_by": "Falhou {{when}} por {{user}}"
+      },
+      "show_output": "Mostrar saída",
+      "hide_output": "Ocultar saída",
+      "run": "Executar",
+      "run_ellipsis": "Executar…",
+      "started": "{{label}} iniciado",
+      "succeeded": "{{label}} concluído",
+      "failed": "{{label}} falhou. Mostre a saída para ver o motivo.",
+      "confirm_title": "{{label}}?",
+      "cannot_undo": "Isso não pode ser desfeito.",
+      "long_run": "Isso roda enquanto a página espera, e uma biblioteca grande pode levar mais tempo do que o servidor permite. Se expirar, execute o comando na linha de comando.",
+      "cancel": "Cancelar",
+      "delete": "Excluir",
+      "delete_count_one": "Excluir {{formatted}} registro",
+      "delete_count_many": "Excluir {{formatted}} registros",
+      "delete_count_other": "Excluir {{formatted}} registros"
     }
   },
   "backups": {

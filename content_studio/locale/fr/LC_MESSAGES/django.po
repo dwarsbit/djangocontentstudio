@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 13:40+0000\n"
+"POT-Creation-Date: 2026-12-01 08:51+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -101,11 +101,12 @@ msgid "Scheduled %(count)s items."
 msgstr "%(count)s éléments planifiés."
 
 #: admin.py:825 admin.py:826 contrib/backups/status.py:21
-#: contrib/status/builtin.py:25 publishing.py:725
+#: contrib/status/builtin.py:30 notifications/tasks.py:155
+#: notifications/tasks.py:162 publishing.py:726
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2010 publishing.py:733 review/models.py:45 user_studios.py:296
+#: admin.py:2162 publishing.py:734 review/models.py:45 user_studios.py:296
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Statut"
@@ -207,7 +208,7 @@ msgstr "12 derniers mois"
 msgid "Analytics are unavailable"
 msgstr "Les statistiques ne sont pas disponibles"
 
-#: analytics/widgets.py:105
+#: analytics/widgets.py:105 contrib/captcha/dashboard.py:77
 msgid "vs. the period before"
 msgstr "par rapport à la période précédente"
 
@@ -215,40 +216,40 @@ msgstr "par rapport à la période précédente"
 msgid "Top pages"
 msgstr "Pages principales"
 
-#: blocks.py:229
+#: blocks.py:279
 msgid "Unknown related item."
 msgstr "Élément lié inconnu."
 
-#: blocks.py:270
+#: blocks.py:320
 #, python-format
 msgid "block %(number)s"
 msgstr "bloc %(number)s"
 
-#: blocks.py:272
+#: blocks.py:322
 #, python-format
 msgid "Block %(number)s"
 msgstr "Bloc %(number)s"
 
-#: blocks.py:478
+#: blocks.py:528
 msgid "Enter a list of blocks."
 msgstr "Saisissez une liste de blocs."
 
-#: blocks.py:488
+#: blocks.py:538
 #, python-format
 msgid "Block %(number)s is not a valid block."
 msgstr "Le bloc %(number)s n’est pas un bloc valide."
 
-#: blocks.py:492
+#: blocks.py:542
 #, python-format
 msgid "Block %(number)s has an unknown type: %(type)s."
 msgstr "Le bloc %(number)s a un type inconnu : %(type)s."
 
-#: blocks.py:497
+#: blocks.py:547
 #, python-format
 msgid "Block %(number)s has the same id as another block."
 msgstr "Le bloc %(number)s a le même identifiant qu’un autre bloc."
 
-#: blocks.py:508
+#: blocks.py:558
 #, python-format
 msgid "Add at least %(num)d block."
 msgid_plural "Add at least %(num)d blocks."
@@ -256,13 +257,33 @@ msgstr[0] "Ajoutez au moins %(num)d bloc."
 msgstr[1] "Ajoutez au moins %(num)d blocs."
 msgstr[2] "Ajoutez au moins %(num)d blocs."
 
-#: blocks.py:518
+#: blocks.py:568
 #, python-format
 msgid "Use at most %(num)d block."
 msgid_plural "Use at most %(num)d blocks."
 msgstr[0] "Utilisez au plus %(num)d bloc."
 msgstr[1] "Utilisez au plus %(num)d blocs."
 msgstr[2] "Utilisez au plus %(num)d blocs."
+
+#: branding.py:27
+msgid "Local"
+msgstr "Local"
+
+#: branding.py:28 branding.py:29
+msgid "Development"
+msgstr "Développement"
+
+#: branding.py:30 branding.py:31
+msgid "Test"
+msgstr "Test"
+
+#: branding.py:32
+msgid "Staging"
+msgstr "Préproduction"
+
+#: branding.py:33
+msgid "Acceptance"
+msgstr "Recette"
 
 #: comments/apps.py:11
 msgid "Comments"
@@ -276,7 +297,8 @@ msgstr "commentaire"
 msgid "comments"
 msgstr "commentaires"
 
-#: comments/models.py:26 notifications/models.py:74 notifications/models.py:169
+#: comments/models.py:26 contrib/audit_log/views.py:351
+#: notifications/models.py:74 notifications/models.py:169
 #: notifications/models.py:214 review/models.py:39
 msgid "Model"
 msgstr "Modèle"
@@ -328,17 +350,167 @@ msgstr "%(actor)s a répondu à un commentaire sur %(object)s"
 msgid "%(actor)s commented on %(object)s"
 msgstr "%(actor)s a commenté %(object)s"
 
+#: contrib/audit_log/apps.py:8 contrib/audit_log/views.py:342
+#: contrib/status/builtin_commands.py:280
+msgid "Audit log"
+msgstr "Journal d’audit"
+
+#: contrib/audit_log/models.py:20 contrib/audit_log/views.py:402
+msgid "Signed in"
+msgstr "Connexion"
+
+#: contrib/audit_log/models.py:21 contrib/audit_log/views.py:403
+msgid "Failed sign-in"
+msgstr "Connexion échouée"
+
+#: contrib/audit_log/models.py:22 contrib/audit_log/views.py:404
+msgid "Signed out"
+msgstr "Déconnexion"
+
+#: contrib/audit_log/models.py:25 contrib/email_activity/models.py:30
+msgid "kind"
+msgstr "type"
+
+#: contrib/audit_log/models.py:28 contrib/status/models.py:27
+#: contrib/two_factor/models.py:28 contrib/two_factor/models.py:55
+msgid "user"
+msgstr "utilisateur"
+
+#: contrib/audit_log/models.py:35
+msgid "username"
+msgstr "nom d’utilisateur"
+
+#: contrib/audit_log/models.py:38
+msgid "method"
+msgstr "méthode"
+
+#: contrib/audit_log/models.py:41
+msgid "reason"
+msgstr "raison"
+
+#: contrib/audit_log/models.py:42 contrib/audit_log/views.py:358
+msgid "IP address"
+msgstr "Adresse IP"
+
+#: contrib/audit_log/models.py:43
+msgid "user agent"
+msgstr "agent utilisateur"
+
+#: contrib/audit_log/models.py:44 contrib/backups/models.py:58
+#: contrib/backups/models.py:152 contrib/email_activity/models.py:49
+#: contrib/two_factor/models.py:31 previews/models.py:30
+msgid "created at"
+msgstr "créé le"
+
+#: contrib/audit_log/models.py:47
+msgid "sign-in event"
+msgstr "événement de connexion"
+
+#: contrib/audit_log/models.py:48
+msgid "sign-in events"
+msgstr "événements de connexion"
+
+#: contrib/audit_log/models.py:77
+msgid "action"
+msgstr "action"
+
+#: contrib/audit_log/models.py:80
+msgid "entry action"
+msgstr "action d’entrée"
+
+#: contrib/audit_log/models.py:81
+msgid "entry actions"
+msgstr "actions d’entrée"
+
+#: contrib/audit_log/recording.py:218
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s sur %(system)s"
+
+#: contrib/audit_log/views.py:206
+msgid "This cursor is not valid."
+msgstr "Ce curseur n’est pas valide."
+
+#: contrib/audit_log/views.py:348
+msgid "Time"
+msgstr "Heure"
+
+#: contrib/audit_log/views.py:349 notifications/models.py:161
+#: notifications/models.py:208 preferences/models.py:24
+msgid "User"
+msgstr "Utilisateur"
+
+#: contrib/audit_log/views.py:350
+msgid "Action"
+msgstr "Action"
+
+#: contrib/audit_log/views.py:352
+msgid "Object"
+msgstr "Objet"
+
+#: contrib/audit_log/views.py:353
+msgid "Object ID"
+msgstr "ID de l’objet"
+
+#: contrib/audit_log/views.py:354
+msgid "Message"
+msgstr "Message"
+
+#: contrib/audit_log/views.py:355
+msgid "Username"
+msgstr "Nom d’utilisateur"
+
+#: contrib/audit_log/views.py:356
+msgid "Method"
+msgstr "Méthode"
+
+#: contrib/audit_log/views.py:357
+msgid "Reason"
+msgstr "Raison"
+
+#: contrib/audit_log/views.py:359
+msgid "Browser"
+msgstr "Navigateur"
+
+#: contrib/audit_log/views.py:395 webhooks/models.py:34
+msgid "Created"
+msgstr "Créé"
+
+#: contrib/audit_log/views.py:396
+msgid "Changed"
+msgstr "Modifié"
+
+#: contrib/audit_log/views.py:397 webhooks/models.py:36
+msgid "Deleted"
+msgstr "Supprimé"
+
+#: contrib/audit_log/views.py:398 webhooks/models.py:37
+msgid "Restored"
+msgstr "Restauré"
+
+#: contrib/audit_log/views.py:399 webhooks/models.py:38
+msgid "Reordered"
+msgstr "Réordonné"
+
+#: contrib/audit_log/views.py:400 publishing.py:73 webhooks/models.py:39
+msgid "Published"
+msgstr "Publié"
+
+#: contrib/audit_log/views.py:401 webhooks/models.py:40
+msgid "Unpublished"
+msgstr "Dépublié"
+
 #: contrib/backups/apps.py:8
 msgid "Backups"
 msgstr "Sauvegardes"
 
 #: contrib/backups/models.py:18 contrib/backups/models.py:94
-#: dashboard/tasks.py:95
+#: contrib/status/models.py:15 dashboard/tasks.py:115
 msgid "Queued"
 msgstr "En file d’attente"
 
 #: contrib/backups/models.py:19 contrib/backups/models.py:95
-#: dashboard/tasks.py:97
+#: contrib/status/models.py:16 dashboard/tasks.py:117
 msgid "Running"
 msgstr "En cours"
 
@@ -347,12 +519,12 @@ msgid "Done"
 msgstr "Terminée"
 
 #: contrib/backups/models.py:21 contrib/backups/models.py:97
-#: contrib/email_activity/models.py:18 contrib/huey.py:39 dashboard/tasks.py:99
-#: webhooks/models.py:126
+#: contrib/email_activity/models.py:18 contrib/huey.py:45
+#: contrib/status/models.py:18 dashboard/tasks.py:119 webhooks/models.py:126
 msgid "Failed"
 msgstr "Échouée"
 
-#: contrib/backups/models.py:30 dashboard/tasks.py:96 publishing.py:72
+#: contrib/backups/models.py:30 dashboard/tasks.py:116 publishing.py:72
 msgid "Scheduled"
 msgstr "Planifiée"
 
@@ -373,7 +545,7 @@ msgid "database"
 msgstr "base de données"
 
 #: contrib/backups/models.py:38 contrib/backups/models.py:110
-#: contrib/email_activity/models.py:31
+#: contrib/email_activity/models.py:31 contrib/status/models.py:22
 msgid "status"
 msgstr "statut"
 
@@ -394,28 +566,23 @@ msgstr "taille"
 msgid "manifest"
 msgstr "manifeste"
 
-#: contrib/backups/models.py:49 contrib/backups/models.py:141
+#: contrib/backups/models.py:49 contrib/backups/models.py:143
 #: contrib/email_activity/models.py:32
 msgid "error"
 msgstr "erreur"
 
-#: contrib/backups/models.py:52 contrib/backups/models.py:144
+#: contrib/backups/models.py:52 contrib/backups/models.py:146
 #: previews/models.py:28
 msgid "created by"
 msgstr "créé par"
 
-#: contrib/backups/models.py:58 contrib/backups/models.py:150
-#: contrib/email_activity/models.py:49 contrib/two_factor/models.py:31
-#: previews/models.py:30
-msgid "created at"
-msgstr "créé le"
-
-#: contrib/backups/models.py:59 contrib/backups/models.py:151
+#: contrib/backups/models.py:59 contrib/backups/models.py:153
+#: contrib/status/models.py:34
 msgid "started at"
 msgstr "démarré le"
 
-#: contrib/backups/models.py:60 contrib/backups/models.py:152
-#: contrib/email_activity/models.py:50
+#: contrib/backups/models.py:60 contrib/backups/models.py:154
+#: contrib/email_activity/models.py:50 contrib/status/models.py:35
 msgid "finished at"
 msgstr "terminé le"
 
@@ -459,19 +626,23 @@ msgstr "sauvegarder avant"
 msgid "ignore migrations"
 msgstr "ignorer les migrations"
 
-#: contrib/backups/models.py:134
+#: contrib/backups/models.py:133
+msgid "restore extra tables"
+msgstr "restaurer les tables supplémentaires"
+
+#: contrib/backups/models.py:136
 msgid "safety backup"
 msgstr "sauvegarde de sécurité"
 
-#: contrib/backups/models.py:140
+#: contrib/backups/models.py:142
 msgid "rows"
 msgstr "lignes"
 
-#: contrib/backups/models.py:155
+#: contrib/backups/models.py:157
 msgid "restore"
 msgstr "restauration"
 
-#: contrib/backups/models.py:156
+#: contrib/backups/models.py:158
 msgid "restores"
 msgstr "restaurations"
 
@@ -500,7 +671,7 @@ msgstr "Toutes les %(hours)s heures"
 msgid "Cron: %(expression)s"
 msgstr "Cron : %(expression)s"
 
-#: contrib/backups/status.py:22
+#: contrib/backups/status.py:22 contrib/status/builtin_commands.py:85
 msgid "Back up the database"
 msgstr "Sauvegarder la base de données"
 
@@ -548,84 +719,125 @@ msgstr "Les sauvegardes ne sont pas planifiées."
 msgid "Database backups"
 msgstr "Sauvegardes de la base de données"
 
-#: contrib/backups/views.py:167
+#: contrib/backups/views.py:173
 msgid "A backup is already queued or running."
 msgstr "Une sauvegarde est déjà en attente ou en cours."
 
-#: contrib/backups/views.py:181 contrib/backups/views.py:213
-#: contrib/backups/views.py:388
+#: contrib/backups/views.py:190 contrib/backups/views.py:229
+#: contrib/backups/views.py:404
 msgid "There is no such backup."
 msgstr "Cette sauvegarde n’existe pas."
 
-#: contrib/backups/views.py:187
+#: contrib/backups/views.py:196
+msgid "The backup has no extra tables."
+msgstr "La sauvegarde n’a pas de tables supplémentaires."
+
+#: contrib/backups/views.py:203
 msgid "The backup's file is no longer in the storage."
 msgstr "Le fichier de la sauvegarde n’est plus dans le stockage."
 
-#: contrib/backups/views.py:202
+#: contrib/backups/views.py:218
 msgid "You may not restore backups here."
 msgstr "Vous ne pouvez pas restaurer de sauvegardes ici."
 
-#: contrib/backups/views.py:244
+#: contrib/backups/views.py:260
 msgid "Choose a file to restore."
 msgstr "Choisissez un fichier à restaurer."
 
-#: contrib/backups/views.py:254
+#: contrib/backups/views.py:270
 #, python-format
 msgid "Only JSON fixtures can be restored: %(suffixes)s."
 msgstr "Seules les fixtures JSON peuvent être restaurées : %(suffixes)s."
 
-#: contrib/backups/views.py:267 media_library/serializers.py:59 uploads.py:77
+#: contrib/backups/views.py:283 media_library/serializers.py:59 uploads.py:77
 #, python-format
 msgid "The file is larger than %(size)s."
 msgstr "Le fichier dépasse %(size)s."
 
-#: contrib/backups/views.py:279
+#: contrib/backups/views.py:295
 msgid "Choose a database that is backed up."
 msgstr "Choisissez une base de données sauvegardée."
 
-#: contrib/backups/views.py:344
+#: contrib/backups/views.py:360
 msgid "There is no such upload."
 msgstr "Ce téléversement n'existe pas."
 
-#: contrib/backups/views.py:380
+#: contrib/backups/views.py:396
 msgid "The upload is gone. Upload the file again."
 msgstr ""
 "Le téléversement n'est plus disponible. Téléversez à nouveau le fichier."
 
-#: contrib/backups/views.py:400
+#: contrib/backups/views.py:416
 msgid "Choose a backup or upload a file to restore."
 msgstr "Choisissez une sauvegarde ou téléversez un fichier à restaurer."
 
-#: contrib/backups/views.py:407
+#: contrib/backups/views.py:423
 #, python-format
 msgid "The database %(alias)s is not configured."
 msgstr "La base de données %(alias)s n'est pas configurée."
 
-#: contrib/backups/views.py:417
+#: contrib/backups/views.py:433
 #, python-format
 msgid "Type %(name)s to confirm."
 msgstr "Tapez %(name)s pour confirmer."
 
-#: contrib/backups/views.py:425
+#: contrib/backups/views.py:441
 msgid "Your password is not correct."
 msgstr "Votre mot de passe est incorrect."
 
-#: contrib/backups/views.py:432
+#: contrib/backups/views.py:452
 #, python-format
 msgid "The file holds models that are not installed: %(models)s."
 msgstr ""
 "Le fichier contient des modèles qui ne sont pas installés : %(models)s."
 
-#: contrib/backups/views.py:437
+#: contrib/backups/views.py:457
 msgid "The migrations differ or cannot be checked. Confirm to restore anyway."
 msgstr ""
 "Les migrations diffèrent ou ne peuvent pas être vérifiées. Confirmez pour "
 "restaurer quand même."
 
-#: contrib/backups/views.py:446
+#: contrib/backups/views.py:463
+msgid ""
+"Some extra tables cannot be restored. Confirm to restore anyway and leave "
+"them as they are."
+msgstr ""
+"Certaines tables supplémentaires ne peuvent pas être restaurées. Confirmez "
+"pour restaurer quand même et les laisser telles quelles."
+
+#: contrib/backups/views.py:473
 msgid "A backup or restore of this database is running."
 msgstr ""
 "Une sauvegarde ou une restauration de cette base de données est en cours."
+
+#: contrib/captcha/apps.py:8 contrib/captcha/forms.py:102
+msgid "Captcha"
+msgstr "Captcha"
+
+#: contrib/captcha/dashboard.py:65
+msgid "Captcha solves"
+msgstr "Captchas résolus"
+
+#: contrib/captcha/dashboard.py:83
+#, python-format
+msgid "%(count)d failed"
+msgid_plural "%(count)d failed"
+msgstr[0] "%(count)d échec"
+msgstr[1] "%(count)d échecs"
+msgstr[2] "%(count)d échecs"
+
+#: contrib/captcha/fields.py:25 contrib/captcha/forms.py:96
+msgid ""
+"The captcha is not valid or has expired. Verify that you are human and try "
+"again."
+msgstr ""
+"Le captcha n'est pas valide ou a expiré. Vérifiez que vous êtes humain et "
+"réessayez."
+
+#: contrib/captcha/fields.py:35 contrib/captcha/fields.py:36
+#: contrib/captcha/forms.py:94
+msgid "Verify that you are human."
+msgstr "Vérifiez que vous êtes humain."
 
 #: contrib/email_activity/apps.py:8
 msgid "Email activity"
@@ -655,7 +867,7 @@ msgstr "Réinitialisation à deux facteurs"
 msgid "Email address changed"
 msgstr "Adresse e-mail modifiée"
 
-#: contrib/email_activity/kinds.py:34
+#: contrib/email_activity/kinds.py:34 notifications/tasks.py:152
 msgid "Notification digest"
 msgstr "Récapitulatif des notifications"
 
@@ -713,10 +925,6 @@ msgstr "destinataires"
 msgid "subject"
 msgstr "objet"
 
-#: contrib/email_activity/models.py:30
-msgid "kind"
-msgstr "type"
-
 #: contrib/email_activity/models.py:34
 msgid "backend"
 msgstr "backend"
@@ -759,40 +967,40 @@ msgstr "E-mail de test de %(site)s"
 msgid "Test email sent to %(email)s."
 msgstr "E-mail de test envoyé à %(email)s."
 
-#: contrib/huey.py:40
+#: contrib/huey.py:46
 msgid "Timed out"
 msgstr "Délai dépassé"
 
-#: contrib/huey.py:41
+#: contrib/huey.py:47
 msgid "Interrupted"
 msgstr "Interrompue"
 
-#: contrib/huey.py:42
+#: contrib/huey.py:48
 msgid "Canceled"
 msgstr "Annulée"
 
-#: contrib/huey.py:43
+#: contrib/huey.py:49
 msgid "Revoked"
 msgstr "Révoquée"
 
-#: contrib/huey.py:44 publishing.py:74
+#: contrib/huey.py:50 publishing.py:74
 msgid "Expired"
 msgstr "Expirée"
 
-#: contrib/huey.py:45
+#: contrib/huey.py:51
 msgid "Locked"
 msgstr "Verrouillée"
 
-#: contrib/huey.py:46
+#: contrib/huey.py:52
 msgid "Rate-limited"
 msgstr "Limitée"
 
-#: contrib/huey.py:153
+#: contrib/huey.py:243
 #, python-format
 msgid "Huey · %(count)s queued"
 msgstr "Huey · %(count)s en attente"
 
-#: contrib/huey.py:194
+#: contrib/huey.py:284
 #, python-format
 msgid ""
 "Tasks have been waiting for %(minutes)s minutes and no worker picked one up. "
@@ -821,130 +1029,418 @@ msgstr ""
 "Votre mot de passe a été réinitialisé. Si vous n’êtes pas à l’origine de "
 "cette action, contactez votre administrateur."
 
+#: contrib/settings/apps.py:27
+msgid "Environment settings"
+msgstr "Paramètres d'environnement"
+
 #: contrib/status/apps.py:8
 msgid "System status"
 msgstr "État du système"
 
-#: contrib/status/builtin.py:35
+#: contrib/status/apps.py:18
+msgid "Maintenance command"
+msgstr "Commande de maintenance"
+
+#: contrib/status/builtin.py:40
 msgid "Database cache"
 msgstr "Cache en base de données"
 
-#: contrib/status/builtin.py:36
+#: contrib/status/builtin.py:41
 msgid "File cache"
 msgstr "Cache sur fichiers"
 
-#: contrib/status/builtin.py:37 contrib/status/builtin.py:48
+#: contrib/status/builtin.py:42 contrib/status/builtin.py:53
+#: health/checks.py:27
 msgid "Local memory"
 msgstr "Mémoire locale"
 
-#: contrib/status/builtin.py:41
+#: contrib/status/builtin.py:46
 msgid "File system"
 msgstr "Système de fichiers"
 
-#: contrib/status/builtin.py:42
+#: contrib/status/builtin.py:47
 msgid "Memory"
 msgstr "Mémoire"
 
-#: contrib/status/builtin.py:47
+#: contrib/status/builtin.py:52
 msgid "Console"
 msgstr "Console"
 
-#: contrib/status/builtin.py:49
+#: contrib/status/builtin.py:54
 msgid "Files"
 msgstr "Fichiers"
 
-#: contrib/status/builtin.py:50
+#: contrib/status/builtin.py:55
 msgid "Dummy"
 msgstr "Factice"
 
-#: contrib/status/builtin.py:55
+#: contrib/status/builtin.py:60
 #, python-format
 msgid "Answered in %(seconds).1f seconds."
 msgstr "Réponse en %(seconds).1f secondes."
 
-#: contrib/status/builtin.py:66
-msgid "The connection is not usable."
-msgstr "La connexion n’est pas utilisable."
-
-#: contrib/status/builtin.py:91
+#: contrib/status/builtin.py:94 health/checks.py:28
 msgid "Dummy cache"
 msgstr "Cache factice"
 
-#: contrib/status/builtin.py:91
+#: contrib/status/builtin.py:94
 msgid "Nothing is cached."
 msgstr "Rien n’est mis en cache."
 
-#: contrib/status/builtin.py:99
-msgid "A value that was stored could not be read back."
-msgstr "Une valeur enregistrée n’a pas pu être relue."
+#: contrib/status/builtin.py:105
+msgid "Not watched"
+msgstr "Non surveillé"
 
-#: contrib/status/builtin.py:124
+#: contrib/status/builtin.py:114
+msgid "No heartbeat"
+msgstr "Aucun battement"
+
+#: contrib/status/builtin.py:116
+msgid "Last heartbeat just now"
+msgstr "Dernier battement à l'instant"
+
+#: contrib/status/builtin.py:118
+#, python-format
+msgid "Last heartbeat %(time)s ago"
+msgstr "Dernier battement il y a %(time)s"
+
+#: contrib/status/builtin.py:146
 msgid "No task backend connected"
 msgstr "Aucun système de tâches connecté"
 
-#: contrib/status/builtin.py:197
+#: contrib/status/builtin.py:219
 #, python-format
 msgid "%(backend)s backend"
 msgstr "Backend %(backend)s"
 
-#: contrib/status/builtin.py:198
+#: contrib/status/builtin.py:220
 msgid "Emails are not sent from this backend."
 msgstr "Ce backend n’envoie pas d’e-mails."
 
-#: contrib/status/builtin.py:225
+#: contrib/status/builtin.py:247
 #, python-format
 msgid "%(count)s not applied"
 msgstr "Non appliquées : %(count)s"
 
-#: contrib/status/builtin.py:226
+#: contrib/status/builtin.py:248
 msgid "Run manage.py migrate."
 msgstr "Exécutez manage.py migrate."
 
-#: contrib/status/builtin.py:228
+#: contrib/status/builtin.py:250
 msgid "Up to date"
 msgstr "À jour"
 
-#: contrib/status/builtin.py:241
+#: contrib/status/builtin.py:263 contrib/status/builtin_commands.py:23
 msgid "Database"
 msgstr "Base de données"
 
-#: contrib/status/builtin.py:241
+#: contrib/status/builtin.py:263
 #, python-format
 msgid "Database (%(alias)s)"
 msgstr "Base de données (%(alias)s)"
 
-#: contrib/status/builtin.py:249
+#: contrib/status/builtin.py:271
 msgid "Cache"
 msgstr "Cache"
 
-#: contrib/status/builtin.py:256
+#: contrib/status/builtin.py:278
 msgid "Media storage"
 msgstr "Stockage des médias"
 
-#: contrib/status/builtin.py:263
+#: contrib/status/builtin.py:285
 msgid "Task queue"
 msgstr "File de tâches"
 
-#: contrib/status/builtin.py:270 error_reports/status.py:45
+#: contrib/status/builtin.py:292
+msgid "Worker"
+msgstr "Worker"
+
+#: contrib/status/builtin.py:299 error_reports/status.py:45
 msgid "Email"
 msgstr "E-mail"
 
-#: contrib/status/builtin.py:284
+#: contrib/status/builtin.py:313
 msgid "Migrations"
 msgstr "Migrations"
+
+#: contrib/status/builtin_commands.py:21
+msgid "Media library"
+msgstr "Médiathèque"
+
+#: contrib/status/builtin_commands.py:22
+msgid "Publishing and delivery"
+msgstr "Publication et envoi"
+
+#: contrib/status/builtin_commands.py:24
+msgid "Clean-up"
+msgstr "Nettoyage"
+
+#: contrib/status/builtin_commands.py:43
+msgid "Publish scheduled content"
+msgstr "Publier le contenu programmé"
+
+#: contrib/status/builtin_commands.py:46
+msgid ""
+"Record content that went live or expired on schedule. Also runs every minute."
+msgstr ""
+"Enregistre le contenu mis en ligne ou expiré selon le planning. S'exécute "
+"aussi chaque minute."
+
+#: contrib/status/builtin_commands.py:56
+msgid "Deliver webhooks"
+msgstr "Envoyer les webhooks"
+
+#: contrib/status/builtin_commands.py:59
+msgid "Send the webhook deliveries that are due and retry failed ones."
+msgstr ""
+"Envoie les livraisons de webhooks dues et relance celles qui ont échoué."
+
+#: contrib/status/builtin_commands.py:71
+msgid "Send notification digest"
+msgstr "Envoyer le résumé des notifications"
+
+#: contrib/status/builtin_commands.py:74
+msgid "Email editors the notifications they have not read. Also runs hourly."
+msgstr ""
+"Envoie par e-mail aux éditeurs les notifications qu'ils n'ont pas lues. "
+"S'exécute aussi toutes les heures."
+
+#: contrib/status/builtin_commands.py:87
+msgid "Back up every configured database to the backup storage."
+msgstr ""
+"Sauvegarde chaque base de données configurée dans le stockage des "
+"sauvegardes."
+
+#: contrib/status/builtin_commands.py:97
+msgid "Clean up old data"
+msgstr "Nettoyer les anciennes données"
+
+#: contrib/status/builtin_commands.py:100
+msgid ""
+"Delete notifications, history, audit log entries, logged emails, draft links "
+"and uploads past their retention."
+msgstr ""
+"Supprime les notifications, l'historique, les entrées du journal d'audit, "
+"les e-mails journalisés, les liens de brouillon et les fichiers envoyés au-"
+"delà de leur durée de conservation."
+
+#: contrib/status/builtin_commands.py:111
+msgid "Make every size again"
+msgstr "Refaire toutes les tailles"
+
+#: contrib/status/builtin_commands.py:116
+msgid "Make image sizes"
+msgstr "Créer les tailles d'image"
+
+#: contrib/status/builtin_commands.py:119
+msgid ""
+"Make the configured sizes that are missing or out of date, and delete sizes "
+"no longer configured."
+msgstr ""
+"Crée les tailles configurées manquantes ou obsolètes, et supprime les "
+"tailles qui ne sont plus configurées."
+
+#: contrib/status/builtin_commands.py:127
+msgid ""
+"Also sizes that are up to date. Use this after changing a size's quality or "
+"format. Takes longer."
+msgstr ""
+"Aussi les tailles à jour. À utiliser après avoir changé la qualité ou le "
+"format d'une taille. Plus long."
+
+#: contrib/status/builtin_commands.py:140
+msgid "Make thumbnails"
+msgstr "Créer les miniatures"
+
+#: contrib/status/builtin_commands.py:143
+msgid "Make the list and picker thumbnails of images that have none."
+msgstr ""
+"Crée les miniatures de liste et de sélecteur des images qui n'en ont pas."
+
+#: contrib/status/builtin_commands.py:148
+msgid "Make every thumbnail again"
+msgstr "Refaire toutes les miniatures"
+
+#: contrib/status/builtin_commands.py:149
+msgid "Also thumbnails that exist. Takes longer."
+msgstr "Aussi les miniatures existantes. Plus long."
+
+#: contrib/status/builtin_commands.py:159
+msgid "Read media metadata"
+msgstr "Lire les métadonnées des médias"
+
+#: contrib/status/builtin_commands.py:162
+msgid "Read the width, height and file size of items that have no metadata."
+msgstr ""
+"Lit la largeur, la hauteur et la taille de fichier des éléments sans "
+"métadonnées."
+
+#: contrib/status/builtin_commands.py:167
+msgid "Read every item again"
+msgstr "Relire tous les éléments"
+
+#: contrib/status/builtin_commands.py:168
+msgid "Also items that have metadata. Takes longer."
+msgstr "Aussi les éléments qui ont des métadonnées. Plus long."
+
+#: contrib/status/builtin_commands.py:226
+#, python-format
+msgid "Read ones older than %(days)s days"
+msgstr "Lues de plus de %(days)s jours"
+
+#: contrib/status/builtin_commands.py:233
+#, python-format
+msgid "unread ones older than %(days)s days"
+msgstr "non lues de plus de %(days)s jours"
+
+#: contrib/status/builtin_commands.py:241 notifications/apps.py:11
+#: notifications/dashboard.py:48 notifications/models.py:24
+msgid "Notifications"
+msgstr "Notifications"
+
+#: contrib/status/builtin_commands.py:244
+msgid "Follows of deleted objects"
+msgstr "Suivis d'objets supprimés"
+
+#: contrib/status/builtin_commands.py:257
+msgid "History versions"
+msgstr "Versions de l'historique"
+
+#: contrib/status/builtin_commands.py:261
+#, python-format
+msgid "Of deleted objects, and beyond %(days)s versions per object"
+msgstr "Des objets supprimés, et au-delà de %(days)s versions par objet"
+
+#: contrib/status/builtin_commands.py:266
+msgid "Of deleted objects"
+msgstr "Des objets supprimés"
+
+#: contrib/status/builtin_commands.py:282
+#, python-format
+msgid "Entries and sign-in events older than %(days)s days"
+msgstr "Entrées et connexions de plus de %(days)s jours"
+
+#: contrib/status/builtin_commands.py:297
+msgid "Email log"
+msgstr "Journal des e-mails"
+
+#: contrib/status/builtin_commands.py:299
+#, python-format
+msgid "Logged emails older than %(days)s days"
+msgstr "E-mails journalisés de plus de %(days)s jours"
+
+#: contrib/status/builtin_commands.py:311
+msgid "Shared draft links"
+msgstr "Liens de brouillon partagés"
+
+#: contrib/status/builtin_commands.py:312
+msgid "Links that have expired"
+msgstr "Liens expirés"
+
+#: contrib/status/builtin_commands.py:321
+msgid "Unused uploads"
+msgstr "Fichiers envoyés inutilisés"
+
+#: contrib/status/builtin_commands.py:322
+msgid "Files picked in a form but not saved within a day"
+msgstr ""
+"Fichiers choisis dans un formulaire mais non enregistrés dans la journée"
+
+#: contrib/status/builtin_commands.py:406
+#, python-format
+msgid "Deleted %(count)s notification"
+msgid_plural "Deleted %(count)s notifications"
+msgstr[0] "%(count)s notification supprimée"
+msgstr[1] "%(count)s notifications supprimées"
+msgstr[2] "%(count)s notifications supprimées"
+
+#: contrib/status/builtin_commands.py:411
+#, python-format
+msgid ", %(follows)s follows and %(subscriptions)s subscriptions."
+msgstr ", %(follows)s suivis et %(subscriptions)s abonnements."
+
+#: contrib/status/builtin_commands.py:421
+#, python-format
+msgid "Deleted %(count)s history version."
+msgid_plural "Deleted %(count)s history versions."
+msgstr[0] "%(count)s version de l'historique supprimée."
+msgstr[1] "%(count)s versions de l'historique supprimées."
+msgstr[2] "%(count)s versions de l'historique supprimées."
+
+#: contrib/status/builtin_commands.py:434
+#, python-format
+msgid "Deleted %(entries)s audit log entries and %(events)s sign-in events."
+msgstr ""
+"%(entries)s entrées du journal d'audit et %(events)s connexions supprimées."
+
+#: contrib/status/builtin_commands.py:446
+#, python-format
+msgid "Deleted %(count)s logged email."
+msgid_plural "Deleted %(count)s logged emails."
+msgstr[0] "%(count)s e-mail journalisé supprimé."
+msgstr[1] "%(count)s e-mails journalisés supprimés."
+msgstr[2] "%(count)s e-mails journalisés supprimés."
+
+#: contrib/status/builtin_commands.py:461
+#, python-format
+msgid "Deleted %(count)s expired draft link."
+msgid_plural "Deleted %(count)s expired draft links."
+msgstr[0] "%(count)s lien de brouillon expiré supprimé."
+msgstr[1] "%(count)s liens de brouillon expirés supprimés."
+msgstr[2] "%(count)s liens de brouillon expirés supprimés."
+
+#: contrib/status/builtin_commands.py:474
+#, python-format
+msgid "Deleted %(count)s unused upload."
+msgid_plural "Deleted %(count)s unused uploads."
+msgstr[0] "%(count)s fichier envoyé inutilisé supprimé."
+msgstr[1] "%(count)s fichiers envoyés inutilisés supprimés."
+msgstr[2] "%(count)s fichiers envoyés inutilisés supprimés."
+
+#: contrib/status/builtin_commands.py:481
+msgid "Nothing was ticked: nothing was deleted."
+msgstr "Rien n'était coché : rien n'a été supprimé."
+
+#: contrib/status/models.py:17 dashboard/tasks.py:118
+msgid "Succeeded"
+msgstr "Réussie"
+
+#: contrib/status/models.py:21
+msgid "command"
+msgstr "commande"
+
+#: contrib/status/models.py:23
+msgid "options"
+msgstr "options"
+
+#: contrib/status/models.py:24
+msgid "output"
+msgstr "sortie"
+
+#: contrib/status/models.py:33
+msgid "queued at"
+msgstr "mise en file le"
+
+#: contrib/status/models.py:38
+msgid "maintenance command run"
+msgstr "exécution de commande de maintenance"
+
+#: contrib/status/models.py:39
+msgid "maintenance command runs"
+msgstr "exécutions de commandes de maintenance"
 
 #: contrib/status/runner.py:113
 #, python-format
 msgid "No answer within %(seconds)s seconds."
 msgstr "Aucune réponse en %(seconds)s secondes."
 
+#: contrib/status/views.py:125
+msgid "This command is already running."
+msgstr "Cette commande est déjà en cours."
+
 #: contrib/two_factor/apps.py:11
 msgid "Two-factor login"
 msgstr "Connexion à deux facteurs"
-
-#: contrib/two_factor/models.py:28 contrib/two_factor/models.py:55
-msgid "user"
-msgstr "utilisateur"
 
 #: contrib/two_factor/models.py:30
 msgid "secret"
@@ -979,19 +1475,19 @@ msgstr "codes de récupération"
 msgid "Your two-factor login for %(site)s was reset"
 msgstr "Votre connexion à deux facteurs pour %(site)s a été réinitialisée"
 
-#: contrib/two_factor/views.py:45
+#: contrib/two_factor/views.py:52
 msgid "This login has expired. Log in again."
 msgstr "Cette connexion a expiré. Reconnectez-vous."
 
-#: contrib/two_factor/views.py:50
+#: contrib/two_factor/views.py:57
 msgid "Too many wrong codes. Wait a while, then log in again."
 msgstr "Trop de codes erronés. Patientez un moment, puis reconnectez-vous."
 
-#: contrib/two_factor/views.py:85
+#: contrib/two_factor/views.py:95
 msgid "Too many wrong codes. Log in again."
 msgstr "Trop de codes erronés. Reconnectez-vous."
 
-#: contrib/two_factor/views.py:92
+#: contrib/two_factor/views.py:102
 #, python-format
 msgid "You have %(count)d more try."
 msgid_plural "You have %(count)d more tries."
@@ -999,28 +1495,28 @@ msgstr[0] "Il vous reste %(count)d essai."
 msgstr[1] "Il vous reste %(count)d essais."
 msgstr[2] "Il vous reste %(count)d essais."
 
-#: contrib/two_factor/views.py:119
+#: contrib/two_factor/views.py:132
 msgid "That recovery code is not right."
 msgstr "Ce code de récupération n’est pas correct."
 
-#: contrib/two_factor/views.py:122 contrib/two_factor/views.py:166
-#: contrib/two_factor/views.py:260 contrib/two_factor/views.py:289
+#: contrib/two_factor/views.py:136 contrib/two_factor/views.py:185
+#: contrib/two_factor/views.py:279 contrib/two_factor/views.py:308
 msgid "That code is not right."
 msgstr "Ce code n’est pas correct."
 
-#: contrib/two_factor/views.py:224 contrib/two_factor/views.py:240
+#: contrib/two_factor/views.py:243 contrib/two_factor/views.py:259
 msgid "Two-factor login is already on."
 msgstr "La connexion à deux facteurs est déjà activée."
 
-#: contrib/two_factor/views.py:245
+#: contrib/two_factor/views.py:264
 msgid "This setup has expired. Start again."
 msgstr "Cette configuration a expiré. Recommencez."
 
-#: contrib/two_factor/views.py:276
+#: contrib/two_factor/views.py:295
 msgid "Two-factor login is off."
 msgstr "La connexion à deux facteurs est désactivée."
 
-#: contrib/two_factor/views.py:310
+#: contrib/two_factor/views.py:329
 msgid "Two-factor login is required for your account."
 msgstr "La connexion à deux facteurs est obligatoire pour votre compte."
 
@@ -1032,33 +1528,42 @@ msgstr "Tâches planifiées"
 msgid "Monitor and manage automated tasks"
 msgstr "Surveiller et gérer les tâches automatisées"
 
-#: dashboard/tasks.py:98
-msgid "Succeeded"
-msgstr "Réussie"
-
-#: dashboard/tasks.py:100
+#: dashboard/tasks.py:120
 msgid "Retried"
 msgstr "Relancée"
 
-#: dashboard/tasks.py:108
+#: dashboard/tasks.py:128
 msgid "Periodic tasks"
 msgstr "Tâches périodiques"
 
-#: dashboard/tasks.py:109
+#: dashboard/tasks.py:129
 msgid "Tasks that run on a schedule, with their latest run"
 msgstr "Les tâches planifiées, avec leur dernière exécution"
 
-#: dashboard/tasks.py:113
+#: dashboard/tasks.py:133
 msgid "Recent runs"
 msgstr "Exécutions récentes"
 
-#: dashboard/tasks.py:114
+#: dashboard/tasks.py:134
 msgid "The latest tasks the workers ran"
 msgstr "Les dernières tâches exécutées par les workers"
 
-#: dashboard/tasks.py:302
+#: dashboard/tasks.py:346
 msgid "Tasks"
 msgstr "Tâches"
+
+#: date_ranges.py:125
+msgid "The last day can't be before the first day."
+msgstr "Le dernier jour ne peut pas précéder le premier."
+
+#: dependent_choices.py:379
+#, python-format
+msgid "This option is not available for the chosen %(fields)s."
+msgstr "Cette option n'est pas disponible pour %(fields)s choisi."
+
+#: dependent_choices.py:380
+msgid "and"
+msgstr "et"
 
 #: error_reports/notifying.py:30
 msgid "Server errors"
@@ -1117,31 +1622,69 @@ msgstr "Rapports d’erreurs"
 msgid "Error"
 msgstr "Erreur"
 
-#: export.py:202 importing.py:954
+#: export.py:212 importing.py:991
 msgid "Yes"
 msgstr "Oui"
 
-#: export.py:202 importing.py:957
+#: export.py:212 importing.py:994
 msgid "No"
 msgstr "Non"
 
-#: fields.py:109
+#: fields.py:113
 msgid "Only accepts letters, numbers, underscores, hyphens and slashes."
 msgstr ""
 "Seuls les lettres, chiffres, tirets bas, tirets et barres obliques sont "
 "acceptés."
 
-#: fields.py:115
+#: fields.py:119
 msgid "Consecutive slashes are not allowed."
 msgstr "Les barres obliques consécutives ne sont pas autorisées."
 
-#: form.py:474
+#: form.py:485
 msgid "Activity"
 msgstr "Activité"
 
-#: form.py:498
+#: form.py:509
 msgid "Translations"
 msgstr "Traductions"
+
+#: health/checks.py:70
+msgid "The dummy cache stores nothing."
+msgstr "Le cache factice ne stocke rien."
+
+#: health/checks.py:83
+msgid "A value that was stored could not be read back."
+msgstr "Une valeur enregistrée n’a pas pu être relue."
+
+#: health/checks.py:121
+msgid "No heartbeat from a worker yet. Is the worker running?"
+msgstr "Aucun battement d'un worker pour l'instant. Le worker tourne-t-il ?"
+
+#: health/checks.py:129
+#, python-format
+msgid "No heartbeat for %(minutes)s minutes. Is the worker running?"
+msgstr "Aucun battement depuis %(minutes)s minutes. Le worker tourne-t-il ?"
+
+#: health/heartbeat.py:111
+#, python-format
+msgid ""
+"The cache (%(name)s) isn't shared between processes, so a worker's heartbeat "
+"can't be seen."
+msgstr ""
+"Le cache (%(name)s) n'est pas partagé entre processus : le battement d'un "
+"worker est invisible."
+
+#: health/heartbeat.py:118
+msgid "Tasks run in the request, so there is no worker."
+msgstr "Les tâches s'exécutent dans la requête : il n'y a pas de worker."
+
+#: health/heartbeat.py:126
+msgid "No task backend connected."
+msgstr "Aucun backend de tâches connecté."
+
+#: health/heartbeat.py:127
+msgid "The task backend doesn't send a heartbeat."
+msgstr "Le backend de tâches n'envoie pas de battement."
 
 #: history/apps.py:11
 msgid "History"
@@ -1159,15 +1702,15 @@ msgstr "versions"
 msgid "unpublished changes"
 msgstr "modifications non publiées"
 
-#: importing.py:514
+#: importing.py:539
 msgid "Excel files cannot be imported on this site."
 msgstr "Les fichiers Excel ne peuvent pas être importés sur ce site."
 
-#: importing.py:520
+#: importing.py:545
 msgid "Choose a CSV, Excel (.xlsx) or JSON file."
 msgstr "Choisissez un fichier CSV, Excel (.xlsx) ou JSON."
 
-#: importing.py:551
+#: importing.py:576
 #, python-format
 msgid ""
 "The file has more than %(max)s rows; at most %(max)s can be imported at "
@@ -1176,54 +1719,54 @@ msgstr ""
 "Le fichier a plus de %(max)s lignes ; au plus %(max)s peuvent être importées "
 "à la fois. Divisez-le en fichiers plus petits."
 
-#: importing.py:581
+#: importing.py:606
 #, python-format
 msgid "The file has more than %(max)s columns."
 msgstr "Le fichier a plus de %(max)s colonnes."
 
-#: importing.py:618 importing.py:686
+#: importing.py:643 importing.py:711
 msgid "The file is empty."
 msgstr "Le fichier est vide."
 
-#: importing.py:620 importing.py:632
+#: importing.py:645 importing.py:657
 msgid "The file is not a valid CSV file."
 msgstr "Le fichier n’est pas un fichier CSV valide."
 
-#: importing.py:661 importing.py:675
+#: importing.py:686 importing.py:700
 msgid "The file is not a valid Excel file."
 msgstr "Le fichier n’est pas un fichier Excel valide."
 
-#: importing.py:664
+#: importing.py:689
 msgid "The Excel file is too large to import."
 msgstr "Le fichier Excel est trop volumineux pour être importé."
 
-#: importing.py:706
+#: importing.py:731
 msgid "The file is not valid JSON."
 msgstr "Le fichier n’est pas un JSON valide."
 
-#: importing.py:709
+#: importing.py:734
 msgid "A JSON file must hold a list of objects."
 msgstr "Un fichier JSON doit contenir une liste d’objets."
 
-#: importing.py:923
+#: importing.py:960
 msgid "Enter valid JSON."
 msgstr "Saisissez un JSON valide."
 
-#: importing.py:960
+#: importing.py:997
 msgid "Enter true or false."
 msgstr "Saisissez true ou false."
 
-#: importing.py:996
+#: importing.py:1033
 #, python-format
 msgid "No %(model)s with %(field)s %(value)s."
 msgstr "Aucun objet %(model)s avec %(field)s %(value)s."
 
-#: importing.py:1007
+#: importing.py:1044
 #, python-format
 msgid "More than one %(model)s has %(field)s %(value)s."
 msgstr "Plusieurs objets %(model)s ont %(field)s %(value)s."
 
-#: importing.py:1093
+#: importing.py:1130
 #, python-format
 msgid "The file needs the column %(columns)s to match rows."
 msgid_plural "The file needs the columns %(columns)s to match rows."
@@ -1234,7 +1777,7 @@ msgstr[1] ""
 msgstr[2] ""
 "Le fichier doit avoir les colonnes %(columns)s pour rapprocher les lignes."
 
-#: importing.py:1103
+#: importing.py:1140
 msgid ""
 "The file has no column this import can set. Download the template for the "
 "columns."
@@ -1242,43 +1785,43 @@ msgstr ""
 "Le fichier n’a aucune colonne que cet import peut renseigner. Téléchargez le "
 "modèle pour voir les colonnes."
 
-#: importing.py:1197
+#: importing.py:1234
 #, python-format
 msgid "You may not create %(model)s."
 msgstr "Vous ne pouvez pas créer d’objet %(model)s."
 
-#: importing.py:1210
+#: importing.py:1247
 #, python-format
 msgid "You may not change this %(model)s."
 msgstr "Vous ne pouvez pas modifier cet objet %(model)s."
 
-#: importing.py:1288
+#: importing.py:1325
 #, python-format
 msgid "The row matches more than one %(model)s."
 msgstr "La ligne correspond à plusieurs objets %(model)s."
 
-#: importing.py:1298
+#: importing.py:1335
 #, python-format
 msgid "No %(model)s with id %(value)s. Leave the id empty to create one."
 msgstr ""
 "Aucun objet %(model)s avec l’id %(value)s. Laissez l’id vide pour en créer "
 "un."
 
-#: importing.py:1551
+#: importing.py:1588
 msgid "This model cannot be imported."
 msgstr "Ce modèle ne peut pas être importé."
 
-#: importing.py:1585
+#: importing.py:1622
 msgid "The import failed. Try again, or ask a developer to check the logs."
 msgstr ""
 "L’import a échoué. Réessayez, ou demandez à un développeur de consulter les "
 "journaux."
 
-#: importing.py:1642
+#: importing.py:1679
 msgid "Import from a file"
 msgstr "Importer depuis un fichier"
 
-#: login_backends/username_password.py:66
+#: login_backends/username_password.py:73
 msgid "Too many failed logins for this account. Try again later."
 msgstr "Trop de connexions échouées pour ce compte. Réessayez plus tard."
 
@@ -1398,11 +1941,6 @@ msgstr "Dépublier le"
 #: models.py:181
 msgid "Singleton"
 msgstr "Singleton"
-
-#: notifications/apps.py:11 notifications/dashboard.py:48
-#: notifications/models.py:24
-msgid "Notifications"
-msgstr "Notifications"
 
 #: notifications/dashboard.py:49
 msgid "Your latest notifications"
@@ -1576,11 +2114,6 @@ msgstr "Tous les objets"
 msgid "Objects I created"
 msgstr "Les objets que j’ai créés"
 
-#: notifications/models.py:161 notifications/models.py:208
-#: preferences/models.py:24
-msgid "User"
-msgstr "Utilisateur"
-
 #: notifications/models.py:177
 msgid "Scope"
 msgstr "Portée"
@@ -1596,6 +2129,22 @@ msgstr "Suivi"
 #: notifications/models.py:193
 msgid "Follows"
 msgstr "Suivis"
+
+#: notifications/tasks.py:153
+msgid "Every hour at :10"
+msgstr "Toutes les heures à :10"
+
+#: notifications/tasks.py:159
+msgid "Notification pruning"
+msgstr "Nettoyage des notifications"
+
+#: notifications/tasks.py:160
+msgid "Daily at 04:30 UTC"
+msgstr "Tous les jours à 04:30 UTC"
+
+#: notifications/tasks.py:160
+msgid "Daily at 04:30"
+msgstr "Tous les jours à 04:30"
 
 #: oembed.py:167
 msgid "Enter a web address, starting with http."
@@ -1750,10 +2299,6 @@ msgstr "Saisissez un nouveau mot de passe."
 msgid "Draft"
 msgstr "Brouillon"
 
-#: publishing.py:73 webhooks/models.py:39
-msgid "Published"
-msgstr "Publié"
-
 #: publishing.py:345
 msgid "Enter a valid date and time."
 msgstr "Saisissez une date et une heure valides."
@@ -1784,27 +2329,27 @@ msgstr "Action de publication inconnue %(action)s."
 msgid "The unpublish date must be after the publish date."
 msgstr "La date de dépublication doit suivre la date de publication."
 
-#: publishing.py:722
+#: publishing.py:723
 msgid "Scheduled publishing"
 msgstr "Publication planifiée"
 
-#: publishing.py:723
+#: publishing.py:724
 msgid "Every minute"
 msgstr "Chaque minute"
 
-#: publishing.py:746
+#: publishing.py:747
 msgid "Unpublished changes"
 msgstr "Modifications non publiées"
 
-#: publishing.py:752 review/models.py:21
+#: publishing.py:753 review/models.py:21
 msgid "In review"
 msgstr "En relecture"
 
-#: publishing.py:753 review/models.py:23 review/notifying.py:41
+#: publishing.py:754 review/models.py:23 review/notifying.py:41
 msgid "Changes requested"
 msgstr "Modifications demandées"
 
-#: publishing.py:754
+#: publishing.py:755
 msgid "Waiting for my review"
 msgstr "En attente de ma relecture"
 
@@ -1901,6 +2446,18 @@ msgstr "%(actor)s demande des modifications de %(object)s"
 msgid "A link points to something you cannot link to."
 msgstr ""
 "Un lien pointe vers un élément vers lequel vous ne pouvez pas créer de lien."
+
+#: serializers.py:321
+msgid "Enter a range as a start and an end."
+msgstr "Saisissez une plage avec un début et une fin."
+
+#: serializers.py:322
+msgid "The start must not be after the end."
+msgstr "Le début ne doit pas être après la fin."
+
+#: serializers.py:323
+msgid "The start must be before the end."
+msgstr "Le début doit être avant la fin."
 
 #: templates/content_studio/email_activity/test.txt:1
 #, python-format
@@ -2196,30 +2753,30 @@ msgstr "Saisissez une couleur valide."
 msgid "Transparent colors are not allowed."
 msgstr "Les couleurs transparentes ne sont pas autorisées."
 
-#: views.py:303
+#: views.py:319
 msgid "Pass the address to preview as url."
 msgstr "Passez l’adresse à prévisualiser dans url."
 
-#: views.py:373
+#: views.py:389
 msgid "This language is not available."
 msgstr "Cette langue n’est pas disponible."
 
-#: views.py:458
+#: views.py:474
 msgid "Content"
 msgstr "Contenu"
 
-#: viewsets.py:309
+#: viewsets.py:314
 msgid "The object could not be saved: it conflicts with an existing object."
 msgstr ""
 "L’objet n’a pas pu être enregistré : il est en conflit avec un objet "
 "existant."
 
-#: viewsets.py:737
+#: viewsets.py:742
 #, python-format
 msgid "The file is too large; it can be %(size)s at most."
 msgstr "Le fichier est trop volumineux ; il peut faire %(size)s au maximum."
 
-#: viewsets.py:776
+#: viewsets.py:781
 #, python-format
 msgid ""
 "The file has %(count)s rows; at most %(max)s can be imported at once. Split "
@@ -2228,69 +2785,69 @@ msgstr ""
 "Le fichier contient %(count)s lignes ; au plus %(max)s peuvent être "
 "importées à la fois. Divisez-le en fichiers plus petits."
 
-#: viewsets.py:872
+#: viewsets.py:877
 msgid "The object could not be restored: it conflicts with an existing object."
 msgstr ""
 "L’objet n’a pas pu être restauré : il est en conflit avec un objet existant."
 
-#: viewsets.py:941
+#: viewsets.py:946
 msgid "This model is published after review: submit it for review."
 msgstr "Ce modèle est publié après relecture : soumettez-le à relecture."
 
-#: viewsets.py:962
+#: viewsets.py:967
 msgid "There are no unpublished changes."
 msgstr "Il n’y a pas de modifications non publiées."
 
-#: viewsets.py:1152
+#: viewsets.py:1157
 msgid "There are no unpublished changes to review."
 msgstr "Il n’y a aucune modification non publiée à relire."
 
-#: viewsets.py:1171
+#: viewsets.py:1176
 msgid "This person cannot review it."
 msgstr "Cette personne ne peut pas le relire."
 
-#: viewsets.py:1187
+#: viewsets.py:1192
 msgid "This object is not in review."
 msgstr "Cet objet n’est pas en relecture."
 
-#: viewsets.py:1199
+#: viewsets.py:1204
 #, python-format
 msgid "Unknown review action %(action)s."
 msgstr "Action de relecture inconnue %(action)s."
 
-#: viewsets.py:1207
+#: viewsets.py:1212
 msgid "Say what to change."
 msgstr "Dites ce qu’il faut modifier."
 
-#: viewsets.py:1222
+#: viewsets.py:1227
 msgid "It changed since you opened it. Look at the changes again."
 msgstr ""
 "Il a changé depuis que vous l’avez ouvert. Regardez à nouveau les "
 "modifications."
 
-#: viewsets.py:1235
+#: viewsets.py:1240
 msgid "Live content is approved to publish now."
 msgstr "Un contenu en ligne est approuvé pour être publié maintenant."
 
-#: viewsets.py:1296
+#: viewsets.py:1301
 msgid "Unknown language."
 msgstr "Langue inconnue."
 
-#: viewsets.py:1339
+#: viewsets.py:1344
 msgid "This is live: copy its link instead of sharing a draft link."
 msgstr ""
 "Ce contenu est en ligne : copiez son lien au lieu de partager un lien vers "
 "le brouillon."
 
-#: viewsets.py:1358
+#: viewsets.py:1363
 msgid "Enter a valid date."
 msgstr "Saisissez une date valide."
 
-#: viewsets.py:1365
+#: viewsets.py:1370
 msgid "Pick a date in the future."
 msgstr "Choisissez une date dans le futur."
 
-#: viewsets.py:2035
+#: viewsets.py:2040
 msgid "Changed by someone else since you loaded the list."
 msgstr "Modifié par quelqu'un d'autre depuis le chargement de la liste."
 
@@ -2403,29 +2960,9 @@ msgstr "Le webhook %(name)s a échoué"
 msgid "The last attempt failed: %(error)s"
 msgstr "La dernière tentative a échoué : %(error)s"
 
-#: webhooks/models.py:34
-msgid "Created"
-msgstr "Créé"
-
 #: webhooks/models.py:35
 msgid "Updated"
 msgstr "Modifié"
-
-#: webhooks/models.py:36
-msgid "Deleted"
-msgstr "Supprimé"
-
-#: webhooks/models.py:37
-msgid "Restored"
-msgstr "Restauré"
-
-#: webhooks/models.py:38
-msgid "Reordered"
-msgstr "Réordonné"
-
-#: webhooks/models.py:40
-msgid "Unpublished"
-msgstr "Dépublié"
 
 #: webhooks/models.py:51 webhooks/models.py:133
 msgid "Webhook"
@@ -2501,194 +3038,3 @@ msgstr "Statut de la réponse"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Réponse"
-
-#: contrib/captcha/apps.py contrib/captcha/forms.py
-msgid "Captcha"
-msgstr "Captcha"
-
-#: contrib/captcha/dashboard.py
-msgid "Captcha solves"
-msgstr "Captchas résolus"
-
-#: contrib/captcha/dashboard.py
-#, python-format
-msgid "%(count)d failed"
-msgid_plural "%(count)d failed"
-msgstr[0] "%(count)d échec"
-msgstr[1] "%(count)d échecs"
-msgstr[2] "%(count)d échecs"
-
-#: contrib/captcha/fields.py contrib/captcha/forms.py
-msgid "Verify that you are human."
-msgstr "Vérifiez que vous êtes humain."
-
-#: contrib/captcha/fields.py contrib/captcha/forms.py
-msgid ""
-"The captcha is not valid or has expired. Verify that you are human and try "
-"again."
-msgstr "Le captcha n'est pas valide ou a expiré. Vérifiez que vous êtes humain et réessayez."
-
-#: notifications/tasks.py
-msgid "Notification pruning"
-msgstr "Nettoyage des notifications"
-
-#: notifications/tasks.py
-msgid "Every hour at :10"
-msgstr "Toutes les heures à :10"
-
-#: notifications/tasks.py
-msgid "Daily at 04:30 UTC"
-msgstr "Tous les jours à 04:30 UTC"
-
-#: notifications/tasks.py
-msgid "Daily at 04:30"
-msgstr "Tous les jours à 04:30"
-
-#: branding.py
-msgid "Local"
-msgstr "Local"
-
-#: branding.py
-msgid "Development"
-msgstr "Développement"
-
-#: branding.py
-msgid "Test"
-msgstr "Test"
-
-#: branding.py
-msgid "Staging"
-msgstr "Préproduction"
-
-#: branding.py
-msgid "Acceptance"
-msgstr "Recette"
-
-#: contrib/audit_log
-msgid "Audit log"
-msgstr "Journal d’audit"
-
-#: contrib/audit_log
-msgid "This cursor is not valid."
-msgstr "Ce curseur n’est pas valide."
-
-#: contrib/audit_log
-msgid "Signed in"
-msgstr "Connexion"
-
-#: contrib/audit_log
-msgid "Failed sign-in"
-msgstr "Connexion échouée"
-
-#: contrib/audit_log
-msgid "Signed out"
-msgstr "Déconnexion"
-
-#: contrib/audit_log
-msgid "username"
-msgstr "nom d’utilisateur"
-
-#: contrib/audit_log
-msgid "method"
-msgstr "méthode"
-
-#: contrib/audit_log
-msgid "reason"
-msgstr "raison"
-
-#: contrib/audit_log
-msgid "IP address"
-msgstr "Adresse IP"
-
-#: contrib/audit_log
-msgid "user agent"
-msgstr "agent utilisateur"
-
-#: contrib/audit_log
-msgid "sign-in event"
-msgstr "événement de connexion"
-
-#: contrib/audit_log
-msgid "sign-in events"
-msgstr "événements de connexion"
-
-#: contrib/audit_log
-msgid "action"
-msgstr "action"
-
-#: contrib/audit_log
-msgid "entry action"
-msgstr "action d’entrée"
-
-#: contrib/audit_log
-msgid "entry actions"
-msgstr "actions d’entrée"
-
-#: contrib/audit_log
-#, python-format
-msgid "%(browser)s on %(system)s"
-msgstr "%(browser)s sur %(system)s"
-
-#: contrib/audit_log
-msgid "Time"
-msgstr "Heure"
-
-#: contrib/audit_log
-msgid "Action"
-msgstr "Action"
-
-#: contrib/audit_log
-msgid "Object"
-msgstr "Objet"
-
-#: contrib/audit_log
-msgid "Object ID"
-msgstr "ID de l’objet"
-
-#: contrib/audit_log
-msgid "Message"
-msgstr "Message"
-
-#: contrib/audit_log
-msgid "Username"
-msgstr "Nom d’utilisateur"
-
-#: contrib/audit_log
-msgid "Method"
-msgstr "Méthode"
-
-#: contrib/audit_log
-msgid "Reason"
-msgstr "Raison"
-
-#: contrib/audit_log
-msgid "Browser"
-msgstr "Navigateur"
-
-#: contrib/audit_log
-msgid "Changed"
-msgstr "Modifié"
-
-#: serializers.py
-msgid "Enter a range as a start and an end."
-msgstr "Saisissez une plage avec un début et une fin."
-
-#: serializers.py
-msgid "The start must not be after the end."
-msgstr "Le début ne doit pas être après la fin."
-
-#: serializers.py
-msgid "The start must be before the end."
-msgstr "Le début doit être avant la fin."
-
-#: contrib/backups
-msgid "restore extra tables"
-msgstr "restaurer les tables supplémentaires"
-
-#: contrib/backups
-msgid "The backup has no extra tables."
-msgstr "La sauvegarde n’a pas de tables supplémentaires."
-
-#: contrib/backups
-msgid "Some extra tables cannot be restored. Confirm to restore anyway and leave them as they are."
-msgstr "Certaines tables supplémentaires ne peuvent pas être restaurées. Confirmez pour restaurer quand même et les laisser telles quelles."

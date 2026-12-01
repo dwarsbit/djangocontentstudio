@@ -652,8 +652,11 @@ Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.m
   `content_studio.user_studios` to subclass):
   https://djangocontentstudio.org/docs/users.md
 - The system status page (`content_studio.contrib.status`: services,
-  recent and recurring tasks; apps add theirs with
-  `status.register_service()` in `AppConfig.ready()`):
+  recent and recurring tasks, and maintenance commands superusers run
+  from the page; apps add theirs with `status.register_service()` and
+  `status.register_command()` in `AppConfig.ready()`, and
+  `ContentStudioSite.has_command_permission(request, command)` decides
+  who runs them; run `migrate` after adding the app):
   https://djangocontentstudio.org/docs/system-status.md
 - Settings from environment variables (`from
   content_studio.contrib.settings import configure`, then
