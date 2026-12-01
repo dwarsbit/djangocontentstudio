@@ -1326,18 +1326,23 @@ def notification_errors() -> list[tuple[str, str]]:
 
 def status_errors() -> list[tuple[str, str]]:
     """
-    Services and recurring tasks registered for the status page with a
-    malformed key, without a check or twice with different definitions
-    (E047), as (check id, message) pairs.
+    Services, recurring tasks and maintenance commands registered for the
+    status page with a malformed key, without a check or command, twice
+    with different definitions, or naming a management command that does
+    not exist (E047), as (check id, message) pairs.
     """
     from django.apps import apps
 
     if not apps.is_installed("content_studio.contrib.status"):
         return []
 
+    from .contrib.status.commands import unknown_management_commands
     from .contrib.status.registry import registration_errors
 
-    return [("content_studio.E047", error) for error in registration_errors()]
+    return [
+        ("content_studio.E047", error)
+        for error in registration_errors() + unknown_management_commands()
+    ]
 
 
 def backup_errors() -> list[tuple[str, str]]:

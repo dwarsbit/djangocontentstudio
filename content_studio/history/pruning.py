@@ -7,11 +7,12 @@ from .models import Version
 from .recording import trim_versions
 
 
-def prune_versions() -> int:
+def prune_versions(dry_run: bool = False) -> int:
     """
     Remove the versions of objects that no longer exist, and the
     versions beyond HISTORY_MAX_VERSIONS of every object (useful after
-    lowering it). Returns the number of versions removed.
+    lowering it). Returns the number of versions removed; with dry_run,
+    the number that would be, removing nothing.
     """
     deleted = 0
 
@@ -23,7 +24,7 @@ def prune_versions() -> int:
         model = content_type.model_class()
 
         if model is None:
-            deleted += versions.delete()[0]
+            deleted += versions.count() if dry_run else versions.delete()[0]
             continue
 
         object_ids = set(versions.values_list("object_id", flat=True))
@@ -43,7 +44,8 @@ def prune_versions() -> int:
             )
         }
         gone = [object_id for object_id in object_ids if object_id not in existing]
-        deleted += versions.filter(object_id__in=gone).delete()[0]
+        gone_versions = versions.filter(object_id__in=gone)
+        deleted += gone_versions.count() if dry_run else gone_versions.delete()[0]
 
         limit = cs_settings.HISTORY_MAX_VERSIONS
 
@@ -52,10 +54,14 @@ def prune_versions() -> int:
 
         for row in (
             Version.objects.filter(content_type_id=content_type_id)
+            .exclude(object_id__in=gone)
             .values("object_id")
             .annotate(count=Count("pk"))
             .filter(count__gt=limit)
         ):
-            deleted += trim_versions(content_type, row["object_id"])
+            if dry_run:
+                deleted += row["count"] - limit
+            else:
+                deleted += trim_versions(content_type, row["object_id"])
 
     return deleted

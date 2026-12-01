@@ -1230,6 +1230,38 @@
       "succeeded": "Geslaagd {{when}}",
       "failed": "Mislukt {{when}}",
       "never": "Nog niet gedraaid"
+    },
+    "maintenance": {
+      "title": "Onderhoud",
+      "description": "Voer de onderhoudscommando's van Content Studio uit. Zonder taakbackend draaien ze terwijl de pagina wacht.",
+      "description_background": "Voer de onderhoudscommando's van Content Studio uit. Ze draaien in de taakwachtrij en staan bij Recente taken.",
+      "never": "Nog niet hiervandaan uitgevoerd",
+      "status": {
+        "queued": "In de wachtrij",
+        "running": "Bezig"
+      },
+      "line": {
+        "started": "Gestart {{when}}",
+        "started_by": "Gestart {{when}} door {{user}}",
+        "succeeded": "Gelukt {{when}}",
+        "succeeded_by": "Gelukt {{when}} door {{user}}",
+        "failed": "Mislukt {{when}}",
+        "failed_by": "Mislukt {{when}} door {{user}}"
+      },
+      "show_output": "Uitvoer tonen",
+      "hide_output": "Uitvoer verbergen",
+      "run": "Uitvoeren",
+      "run_ellipsis": "Uitvoeren…",
+      "started": "{{label}} gestart",
+      "succeeded": "{{label}} klaar",
+      "failed": "{{label}} mislukt. Toon de uitvoer om te zien waarom.",
+      "confirm_title": "{{label}}?",
+      "cannot_undo": "Dit kan niet ongedaan worden gemaakt.",
+      "long_run": "Dit draait terwijl de pagina wacht, en een grote bibliotheek kan langer duren dan de server toestaat. Loopt het vast, voer het commando dan op de commandoregel uit.",
+      "cancel": "Annuleren",
+      "delete": "Verwijderen",
+      "delete_count_one": "{{formatted}} record verwijderen",
+      "delete_count_other": "{{formatted}} records verwijderen"
     }
   },
   "backups": {

@@ -3,15 +3,16 @@
 The system status page shows whether the things your site depends on work:
 the database, the cache, the media storage, the task queue and outgoing
 email. Below that it lists the tasks that are waiting, running or finished,
-and the tasks that run on a schedule. Your own apps add their services and
-tasks to it.
+and the tasks that run on a schedule, and it runs maintenance commands such
+as making the media library's image sizes. Your own apps add their services,
+tasks and commands to it.
 
 <Screenshot name="system-status" alt="The system status page with one degraded service, the list of services by app, the recent tasks and the recurring tasks" />
 
 ## Setup
 
-Add the app to `INSTALLED_APPS`. It has no models, so there is nothing to
-migrate.
+Add the app to `INSTALLED_APPS` and run `migrate`: its one table keeps the
+latest run of each maintenance command.
 
 ```python
 # settings.py
@@ -33,6 +34,8 @@ their name.
   finished ones, with their duration and the error of a failed task.
 - **Recurring tasks**: the tasks that run on a schedule, with their latest
   run and their next. A task that is past its time shows as due.
+- **Maintenance**: commands you run with a button, each with its latest
+  run. See [Maintenance commands](#maintenance-commands).
 - **Recent errors**: with [error reports](/docs/error-reports#on-the-system-status-page)
   by email and the notifications app, the viewer's latest error
   notifications and how often each happened.
@@ -212,6 +215,133 @@ status.register_recurring_task(
   task more than a minute past that time shows as due.
 - **`group`**: where the task belongs, as shown. By default the app of the
   key.
+
+## Maintenance commands
+
+The Maintenance card runs Content Studio's management commands from the
+page, so you do not need a shell on the server to make the image sizes again
+or clean up old data. Each row shows what the command does and its latest
+run: who started it, when, how long it took and whether it succeeded.
+After a run, **Show output** shows what the command printed.
+
+<Screenshot name="system-status-maintenance" alt="The Maintenance card with the media library, publishing, database and clean-up commands and their latest runs" />
+
+| Command | What it does | Shown when |
+|---------|--------------|------------|
+| Make image sizes | Makes the [image sizes](/docs/media-library) that are missing or out of date and deletes sizes no longer configured. Tick **Make every size again** after changing a size's quality or format. Same as `content_studio_image_sizes`. | The media library is set up and `IMAGE_SIZES` has sizes. |
+| Make thumbnails | Makes the thumbnails of images that have none. Same as `content_studio_thumbnails`. | The media library is set up and `THUMBNAIL_FOLDER` is set. |
+| Read media metadata | Reads the width, height and file size of items that have no metadata. Same as `content_studio_media_metadata`. | The media library is set up. |
+| Publish scheduled content | Records the content that went live or expired on schedule. Same as `content_studio_publish`. | Always. |
+| Deliver webhooks | Sends the webhook deliveries that are due and retries failed ones. Same as `content_studio_deliver_webhooks`. | The webhooks app is installed. |
+| Send notification digest | Emails editors the notifications they have not read. Same as `content_studio_send_notification_digest`. | The notifications app is installed and the digest is on. |
+| Back up the database | Backs up every database in `BACKUP_DATABASES`, as **Back up now** on the [Backups page](/docs/backups) does. | The backups app is installed. |
+| Clean up old data | Deletes notifications, history versions, audit log entries, logged emails, expired draft links and unused uploads past their retention settings. | Always. |
+
+Commands with choices, or that send email or delete data, open a dialog
+first. The dialog of **Clean up old data** has a box for each kind of data,
+with how many items it would delete right now, and a red button.
+
+A run is a Django task. With a [task backend](https://docs.djangoproject.com/en/stable/topics/tasks/)
+that runs tasks in the background, such as Huey, the run is queued and you
+can leave the page; it also shows under Recent tasks. Without one, the
+command runs while the page waits for it. Making the sizes, thumbnails or
+metadata of a large media library can take longer than your server allows a
+request to take, so those dialogs then suggest running the command on the
+server instead.
+
+A command runs once at a time: its button is off while a run is queued or
+running. A run that has not finished after six hours counts as failed, and
+the command can run again. Each command keeps its latest run, with the last
+64 KB of its output.
+
+### Add a command
+
+Register a management command, or a function, from your app's
+`AppConfig.ready()`:
+
+```python
+# shop/apps.py
+from django.apps import AppConfig
+
+
+class ShopConfig(AppConfig):
+    name = "shop"
+
+    def ready(self):
+        from content_studio.contrib import status
+
+        status.register_command(
+            "shop.reindex",
+            "Rebuild the search index",
+            "shop_reindex",
+            description="Index every product again.",
+            options=[
+                status.CommandOption(
+                    "full",
+                    "Start from scratch",
+                    help="Drop the index first. Search is empty until it is done.",
+                ),
+            ],
+            icon="ph-bold ph-magnifying-glass",
+            long_running=True,
+        )
+```
+
+`register_command(key, label, command, description="", options=None, group=None, icon=None, confirm=None, destructive=False, long_running=False)`:
+
+- **`key`**: lowercase dotted words that start with your app.
+- **`command`**: the name of a management command, run with `call_command()`
+  and the options chosen in the dialog, or a function that takes the options
+  as keyword arguments and returns its output as text. An exception, such
+  as `CommandError`, makes the run fail with its message.
+- **`description`**: what the command does, under its name.
+- **`options`**: the choices in its dialog, as `CommandOption`.
+- **`group`**: the heading the command is listed under. By default it is the
+  name of the app the command comes from.
+- **`icon`**: a [Phosphor](https://phosphoricons.com) icon class.
+- **`confirm`**: open the dialog even when the command has no options. It
+  does whenever there are options.
+- **`destructive`**: for commands that delete data: the dialog's button is
+  red.
+- **`long_running`**: for commands that can take minutes: without a task
+  backend in the background, the dialog warns that the run may time out.
+
+`CommandOption(name, label, help="", type="boolean", default=None, count=None)`:
+
+- **`name`**: the keyword the command takes: the `dest` of its argument,
+  `"full"` for `--full`.
+- **`type`**: `"boolean"` for a box or `"integer"` for a number of 0 or more.
+- **`count`**: for a box, a function that returns how many items the option
+  would affect now. The dialog shows the number next to the box.
+
+`manage.py check` reports a malformed key or option, a key registered twice
+with different definitions and a management command that does not exist as
+`content_studio.E047`.
+
+### Who runs commands
+
+Only superusers see and run the commands. Override
+`has_command_permission(request, command)` on your admin site to decide per
+command; `command.key` names it:
+
+```python
+from content_studio.admin import ContentStudioSite
+
+
+class BlogStudioSite(ContentStudioSite):
+    def has_status_permission(self, request):
+        return request.user.groups.filter(name="Operations").exists()
+
+    def has_command_permission(self, request, command):
+        if command.key == "content_studio.clean_up":
+            return request.user.is_superuser
+
+        return self.has_status_permission(request)
+```
+
+A command is only offered on the status page, so the viewer also needs
+`has_status_permission`. Who started each run, and with which options, is
+written to the `content_studio.status` logger.
 
 ## Who sees the page
 

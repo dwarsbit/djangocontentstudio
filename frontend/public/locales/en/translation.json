@@ -1230,6 +1230,38 @@
       "succeeded": "Succeeded {{when}}",
       "failed": "Failed {{when}}",
       "never": "Not run yet"
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "description": "Run Content Studio's maintenance commands. Without a task backend they run while the page waits.",
+      "description_background": "Run Content Studio's maintenance commands. They run on the task queue and show in Recent tasks.",
+      "never": "Not run from here yet",
+      "status": {
+        "queued": "Queued",
+        "running": "Running"
+      },
+      "line": {
+        "started": "Started {{when}}",
+        "started_by": "Started {{when}} by {{user}}",
+        "succeeded": "Succeeded {{when}}",
+        "succeeded_by": "Succeeded {{when}} by {{user}}",
+        "failed": "Failed {{when}}",
+        "failed_by": "Failed {{when}} by {{user}}"
+      },
+      "show_output": "Show output",
+      "hide_output": "Hide output",
+      "run": "Run",
+      "run_ellipsis": "Run…",
+      "started": "{{label}} started",
+      "succeeded": "{{label}} finished",
+      "failed": "{{label}} failed. Show output to see why.",
+      "confirm_title": "{{label}}?",
+      "cannot_undo": "This can't be undone.",
+      "long_run": "This runs while the page waits, and a big library can take longer than the server allows. If it times out, run the command on the command line instead.",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "delete_count_one": "Delete {{formatted}} record",
+      "delete_count_other": "Delete {{formatted}} records"
     }
   },
   "backups": {

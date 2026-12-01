@@ -1,6 +1,25 @@
 # Changelog
 
-## 1.29.1 (unreleased)
+## 1.30.0 (unreleased)
+
+### Features
+
+- **Maintenance commands on the status page.** A Maintenance card on
+  System status runs Content Studio's maintenance commands: make image
+  sizes, make thumbnails, read media metadata, publish scheduled content,
+  deliver webhooks, send the notification digest, back up the database and
+  clean up old data, each registered when the app it needs is installed.
+  Commands with options, or that delete data, ask first: the clean-up
+  dialog has a box per kind of old data with how many records it would
+  delete now. With a background task backend a run goes to the task queue
+  and shows in Recent tasks; without one it runs in the request, and the
+  long media commands warn that a big library may time out. Each command
+  keeps its latest run, with who started it, how long it took and the end
+  of its output (64 KB), and runs one at a time. Superusers run them by
+  default; override `ContentStudioSite.has_command_permission(request,
+  command)` to change that. Apps add their own with
+  `status.register_command()`. Run `migrate`: the status app now has a
+  table for the latest runs.
 
 ### Fixes
 

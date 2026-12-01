@@ -1230,6 +1230,38 @@
       "succeeded": "Erfolgreich {{when}}",
       "failed": "Fehlgeschlagen {{when}}",
       "never": "Noch nicht gelaufen"
+    },
+    "maintenance": {
+      "title": "Wartung",
+      "description": "Führe die Wartungsbefehle von Content Studio aus. Ohne Task-Backend laufen sie, während die Seite wartet.",
+      "description_background": "Führe die Wartungsbefehle von Content Studio aus. Sie laufen in der Task-Warteschlange und erscheinen unter Letzte Tasks.",
+      "never": "Noch nicht von hier ausgeführt",
+      "status": {
+        "queued": "In Warteschlange",
+        "running": "Läuft"
+      },
+      "line": {
+        "started": "Gestartet {{when}}",
+        "started_by": "Gestartet {{when}} von {{user}}",
+        "succeeded": "Erfolgreich {{when}}",
+        "succeeded_by": "Erfolgreich {{when}} von {{user}}",
+        "failed": "Fehlgeschlagen {{when}}",
+        "failed_by": "Fehlgeschlagen {{when}} von {{user}}"
+      },
+      "show_output": "Ausgabe zeigen",
+      "hide_output": "Ausgabe ausblenden",
+      "run": "Ausführen",
+      "run_ellipsis": "Ausführen…",
+      "started": "{{label}} gestartet",
+      "succeeded": "{{label}} abgeschlossen",
+      "failed": "{{label}} fehlgeschlagen. Die Ausgabe zeigt warum.",
+      "confirm_title": "{{label}}?",
+      "cannot_undo": "Das kann nicht rückgängig gemacht werden.",
+      "long_run": "Das läuft, während die Seite wartet, und eine große Mediathek kann länger dauern, als der Server erlaubt. Bricht es ab, führe den Befehl in der Kommandozeile aus.",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "delete_count_one": "{{formatted}} Eintrag löschen",
+      "delete_count_other": "{{formatted}} Einträge löschen"
     }
   },
   "backups": {

@@ -1275,6 +1275,39 @@
       "succeeded": "Réussie {{when}}",
       "failed": "Échouée {{when}}",
       "never": "Pas encore exécutée"
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "description": "Lancez les commandes de maintenance de Content Studio. Sans backend de tâches, elles s'exécutent pendant que la page attend.",
+      "description_background": "Lancez les commandes de maintenance de Content Studio. Elles passent par la file de tâches et apparaissent dans Tâches récentes.",
+      "never": "Pas encore lancée d'ici",
+      "status": {
+        "queued": "En attente",
+        "running": "En cours"
+      },
+      "line": {
+        "started": "Lancée {{when}}",
+        "started_by": "Lancée {{when}} par {{user}}",
+        "succeeded": "Réussie {{when}}",
+        "succeeded_by": "Réussie {{when}} par {{user}}",
+        "failed": "Échouée {{when}}",
+        "failed_by": "Échouée {{when}} par {{user}}"
+      },
+      "show_output": "Afficher la sortie",
+      "hide_output": "Masquer la sortie",
+      "run": "Lancer",
+      "run_ellipsis": "Lancer…",
+      "started": "{{label}} lancée",
+      "succeeded": "{{label}} terminée",
+      "failed": "{{label}} a échoué. Affichez la sortie pour voir pourquoi.",
+      "confirm_title": "{{label}} ?",
+      "cannot_undo": "Cette action est irréversible.",
+      "long_run": "Cela s'exécute pendant que la page attend, et une grande médiathèque peut prendre plus de temps que le serveur ne le permet. En cas d'expiration, lancez la commande en ligne de commande.",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "delete_count_one": "Supprimer {{formatted}} enregistrement",
+      "delete_count_many": "Supprimer {{formatted}} enregistrements",
+      "delete_count_other": "Supprimer {{formatted}} enregistrements"
     }
   },
   "backups": {

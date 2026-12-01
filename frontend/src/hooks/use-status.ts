@@ -190,3 +190,142 @@ export function useStatusSummary() {
     },
   });
 }
+
+export type CommandRunStatus = "queued" | "running" | "succeeded" | "failed";
+
+export interface CommandOption {
+  // The keyword the command takes.
+  name: string;
+  label: string;
+  help: string;
+  type: "boolean" | "integer";
+  default: boolean | number | null;
+  // Whether the dialog asks how many items the option would affect.
+  counted: boolean;
+  // The command line flag ("--all"); null for a command that is a function.
+  flag: string | null;
+}
+
+export interface CommandRun {
+  status: CommandRunStatus;
+  options: Record<string, boolean | number>;
+  // The end of what the command printed, or the error.
+  output: string;
+  // Who started it.
+  user: string | null;
+  queued_at: DateTimeString;
+  started_at: DateTimeString | null;
+  finished_at: DateTimeString | null;
+  // Seconds.
+  duration: number | null;
+}
+
+export interface MaintenanceCommand {
+  key: string;
+  label: string;
+  description: string;
+  // The heading the command is listed under.
+  group: string;
+  // A Phosphor icon class.
+  icon: string | null;
+  // Whether Run opens a dialog first.
+  confirm: boolean;
+  // Whether it deletes data: a red button.
+  destructive: boolean;
+  // Whether it can take minutes (a warning when it runs in the request).
+  long_running: boolean;
+  // The management command it runs, "" for a function.
+  command: string;
+  options: CommandOption[];
+  last_run: CommandRun | null;
+}
+
+export interface MaintenanceCommands {
+  // Whether runs go to a task backend in the background, rather than
+  // running in the request.
+  in_background: boolean;
+  commands: MaintenanceCommand[];
+}
+
+export function isCommandBusy(command: MaintenanceCommand) {
+  const status = command.last_run?.status;
+
+  return status === "queued" || status === "running";
+}
+
+/** The maintenance commands the viewer may run, with their latest runs. */
+export function useMaintenanceCommands() {
+  const http = useHttp();
+
+  return useQuery({
+    retry: false,
+    queryKey: ["status", "commands"],
+    // Followed closely while a run is queued or running.
+    refetchInterval: (query) =>
+      query.state.data?.commands.some(isCommandBusy)
+        ? 3_000
+        : STATUS_TASKS_INTERVAL * 3,
+    refetchIntervalInBackground: false,
+    async queryFn() {
+      const { data } = await http.get<MaintenanceCommands>("/status/commands");
+
+      return data;
+    },
+  });
+}
+
+/** How many items each counted option of a command would affect now. */
+export function useCommandCounts(key: string | null) {
+  const http = useHttp();
+
+  return useQuery({
+    enabled: key !== null,
+    retry: false,
+    gcTime: 0,
+    queryKey: ["status", "commands", key, "counts"],
+    async queryFn() {
+      const { data } = await http.get<{
+        counts: Record<string, number | null>;
+      }>(`/status/commands/${key}/counts`);
+
+      return data.counts;
+    },
+  });
+}
+
+/** Run a maintenance command; answers the command with its run. */
+export function useRunCommand() {
+  const http = useHttp();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    async mutationFn({
+      key,
+      options,
+    }: {
+      key: string;
+      options: Record<string, boolean | number>;
+    }) {
+      const { data } = await http.post<MaintenanceCommand>(
+        `/status/commands/${key}/run`,
+        { options },
+      );
+
+      return data;
+    },
+    onSuccess(command) {
+      queryClient.setQueryData<MaintenanceCommands>(
+        ["status", "commands"],
+        (previous) =>
+          previous && {
+            ...previous,
+            commands: previous.commands.map((entry) =>
+              entry.key === command.key ? command : entry,
+            ),
+          },
+      );
+      void queryClient.invalidateQueries({ queryKey: ["status", "commands"] });
+      void queryClient.invalidateQueries({ queryKey: ["status", "tasks"] });
+    },
+  });
+}

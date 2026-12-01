@@ -15,10 +15,21 @@ their own services and tasks from their AppConfig.ready():
 
     status.register_service("shop.search", "Search", check_search)
 
+and maintenance commands editors run from the page:
+
+    status.register_command(
+        "shop.reindex",
+        "Rebuild the search index",
+        "shop_reindex",
+        description="Index every product again.",
+        options=[status.CommandOption("full", "Start from scratch")],
+    )
+
 Registering works whether or not the status app is installed; without
 it nothing is shown.
 """
 
+from .commands import CommandOption, register_command
 from .registry import (
     Run,
     ServiceResult,
@@ -34,12 +45,14 @@ from .registry import (
 )
 
 __all__ = [
+    "CommandOption",
     "Run",
     "ServiceResult",
     "ServiceStatus",
     "degraded",
     "down",
     "ok",
+    "register_command",
     "register_recurring_task",
     "register_service",
     "register_task",
