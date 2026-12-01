@@ -58,6 +58,11 @@ def serialize(backup: Backup) -> dict:
         "skipped": [
             item["model"] for item in (backup.manifest or {}).get("skipped") or []
         ],
+        # Tables no model owns (BACKUP_TABLES) and their rows.
+        "tables": [
+            {"table": item["table"], "rows": item.get("rows") or 0}
+            for item in (backup.manifest or {}).get("tables") or []
+        ],
         "created_by": str(backup.created_by) if backup.created_by_id else None,
         "created_at": iso(backup.created_at),
         "started_at": iso(backup.started_at),
@@ -76,6 +81,7 @@ def serialize_restore(record: Restore) -> dict:
         "name": record.name,
         "size": record.size,
         "rows": record.rows,
+        "restore_tables": record.restore_tables,
         "error": record.error or None,
         "safety_backup": (
             posixpath.basename(record.safety_backup.file)
@@ -175,23 +181,33 @@ class BackupViewSet(ViewSet):
 
     @action(methods=["get"], detail=True, url_path="download")
     def download(self, request, pk=None):
+        """The backup's fixture, or with ?part=tables its extra tables."""
+        from .backup import tables_name
+
         backup = Backup.objects.filter(pk=pk, status=Backup.DONE).first()
 
         if backup is None or not backup.file:
             raise NotFound(_("There is no such backup."))
 
+        name = backup.file
+
+        if request.query_params.get("part") == "tables":
+            if not (backup.manifest or {}).get("tables"):
+                raise NotFound(_("The backup has no extra tables."))
+            name = tables_name(backup.file)
+
         try:
             storage = get_storage()
-            file = storage.open(backup.file, "rb")
+            file = storage.open(name, "rb")
         except (BackupError, FileNotFoundError, OSError):
             raise NotFound(_("The backup's file is no longer in the storage."))
 
-        logger.info("%s downloaded the backup %s.", request.user, backup.file)
+        logger.info("%s downloaded the backup %s.", request.user, name)
 
         return FileResponse(
             file,
             as_attachment=True,
-            filename=posixpath.basename(backup.file),
+            filename=posixpath.basename(name),
             content_type="application/gzip",
         )
 
@@ -425,7 +441,11 @@ class BackupViewSet(ViewSet):
             errors["password"] = [_("Your password is not correct.")]
 
         ignore_migrations = data.get("ignore_migrations") is True
+        restore_tables = data.get("tables") is not False
         migrations = preview.get("migrations") or {}
+        unfit_tables = restore_tables and any(
+            item.get("status") != "ok" for item in preview.get("tables") or []
+        )
 
         if preview.get("unknown_models"):
             errors["detail"] = _(
@@ -435,6 +455,13 @@ class BackupViewSet(ViewSet):
             errors["ignore_migrations"] = [
                 _(
                     "The migrations differ or cannot be checked. Confirm to restore anyway."
+                )
+            ]
+        elif unfit_tables and not ignore_migrations:
+            errors["ignore_migrations"] = [
+                _(
+                    "Some extra tables cannot be restored. Confirm to restore "
+                    "anyway and leave them as they are."
                 )
             ]
 
@@ -451,6 +478,7 @@ class BackupViewSet(ViewSet):
             "status": Restore.QUEUED,
             "make_safety_backup": data.get("safety_backup") is not False,
             "ignore_migrations": ignore_migrations,
+            "restore_tables": restore_tables,
             "created_by": user,
         }
 

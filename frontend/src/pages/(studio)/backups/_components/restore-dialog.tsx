@@ -374,12 +374,16 @@ function ConfirmForm({
   const start = useStartRestore();
   const [safety, setSafety] = useState(true);
   const [anyway, setAnyway] = useState(false);
+  const [keepTables, setKeepTables] = useState(false);
+  const [tablesAnyway, setTablesAnyway] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const ids = {
     safety: useId(),
     anyway: useId(),
+    keepTables: useId(),
+    tablesAnyway: useId(),
     confirm: useId(),
     password: useId(),
   };
@@ -388,11 +392,15 @@ function ConfirmForm({
   const { migrations } = preview;
   const blocked = preview.unknown_models.length > 0;
   const needsAnyway = !migrations.match;
+  const tables = preview.tables ?? [];
+  const unfitTables = tables.filter((item) => item.status !== "ok");
+  const tablesNeedAnyway = !keepTables && unfitTables.length > 0;
   const ready =
     !blocked &&
     confirm.trim() === preview.database_name &&
     (!info.password_required || password !== "") &&
-    (!needsAnyway || anyway);
+    (!needsAnyway || anyway) &&
+    (!tablesNeedAnyway || tablesAnyway);
 
   // A change clears the errors of the last try.
   function edit<T>(set: (value: T) => void) {
@@ -415,7 +423,9 @@ function ConfirmForm({
         confirm: confirm.trim(),
         password,
         safety_backup: safety,
-        ignore_migrations: needsAnyway && anyway,
+        ignore_migrations:
+          (needsAnyway && anyway) || (tablesNeedAnyway && tablesAnyway),
+        tables: !keepTables,
       });
       toast.success(t("backups.restore.started"));
       onStarted();
@@ -503,6 +513,83 @@ function ConfirmForm({
           )}
         </ul>
       </details>
+
+      {!blocked && tables.length > 0 && (
+        <div className="rounded-md border text-sm">
+          <details className="group" open={unfitTables.length > 0}>
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium [&::-webkit-details-marker]:hidden">
+              <PiCaretRightBold className="size-3 text-muted-foreground transition-transform group-open:rotate-90" />
+              {t("backups.restore.tables_rows", {
+                rows: number(tables.reduce((sum, item) => sum + item.rows, 0)),
+                count: tables.length,
+              })}
+            </summary>
+            <ul className={cn(keepTables && "opacity-60")}>
+              {tables.map((item) => (
+                <li
+                  key={item.table}
+                  className="flex justify-between gap-3 border-t px-3 py-1.5 text-xs"
+                >
+                  <span className="min-w-0">
+                    <span className="font-mono break-all">{item.table}</span>
+                    {item.status !== "ok" && (
+                      <span className="block text-warning">
+                        {item.status === "columns"
+                          ? t("backups.restore.table_columns", {
+                              columns: (item.columns ?? []).join(", "),
+                            })
+                          : t(`backups.restore.table_${item.status}`)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="tabular-nums">{number(item.rows)}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <div className="flex items-start gap-2.5 border-t px-3 py-2">
+            <Checkbox
+              id={ids.keepTables}
+              checked={keepTables}
+              onCheckedChange={(value) => edit(setKeepTables)(value === true)}
+              className="mt-0.5"
+            />
+            <div className="grid gap-0.5">
+              <Label htmlFor={ids.keepTables}>
+                {t("backups.restore.keep_tables")}
+              </Label>
+              <span className="text-xs text-muted-foreground">
+                {keepTables
+                  ? t("backups.restore.keep_tables_hint")
+                  : t("backups.restore.tables_hint")}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!blocked && tablesNeedAnyway && (
+        <Alert variant="warning">
+          <PiWarningBold />
+          <AlertTitle>{t("backups.restore.tables_unfit")}</AlertTitle>
+          <AlertDescription className="space-y-2">
+            <p>{t("backups.restore.tables_unfit_detail")}</p>
+            <div className="flex items-center gap-2 text-foreground">
+              <Checkbox
+                id={ids.tablesAnyway}
+                checked={tablesAnyway}
+                onCheckedChange={(value) =>
+                  edit(setTablesAnyway)(value === true)
+                }
+                aria-invalid={!!errors.ignore_migrations}
+              />
+              <Label htmlFor={ids.tablesAnyway}>
+                {t("backups.restore.anyway")}
+              </Label>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {(preview.skipped > 0 || preview.remapped > 0) && (
         <p className="flex items-start gap-2 text-xs text-muted-foreground">

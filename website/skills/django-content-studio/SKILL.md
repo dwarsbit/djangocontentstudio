@@ -678,7 +678,8 @@ Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.m
   expression run by Huey or by `content_studio_backup` from cron; the
   newest `BACKUP_KEEP` are kept; superusers restore a backup or an
   uploaded `dumpdata` file on the Backups page (`has_restore_permission`),
-  or run `content_studio_restore`;
+  or run `content_studio_restore`; `BACKUP_TABLES` adds tables no model
+  owns, such as Umami's (`["umami.*"]`), rows only;
   keep the storage private, `manage.py check` errors with E052 if it may
   be public):
   https://djangocontentstudio.org/docs/backups.md

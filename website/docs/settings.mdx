@@ -513,6 +513,16 @@ The aliases in `DATABASES` that are backed up. Default: `["default"]`.
 App labels (`"analytics"`) or models (`"shop.Cart"`) left out of backups,
 on top of content types, permissions and sessions. Default: `[]`.
 
+### BACKUP_TABLES {#backup_tables}
+
+Tables no Django model owns to back up and restore too, such as those of
+another app in the same database: table names or shell-style patterns
+(`"website*"`), or `"schema.table"` on PostgreSQL (`"umami.*"`). A list
+applies to every database backed up; a dict maps database aliases to
+lists. Only the rows are saved. See
+[Tables without a model](/docs/backups#tables-without-a-model). Default:
+`None`.
+
 ### BACKUP_UPLOAD_MAX_SIZE {#backup_upload_max_size}
 
 The largest file, in bytes, a superuser can upload on the Backups page to

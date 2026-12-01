@@ -1,8 +1,29 @@
 # Changelog
 
-## 1.29.1 (unreleased)
+## 1.30.0 (unreleased)
+
+### Features
+
+- **Extra tables in backups.** Backups can now hold tables no Django model
+  owns, such as Umami's analytics tables in the same PostgreSQL database.
+  Name them in the new `BACKUP_TABLES` setting as table names or patterns
+  (`"website*"`, or `"umami.*"` for a whole schema), for every database or
+  per alias. Their rows are saved beside the fixture in
+  `<name>.tables.gz` (with `COPY` on PostgreSQL, as JSON elsewhere), which
+  stays a plain `loaddata` file, and a restore empties and loads them in
+  the same transaction as the Django data. The Backups page names a
+  backup's extra tables with a download link, and the restore dialog lists
+  them with their rows, marks tables that are gone or lack a backed-up
+  column (**Restore anyway** leaves those as they are) and has **Leave the
+  extra tables as they are**; `content_studio_restore` has `--skip-tables`.
+  `content_studio.E050` also reports a `BACKUP_TABLES` that is not a list.
 
 ### Fixes
+
+- **React Router 7.18.7.** Updates the frontend's React Router from
+  7.18.4 for two advisories (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj)
+  in its server rendering and framework-mode data streaming, which Content
+  Studio does not use.
 
 - **Media sizes stored in KB.** Media items whose size was stored in
   another unit than bytes, such as by an import from an older site, showed

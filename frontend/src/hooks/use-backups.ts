@@ -25,6 +25,8 @@ export interface Backup {
   error: string | null;
   // Models left out because their table is not in the database.
   skipped: string[];
+  // Tables no model owns (BACKUP_TABLES), saved in a second file.
+  tables?: { table: string; rows: number }[];
   created_by: string | null;
   created_at: DateTimeString;
   started_at: DateTimeString | null;
@@ -62,6 +64,8 @@ export interface Restore {
   name: string;
   size: number | null;
   rows: number | null;
+  // Whether the extra tables were restored too.
+  restore_tables?: boolean;
   error: string | null;
   // The file name of the backup made just before.
   safety_backup: string | null;
@@ -82,6 +86,13 @@ export interface RestoreInfo {
   // The file names a restore takes: ".json", ".json.gz", …
   suffixes: string[];
   password_required: boolean;
+}
+
+export interface RestoreTable {
+  table: string;
+  rows: number;
+  status: "ok" | "missing" | "columns" | "engine";
+  columns?: string[];
 }
 
 /** What a file would load, as the restore dialog shows it. */
@@ -108,6 +119,10 @@ export interface RestorePreview {
     missing: string[];
     extra: string[];
   };
+  // Tables no model owns (BACKUP_TABLES) and whether each can be loaded:
+  // "missing" (not in the database), "columns" (lacks some of the
+  // backup's columns), "engine" (PostgreSQL's rows elsewhere).
+  tables?: RestoreTable[];
 }
 
 /** Whether the signed-in user has the Backups page. */
@@ -167,14 +182,15 @@ export function useBackUpNow() {
   });
 }
 
-/** Save a backup's file. */
+/** Save a backup's file, or with part "tables" its extra tables. */
 export function useDownloadBackup() {
   const http = useHttp();
 
   return useMutation({
-    async mutationFn(backup: Backup) {
+    async mutationFn({ backup, part }: { backup: Backup; part?: "tables" }) {
       const response = await http.get<Blob>(`/backups/${backup.id}/download`, {
         responseType: "blob",
+        ...(part ? { params: { part } } : {}),
       });
       const headers = (response.headers ?? {}) as Record<string, unknown>;
       const disposition = headers["content-disposition"];
@@ -183,7 +199,9 @@ export function useDownloadBackup() {
         response.data,
         getDownloadFilename(
           typeof disposition === "string" ? disposition : null,
-          backup.name || `backup-${backup.id}.json.gz`,
+          part === "tables"
+            ? `backup-${backup.id}.tables.gz`
+            : backup.name || `backup-${backup.id}.json.gz`,
         ),
       );
     },
@@ -265,6 +283,8 @@ export interface StartRestore {
   password: string;
   safety_backup: boolean;
   ignore_migrations: boolean;
+  // false leaves the extra tables as they are.
+  tables: boolean;
 }
 
 /** Start a restore of a listed backup or an upload. */

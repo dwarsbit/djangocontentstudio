@@ -2641,3 +2641,15 @@ msgstr "Het begin mag niet na het einde liggen."
 #: serializers.py
 msgid "The start must be before the end."
 msgstr "Het begin moet voor het einde liggen."
+
+#: contrib/backups
+msgid "restore extra tables"
+msgstr "extra tabellen terugzetten"
+
+#: contrib/backups
+msgid "The backup has no extra tables."
+msgstr "De back-up heeft geen extra tabellen."
+
+#: contrib/backups
+msgid "Some extra tables cannot be restored. Confirm to restore anyway and leave them as they are."
+msgstr "Sommige extra tabellen kunnen niet worden teruggezet. Bevestig om toch terug te zetten en ze te laten zoals ze zijn."

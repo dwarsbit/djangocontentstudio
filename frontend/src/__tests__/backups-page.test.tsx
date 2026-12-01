@@ -260,6 +260,39 @@ describe("BackupsPage", () => {
     ).toBeVisible();
   });
 
+  it("names a backup's extra tables and downloads them", async () => {
+    const user = userEvent.setup();
+    const blob = new Blob(["x"]);
+    httpMock.get.mockImplementation((url: string) =>
+      url === "/backups"
+        ? Promise.resolve({
+            data: list({
+              backups: [
+                backup({ tables: [{ table: "umami.website", rows: 3 }] }),
+              ],
+            }),
+          })
+        : Promise.resolve({ data: blob, headers: {} }),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByText(/backups\.tables \{"tables":"umami\.website"\}/),
+    ).toBeVisible();
+
+    await user.click(
+      screen.getByRole("button", { name: /backups\.download_tables/ }),
+    );
+
+    expect(httpMock.get).toHaveBeenCalledWith("/backups/1/download", {
+      responseType: "blob",
+      params: { part: "tables" },
+    });
+    await waitFor(() =>
+      expect(saveFileMock).toHaveBeenCalledWith(blob, "backup-1.tables.gz"),
+    );
+  });
+
   it("explains an empty list", async () => {
     httpMock.get.mockResolvedValue({
       data: list({ backups: [], schedule: null, next_run_at: null }),
@@ -355,6 +388,7 @@ describe("BackupsPage", () => {
           password: "secret",
           safety_backup: true,
           ignore_migrations: false,
+          tables: true,
         }),
       );
       expect(toastMock.success).toHaveBeenCalledWith("backups.restore.started");
@@ -429,6 +463,82 @@ describe("BackupsPage", () => {
           password: "",
           safety_backup: false,
           ignore_migrations: true,
+          tables: true,
+        }),
+      );
+    });
+
+    it("restores or leaves the extra tables", async () => {
+      const user = userEvent.setup();
+      httpMock.get.mockImplementation((url: string) =>
+        url === "/backups"
+          ? Promise.resolve({
+              data: withRestore({
+                restore: { ...restoreInfo, password_required: false },
+              }),
+            })
+          : Promise.resolve({
+              data: {
+                preview: preview({
+                  tables: [
+                    { table: "umami.website", rows: 3, status: "ok" },
+                    {
+                      table: "umami.website_event",
+                      rows: 40,
+                      status: "columns",
+                      columns: ["visit_id"],
+                    },
+                  ],
+                }),
+              },
+            }),
+      );
+      httpMock.post.mockResolvedValue({ data: { restore: restore() } });
+      renderPage();
+
+      await user.click(
+        await screen.findByRole("button", { name: /backups\.restore_item/ }),
+      );
+
+      const dialog = await screen.findByRole("dialog");
+      expect(
+        await within(dialog).findByText("umami.website_event"),
+      ).toBeVisible();
+      expect(
+        within(dialog).getByText(/backups\.restore\.table_columns/),
+      ).toBeVisible();
+      expect(
+        within(dialog).getByText("backups.restore.tables_unfit"),
+      ).toBeVisible();
+
+      await user.type(
+        within(dialog).getByLabelText(/backups\.restore\.confirm/),
+        "app.sqlite3",
+      );
+      const submit = within(dialog).getByRole("button", {
+        name: "backups.restore.submit",
+      });
+      // A table cannot be restored: restore anyway, or leave them out.
+      expect(submit).toBeDisabled();
+
+      await user.click(
+        within(dialog).getByRole("checkbox", {
+          name: "backups.restore.keep_tables",
+        }),
+      );
+      expect(
+        within(dialog).queryByText("backups.restore.tables_unfit"),
+      ).not.toBeInTheDocument();
+      await user.click(submit);
+
+      await waitFor(() =>
+        expect(httpMock.post).toHaveBeenCalledWith("/backups/restore", {
+          backup: 1,
+          confirm: "app.sqlite3",
+          password: "",
+          safety_backup: true,
+          ignore_migrations: false,
+          tables: false,
         }),
       );
     });
