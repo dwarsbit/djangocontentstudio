@@ -62,8 +62,9 @@ class CaptchaStatisticWidget(StatisticWidget):
             counts.daily("solved", previous_start, start - timedelta(days=1))
         )
 
+        title = self.title or _("Captcha solves")
         data: dict[str, Any] = {
-            "title": f"{self.title or _('Captcha solves')} ({self.range})",
+            "title": f"{title} ({self.range})",
             "value": solved,
             "icon": "ph-bold ph-shield-check",
             "series": series,

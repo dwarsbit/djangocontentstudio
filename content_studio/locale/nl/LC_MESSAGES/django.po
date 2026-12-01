@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:51+0000\n"
+"POT-Creation-Date: 2026-12-01 08:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -213,7 +213,7 @@ msgstr "afgelopen 12 maanden"
 msgid "Analytics are unavailable"
 msgstr "Statistieken zijn niet beschikbaar"
 
-#: analytics/widgets.py:105 contrib/captcha/dashboard.py:76
+#: analytics/widgets.py:105 contrib/captcha/dashboard.py:77
 msgid "vs. the period before"
 msgstr "t.o.v. de vorige periode"
 
@@ -798,7 +798,11 @@ msgstr "Er loopt een back-up of herstel van deze database."
 msgid "Captcha"
 msgstr "Captcha"
 
-#: contrib/captcha/dashboard.py:82
+#: contrib/captcha/dashboard.py:65
+msgid "Captcha solves"
+msgstr "Opgeloste captcha's"
+
+#: contrib/captcha/dashboard.py:83
 #, python-format
 msgid "%(count)d failed"
 msgid_plural "%(count)d failed"

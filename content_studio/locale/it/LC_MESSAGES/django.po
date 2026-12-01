@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:51+0000\n"
+"POT-Creation-Date: 2026-12-01 08:07+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -205,7 +205,7 @@ msgstr "ultimi 12 mesi"
 msgid "Analytics are unavailable"
 msgstr "Le statistiche non sono disponibili"
 
-#: analytics/widgets.py:105 contrib/captcha/dashboard.py:76
+#: analytics/widgets.py:105 contrib/captcha/dashboard.py:77
 msgid "vs. the period before"
 msgstr "rispetto al periodo precedente"
 
@@ -790,7 +790,11 @@ msgstr "È in corso un backup o un ripristino di questo database."
 msgid "Captcha"
 msgstr "Captcha"
 
-#: contrib/captcha/dashboard.py:82
+#: contrib/captcha/dashboard.py:65
+msgid "Captcha solves"
+msgstr "Captcha risolti"
+
+#: contrib/captcha/dashboard.py:83
 #, python-format
 msgid "%(count)d failed"
 msgid_plural "%(count)d failed"
