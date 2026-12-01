@@ -5,7 +5,9 @@ A backup is a Django fixture: the JSON dumpdata writes, gzipped, with
 natural foreign keys, so loaddata reads it back on any database engine.
 Beside it in the storage lies its manifest (`<name>.manifest.json`): the
 versions, the database engine, the applied migrations and the rows per
-model, which a restore checks before it loads anything.
+model, which a restore checks before it loads anything. Tables no model
+owns that BACKUP_TABLES names are saved in a third file
+(`<name>.tables.gz`): see tables.py.
 
 A restore also takes any JSON file manage.py dumpdata writes: see
 fixtures.py for how its content type and permission ids are matched.
@@ -34,6 +36,7 @@ from django.db.migrations.recorder import MigrationRecorder
 from django.utils import timezone
 
 from ...settings import cs_settings
+from . import tables as extra_tables
 from .fixtures import SUFFIXES, FixtureError, fixture_suffix
 from .fixtures import load as load_fixture
 from .models import Backup
@@ -103,6 +106,12 @@ def backup_name(alias: str, moment: datetime.datetime) -> str:
     return posixpath.join(
         cs_settings.BACKUP_FOLDER, alias, f"{stamp}-{token}{EXTENSION}"
     )
+
+
+def tables_name(name: str) -> str:
+    """The extra tables file beside a backup."""
+    base = name[: -len(EXTENSION)] if name.endswith(EXTENSION) else name
+    return base + extra_tables.EXTENSION
 
 
 def manifest_name(name: str) -> str:
@@ -370,9 +379,30 @@ def make_backup(
         path = os.path.join(folder, "backup" + EXTENSION)
 
         dump(alias, path, [*excludes, *(item["model"] for item in skipped)])
+        size = os.path.getsize(path)
+        tables, unmatched = extra_tables.match_tables(alias)
+        tables_path = os.path.join(folder, "backup" + extra_tables.EXTENSION)
+
+        for pattern in unmatched:
+            logger.warning(
+                "BACKUP_TABLES pattern %r matches no table in database %r.",
+                pattern,
+                alias,
+            )
+
+        if tables:
+            manifest["tables"] = extra_tables.dump(alias, tables, tables_path)
+            size += os.path.getsize(tables_path)
+
+        if unmatched:
+            manifest["unmatched_tables"] = unmatched
 
         with open(path, "rb") as file:
             name = storage.save(backup_name(alias, backup.started_at), File(file))
+
+        if tables:
+            with open(tables_path, "rb") as file:
+                storage.save(tables_name(name), File(file))
 
         storage.save(
             manifest_name(name),
@@ -382,7 +412,7 @@ def make_backup(
         )
 
         backup.file = name
-        backup.size = os.path.getsize(path)
+        backup.size = size
         backup.manifest = manifest
         backup.status = Backup.DONE
         backup.error = ""
@@ -426,7 +456,7 @@ def make_backups(trigger: str = Backup.SCHEDULED) -> list[Backup]:
 
 
 def delete_files(storage, name: str) -> None:
-    for path in (name, manifest_name(name)):
+    for path in (name, manifest_name(name), tables_name(name)):
         try:
             if storage.exists(path):
                 storage.delete(path)
@@ -540,6 +570,44 @@ def fetch(name: str, folder: str) -> tuple[str, Optional[dict]]:
     return path, manifest
 
 
+def fetch_tables(name: str, folder: str) -> Optional[str]:
+    """
+    The extra tables file beside a backup as a local file, or None when
+    there is none: name is a file on disk or a name in the backup storage.
+    """
+    path = os.path.join(folder, "restore" + extra_tables.EXTENSION)
+    source = tables_name(name)
+
+    if os.path.isfile(name):
+        if source == name or not os.path.isfile(source):
+            return None
+        shutil.copyfile(source, path)
+        return path
+
+    storage = get_storage()
+
+    if not storage.exists(source):
+        return None
+
+    with storage.open(source, "rb") as file, open(path, "wb") as target:
+        shutil.copyfileobj(file, target)
+
+    return path
+
+
+def check_tables(alias: str, manifest: Optional[dict]) -> list[dict]:
+    """
+    The backup's extra tables and whether each can be restored: see
+    tables.check() for the statuses.
+    """
+    entries = (manifest or {}).get("tables") or []
+
+    if not entries:
+        return []
+
+    return extra_tables.check(alias, entries)
+
+
 def migration_differences(alias: str, manifest: dict) -> tuple[list, list]:
     """Migrations the backup has that the database lacks, and the reverse."""
     current = {
@@ -615,6 +683,8 @@ def build_preview(
         "remapped": remapped,
         "unknown_models": list(unknown_models or []),
         "migrations": check_migrations(alias, manifest or None),
+        # Tables no model owns (BACKUP_TABLES), restored unless left out.
+        "tables": check_tables(alias, manifest or None),
     }
 
 
@@ -723,11 +793,17 @@ def restore(
     alias: str = "default",
     ignore_migrations: bool = False,
     before_load: Optional[Callable[[dict], None]] = None,
+    tables: bool = True,
 ) -> dict:
     """
     Replace the database's contents with a backup or a dumpdata file:
     every table is emptied and the file loaded, in one transaction. The
     backup and restore records themselves are kept as they are.
+
+    The backup's extra tables (BACKUP_TABLES) are emptied and loaded in
+    the same transaction, unless tables is False. A table that cannot be
+    loaded (gone, or columns it lacks now) stops the restore; with
+    ignore_migrations it is left as it is.
 
     The file is read and checked first; before_load(preview) then runs
     (the safety backup), and the database is replaced. Returns the
@@ -784,6 +860,41 @@ def restore(
                 ]
                 raise RestoreError("\n".join(lines))
 
+        table_entries = []
+        tables_path = None
+
+        if tables and preview["tables"]:
+            unfit = [item for item in preview["tables"] if item["status"] != "ok"]
+
+            if unfit and not ignore_migrations:
+                lines = [
+                    "Some extra tables cannot be restored:",
+                    *(
+                        f"  {item['table']}: {table_problem(item)}"
+                        for item in unfit[:10]
+                    ),
+                    "Leave the extra tables out, or pass --ignore-migrations "
+                    "to leave these as they are.",
+                ]
+                raise RestoreError("\n".join(lines))
+
+            unfit_labels = {item["table"] for item in unfit}
+            table_entries = [
+                entry
+                for entry in manifest["tables"]
+                if entry["table"] not in unfit_labels
+            ]
+
+            if table_entries:
+                tables_path = fetch_tables(name, folder)
+
+                if tables_path is None:
+                    raise RestoreError(
+                        "The backup's extra tables file is missing. Leave the "
+                        "extra tables out to restore the rest."
+                    )
+
+        preview["tables_restored"] = [entry["table"] for entry in table_entries]
         prepared = None
 
         if fixture.rows:
@@ -809,6 +920,11 @@ def restore(
                 if prepared:
                     call_command("loaddata", prepared, database=alias, verbosity=0)
 
+                if table_entries:
+                    preview["tables_rows"] = extra_tables.load(
+                        alias, tables_path, table_entries
+                    )
+
                 if backups or restores:
                     keep_records(backups, restores, using)
         except RestoreError:
@@ -820,6 +936,14 @@ def restore(
 
     clear_content_type_cache()
     return preview
+
+
+def table_problem(item: dict) -> str:
+    if item["status"] == "missing":
+        return "the table is not in the database"
+    if item["status"] == "engine":
+        return "saved from PostgreSQL, so it only restores into PostgreSQL"
+    return "the table lacks the columns " + ", ".join(item.get("columns") or [])
 
 
 # Restoring from the Backups page
@@ -953,9 +1077,10 @@ def run_restore(record) -> None:
             record.database,
             ignore_migrations=record.ignore_migrations,
             before_load=before_load,
+            tables=record.restore_tables,
         )
         record.status = Restore.DONE
-        record.rows = preview["rows"]
+        record.rows = preview["rows"] + (preview.get("tables_rows") or 0)
         record.error = ""
         logger.info(
             "%s restored %s into %r.", user or "Someone", record.name, record.database

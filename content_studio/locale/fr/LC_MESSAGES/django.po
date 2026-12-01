@@ -2680,3 +2680,15 @@ msgstr "Le début ne doit pas être après la fin."
 #: serializers.py
 msgid "The start must be before the end."
 msgstr "Le début doit être avant la fin."
+
+#: contrib/backups
+msgid "restore extra tables"
+msgstr "restaurer les tables supplémentaires"
+
+#: contrib/backups
+msgid "The backup has no extra tables."
+msgstr "La sauvegarde n’a pas de tables supplémentaires."
+
+#: contrib/backups
+msgid "Some extra tables cannot be restored. Confirm to restore anyway and leave them as they are."
+msgstr "Certaines tables supplémentaires ne peuvent pas être restaurées. Confirmez pour restaurer quand même et les laisser telles quelles."

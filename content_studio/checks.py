@@ -1345,7 +1345,8 @@ def backup_errors() -> list[tuple[str, str]]:
     Backup settings that cannot work (E050): BACKUP_STORAGE not in
     STORAGES, an unknown alias in BACKUP_DATABASES, a BACKUP_SCHEDULE
     that is not a cron expression, BACKUP_KEEP below 1, an unknown app
-    or model in BACKUP_EXCLUDE, or a BACKUP_UPLOAD_MAX_SIZE below 1.
+    or model in BACKUP_EXCLUDE, a BACKUP_UPLOAD_MAX_SIZE below 1, or a
+    BACKUP_TABLES that is not a list (or a dict of lists per alias).
     """
     from django.apps import apps
     from django.conf import settings
@@ -1355,6 +1356,7 @@ def backup_errors() -> list[tuple[str, str]]:
         return []
 
     from .contrib.backups.schedule import ScheduleError, parse
+    from .contrib.backups.tables import setting_errors as tables_errors
 
     errors = []
 
@@ -1403,6 +1405,8 @@ def backup_errors() -> list[tuple[str, str]]:
         errors.append(
             "BACKUP_UPLOAD_MAX_SIZE must be a number of bytes of 1 or more, or None."
         )
+
+    errors.extend(tables_errors())
 
     return [("content_studio.E050", error) for error in errors]
 

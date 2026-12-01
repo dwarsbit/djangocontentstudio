@@ -375,9 +375,9 @@ function BackupRow({
   const download = useDownloadBackup();
   const when = dayjs(backup.finished_at ?? backup.created_at);
 
-  async function onDownload() {
+  async function onDownload(part?: "tables") {
     try {
-      await download.mutateAsync(backup);
+      await download.mutateAsync({ backup, part });
     } catch (e) {
       toast.error(await getDownloadErrorMessage(e));
     }
@@ -433,6 +433,22 @@ function BackupRow({
               count: backup.skipped.length,
               models: backup.skipped.join(", "),
             })}
+          </div>
+        )}
+        {backup.status === "done" && (backup.tables?.length ?? 0) > 0 && (
+          <div className="text-xs text-muted-foreground break-words">
+            {t("backups.tables", {
+              tables: backup.tables!.map((item) => item.table).join(", "),
+            })}{" "}
+            <button
+              type="button"
+              className="underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+              aria-label={t("backups.download_tables", { name: backup.name })}
+              disabled={download.isPending}
+              onClick={() => void onDownload("tables")}
+            >
+              {t("backups.download_tables_short")}
+            </button>
           </div>
         )}
       </div>

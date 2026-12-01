@@ -1406,8 +1406,22 @@
       "submit": "Sostituisci database",
       "started": "Il ripristino è iniziato.",
       "done": "{{name}} è stato ripristinato in {{database}}.",
-      "failed": "Il ripristino non è riuscito: {{error}}"
-    }
+      "failed": "Il ripristino non è riuscito: {{error}}",
+      "tables_rows_one": "{{rows}} righe in {{count}} tabella aggiuntiva",
+      "tables_rows_many": "{{rows}} righe in {{count}} tabelle aggiuntive",
+      "tables_rows_other": "{{rows}} righe in {{count}} tabelle aggiuntive",
+      "table_missing": "Non è nel database",
+      "table_columns": "Alla tabella manca {{columns}}",
+      "table_engine": "Salvata da PostgreSQL: si ripristina solo in PostgreSQL",
+      "keep_tables": "Lascia le tabelle aggiuntive come sono",
+      "keep_tables_hint": "Le loro righe attuali restano; si ripristinano solo i dati di Django.",
+      "tables_hint": "Svuotate e caricate dal backup, insieme ai dati di Django.",
+      "tables_unfit": "Alcune tabelle aggiuntive non si possono ripristinare",
+      "tables_unfit_detail": "Ripristina comunque per lasciarle come sono, oppure escludi tutte le tabelle aggiuntive."
+    },
+    "tables": "Tabelle aggiuntive: {{tables}}",
+    "download_tables": "Scarica le tabelle aggiuntive di {{name}}",
+    "download_tables_short": "Scarica"
   },
   "actions": {
     "selected": "{{count}} {{name}} selezionati."

@@ -126,6 +126,43 @@ Left out:
 Media files are not part of a backup: they stay in the storage they are
 in. Protect them with the storage's own versioning or replication.
 
+### Tables without a model
+
+`dumpdata` only reads Django's models, so tables of another app that shares
+the database, such as [Umami](https://umami.is)'s analytics, are not in a
+backup, and a restore leaves them alone. Name them in
+[`BACKUP_TABLES`](/docs/settings#backup_tables) to back them up too:
+
+```python
+# settings.py
+CONTENT_STUDIO = {
+    # Umami in its own PostgreSQL schema (?schema=umami in its DATABASE_URL)
+    "BACKUP_TABLES": ["umami.*"],
+    # or Umami's tables next to Django's, in the public schema
+    "BACKUP_TABLES": ["website*", "session*", "event_data", "report", "_prisma_migrations"],
+}
+```
+
+Each entry is a table name or a shell-style pattern (`*`, `?`, `[abc]`),
+looked up in the database's current schema, or `"schema.table"` for
+another PostgreSQL schema. A list applies to every database in
+`BACKUP_DATABASES`; a dict names tables per alias:
+`{"default": ["umami.*"]}`. Tables a Django model owns are never matched,
+as the fixture already holds them. A pattern that matches nothing is
+logged as a warning at each backup.
+
+Only the rows are saved, beside the fixture in
+`<name>.tables.gz`: the app that made the tables keeps their structure
+with its own migrations, so the tables must exist when you restore. On
+PostgreSQL the rows are read and written with `COPY` on Django's own
+connection, so every type comes back exactly; on other databases each row
+is saved as JSON. The manifest lists each table with its columns and rows,
+and the Backups page names them, with a link to download that file.
+
+A restore empties the tables it loads, so include every table that
+points at one of them with a foreign key: PostgreSQL refuses to empty a
+table another table still points at. The rows are loaded parents first.
+
 Next to each backup the app saves its manifest,
 `<name>.manifest.json`: the Content Studio and Django versions, the database
 engine, the applied migrations, the models left out and the number of rows
@@ -216,10 +253,16 @@ database's. Then:
    in the list as *Before restore*, so a restore can be undone.
 2. When the migrations differ, or the file has no manifest, you tick
    **Restore anyway**.
-3. You type the database's name (for SQLite, the file's name) and your
+3. A backup with [extra tables](#tables-without-a-model) lists them with
+   their rows. They are emptied and loaded too, unless you tick **Leave the
+   extra tables as they are**. A table that is gone, or that lacks some of
+   the backup's columns, is marked: tick **Restore anyway** to leave it as
+   it is and restore the rest. Columns added since the backup are fine:
+   they get their default.
+4. You type the database's name (for SQLite, the file's name) and your
    password. Accounts without a password, such as single sign-on ones, are
    not asked for it.
-4. **Replace database** queues the restore as a Django task, like **Back up
+5. **Replace database** queues the restore as a Django task, like **Back up
    now**. The page shows it running, pauses backups until it is done, and
    reloads once the database holds the new data. **Restores** lists the
    latest ones with who started them and their error.
@@ -259,7 +302,10 @@ manifest next to it). The command:
 4. Backs up the current data, like **Back up the current data first** on
    the page. `--no-safety-backup` skips it.
 5. Empties every table and loads the file, in one transaction, so a failed
-   load leaves the database as it was.
+   load leaves the database as it was. The backup's extra tables are
+   emptied and loaded in the same transaction; `--skip-tables` leaves them
+   as they are. An extra table that cannot be loaded stops the restore, or
+   with `--ignore-migrations` is left as it is.
 
 The backup and restore records are kept as they are, so the Backups page
 still lists every backup after a restore.
@@ -301,6 +347,7 @@ restore a backup of the old one into it.
 | [`BACKUP_KEEP`](/docs/settings#backup_keep) | `14` | Backups kept per database. |
 | [`BACKUP_DATABASES`](/docs/settings#backup_databases) | `["default"]` | The databases backed up. |
 | [`BACKUP_EXCLUDE`](/docs/settings#backup_exclude) | `[]` | Apps and models left out. |
+| [`BACKUP_TABLES`](/docs/settings#backup_tables) | `None` | Tables without a model to back up too. |
 | [`BACKUP_UPLOAD_MAX_SIZE`](/docs/settings#backup_upload_max_size) | `1073741824` | The largest file you can upload to restore, in bytes. |
 
 `manage.py check` reports settings that cannot work as

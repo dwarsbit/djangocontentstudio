@@ -185,6 +185,12 @@ DEFAULTS = {
     # App labels ("app") or models ("app.Model") left out of backups, on
     # top of content types, permissions and sessions.
     "BACKUP_EXCLUDE": [],
+    # Tables no Django model owns to back up too, such as another app's
+    # in the same database: names or patterns ("website*", or
+    # "schema.table" like "umami.*" on PostgreSQL). A list applies to
+    # every database backed up, a dict maps aliases to lists. Only the
+    # rows are saved: the tables must exist when a backup is restored.
+    "BACKUP_TABLES": None,
     # The largest file a superuser may upload on the Backups page to
     # restore, in bytes; None has no limit (the web server may have one).
     "BACKUP_UPLOAD_MAX_SIZE": 1024**3,
