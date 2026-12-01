@@ -1385,8 +1385,21 @@
       "submit": "Database vervangen",
       "started": "Het terugzetten is gestart.",
       "done": "{{name}} is teruggezet in {{database}}.",
-      "failed": "Terugzetten is mislukt: {{error}}"
-    }
+      "failed": "Terugzetten is mislukt: {{error}}",
+      "tables_rows_one": "{{rows}} rijen in {{count}} extra tabel",
+      "tables_rows_other": "{{rows}} rijen in {{count}} extra tabellen",
+      "table_missing": "Niet in de database",
+      "table_columns": "De tabel mist {{columns}}",
+      "table_engine": "Bewaard uit PostgreSQL: alleen terug te zetten in PostgreSQL",
+      "keep_tables": "Laat de extra tabellen zoals ze zijn",
+      "keep_tables_hint": "Hun huidige rijen blijven; alleen de Django-gegevens worden teruggezet.",
+      "tables_hint": "Geleegd en gevuld uit de back-up, samen met de Django-gegevens.",
+      "tables_unfit": "Sommige extra tabellen kunnen niet worden teruggezet",
+      "tables_unfit_detail": "Zet toch terug om die te laten zoals ze zijn, of laat alle extra tabellen buiten beschouwing."
+    },
+    "tables": "Extra tabellen: {{tables}}",
+    "download_tables": "Download de extra tabellen van {{name}}",
+    "download_tables_short": "Downloaden"
   },
   "actions": {
     "selected": "{{count}} {{name}} geselecteerd."

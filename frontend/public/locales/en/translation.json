@@ -1385,8 +1385,21 @@
       "submit": "Replace database",
       "started": "The restore has started.",
       "done": "{{name}} is restored into {{database}}.",
-      "failed": "The restore failed: {{error}}"
-    }
+      "failed": "The restore failed: {{error}}",
+      "tables_rows_one": "{{rows}} rows in {{count}} extra table",
+      "tables_rows_other": "{{rows}} rows in {{count}} extra tables",
+      "table_missing": "Not in the database",
+      "table_columns": "The table lacks {{columns}}",
+      "table_engine": "Saved from PostgreSQL: only restores into PostgreSQL",
+      "keep_tables": "Leave the extra tables as they are",
+      "keep_tables_hint": "Their current rows stay; only the Django data is restored.",
+      "tables_hint": "Emptied and loaded from the backup, together with the Django data.",
+      "tables_unfit": "Some extra tables cannot be restored",
+      "tables_unfit_detail": "Restore anyway to leave those as they are, or leave all extra tables out."
+    },
+    "tables": "Extra tables: {{tables}}",
+    "download_tables": "Download the extra tables of {{name}}",
+    "download_tables_short": "Download"
   },
   "actions": {
     "selected": "{{count}} {{name}} selected."

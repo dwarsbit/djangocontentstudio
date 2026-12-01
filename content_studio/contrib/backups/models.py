@@ -129,6 +129,8 @@ class Restore(models.Model):
     preview = models.JSONField(_("preview"), default=dict, blank=True)
     make_safety_backup = models.BooleanField(_("back up first"), default=True)
     ignore_migrations = models.BooleanField(_("ignore migrations"), default=False)
+    # Restore the backup's extra tables (BACKUP_TABLES) too.
+    restore_tables = models.BooleanField(_("restore extra tables"), default=True)
     safety_backup = models.ForeignKey(
         Backup,
         verbose_name=_("safety backup"),

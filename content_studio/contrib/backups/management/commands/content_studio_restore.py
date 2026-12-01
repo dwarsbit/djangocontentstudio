@@ -32,7 +32,14 @@ class Command(BaseCommand):
             "--ignore-migrations",
             action="store_true",
             help="Restore although the backup's migrations differ, or a file "
-            "without a manifest (such as a dumpdata file).",
+            "without a manifest (such as a dumpdata file). Extra tables that "
+            "cannot be loaded are then left as they are.",
+        )
+        parser.add_argument(
+            "--skip-tables",
+            action="store_false",
+            dest="tables",
+            help="Leave the extra tables (BACKUP_TABLES) as they are.",
         )
         parser.add_argument(
             "--no-safety-backup",
@@ -97,6 +104,7 @@ class Command(BaseCommand):
                 database,
                 ignore_migrations=options["ignore_migrations"],
                 before_load=before_load,
+                tables=options["tables"],
             )
         except RestoreError as exc:
             raise CommandError(str(exc))
@@ -107,3 +115,10 @@ class Command(BaseCommand):
                     f"Restored {backup} into {database} ({preview['rows']} rows)."
                 )
             )
+
+            if preview.get("tables_restored"):
+                self.stdout.write(
+                    f"Restored the extra tables "
+                    f"{', '.join(preview['tables_restored'])} "
+                    f"({preview.get('tables_rows') or 0} rows)."
+                )

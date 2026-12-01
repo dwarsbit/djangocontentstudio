@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:07+0000\n"
+"POT-Creation-Date: 2026-12-01 08:51+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -397,7 +397,7 @@ msgid "user agent"
 msgstr "agent utilisateur"
 
 #: contrib/audit_log/models.py:44 contrib/backups/models.py:58
-#: contrib/backups/models.py:150 contrib/email_activity/models.py:49
+#: contrib/backups/models.py:152 contrib/email_activity/models.py:49
 #: contrib/two_factor/models.py:31 previews/models.py:30
 msgid "created at"
 msgstr "créé le"
@@ -566,22 +566,22 @@ msgstr "taille"
 msgid "manifest"
 msgstr "manifeste"
 
-#: contrib/backups/models.py:49 contrib/backups/models.py:141
+#: contrib/backups/models.py:49 contrib/backups/models.py:143
 #: contrib/email_activity/models.py:32
 msgid "error"
 msgstr "erreur"
 
-#: contrib/backups/models.py:52 contrib/backups/models.py:144
+#: contrib/backups/models.py:52 contrib/backups/models.py:146
 #: previews/models.py:28
 msgid "created by"
 msgstr "créé par"
 
-#: contrib/backups/models.py:59 contrib/backups/models.py:151
+#: contrib/backups/models.py:59 contrib/backups/models.py:153
 #: contrib/status/models.py:34
 msgid "started at"
 msgstr "démarré le"
 
-#: contrib/backups/models.py:60 contrib/backups/models.py:152
+#: contrib/backups/models.py:60 contrib/backups/models.py:154
 #: contrib/email_activity/models.py:50 contrib/status/models.py:35
 msgid "finished at"
 msgstr "terminé le"
@@ -626,19 +626,23 @@ msgstr "sauvegarder avant"
 msgid "ignore migrations"
 msgstr "ignorer les migrations"
 
-#: contrib/backups/models.py:134
+#: contrib/backups/models.py:133
+msgid "restore extra tables"
+msgstr "restaurer les tables supplémentaires"
+
+#: contrib/backups/models.py:136
 msgid "safety backup"
 msgstr "sauvegarde de sécurité"
 
-#: contrib/backups/models.py:140
+#: contrib/backups/models.py:142
 msgid "rows"
 msgstr "lignes"
 
-#: contrib/backups/models.py:155
+#: contrib/backups/models.py:157
 msgid "restore"
 msgstr "restauration"
 
-#: contrib/backups/models.py:156
+#: contrib/backups/models.py:158
 msgid "restores"
 msgstr "restaurations"
 
@@ -715,81 +719,93 @@ msgstr "Les sauvegardes ne sont pas planifiées."
 msgid "Database backups"
 msgstr "Sauvegardes de la base de données"
 
-#: contrib/backups/views.py:167
+#: contrib/backups/views.py:173
 msgid "A backup is already queued or running."
 msgstr "Une sauvegarde est déjà en attente ou en cours."
 
-#: contrib/backups/views.py:181 contrib/backups/views.py:213
-#: contrib/backups/views.py:388
+#: contrib/backups/views.py:190 contrib/backups/views.py:229
+#: contrib/backups/views.py:404
 msgid "There is no such backup."
 msgstr "Cette sauvegarde n’existe pas."
 
-#: contrib/backups/views.py:187
+#: contrib/backups/views.py:196
+msgid "The backup has no extra tables."
+msgstr "La sauvegarde n’a pas de tables supplémentaires."
+
+#: contrib/backups/views.py:203
 msgid "The backup's file is no longer in the storage."
 msgstr "Le fichier de la sauvegarde n’est plus dans le stockage."
 
-#: contrib/backups/views.py:202
+#: contrib/backups/views.py:218
 msgid "You may not restore backups here."
 msgstr "Vous ne pouvez pas restaurer de sauvegardes ici."
 
-#: contrib/backups/views.py:244
+#: contrib/backups/views.py:260
 msgid "Choose a file to restore."
 msgstr "Choisissez un fichier à restaurer."
 
-#: contrib/backups/views.py:254
+#: contrib/backups/views.py:270
 #, python-format
 msgid "Only JSON fixtures can be restored: %(suffixes)s."
 msgstr "Seules les fixtures JSON peuvent être restaurées : %(suffixes)s."
 
-#: contrib/backups/views.py:267 media_library/serializers.py:59 uploads.py:77
+#: contrib/backups/views.py:283 media_library/serializers.py:59 uploads.py:77
 #, python-format
 msgid "The file is larger than %(size)s."
 msgstr "Le fichier dépasse %(size)s."
 
-#: contrib/backups/views.py:279
+#: contrib/backups/views.py:295
 msgid "Choose a database that is backed up."
 msgstr "Choisissez une base de données sauvegardée."
 
-#: contrib/backups/views.py:344
+#: contrib/backups/views.py:360
 msgid "There is no such upload."
 msgstr "Ce téléversement n'existe pas."
 
-#: contrib/backups/views.py:380
+#: contrib/backups/views.py:396
 msgid "The upload is gone. Upload the file again."
 msgstr ""
 "Le téléversement n'est plus disponible. Téléversez à nouveau le fichier."
 
-#: contrib/backups/views.py:400
+#: contrib/backups/views.py:416
 msgid "Choose a backup or upload a file to restore."
 msgstr "Choisissez une sauvegarde ou téléversez un fichier à restaurer."
 
-#: contrib/backups/views.py:407
+#: contrib/backups/views.py:423
 #, python-format
 msgid "The database %(alias)s is not configured."
 msgstr "La base de données %(alias)s n'est pas configurée."
 
-#: contrib/backups/views.py:417
+#: contrib/backups/views.py:433
 #, python-format
 msgid "Type %(name)s to confirm."
 msgstr "Tapez %(name)s pour confirmer."
 
-#: contrib/backups/views.py:425
+#: contrib/backups/views.py:441
 msgid "Your password is not correct."
 msgstr "Votre mot de passe est incorrect."
 
-#: contrib/backups/views.py:432
+#: contrib/backups/views.py:452
 #, python-format
 msgid "The file holds models that are not installed: %(models)s."
 msgstr ""
 "Le fichier contient des modèles qui ne sont pas installés : %(models)s."
 
-#: contrib/backups/views.py:437
+#: contrib/backups/views.py:457
 msgid "The migrations differ or cannot be checked. Confirm to restore anyway."
 msgstr ""
 "Les migrations diffèrent ou ne peuvent pas être vérifiées. Confirmez pour "
 "restaurer quand même."
 
-#: contrib/backups/views.py:446
+#: contrib/backups/views.py:463
+msgid ""
+"Some extra tables cannot be restored. Confirm to restore anyway and leave "
+"them as they are."
+msgstr ""
+"Certaines tables supplémentaires ne peuvent pas être restaurées. Confirmez "
+"pour restaurer quand même et les laisser telles quelles."
+
+#: contrib/backups/views.py:473
 msgid "A backup or restore of this database is running."
 msgstr ""
 "Une sauvegarde ou une restauration de cette base de données est en cours."

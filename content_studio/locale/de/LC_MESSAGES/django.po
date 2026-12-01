@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:07+0000\n"
+"POT-Creation-Date: 2026-12-01 08:51+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -395,7 +395,7 @@ msgid "user agent"
 msgstr "User-Agent"
 
 #: contrib/audit_log/models.py:44 contrib/backups/models.py:58
-#: contrib/backups/models.py:150 contrib/email_activity/models.py:49
+#: contrib/backups/models.py:152 contrib/email_activity/models.py:49
 #: contrib/two_factor/models.py:31 previews/models.py:30
 msgid "created at"
 msgstr "erstellt am"
@@ -564,22 +564,22 @@ msgstr "Größe"
 msgid "manifest"
 msgstr "Manifest"
 
-#: contrib/backups/models.py:49 contrib/backups/models.py:141
+#: contrib/backups/models.py:49 contrib/backups/models.py:143
 #: contrib/email_activity/models.py:32
 msgid "error"
 msgstr "Fehler"
 
-#: contrib/backups/models.py:52 contrib/backups/models.py:144
+#: contrib/backups/models.py:52 contrib/backups/models.py:146
 #: previews/models.py:28
 msgid "created by"
 msgstr "erstellt von"
 
-#: contrib/backups/models.py:59 contrib/backups/models.py:151
+#: contrib/backups/models.py:59 contrib/backups/models.py:153
 #: contrib/status/models.py:34
 msgid "started at"
 msgstr "gestartet am"
 
-#: contrib/backups/models.py:60 contrib/backups/models.py:152
+#: contrib/backups/models.py:60 contrib/backups/models.py:154
 #: contrib/email_activity/models.py:50 contrib/status/models.py:35
 msgid "finished at"
 msgstr "beendet am"
@@ -624,19 +624,23 @@ msgstr "zuerst sichern"
 msgid "ignore migrations"
 msgstr "Migrationen ignorieren"
 
-#: contrib/backups/models.py:134
+#: contrib/backups/models.py:133
+msgid "restore extra tables"
+msgstr "zusätzliche Tabellen wiederherstellen"
+
+#: contrib/backups/models.py:136
 msgid "safety backup"
 msgstr "Sicherheitsbackup"
 
-#: contrib/backups/models.py:140
+#: contrib/backups/models.py:142
 msgid "rows"
 msgstr "Zeilen"
 
-#: contrib/backups/models.py:155
+#: contrib/backups/models.py:157
 msgid "restore"
 msgstr "Wiederherstellung"
 
-#: contrib/backups/models.py:156
+#: contrib/backups/models.py:158
 msgid "restores"
 msgstr "Wiederherstellungen"
 
@@ -713,79 +717,91 @@ msgstr "Backups sind nicht geplant."
 msgid "Database backups"
 msgstr "Datenbank-Backups"
 
-#: contrib/backups/views.py:167
+#: contrib/backups/views.py:173
 msgid "A backup is already queued or running."
 msgstr "Ein Backup ist bereits in der Warteschlange oder läuft."
 
-#: contrib/backups/views.py:181 contrib/backups/views.py:213
-#: contrib/backups/views.py:388
+#: contrib/backups/views.py:190 contrib/backups/views.py:229
+#: contrib/backups/views.py:404
 msgid "There is no such backup."
 msgstr "Dieses Backup gibt es nicht."
 
-#: contrib/backups/views.py:187
+#: contrib/backups/views.py:196
+msgid "The backup has no extra tables."
+msgstr "Die Sicherung hat keine zusätzlichen Tabellen."
+
+#: contrib/backups/views.py:203
 msgid "The backup's file is no longer in the storage."
 msgstr "Die Datei des Backups ist nicht mehr im Speicher."
 
-#: contrib/backups/views.py:202
+#: contrib/backups/views.py:218
 msgid "You may not restore backups here."
 msgstr "Du darfst hier keine Backups wiederherstellen."
 
-#: contrib/backups/views.py:244
+#: contrib/backups/views.py:260
 msgid "Choose a file to restore."
 msgstr "Wähle eine Datei zum Wiederherstellen."
 
-#: contrib/backups/views.py:254
+#: contrib/backups/views.py:270
 #, python-format
 msgid "Only JSON fixtures can be restored: %(suffixes)s."
 msgstr "Nur JSON-Fixtures können wiederhergestellt werden: %(suffixes)s."
 
-#: contrib/backups/views.py:267 media_library/serializers.py:59 uploads.py:77
+#: contrib/backups/views.py:283 media_library/serializers.py:59 uploads.py:77
 #, python-format
 msgid "The file is larger than %(size)s."
 msgstr "Die Datei ist größer als %(size)s."
 
-#: contrib/backups/views.py:279
+#: contrib/backups/views.py:295
 msgid "Choose a database that is backed up."
 msgstr "Wähle eine Datenbank, die gesichert wird."
 
-#: contrib/backups/views.py:344
+#: contrib/backups/views.py:360
 msgid "There is no such upload."
 msgstr "Diesen Upload gibt es nicht."
 
-#: contrib/backups/views.py:380
+#: contrib/backups/views.py:396
 msgid "The upload is gone. Upload the file again."
 msgstr "Der Upload ist nicht mehr vorhanden. Lade die Datei erneut hoch."
 
-#: contrib/backups/views.py:400
+#: contrib/backups/views.py:416
 msgid "Choose a backup or upload a file to restore."
 msgstr "Wähle ein Backup oder lade eine Datei zum Wiederherstellen hoch."
 
-#: contrib/backups/views.py:407
+#: contrib/backups/views.py:423
 #, python-format
 msgid "The database %(alias)s is not configured."
 msgstr "Die Datenbank %(alias)s ist nicht konfiguriert."
 
-#: contrib/backups/views.py:417
+#: contrib/backups/views.py:433
 #, python-format
 msgid "Type %(name)s to confirm."
 msgstr "Gib %(name)s zur Bestätigung ein."
 
-#: contrib/backups/views.py:425
+#: contrib/backups/views.py:441
 msgid "Your password is not correct."
 msgstr "Dein Passwort ist nicht korrekt."
 
-#: contrib/backups/views.py:432
+#: contrib/backups/views.py:452
 #, python-format
 msgid "The file holds models that are not installed: %(models)s."
 msgstr "Die Datei enthält Modelle, die nicht installiert sind: %(models)s."
 
-#: contrib/backups/views.py:437
+#: contrib/backups/views.py:457
 msgid "The migrations differ or cannot be checked. Confirm to restore anyway."
 msgstr ""
 "Die Migrationen unterscheiden sich oder können nicht geprüft werden. "
 "Bestätige, um trotzdem wiederherzustellen."
 
-#: contrib/backups/views.py:446
+#: contrib/backups/views.py:463
+msgid ""
+"Some extra tables cannot be restored. Confirm to restore anyway and leave "
+"them as they are."
+msgstr ""
+"Einige zusätzliche Tabellen können nicht wiederhergestellt werden. "
+"Bestätige, um trotzdem wiederherzustellen und sie unverändert zu lassen."
+
+#: contrib/backups/views.py:473
 msgid "A backup or restore of this database is running."
 msgstr "Ein Backup oder eine Wiederherstellung dieser Datenbank läuft."
 

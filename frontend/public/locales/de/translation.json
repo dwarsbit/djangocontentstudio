@@ -1385,8 +1385,21 @@
       "submit": "Datenbank ersetzen",
       "started": "Die Wiederherstellung wurde gestartet.",
       "done": "{{name}} wurde in {{database}} wiederhergestellt.",
-      "failed": "Die Wiederherstellung ist fehlgeschlagen: {{error}}"
-    }
+      "failed": "Die Wiederherstellung ist fehlgeschlagen: {{error}}",
+      "tables_rows_one": "{{rows}} Zeilen in {{count}} zusätzlichen Tabelle",
+      "tables_rows_other": "{{rows}} Zeilen in {{count}} zusätzlichen Tabellen",
+      "table_missing": "Nicht in der Datenbank",
+      "table_columns": "Der Tabelle fehlt {{columns}}",
+      "table_engine": "Aus PostgreSQL gesichert: nur in PostgreSQL wiederherstellbar",
+      "keep_tables": "Zusätzliche Tabellen unverändert lassen",
+      "keep_tables_hint": "Ihre aktuellen Zeilen bleiben; nur die Django-Daten werden wiederhergestellt.",
+      "tables_hint": "Geleert und aus der Sicherung geladen, zusammen mit den Django-Daten.",
+      "tables_unfit": "Einige zusätzliche Tabellen können nicht wiederhergestellt werden",
+      "tables_unfit_detail": "Trotzdem wiederherstellen, um diese unverändert zu lassen, oder alle zusätzlichen Tabellen auslassen."
+    },
+    "tables": "Zusätzliche Tabellen: {{tables}}",
+    "download_tables": "Zusätzliche Tabellen von {{name}} herunterladen",
+    "download_tables_short": "Herunterladen"
   },
   "actions": {
     "selected": "{{count}} {{name}} ausgewählt."

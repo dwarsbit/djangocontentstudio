@@ -1439,8 +1439,22 @@
       "submit": "Remplacer la base de données",
       "started": "La restauration a commencé.",
       "done": "{{name}} est restauré dans {{database}}.",
-      "failed": "La restauration a échoué : {{error}}"
-    }
+      "failed": "La restauration a échoué : {{error}}",
+      "tables_rows_one": "{{rows}} lignes dans {{count}} table supplémentaire",
+      "tables_rows_many": "{{rows}} lignes dans {{count}} tables supplémentaires",
+      "tables_rows_other": "{{rows}} lignes dans {{count}} tables supplémentaires",
+      "table_missing": "Absente de la base de données",
+      "table_columns": "Il manque à la table {{columns}}",
+      "table_engine": "Sauvegardée depuis PostgreSQL : se restaure uniquement dans PostgreSQL",
+      "keep_tables": "Laisser les tables supplémentaires telles quelles",
+      "keep_tables_hint": "Leurs lignes actuelles restent ; seules les données Django sont restaurées.",
+      "tables_hint": "Vidées puis chargées depuis la sauvegarde, avec les données Django.",
+      "tables_unfit": "Certaines tables supplémentaires ne peuvent pas être restaurées",
+      "tables_unfit_detail": "Restaurez quand même pour les laisser telles quelles, ou laissez de côté toutes les tables supplémentaires."
+    },
+    "tables": "Tables supplémentaires : {{tables}}",
+    "download_tables": "Télécharger les tables supplémentaires de {{name}}",
+    "download_tables_short": "Télécharger"
   },
   "actions": {
     "selected": "{{count}} {{name}} sélectionné(e)s."

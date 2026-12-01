@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:07+0000\n"
+"POT-Creation-Date: 2026-12-01 08:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -400,7 +400,7 @@ msgid "user agent"
 msgstr "user-agent"
 
 #: contrib/audit_log/models.py:44 contrib/backups/models.py:58
-#: contrib/backups/models.py:150 contrib/email_activity/models.py:49
+#: contrib/backups/models.py:152 contrib/email_activity/models.py:49
 #: contrib/two_factor/models.py:31 previews/models.py:30
 msgid "created at"
 msgstr "aangemaakt op"
@@ -569,22 +569,22 @@ msgstr "grootte"
 msgid "manifest"
 msgstr "manifest"
 
-#: contrib/backups/models.py:49 contrib/backups/models.py:141
+#: contrib/backups/models.py:49 contrib/backups/models.py:143
 #: contrib/email_activity/models.py:32
 msgid "error"
 msgstr "fout"
 
-#: contrib/backups/models.py:52 contrib/backups/models.py:144
+#: contrib/backups/models.py:52 contrib/backups/models.py:146
 #: previews/models.py:28
 msgid "created by"
 msgstr "aangemaakt door"
 
-#: contrib/backups/models.py:59 contrib/backups/models.py:151
+#: contrib/backups/models.py:59 contrib/backups/models.py:153
 #: contrib/status/models.py:34
 msgid "started at"
 msgstr "gestart op"
 
-#: contrib/backups/models.py:60 contrib/backups/models.py:152
+#: contrib/backups/models.py:60 contrib/backups/models.py:154
 #: contrib/email_activity/models.py:50 contrib/status/models.py:35
 msgid "finished at"
 msgstr "afgerond op"
@@ -629,19 +629,23 @@ msgstr "eerst back-up maken"
 msgid "ignore migrations"
 msgstr "migraties negeren"
 
-#: contrib/backups/models.py:134
+#: contrib/backups/models.py:133
+msgid "restore extra tables"
+msgstr "extra tabellen terugzetten"
+
+#: contrib/backups/models.py:136
 msgid "safety backup"
 msgstr "veiligheidsback-up"
 
-#: contrib/backups/models.py:140
+#: contrib/backups/models.py:142
 msgid "rows"
 msgstr "rijen"
 
-#: contrib/backups/models.py:155
+#: contrib/backups/models.py:157
 msgid "restore"
 msgstr "herstel"
 
-#: contrib/backups/models.py:156
+#: contrib/backups/models.py:158
 msgid "restores"
 msgstr "herstellingen"
 
@@ -718,79 +722,91 @@ msgstr "Back-ups zijn niet gepland."
 msgid "Database backups"
 msgstr "Databaseback-ups"
 
-#: contrib/backups/views.py:167
+#: contrib/backups/views.py:173
 msgid "A backup is already queued or running."
 msgstr "Er staat al een back-up in de wachtrij of er loopt er een."
 
-#: contrib/backups/views.py:181 contrib/backups/views.py:213
-#: contrib/backups/views.py:388
+#: contrib/backups/views.py:190 contrib/backups/views.py:229
+#: contrib/backups/views.py:404
 msgid "There is no such backup."
 msgstr "Deze back-up bestaat niet."
 
-#: contrib/backups/views.py:187
+#: contrib/backups/views.py:196
+msgid "The backup has no extra tables."
+msgstr "De back-up heeft geen extra tabellen."
+
+#: contrib/backups/views.py:203
 msgid "The backup's file is no longer in the storage."
 msgstr "Het bestand van de back-up staat niet meer in de opslag."
 
-#: contrib/backups/views.py:202
+#: contrib/backups/views.py:218
 msgid "You may not restore backups here."
 msgstr "Je mag hier geen back-ups terugzetten."
 
-#: contrib/backups/views.py:244
+#: contrib/backups/views.py:260
 msgid "Choose a file to restore."
 msgstr "Kies een bestand om terug te zetten."
 
-#: contrib/backups/views.py:254
+#: contrib/backups/views.py:270
 #, python-format
 msgid "Only JSON fixtures can be restored: %(suffixes)s."
 msgstr "Alleen JSON-fixtures kunnen worden teruggezet: %(suffixes)s."
 
-#: contrib/backups/views.py:267 media_library/serializers.py:59 uploads.py:77
+#: contrib/backups/views.py:283 media_library/serializers.py:59 uploads.py:77
 #, python-format
 msgid "The file is larger than %(size)s."
 msgstr "Het bestand is groter dan %(size)s."
 
-#: contrib/backups/views.py:279
+#: contrib/backups/views.py:295
 msgid "Choose a database that is backed up."
 msgstr "Kies een database waarvan een back-up wordt gemaakt."
 
-#: contrib/backups/views.py:344
+#: contrib/backups/views.py:360
 msgid "There is no such upload."
 msgstr "Deze upload bestaat niet."
 
-#: contrib/backups/views.py:380
+#: contrib/backups/views.py:396
 msgid "The upload is gone. Upload the file again."
 msgstr "De upload is verdwenen. Upload het bestand opnieuw."
 
-#: contrib/backups/views.py:400
+#: contrib/backups/views.py:416
 msgid "Choose a backup or upload a file to restore."
 msgstr "Kies een back-up of upload een bestand om terug te zetten."
 
-#: contrib/backups/views.py:407
+#: contrib/backups/views.py:423
 #, python-format
 msgid "The database %(alias)s is not configured."
 msgstr "De database %(alias)s is niet geconfigureerd."
 
-#: contrib/backups/views.py:417
+#: contrib/backups/views.py:433
 #, python-format
 msgid "Type %(name)s to confirm."
 msgstr "Typ %(name)s om te bevestigen."
 
-#: contrib/backups/views.py:425
+#: contrib/backups/views.py:441
 msgid "Your password is not correct."
 msgstr "Je wachtwoord is niet juist."
 
-#: contrib/backups/views.py:432
+#: contrib/backups/views.py:452
 #, python-format
 msgid "The file holds models that are not installed: %(models)s."
 msgstr "Het bestand bevat modellen die niet geïnstalleerd zijn: %(models)s."
 
-#: contrib/backups/views.py:437
+#: contrib/backups/views.py:457
 msgid "The migrations differ or cannot be checked. Confirm to restore anyway."
 msgstr ""
 "De migraties verschillen of kunnen niet worden gecontroleerd. Bevestig om "
 "toch terug te zetten."
 
-#: contrib/backups/views.py:446
+#: contrib/backups/views.py:463
+msgid ""
+"Some extra tables cannot be restored. Confirm to restore anyway and leave "
+"them as they are."
+msgstr ""
+"Sommige extra tabellen kunnen niet worden teruggezet. Bevestig om toch terug "
+"te zetten en ze te laten zoals ze zijn."
+
+#: contrib/backups/views.py:473
 msgid "A backup or restore of this database is running."
 msgstr "Er loopt een back-up of herstel van deze database."
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:07+0000\n"
+"POT-Creation-Date: 2026-12-01 08:51+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -397,7 +397,7 @@ msgid "user agent"
 msgstr "agente de usuario"
 
 #: contrib/audit_log/models.py:44 contrib/backups/models.py:58
-#: contrib/backups/models.py:150 contrib/email_activity/models.py:49
+#: contrib/backups/models.py:152 contrib/email_activity/models.py:49
 #: contrib/two_factor/models.py:31 previews/models.py:30
 msgid "created at"
 msgstr "creado el"
@@ -566,22 +566,22 @@ msgstr "tamaño"
 msgid "manifest"
 msgstr "manifiesto"
 
-#: contrib/backups/models.py:49 contrib/backups/models.py:141
+#: contrib/backups/models.py:49 contrib/backups/models.py:143
 #: contrib/email_activity/models.py:32
 msgid "error"
 msgstr "error"
 
-#: contrib/backups/models.py:52 contrib/backups/models.py:144
+#: contrib/backups/models.py:52 contrib/backups/models.py:146
 #: previews/models.py:28
 msgid "created by"
 msgstr "creado por"
 
-#: contrib/backups/models.py:59 contrib/backups/models.py:151
+#: contrib/backups/models.py:59 contrib/backups/models.py:153
 #: contrib/status/models.py:34
 msgid "started at"
 msgstr "iniciado el"
 
-#: contrib/backups/models.py:60 contrib/backups/models.py:152
+#: contrib/backups/models.py:60 contrib/backups/models.py:154
 #: contrib/email_activity/models.py:50 contrib/status/models.py:35
 msgid "finished at"
 msgstr "terminado el"
@@ -626,19 +626,23 @@ msgstr "hacer copia antes"
 msgid "ignore migrations"
 msgstr "ignorar migraciones"
 
-#: contrib/backups/models.py:134
+#: contrib/backups/models.py:133
+msgid "restore extra tables"
+msgstr "restaurar tablas adicionales"
+
+#: contrib/backups/models.py:136
 msgid "safety backup"
 msgstr "copia de seguridad previa"
 
-#: contrib/backups/models.py:140
+#: contrib/backups/models.py:142
 msgid "rows"
 msgstr "filas"
 
-#: contrib/backups/models.py:155
+#: contrib/backups/models.py:157
 msgid "restore"
 msgstr "restauración"
 
-#: contrib/backups/models.py:156
+#: contrib/backups/models.py:158
 msgid "restores"
 msgstr "restauraciones"
 
@@ -715,79 +719,91 @@ msgstr "Las copias no están programadas."
 msgid "Database backups"
 msgstr "Copias de la base de datos"
 
-#: contrib/backups/views.py:167
+#: contrib/backups/views.py:173
 msgid "A backup is already queued or running."
 msgstr "Ya hay una copia en cola o en curso."
 
-#: contrib/backups/views.py:181 contrib/backups/views.py:213
-#: contrib/backups/views.py:388
+#: contrib/backups/views.py:190 contrib/backups/views.py:229
+#: contrib/backups/views.py:404
 msgid "There is no such backup."
 msgstr "Esa copia no existe."
 
-#: contrib/backups/views.py:187
+#: contrib/backups/views.py:196
+msgid "The backup has no extra tables."
+msgstr "La copia no tiene tablas adicionales."
+
+#: contrib/backups/views.py:203
 msgid "The backup's file is no longer in the storage."
 msgstr "El archivo de la copia ya no está en el almacenamiento."
 
-#: contrib/backups/views.py:202
+#: contrib/backups/views.py:218
 msgid "You may not restore backups here."
 msgstr "No puedes restaurar copias de seguridad aquí."
 
-#: contrib/backups/views.py:244
+#: contrib/backups/views.py:260
 msgid "Choose a file to restore."
 msgstr "Elige un archivo para restaurar."
 
-#: contrib/backups/views.py:254
+#: contrib/backups/views.py:270
 #, python-format
 msgid "Only JSON fixtures can be restored: %(suffixes)s."
 msgstr "Solo se pueden restaurar fixtures JSON: %(suffixes)s."
 
-#: contrib/backups/views.py:267 media_library/serializers.py:59 uploads.py:77
+#: contrib/backups/views.py:283 media_library/serializers.py:59 uploads.py:77
 #, python-format
 msgid "The file is larger than %(size)s."
 msgstr "El archivo supera los %(size)s."
 
-#: contrib/backups/views.py:279
+#: contrib/backups/views.py:295
 msgid "Choose a database that is backed up."
 msgstr "Elige una base de datos de la que se hacen copias."
 
-#: contrib/backups/views.py:344
+#: contrib/backups/views.py:360
 msgid "There is no such upload."
 msgstr "No existe esa subida."
 
-#: contrib/backups/views.py:380
+#: contrib/backups/views.py:396
 msgid "The upload is gone. Upload the file again."
 msgstr "La subida ya no está. Vuelve a subir el archivo."
 
-#: contrib/backups/views.py:400
+#: contrib/backups/views.py:416
 msgid "Choose a backup or upload a file to restore."
 msgstr "Elige una copia de seguridad o sube un archivo para restaurar."
 
-#: contrib/backups/views.py:407
+#: contrib/backups/views.py:423
 #, python-format
 msgid "The database %(alias)s is not configured."
 msgstr "La base de datos %(alias)s no está configurada."
 
-#: contrib/backups/views.py:417
+#: contrib/backups/views.py:433
 #, python-format
 msgid "Type %(name)s to confirm."
 msgstr "Escribe %(name)s para confirmar."
 
-#: contrib/backups/views.py:425
+#: contrib/backups/views.py:441
 msgid "Your password is not correct."
 msgstr "Tu contraseña no es correcta."
 
-#: contrib/backups/views.py:432
+#: contrib/backups/views.py:452
 #, python-format
 msgid "The file holds models that are not installed: %(models)s."
 msgstr "El archivo contiene modelos que no están instalados: %(models)s."
 
-#: contrib/backups/views.py:437
+#: contrib/backups/views.py:457
 msgid "The migrations differ or cannot be checked. Confirm to restore anyway."
 msgstr ""
 "Las migraciones difieren o no se pueden comprobar. Confirma para restaurar "
 "de todos modos."
 
-#: contrib/backups/views.py:446
+#: contrib/backups/views.py:463
+msgid ""
+"Some extra tables cannot be restored. Confirm to restore anyway and leave "
+"them as they are."
+msgstr ""
+"Algunas tablas adicionales no se pueden restaurar. Confirma para restaurar "
+"de todos modos y dejarlas como están."
+
+#: contrib/backups/views.py:473
 msgid "A backup or restore of this database is running."
 msgstr "Hay una copia o restauración de esta base de datos en curso."
 
