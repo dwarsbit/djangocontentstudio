@@ -20,6 +20,11 @@
 
 ### Fixes
 
+- **React Router 7.18.7.** Updates the frontend's React Router from
+  7.18.4 for two advisories (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj)
+  in its server rendering and framework-mode data streaming, which Content
+  Studio does not use.
+
 - **Media sizes stored in KB.** Media items whose size was stored in
   another unit than bytes, such as by an import from an older site, showed
   a size far too small ("2.98KB" for a 3 MB photo).
