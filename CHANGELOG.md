@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.32.0 (unreleased)
+
+### Features
+
+- **A save no longer undoes someone else's newer changes.** The edit page
+  sent every field with each save, so when two editors had an object open,
+  the second save silently put back the old values of fields only the first
+  editor had changed. Now each field is checked against the object as it is
+  now: a field only the other editor changed keeps their value (a message
+  after the save names it), and a field both changed stops the save with a
+  dialog that shows their version and yours, to keep theirs or use yours
+  per field. While the object is open, a banner says when someone else
+  saved it, with **Load changes** to bring their changes into the fields
+  you did not change. It works for every model, inlines and related object
+  dialogs included, with unpublished changes and translated fields. It is
+  on by default; turn it off per studio with `detect_conflicts = False` or
+  for every model with the new `DETECT_CONFLICTS` setting.
+
 ## 1.31.0 (2026-12-07)
 
 ### Features

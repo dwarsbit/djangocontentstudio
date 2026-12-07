@@ -49,6 +49,7 @@ change how they look, or subclass the defaults (see
 | `presence` | Whether the edit and list pages show who else has an object open (default `True`, see [Presence](/docs/presence)) |
 | `recover_changes` | Whether the edit page keeps unsaved changes in the editor's browser and offers them back (default `True`, see [Unsaved changes](/docs/edit-page#unsaved-changes)) |
 | `recover_changes_exclude` | Fields whose unsaved values are never kept in the browser |
+| `detect_conflicts` | Whether a save is checked against saves made since the edit page was opened (default `True`, see [When someone else saved](/docs/edit-page#when-someone-else-saved)) |
 | `icon` | The model's icon in the main menu, such as `"ph-bold ph-article"` |
 
 When `ordering` is not set, objects are sorted by primary key, so pages stay

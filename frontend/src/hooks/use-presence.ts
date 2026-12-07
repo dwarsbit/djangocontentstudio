@@ -3,6 +3,7 @@ import * as R from "ramda";
 import { useEffect, useState } from "react";
 
 import { useHttp } from "@/hooks/use-http";
+import type { SavedMarker } from "@/lib/conflicts";
 import type { Id, Model, PresenceUser } from "@/types";
 
 // How often an open edit page announces itself and the list page asks
@@ -16,11 +17,18 @@ function newSessionId() {
   return `${Math.random().toString(36).slice(2, 12)}${Date.now().toString(36)}`;
 }
 
+export interface Heartbeat {
+  // The other users who have the object open.
+  users: PresenceUser[];
+  // The object's latest save in the admin, with conflict detection on.
+  saved: SavedMarker | null;
+}
+
 /**
  * The edit page's heartbeat: announces that the user has the object open,
- * viewing it or editing it, and returns the other users who have it open.
- * Polling pauses while the tab is hidden; leaving the page (or closing
- * the tab) clears the user's entry.
+ * viewing it or editing it, and returns the other users who have it open
+ * and the object's latest save. Polling pauses while the tab is hidden;
+ * leaving the page (or closing the tab) clears the user's entry.
  */
 export function usePresence({
   model,
@@ -32,7 +40,7 @@ export function usePresence({
   id?: Id | null;
   editing: boolean;
   enabled?: boolean;
-}): PresenceUser[] {
+}): Heartbeat {
   const http = useHttp();
   const [session] = useState(newSessionId);
   const active = enabled && !!model.admin.presence && !R.isNil(id);
@@ -50,12 +58,12 @@ export function usePresence({
     refetchInterval: PRESENCE_INTERVAL,
     refetchIntervalInBackground: false,
     async queryFn() {
-      const { data } = await http.post<{ users: PresenceUser[] }>(
-        `/content/${model.label}/${id}/presence`,
-        { session, state },
-      );
+      const { data } = await http.post<{
+        users: PresenceUser[];
+        saved?: SavedMarker | null;
+      }>(`/content/${model.label}/${id}/presence`, { session, state });
 
-      return data.users;
+      return { users: data.users, saved: data.saved ?? null };
     },
   });
 
@@ -83,8 +91,10 @@ export function usePresence({
     };
   }, [active, http, session, url]);
 
-  return active ? (data ?? []) : [];
+  return active && data ? data : NO_HEARTBEAT;
 }
+
+const NO_HEARTBEAT: Heartbeat = { users: [], saved: null };
 
 /**
  * Who else has the objects of a list page open, by id, in one request,

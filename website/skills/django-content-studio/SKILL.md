@@ -127,7 +127,10 @@ the primary key by default; relations by `import_lookups`, e.g.
 (`"default"` or `"wide"`), `readonly_fields`, `prepopulated_fields`,
 `exclude`, `is_singleton`, `presence`, `comments`, `recover_changes` and
 `recover_changes_exclude` (unsaved edits are kept in the editor's browser
-and offered back; `False` or excluded fields for sensitive data) and `icon`.
+and offered back; `False` or excluded fields for sensitive data),
+`detect_conflicts` (default `True`: a save keeps fields someone else saved
+since the page opened and asks about fields both changed; `False` lets the
+last save win) and `icon`.
 
 `list_filter` takes field names, paths across relations
 (`"author__country"`) and filter classes: subclass

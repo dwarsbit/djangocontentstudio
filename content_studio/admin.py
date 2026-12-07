@@ -525,6 +525,13 @@ class ModelStudio(BaseStudio[T]):
     # personal data. Write-only values (passwords) never are.
     recover_changes_exclude: list[str] = []
 
+    # A save checks for saves made since the edit page loaded: fields
+    # only someone else changed keep their value, and fields both editors
+    # changed are offered to choose from instead of being overwritten.
+    # False turns that off for this model (the last save wins); the
+    # DETECT_CONFLICTS setting turns it off for every model.
+    detect_conflicts: bool = True
+
     # The inlines (entries of `inlines`) whose rows are copied along
     # when the duplicate is saved. Inlines left out start empty.
     duplicate_inlines: list[Type["InlineModelStudio"]] = []

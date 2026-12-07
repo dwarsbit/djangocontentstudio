@@ -1015,6 +1015,31 @@
     "kept": "In diesem Browser behalten um {{when}}, bis Sie speichern",
     "kept_short": "aufbewahrt"
   },
+  "conflicts": {
+    "you_elsewhere": "Sie, in einem anderen Tab",
+    "someone": "jemand anderes",
+    "someone_start": "Jemand anderes",
+    "title": "{{name}} hat {{object}} ebenfalls geändert",
+    "title_own": "Sie haben {{object}} auch in einem anderen Tab geändert",
+    "description_one": "Sie haben beide dieses Feld geändert. Wählen Sie, welche Version bleibt.",
+    "description_other": "Sie haben beide diese {{count}} Felder geändert. Wählen Sie für jedes, welche Version bleibt.",
+    "legend": "Jedes Feld zeigt, was sich von der gespeicherten Version zu Ihrer ändert.",
+    "keep_theirs": "Deren Version",
+    "use_mine": "Meine Version",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "apply": "Übernehmen",
+    "kept_one": "{{fields}} wurde so behalten, wie {{name}} es inzwischen gespeichert hat.",
+    "kept_other": "{{fields}} wurden so behalten, wie {{name}} sie inzwischen gespeichert hat.",
+    "banner_title": "{{name}} hat {{object}} {{when}} gespeichert",
+    "banner_title_own": "Sie haben {{object}} {{when}} in einem anderen Tab gespeichert",
+    "banner_dirty": "Laden Sie die Änderungen in die Felder, die Sie nicht geändert haben. Bei Feldern, die beide geändert haben, wählen Sie.",
+    "banner_clean": "Laden Sie die Änderungen, um {{object}} im aktuellen Stand zu sehen.",
+    "get_changes": "Änderungen laden",
+    "dismiss": "Schließen",
+    "loaded": "Die Änderungen von {{name}} wurden geladen.",
+    "gone": "{{object}} gibt es nicht mehr: Es wurde gelöscht, während Sie es geöffnet hatten."
+  },
   "users": {
     "set_password": {
       "menu": "Passwort festlegen",

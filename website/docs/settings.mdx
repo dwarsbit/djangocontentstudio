@@ -423,6 +423,17 @@ turns it off for its model with `recover_changes = False`.
 The number of days unsaved changes stay in the browser before they are
 dropped. Default: `7`.
 
+## Edit conflicts
+
+### DETECT_CONFLICTS {#detect_conflicts}
+
+Whether a save from the edit page is checked against saves made since the
+page was opened, so it never undoes someone else's newer changes; see
+[When someone else saved](/docs/edit-page#when-someone-else-saved).
+Default: `True`. A studio turns it off for its model with
+`detect_conflicts = False`; the last save then wins, as in the classic
+Django admin.
+
 ## Developer tools
 
 ### DEVTOOLS {#devtools}

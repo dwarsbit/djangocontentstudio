@@ -1050,6 +1050,33 @@
     "kept": "Conservado en este navegador a las {{when}} hasta que guardes",
     "kept_short": "conservados"
   },
+  "conflicts": {
+    "you_elsewhere": "tú, en otra pestaña",
+    "someone": "otra persona",
+    "someone_start": "Otra persona",
+    "title": "{{name}} también cambió este objeto ({{object}})",
+    "title_own": "También cambiaste este objeto ({{object}}) en otra pestaña",
+    "description_one": "Ambos cambiaron este campo. Elige qué versión conservar.",
+    "description_other": "Ambos cambiaron estos {{count}} campos. Elige qué versión conservar en cada uno.",
+    "description_many": "Ambos cambiaron estos {{count}} campos. Elige qué versión conservar en cada uno.",
+    "legend": "Cada campo muestra qué cambia de la versión guardada a la tuya.",
+    "keep_theirs": "Conservar la suya",
+    "use_mine": "Usar la mía",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "apply": "Aplicar",
+    "kept_one": "Se conservó {{fields}} tal como lo guardó {{name}} mientras tanto.",
+    "kept_other": "Se conservaron {{fields}} tal como los guardó {{name}} mientras tanto.",
+    "kept_many": "Se conservaron {{fields}} tal como los guardó {{name}} mientras tanto.",
+    "banner_title": "{{name}} guardó este objeto ({{object}}) {{when}}",
+    "banner_title_own": "Guardaste este objeto ({{object}}) en otra pestaña {{when}}",
+    "banner_dirty": "Carga los cambios en los campos que no cambiaste. En los campos que ambos cambiaron, eliges tú.",
+    "banner_clean": "Carga los cambios para ver el objeto ({{object}}) como está ahora.",
+    "get_changes": "Cargar cambios",
+    "dismiss": "Cerrar",
+    "loaded": "Se cargaron los cambios de {{name}}.",
+    "gone": "Este objeto ({{object}}) ya no existe: se eliminó mientras lo tenías abierto."
+  },
   "users": {
     "set_password": {
       "menu": "Establecer contraseña",

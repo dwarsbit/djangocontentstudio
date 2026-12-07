@@ -63,6 +63,7 @@ content_studio/
 ├── throttling.py        # ClientIPMixin: throttles identify clients by REMOTE_ADDR unless NUM_PROXIES is set
 ├── thumbnails.py        # Thumbnails of media images, PDFs and videos (Pillow, "small"/"large" WebP under THUMBNAIL_FOLDER); images made on first ask, PDFs/videos by a task after save (media_library/tasks.py)
 ├── presence.py          # Presence: who has an object open, kept in Django's cache (PRESENCE, PRESENCE_CACHE)
+├── conflicts.py         # Edit conflicts (DETECT_CONFLICTS, ModelStudio.detect_conflicts): the edit page's save sends __base__/__changed__; merge() keeps fields only others changed and raises EditConflict (409) for fields both changed; save markers in the presence cache (mark_saved from record_change, get_saved for the heartbeat and __saved__ on detail/save responses); frontend lib/conflicts.ts, ConflictDialog, NewerSaveBanner
 ├── profile.py           # The profile page of the signed-in user: profile_fields (get_profile_fields), the activity overview and recent content from LogEntry, the password change (api/profile)
 ├── users.py             # Managing other users: Set password (api/content/<user model>/<id>/password) and the guard for staff who are not superusers: is_superuser, and may_manage_account (password, link, two-factor reset, email only on accounts holding a subset of their permissions)
 ├── password_links.py    # Invite and password links: Django's default_token_generator, the emails (a Django task, templates in templates/content_studio/users) and the public set-password endpoints (api/set-password)
