@@ -140,6 +140,9 @@ ENTRYPOINT ["sh", "/app/entrypoint.sh"]
 CMD ["gunicorn", "mysite.asgi:application", "--worker-class", "uvicorn_worker.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "3", "--no-control-socket"]
 ```
 
+For [video thumbnails](/docs/media-library#pdfs-and-videos), add `ffmpeg`
+to the second `apt-get install` line of the `base` stage.
+
 ### .dockerignore
 
 Keeps your secrets and local files out of the production image:

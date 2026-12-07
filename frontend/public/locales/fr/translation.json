@@ -252,6 +252,9 @@
     "drop_to_upload": "Déposez des fichiers pour les importer",
     "items_count_one": "{{count}} élément",
     "items_count_other": "{{count}} éléments",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "pages_many": "{{count}} pages",
     "items_count_many": "{{count}} éléments",
     "copy_url": "Copier l’URL",
     "filters": {

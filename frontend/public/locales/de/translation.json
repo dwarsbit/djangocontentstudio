@@ -247,6 +247,8 @@
     "drop_to_upload": "Dateien zum Hochladen ablegen",
     "items_count_one": "{{count}} Element",
     "items_count_other": "{{count}} Elemente",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
     "copy_url": "URL kopieren",
     "filters": {
       "type": "Typ",

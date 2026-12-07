@@ -24,6 +24,10 @@ jobs:
       - name: Install Poetry
         run: pipx install poetry
 
+      # Video thumbnails and metadata are tested with ffmpeg and ffprobe.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+
       # The extras too: the Excel export is tested with openpyxl.
       - name: Install dependencies
         run: poetry install --all-extras

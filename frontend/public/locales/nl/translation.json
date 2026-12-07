@@ -247,6 +247,8 @@
     "drop_to_upload": "Sleep bestanden om te uploaden",
     "items_count_one": "{{count}} item",
     "items_count_other": "{{count}} items",
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagina's",
     "copy_url": "URL kopiëren",
     "filters": {
       "type": "Type",

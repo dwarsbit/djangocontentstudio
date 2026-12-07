@@ -6,6 +6,8 @@ import { PiImage, PiXBold } from "react-icons/pi";
 import {
   FileIcon,
   mediaName,
+  PreviewBadge,
+  previewKindOf,
   sizeOf,
   Thumb,
 } from "@/components/media-library/file-meta";
@@ -13,6 +15,7 @@ import { ItemEdit } from "@/components/media-library/item-edit";
 import { SelectDialog } from "@/components/media-library/select-dialog";
 import { Button } from "@/components/ui/button";
 import { useRetrieveMedia } from "@/hooks/use-retrieve-media";
+import { cn } from "@/lib/utils";
 import type { MediaItem, ModelField, WidgetProps } from "@/types";
 
 export function MediaWidget({
@@ -201,13 +204,20 @@ export function MediaGrid({
               title={name}
               onClick={() => details.open(item)}
             >
-              {item.type === "image" && item.thumbnail ? (
-                <img
-                  src={item.thumbnail}
-                  alt=""
-                  draggable={false}
-                  className="size-full object-cover"
-                />
+              {item.thumbnail ? (
+                <span className="relative block size-full">
+                  <img
+                    src={item.thumbnail}
+                    alt=""
+                    draggable={false}
+                    className={cn(
+                      "size-full object-cover",
+                      // A PDF shows the top of its first page.
+                      previewKindOf(item) === "pdf" && "object-top",
+                    )}
+                  />
+                  <PreviewBadge item={item} />
+                </span>
               ) : (
                 <span className="size-full bg-muted border rounded-md flex flex-col gap-1.5 items-center justify-center p-2 text-muted-foreground">
                   <FileIcon item={item} className="size-6 shrink-0" />

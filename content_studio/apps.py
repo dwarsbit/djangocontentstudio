@@ -39,7 +39,10 @@ class DjangoContentStudioConfig(AppConfig):
             remember_stored_sizes,
             update_sizes_of_saved_item,
         )
-        from .thumbnails import delete_thumbnails_of_deleted_item
+        from .thumbnails import (
+            delete_thumbnails_of_deleted_item,
+            enqueue_thumbnails_of_saved_item,
+        )
         from .utils import log
 
         # Import every app's admin module (where Content Studio
@@ -52,6 +55,11 @@ class DjangoContentStudioConfig(AppConfig):
         post_delete.connect(
             delete_thumbnails_of_deleted_item,
             dispatch_uid="content_studio_delete_thumbnails",
+        )
+        # A saved PDF or video gets a task that makes its thumbnails.
+        post_save.connect(
+            enqueue_thumbnails_of_saved_item,
+            dispatch_uid="content_studio_enqueue_thumbnails",
         )
 
         # Set up the admin site routes and content CRUD APIs in every

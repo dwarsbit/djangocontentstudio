@@ -247,6 +247,8 @@
     "drop_to_upload": "Drop files to upload",
     "items_count_one": "{{count}} item",
     "items_count_other": "{{count}} items",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
     "copy_url": "Copy URL",
     "filters": {
       "type": "Type",

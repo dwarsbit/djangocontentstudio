@@ -169,12 +169,14 @@ function EditForm({
 
   // Crop and focal point only apply to images.
   const isImage = data.type === "image";
+  // Images, PDFs (first page) and videos (a frame) can have a thumbnail.
+  const preview = data.thumbnail_large ?? data.thumbnail;
   const cropEnabled = isImage && (mediaLibrary?.crop ?? false);
   // A cropped image is cropped again from its original, starting from
   // the current crop; reset puts the original back.
   const savedCrop = cropValueOf(data.original?.crop);
   const cropImage =
-    data.original?.url ?? data.thumbnail_large ?? data.thumbnail;
+    data.original?.url ?? data.thumbnail_large ?? data.thumbnail ?? data.file;
   const canReset =
     cropEnabled && !!data.original && (mediaLibrary?.crop_reset ?? false);
   // The focal point is an image property, in the item's properties.
@@ -289,6 +291,7 @@ function EditForm({
             data,
             typeLabel,
             metadataOf(data, mediaLibrary?.metadata),
+            (count) => t("media_library.pages", { count }),
           )}
         </SheetDescription>
         <SheetClose asChild>
@@ -305,10 +308,10 @@ function EditForm({
 
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar">
         <div className="aspect-[4/3] bg-muted border-b flex items-center justify-center">
-          {isImage ? (
+          {preview ? (
             <img
-              alt={data.alt_text}
-              src={data.thumbnail_large ?? data.thumbnail}
+              alt={isImage ? data.alt_text : ""}
+              src={preview}
               className="size-full object-contain"
             />
           ) : (
@@ -484,7 +487,7 @@ function EditForm({
                   <FocalPointField
                     value={focalPoint}
                     onChange={setFocalPoint}
-                    image={data.thumbnail_large ?? data.thumbnail}
+                    image={data.thumbnail_large ?? data.thumbnail ?? data.file}
                   />
                 </TabsContent>
               </Tabs>
@@ -494,7 +497,7 @@ function EditForm({
               <FocalPointField
                 value={focalPoint}
                 onChange={setFocalPoint}
-                image={data.thumbnail_large ?? data.thumbnail}
+                image={data.thumbnail_large ?? data.thumbnail ?? data.file}
               />
             ) : null}
           </div>

@@ -654,7 +654,8 @@ class ModelStudio(BaseStudio[T]):
     def _resolve_thumbnail(self, obj: models.Model, field: Optional[str]) -> str:
         """
         The thumbnail URL of the list_item_display mapping: an image or
-        file field, a media library item (images only) or a URL string.
+        file field, a media library item (images, PDFs and videos) or a URL
+        string.
         """
         if not field:
             return ""
@@ -672,8 +673,6 @@ class ModelStudio(BaseStudio[T]):
 
         if isinstance(value, models.Model):
             if value.__class__ is cs_settings.MEDIA_LIBRARY_MODEL:
-                if getattr(value, "type", None) != "image":
-                    return ""
                 return self.admin_site.get_thumbnail(value) or ""
             return ""
 
@@ -1218,22 +1217,31 @@ class ContentStudioSite:
             if not self.is_registered(Group):
                 self.register(Group, GroupStudio)
 
-    def get_thumbnail(self, obj, size: str = "small") -> str:
+    def get_thumbnail(self, obj, size: str = "small") -> str | None:
         """
-        The thumbnail URL of a media library image. size is "small"
+        The thumbnail URL of a media library item. size is "small"
         (grids, pickers and list rows; fits 480px) or "large" (the cover
-        image widget, cropping and the focal point; fits 1600px). With
-        Pillow installed (the [images] extra), a scaled-down WebP saved
-        under THUMBNAIL_FOLDER; otherwise, or when it cannot be made,
-        the file's own URL. Override to serve thumbnails another way.
+        image widget, the details sheet, cropping and the focal point;
+        fits 1600px). With Pillow installed (the [images] extra), a
+        scaled-down WebP saved under THUMBNAIL_FOLDER: of an image, of a
+        PDF's first page (with the [pdf] extra) or of a video's frame
+        (with ffmpeg). An image without one gets the file's own URL; a
+        PDF or video without one (not made yet, or it cannot be), and
+        any other file, gets None and shows its icon. Override to serve
+        thumbnails another way.
         """
+        from .media_library.renderers import item_kind
         from .thumbnails import get_thumbnail_url
 
-        if getattr(obj, "type", "image") == "image":
-            url = get_thumbnail_url(obj.file, size)
+        kind = item_kind(obj)
 
-            if url:
-                return url
+        if kind is None:
+            return None
+
+        url = get_thumbnail_url(obj.file, size, kind=kind)
+
+        if url or kind != "image":
+            return url
 
         return obj.file.url
 
@@ -1266,14 +1274,29 @@ class ContentStudioSite:
         The metadata to store for a media file of the given type
         ("image", "video", "audio" or "file") when the media model has
         the MEDIA_METADATA_ATTR field: a JSON-safe dict. By default, an
-        image's width and height (with Pillow, when it is installed) and
-        nothing for other types. Override to read more, such as a
-        video's duration.
+        image's width and height (with Pillow), a video's width, height
+        and duration in seconds (with ffprobe, next to FFMPEG_BINARY), a
+        PDF's number of pages (with pypdfium2, the [pdf] extra), and
+        nothing for other files or when the tool is not installed.
+        Override to read more.
         """
         from .media_library.metadata import read_image_size
+        from .media_library.renderers import (
+            media_kind,
+            read_pdf_metadata,
+            read_video_metadata,
+        )
 
-        if type == "image":
+        kind = media_kind(getattr(file, "name", None), type)
+
+        if kind == "image":
             return read_image_size(file)
+
+        if kind == "pdf":
+            return read_pdf_metadata(file)
+
+        if kind == "video":
+            return read_video_metadata(file)
 
         return {}
 

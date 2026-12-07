@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.31.0 (unreleased)
+## 1.32.0 (unreleased)
 
 ### Features
 
@@ -18,6 +18,10 @@
   on by default; turn it off per studio with `detect_conflicts = False` or
   for every model with the new `DETECT_CONFLICTS` setting.
 
+## 1.31.0 (2026-12-07)
+
+### Features
+
 - **Drag files into folders.** In the media library, drag a file (in the
   grid, list or table) onto a folder in the folder tree or the path above
   the files to move it there; dragging a selected file moves the whole
@@ -25,6 +29,22 @@
   nest them or onto the root. A closed folder opens when you rest on it, the
   target is highlighted, and the message after the move has **Undo**.
   Dragging follows the change permission of the media and folder models.
+
+- **PDF and video thumbnails.** The media library shows a PDF's first page
+  and a video's frame one second in as their thumbnail, in the grid, the
+  list, pickers, media fields and tables, and large in the file's details,
+  with a badge (a play button on videos, "PDF" on documents). A Django task
+  makes them after the upload, like the image sizes; until then, and for a
+  file that cannot be read, the icon shows. PDFs need the new `pdf` extra
+  (pypdfium2) and videos the FFmpeg program, found on the `PATH` or set
+  with the new `FFMPEG_BINARY` setting; FFmpeg runs without a shell, with a
+  time limit and only reading common video formats. The metadata now holds
+  a PDF's `pages` and a video's `width`, `height` and `duration` (with
+  `ffprobe`), shown in the file's details. `content_studio_thumbnails`
+  makes the thumbnails of PDFs and videos you already have and takes
+  `--type`, and `content_studio.W047` reports an `FFMPEG_BINARY` that
+  cannot be found. `get_thumbnail` now returns `None` for files without a
+  thumbnail instead of the file's URL (images still get their file's URL).
 
 ## 1.30.0 (2026-12-01)
 

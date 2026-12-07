@@ -1,6 +1,6 @@
 [project]
 name = "django-content-studio"
-version = "1.30.0"
+version = "1.31.0"
 description = "A modern Django admin alternative, batteries included"
 authors = [
     {name = "Leon van der Grient", email = "leon@dwarsbit.nl"}
@@ -55,6 +55,8 @@ Changelog = "https://github.com/dwarsbit/djangocontentstudio/blob/main/CHANGELOG
 [project.optional-dependencies]
 excel = ["openpyxl (>=3.1,<4)"]
 images = ["pillow (>=10)"]
+# Thumbnails and page counts of PDFs in the media library (with images).
+pdf = ["pypdfium2 (>=5)"]
 huey = ["huey[stats] (>=3.5,<4)"]
 sentry = ["sentry-sdk[django] (>=2,<3)"]
 # What content_studio.contrib.settings turns on by itself: Postgres with

@@ -8,7 +8,7 @@
 - **Package**: https://pypi.org/project/django-content-studio/
 - **License**: MIT
 - **Author**: Leon van der Grient (leon@dwarsbit.nl)
-- **Version**: 1.30.0
+- **Version**: 1.31.0
 
 ### Design Principles
 
@@ -51,7 +51,7 @@ content_studio/
 ├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
 ├── postgres.py          # django.contrib.postgres fields (ArrayField, HStoreField, ranges), imported lazily: the range helpers (inclusive upper end for integer/date ranges, stored [)) used by RangeSerializerField, exports and imports
-├── checks.py            # System checks (content_studio.E001-E064, E068-E071, W001-W039, W044-W046; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
+├── checks.py            # System checks (content_studio.E001-E064, E068-E071, W001-W039, W044-W047; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions
 ├── action_forms.py      # Action input forms: fields= on @bulk_action/Button, serialized for the dialog and validated (model fields through the serializer, form fields through form_field.clean)
@@ -61,7 +61,7 @@ content_studio/
 ├── previews/            # Previews and shared draft links: staff preview tokens (signed, PREVIEW_MAX_AGE), get_preview/previewable for the site, page URLs per content language; the optional app (content_studio.previews) stores PreviewLink rows (hashed keys, expiry), creates the Can share permission (post_migrate), PreviewMiddleware (no-store, noindex, no-referrer) and content_studio_prune_previews; the preview_banner tag lives in templatetags
 ├── reordering.py        # Built-in reordering (reorder_field moves, ManualOrderModel renumbering)
 ├── throttling.py        # ClientIPMixin: throttles identify clients by REMOTE_ADDR unless NUM_PROXIES is set
-├── thumbnails.py        # Thumbnails of media images (Pillow, "small"/"large" WebP under THUMBNAIL_FOLDER)
+├── thumbnails.py        # Thumbnails of media images, PDFs and videos (Pillow, "small"/"large" WebP under THUMBNAIL_FOLDER); images made on first ask, PDFs/videos by a task after save (media_library/tasks.py)
 ├── presence.py          # Presence: who has an object open, kept in Django's cache (PRESENCE, PRESENCE_CACHE)
 ├── conflicts.py         # Edit conflicts (DETECT_CONFLICTS, ModelStudio.detect_conflicts): the edit page's save sends __base__/__changed__; merge() keeps fields only others changed and raises EditConflict (409) for fields both changed; save markers in the presence cache (mark_saved from record_change, get_saved for the heartbeat and __saved__ on detail/save responses); frontend lib/conflicts.ts, ConflictDialog, NewerSaveBanner
 ├── profile.py           # The profile page of the signed-in user: profile_fields (get_profile_fields), the activity overview and recent content from LogEntry, the password change (api/profile)
@@ -92,6 +92,7 @@ content_studio/
 ├── comments/            # Optional comments app: Comment (threads one level deep, mentions, resolve, placeholder deletes), add_comment/get_comments and the comment_added signal (api.py), the notification events (notifying.py), the api/comments endpoints (viewsets.py) for the edit page's Comments card
 ├── media_library/       # Optional built-in media library app (models, migrations)
 │   ├── sizes.py         # Image sizes (IMAGE_SIZES): made by tasks.py, recorded in metadata["sizes"], get_image_sizes
+│   ├── renderers.py     # PDF first page (pypdfium2, [pdf] extra) and video frame (ffmpeg, FFMPEG_BINARY) as Pillow images for thumbnails; PDF page count and video size/duration (ffprobe) for metadata; ffmpeg runs with protocol/format whitelists and a timeout
 │   └── viewsets.py      # Media library API endpoints
 ├── login_backends/
 │   └── ...              # Authentication backends
@@ -176,6 +177,7 @@ CONTENT_STUDIO = {
     'UPLOAD_MAX_SIZE': 50 * 1024 * 1024,  # FileWidget uploads
     'THUMBNAIL_FOLDER': 'content_studio/thumbnails',  # in the image's storage; None: the file itself
     'THUMBNAIL_CACHE': 'default',  # remembers which thumbnails exist; must be shared across processes
+    'FFMPEG_BINARY': 'ffmpeg',  # video thumbnails; ffprobe next to it reads size/duration; None: off
     'IMAGE_SIZES': {},  # {name: {width, height, fit, format, quality, upscale}}: sizes for consumers, made by a Django task
     'IMAGE_SIZE_FOLDER': 'content_studio/sizes',  # in the image's storage
     'MEDIA_METADATA_ATTR': 'metadata',  # JSONField: read from the file on upload (site.get_media_metadata), read-only; off when the media model lacks it

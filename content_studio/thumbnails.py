@@ -1,18 +1,24 @@
 """
-Thumbnails of media library images, made with Pillow (the [images]
-extra).
+Thumbnails of media library images, PDFs and videos, made with Pillow
+(the [images] extra). A PDF's is made from its first page (pypdfium2,
+the [pdf] extra), a video's from a frame (the ffmpeg program); see
+media_library/renderers.py.
 
-A thumbnail is a WebP version of the image scaled down to fit a square
-box ("small" for grids, pickers and list rows; "large" for the cover
-image widget, cropping and the focal point). It is saved in the
-image's own storage under THUMBNAIL_FOLDER, named after the image's
-file name and the size, so replacing the file gives new thumbnails.
+A thumbnail is a WebP version of the picture scaled down to fit a
+square box ("small" for grids, pickers and list rows; "large" for the
+cover image widget, the details sheet, cropping and the focal point).
+It is saved in the file's own storage under THUMBNAIL_FOLDER, named
+after the file name and the size, so replacing the file gives new
+thumbnails.
 
-Thumbnails are made when first asked for (the upload response asks for
-both) and remembered in the THUMBNAIL_CACHE cache, so listing a folder
-does not check the storage for every item.
+An image's thumbnails are made when first asked for (the upload
+response asks for both). A PDF's or video's take longer: a Django task
+makes them after the item is saved, and until then the item has none.
+Either way they are remembered in the THUMBNAIL_CACHE cache, so
+listing a folder does not check the storage for every item.
 """
 
+import contextlib
 import hashlib
 import io
 import logging
@@ -39,6 +45,14 @@ CACHE_PREFIX = "content_studio:thumbnail:"
 CACHE_TIMEOUT = 24 * 60 * 60
 FAILED_CACHE_TIMEOUT = 60 * 60
 FAILED = "failed"
+# A PDF's or video's thumbnail not made yet (its task has not run): asked
+# for again after a minute, without checking the storage meanwhile.
+MISSING = "missing"
+MISSING_CACHE_TIMEOUT = 60
+
+# The kinds of file whose thumbnails a task makes after a save, rather
+# than the request that first asks for them.
+TASK_KINDS = ("pdf", "video")
 
 
 def get_cache():
@@ -52,6 +66,13 @@ def pillow_available() -> bool:
         return False
 
     return True
+
+
+def thumbnails_available(kind: str | None = "image") -> bool:
+    """Whether thumbnails of this kind of file ("image", "pdf", "video") are made."""
+    from .media_library.renderers import can_render
+
+    return bool(cs_settings.THUMBNAIL_FOLDER) and can_render(kind)
 
 
 def thumbnail_name(file_name: str, size: str) -> str | None:
@@ -143,7 +164,8 @@ def render_image(
     upscale: bool = False,
 ) -> tuple[bytes, int, int, str]:
     """
-    The image in source resized, as (content, width, height, extension).
+    The image in source (a file, or a Pillow image) resized, as
+    (content, width, height, extension).
 
     "contain" scales the image to fit inside width x height (a missing
     side is free). "cover" fills width x height exactly, cut around the
@@ -155,7 +177,13 @@ def render_image(
 
     resample = Image.Resampling.LANCZOS
 
-    with Image.open(source) as image:
+    opened = (
+        contextlib.nullcontext(source)
+        if isinstance(source, Image.Image)
+        else Image.open(source)
+    )
+
+    with opened as image:
         source_format = image.format
         pillow_format, extension = output_format(image_format, source_format)
 
@@ -228,24 +256,35 @@ def render_image(
     return buffer.getvalue(), image.width, image.height, extension
 
 
-def make_thumbnail(file, size: str, force: bool = False) -> bool:
+def make_thumbnail(
+    file, size: str, force: bool = False, kind: str = "image", source=None
+) -> bool:
     """
     Save the file's thumbnail of the given size in its storage, unless it
-    exists (or force is set), and remember it in the cache. True when
-    it was made; False when it existed or thumbnails are off. Errors
-    reading or saving the image are raised.
+    exists (or force is set), and remember it in the cache. kind is the
+    file's ("image", "pdf" or "video"); source, a picture already made
+    of it (a Pillow image), saves making it again. True when it was
+    made; False when it existed or thumbnails are off. Errors reading
+    the file or saving the thumbnail are raised.
     """
     name = thumbnail_name(file.name, size)
 
-    if not name or not pillow_available():
+    if not name or not thumbnails_available(kind):
         return False
 
     storage = file.storage
     made = force or not storage.exists(name)
 
     if made:
-        with storage.open(file.name, "rb") as source:
+        if source is not None:
             content = render_thumbnail(source, SIZES[size])
+        elif kind == "image":
+            with storage.open(file.name, "rb") as opened:
+                content = render_thumbnail(opened, SIZES[size])
+        else:
+            from .media_library.renderers import render_source
+
+            content = render_thumbnail(render_source(file, kind), SIZES[size])
 
         if force:
             storage.delete(name)
@@ -262,18 +301,76 @@ def make_thumbnail(file, size: str, force: bool = False) -> bool:
     return made
 
 
-def get_thumbnail_url(file, size: str = "small") -> str | None:
+def make_thumbnails(file, kind: str = "image", force: bool = False) -> int:
     """
-    The URL of the file's thumbnail, made first when missing. None when
-    thumbnails are off (no Pillow or no THUMBNAIL_FOLDER) or the image
-    cannot be read: the caller then shows the file itself.
+    Make the file's thumbnails that are missing (every one with force),
+    making its picture once. The number made; errors are raised.
+    """
+    from .media_library.renderers import render_source
+
+    if not file or not file.name or not thumbnails_available(kind):
+        return 0
+
+    storage = file.storage
+    missing = [
+        size
+        for size in SIZES
+        if force or not storage.exists(thumbnail_name(file.name, size))
+    ]
+    source = render_source(file, kind) if missing and kind != "image" else None
+    made = 0
+
+    for size in SIZES:
+        if size in missing:
+            made += make_thumbnail(file, size, force=force, kind=kind, source=source)
+        else:
+            name = thumbnail_name(file.name, size)
+            get_cache().set(_cache_key(storage, name), True, CACHE_TIMEOUT)
+
+    return made
+
+
+def mark_failed(file) -> None:
+    """Remember that the file's thumbnails cannot be made, for a while."""
+    for size in SIZES:
+        name = thumbnail_name(file.name, size)
+
+        if name:
+            get_cache().set(
+                _cache_key(file.storage, name), FAILED, FAILED_CACHE_TIMEOUT
+            )
+
+
+def has_thumbnails(file) -> bool:
+    """Whether the cache knows the file's thumbnails exist."""
+    if not file or not file.name:
+        return False
+
+    cache = get_cache()
+
+    for size in SIZES:
+        name = thumbnail_name(file.name, size)
+
+        if not name or cache.get(_cache_key(file.storage, name)) is not True:
+            return False
+
+    return True
+
+
+def get_thumbnail_url(file, size: str = "small", kind: str = "image") -> str | None:
+    """
+    The URL of the file's thumbnail. An image's is made first when
+    missing; a PDF's or video's only when its task made it. None when
+    thumbnails are off (no Pillow or no THUMBNAIL_FOLDER, no pypdfium2
+    or ffmpeg), not made yet, or the file cannot be read: the caller
+    then shows the file itself or its icon.
     """
     if not file or not file.name:
         return None
 
     name = thumbnail_name(file.name, size)
 
-    if not name or not pillow_available():
+    if not name or not thumbnails_available(kind):
         return None
 
     storage = file.storage
@@ -283,11 +380,18 @@ def get_thumbnail_url(file, size: str = "small") -> str | None:
     try:
         state = cache.get(key)
 
-        if state == FAILED:
+        if state in (FAILED, MISSING):
             return None
 
         if state is None:
-            make_thumbnail(file, size)
+            if kind in TASK_KINDS:
+                if not storage.exists(name):
+                    cache.set(key, MISSING, MISSING_CACHE_TIMEOUT)
+                    return None
+
+                cache.set(key, True, CACHE_TIMEOUT)
+            else:
+                make_thumbnail(file, size)
 
         return storage.url(name)
     except Exception:
@@ -333,3 +437,32 @@ def delete_thumbnails_of_deleted_item(sender, instance, using, **kwargs):
     from django.db import transaction
 
     transaction.on_commit(lambda: delete_thumbnails(file), using=using)
+
+
+def enqueue_thumbnails_of_saved_item(sender, instance, raw=False, using=None, **kwargs):
+    """
+    post_save receiver: a PDF or video whose thumbnails are not known to
+    exist gets a task that makes them, once the save is committed.
+    """
+    if raw or sender is not cs_settings.MEDIA_LIBRARY_MODEL:
+        return
+
+    from .media_library.renderers import item_kind
+
+    kind = item_kind(instance)
+
+    if kind not in TASK_KINDS or not thumbnails_available(kind):
+        return
+
+    if has_thumbnails(instance.file):
+        return
+
+    from django.db import router, transaction
+
+    from .media_library.tasks import make_thumbnails_task
+
+    pk = str(instance.pk)
+    transaction.on_commit(
+        lambda: make_thumbnails_task.enqueue(pk),
+        using=using or router.db_for_write(sender),
+    )
