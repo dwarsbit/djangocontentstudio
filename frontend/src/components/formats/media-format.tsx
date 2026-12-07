@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PiFileBold } from "react-icons/pi";
 
+import { PreviewBadge } from "@/components/media-library/file-meta";
 import { cn } from "@/lib/utils";
 import type { MediaItem } from "@/types";
 
@@ -22,12 +23,15 @@ function Thumbnail({
   item: MediaItem;
   className?: string;
 }) {
-  return item.type === "image" ? (
-    <img
-      src={item.thumbnail}
-      className={cn("size-8 rounded object-cover shrink-0", className)}
-      alt=""
-    />
+  return item.thumbnail ? (
+    <span className={cn("relative size-8 rounded shrink-0", className)}>
+      <img
+        src={item.thumbnail}
+        className="size-full rounded object-cover"
+        alt=""
+      />
+      <PreviewBadge item={item} compact />
+    </span>
   ) : (
     <div
       className={cn(

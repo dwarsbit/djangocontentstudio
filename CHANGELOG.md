@@ -12,6 +12,22 @@
   target is highlighted, and the message after the move has **Undo**.
   Dragging follows the change permission of the media and folder models.
 
+- **PDF and video thumbnails.** The media library shows a PDF's first page
+  and a video's frame one second in as their thumbnail, in the grid, the
+  list, pickers, media fields and tables, and large in the file's details,
+  with a badge (a play button on videos, "PDF" on documents). A Django task
+  makes them after the upload, like the image sizes; until then, and for a
+  file that cannot be read, the icon shows. PDFs need the new `pdf` extra
+  (pypdfium2) and videos the FFmpeg program, found on the `PATH` or set
+  with the new `FFMPEG_BINARY` setting; FFmpeg runs without a shell, with a
+  time limit and only reading common video formats. The metadata now holds
+  a PDF's `pages` and a video's `width`, `height` and `duration` (with
+  `ffprobe`), shown in the file's details. `content_studio_thumbnails`
+  makes the thumbnails of PDFs and videos you already have and takes
+  `--type`, and `content_studio.W047` reports an `FFMPEG_BINARY` that
+  cannot be found. `get_thumbnail` now returns `None` for files without a
+  thumbnail instead of the file's URL (images still get their file's URL).
+
 ## 1.30.0 (2026-12-01)
 
 ### Features

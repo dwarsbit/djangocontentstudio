@@ -1233,9 +1233,12 @@ export interface MediaItem {
   id: string;
   folder: string | null;
   name: string;
-  // Fits 480px: grids, pickers and list rows.
-  thumbnail: string;
-  // Fits 1600px: the cover image, cropping and the focal point.
+  // Fits 480px: grids, pickers and list rows. An image's, a PDF's first
+  // page or a video's frame; null for other files and PDFs or videos
+  // whose thumbnail is not made (yet).
+  thumbnail: string | null;
+  // Fits 1600px: the cover image, the details sheet, cropping and the
+  // focal point.
   thumbnail_large?: string | null;
   file: string;
   tags: string[];
@@ -1262,8 +1265,9 @@ export interface CropBox {
 
 /**
  * Metadata read from a media item's file, under the attribute the
- * discover's media_library.metadata names. Images have their size by
- * default; a site's get_media_metadata hook can add more.
+ * discover's media_library.metadata names. Images and videos have their
+ * size by default, videos their duration and PDFs their pages; a site's
+ * get_media_metadata hook can add more.
  */
 export interface MediaMetadata {
   width?: number;
@@ -1271,6 +1275,8 @@ export interface MediaMetadata {
   // Seconds.
   duration?: number;
   frame_rate?: number;
+  // A PDF's number of pages.
+  pages?: number;
   [key: string]: unknown;
 }
 

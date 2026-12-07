@@ -75,11 +75,18 @@ export function formatDuration(seconds: number): string {
   return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
-/** The metadata line: "1920 × 1080 px · 0:12 · 25 fps"; empty without. */
-export function describeMetadata(metadata: MediaMetadata | null): string {
+/**
+ * The metadata line: "1920 × 1080 px · 0:12 · 25 fps", or a PDF's
+ * "12 pages" with formatPages; empty without.
+ */
+export function describeMetadata(
+  metadata: MediaMetadata | null,
+  formatPages?: (count: number) => string,
+): string {
   const dimensions = dimensionsOf(metadata);
 
   return [
+    formatPages && isNumber(metadata?.pages) && formatPages(metadata.pages),
     dimensions && `${dimensions.width} × ${dimensions.height} px`,
     isNumber(metadata?.duration) && formatDuration(metadata.duration),
     isNumber(metadata?.frame_rate) && `${metadata.frame_rate} fps`,

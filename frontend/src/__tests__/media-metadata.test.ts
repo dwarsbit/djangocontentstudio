@@ -55,6 +55,14 @@ describe("media metadata", () => {
     expect(describeMetadata(null)).toBe("");
   });
 
+  it("describes a PDF's pages when given how", () => {
+    const pages = (count: number) => `${count} pages`;
+
+    expect(describeMetadata({ pages: 12 }, pages)).toBe("12 pages");
+    expect(describeMetadata({ pages: 12 })).toBe("");
+    expect(describeMetadata({ duration: 5 }, pages)).toBe("0:05");
+  });
+
   it("adds the metadata to a file's meta line", () => {
     expect(describeFile(item, "Video", { width: 1920, height: 1080 })).toBe(
       "MP4 · 2KB · 1920 × 1080 px",

@@ -60,7 +60,7 @@ function makeMediaItem(overrides: Partial<MediaItem> = {}): MediaItem {
     id: "media-1",
     folder: null,
     name: "annual-report",
-    thumbnail: "/media/annual-report.pdf",
+    thumbnail: null,
     file: "/media/annual-report.pdf",
     tags: [],
     alt_text: "",

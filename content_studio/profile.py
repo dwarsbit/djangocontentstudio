@@ -727,8 +727,7 @@ def describe_entries(request, entries) -> list[dict]:
                 thumbnail = studio.get_relation_display(obj, request).avatar or None
         elif obj is not None and model is media_model:
             title = getattr(obj, "name", "") or str(obj)
-            if getattr(obj, "type", None) == "image":
-                thumbnail = site.get_thumbnail(obj)
+            thumbnail = site.get_thumbnail(obj)
 
         items.append(
             {
