@@ -291,6 +291,16 @@
       "alt_text": "Texto alternativo",
       "alt_text_hint": "Descreve a imagem para quem não pode vê-la.",
       "tags": "Tags"
+    },
+    "dnd": {
+      "moved_items_one": "{{count}} arquivo movido para {{name}}",
+      "moved_items_other": "{{count}} arquivos movidos para {{name}}",
+      "moved_items_many": "{{count}} arquivos movidos para {{name}}",
+      "moved_folder": "{{folder}} movida para {{name}}",
+      "undo": "Desfazer",
+      "files_one": "{{count}} arquivo",
+      "files_other": "{{count}} arquivos",
+      "files_many": "{{count}} arquivos"
     }
   },
   "widgets": {

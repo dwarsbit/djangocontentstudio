@@ -291,6 +291,16 @@
       "alt_text": "Texto alternativo",
       "alt_text_hint": "Describe la imagen para quienes no pueden verla.",
       "tags": "Etiquetas"
+    },
+    "dnd": {
+      "moved_items_one": "{{count}} archivo movido a {{name}}",
+      "moved_items_other": "{{count}} archivos movidos a {{name}}",
+      "moved_items_many": "{{count}} archivos movidos a {{name}}",
+      "moved_folder": "{{folder}} movida a {{name}}",
+      "undo": "Deshacer",
+      "files_one": "{{count}} archivo",
+      "files_other": "{{count}} archivos",
+      "files_many": "{{count}} archivos"
     }
   },
   "widgets": {

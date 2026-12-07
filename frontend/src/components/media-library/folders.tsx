@@ -12,6 +12,11 @@ import {
 import { CreateFolderButton } from "@/components/media-library/create-folder-button";
 import { EditFolder } from "@/components/media-library/edit-folder";
 import {
+  useDraggableFolder,
+  useExpandOnHover,
+  useFolderDropTarget,
+} from "@/components/media-library/media-dnd";
+import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -30,7 +35,8 @@ import type { MediaFolder } from "@/types";
  * The folder tree: the library's root, then the folders with their
  * counts, nested folders behind carets (the path to the current folder
  * starts expanded), and "New folder" at the foot. Right-click renames
- * or deletes a folder.
+ * or deletes a folder. Files and folders dropped on a folder (or the
+ * root) move there; folders are dragged by their row.
  */
 export function Folders({
   current,
@@ -48,23 +54,35 @@ export function Folders({
   const { isFetching, data } = useListFolder({ parent: null, limit: 1000 });
   const { data: folderPath } = useFolderPath(current);
   const path = (folderPath ?? []).map((folder) => String(folder.id));
+  const { setRef: setRootRef, isOver: rootOver } = useFolderDropTarget(
+    "media-tree-root",
+    {
+      folder: null,
+      name: t("media_library.title"),
+      ancestors: [],
+    },
+  );
 
   return (
     <nav
       aria-label={t("media_library.folders")}
       className={cn("space-y-0.5", { "animate-pulse": isFetching }, className)}
     >
-      <FolderRow
-        icon={<PiImagesBold />}
-        label={t("media_library.title")}
-        active={current === null}
-        onClick={() => onSelect(null)}
-      />
+      <div ref={setRootRef}>
+        <FolderRow
+          icon={<PiImagesBold />}
+          label={t("media_library.title")}
+          active={current === null}
+          dropping={rootOver}
+          onClick={() => onSelect(null)}
+        />
+      </div>
       {data?.results.map((folder) => (
         <FolderNode
           key={folder.id}
           folder={folder}
           depth={0}
+          ancestors={[]}
           current={current}
           path={path}
           onSelect={onSelect}
@@ -87,6 +105,7 @@ function FolderRow({
   label,
   count,
   active,
+  dropping,
   depth = 0,
   caret,
   onClick,
@@ -96,6 +115,8 @@ function FolderRow({
   label: string;
   count?: number | null;
   active?: boolean;
+  /** Something dragged above it can be dropped here. */
+  dropping?: boolean;
   depth?: number;
   /** The expand/collapse button of a folder with children. */
   caret?: ReactNode;
@@ -106,9 +127,11 @@ function FolderRow({
       {...props}
       className={cn(
         "flex items-center h-8 rounded-md pr-2 text-sm font-medium select-none",
-        active
-          ? "bg-accent text-foreground"
-          : "text-foreground/80 hover:bg-muted hover:text-foreground data-[state=open]:bg-muted",
+        dropping
+          ? "bg-accent text-foreground ring-2 ring-ring"
+          : active
+            ? "bg-accent text-foreground"
+            : "text-foreground/80 hover:bg-muted hover:text-foreground data-[state=open]:bg-muted",
       )}
       style={{ paddingLeft: 4 + depth * 16 }}
     >
@@ -143,12 +166,15 @@ function FolderRow({
 function FolderNode({
   folder,
   depth,
+  ancestors,
   current,
   path,
   onSelect,
 }: {
   folder: MediaFolder;
   depth: number;
+  /** The ids of the folder's parents, outermost first. */
+  ancestors: string[];
   current: string | null;
   /** The ids of the current folder and its ancestors. */
   path: string[];
@@ -172,6 +198,25 @@ function FolderNode({
     }
   }
 
+  const { setRef: setDropRef, isOver } = useFolderDropTarget(
+    `media-tree:${folder.id}`,
+    {
+      folder: String(folder.id),
+      name: folder.name,
+      ancestors,
+    },
+  );
+  const {
+    setRef: setDragRef,
+    dragProps,
+    isDragging,
+  } = useDraggableFolder(folder);
+
+  // Resting on a collapsed folder opens it, to reach its subfolders.
+  useExpandOnHover(isOver && folder.has_children && !expanded, () =>
+    setExpanded(true),
+  );
+
   const { data: children } = useListFolder({
     parent: folder.id,
     limit: 1000,
@@ -185,59 +230,72 @@ function FolderNode({
           <EditFolder folder={folder} onClose={() => setEdit(false)} />
         </div>
       ) : (
-        <ContextMenu>
-          <ContextMenuTrigger asChild>
-            <FolderRow
-              icon={<PiFolderSimpleBold />}
-              label={folder.name}
-              count={folder.count}
-              depth={depth}
-              active={current === String(folder.id)}
-              caret={
-                folder.has_children && (
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    aria-label={
-                      expanded
-                        ? t("media_library.collapse_folder", {
-                            name: folder.name,
-                          })
-                        : t("media_library.expand_folder", {
-                            name: folder.name,
-                          })
-                    }
-                    className="size-5 rounded-sm flex items-center justify-center text-muted-foreground hover:bg-foreground/10 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3"
-                    onClick={() => setExpanded(!expanded)}
-                  >
-                    {expanded ? <PiCaretDownBold /> : <PiCaretRightBold />}
-                  </button>
-                )
-              }
-              onClick={() => onSelect(folder.id)}
-            />
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuItem onSelect={() => setEdit(true)}>
-              {t("common.rename")}
-            </ContextMenuItem>
-            <ContextMenuSeparator />
-            <ContextMenuItem
-              className="text-destructive"
-              onSelect={async () => {
-                const confirmed = await confirm({
-                  title: t("common.delete_confirm_title"),
-                  description: t("common.delete_confirm_description"),
-                });
-                if (confirmed) {
-                  deleteFolder(folder.id);
+        <div
+          ref={(node) => {
+            setDropRef(node);
+            setDragRef(node);
+          }}
+          {...dragProps}
+          data-dragging={isDragging || undefined}
+          className={cn("transition-opacity", {
+            "opacity-50": isDragging,
+          })}
+        >
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <FolderRow
+                icon={<PiFolderSimpleBold />}
+                label={folder.name}
+                count={folder.count}
+                depth={depth}
+                active={current === String(folder.id)}
+                dropping={isOver}
+                caret={
+                  folder.has_children && (
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-label={
+                        expanded
+                          ? t("media_library.collapse_folder", {
+                              name: folder.name,
+                            })
+                          : t("media_library.expand_folder", {
+                              name: folder.name,
+                            })
+                      }
+                      className="size-5 rounded-sm flex items-center justify-center text-muted-foreground hover:bg-foreground/10 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3"
+                      onClick={() => setExpanded(!expanded)}
+                    >
+                      {expanded ? <PiCaretDownBold /> : <PiCaretRightBold />}
+                    </button>
+                  )
                 }
-              }}
-            >
-              {t("common.delete")}
-            </ContextMenuItem>
-          </ContextMenuContent>
-        </ContextMenu>
+                onClick={() => onSelect(folder.id)}
+              />
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onSelect={() => setEdit(true)}>
+                {t("common.rename")}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                className="text-destructive"
+                onSelect={async () => {
+                  const confirmed = await confirm({
+                    title: t("common.delete_confirm_title"),
+                    description: t("common.delete_confirm_description"),
+                  });
+                  if (confirmed) {
+                    deleteFolder(folder.id);
+                  }
+                }}
+              >
+                {t("common.delete")}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </div>
       )}
       {expanded &&
         children?.results.map((child) => (
@@ -245,6 +303,7 @@ function FolderNode({
             key={child.id}
             folder={child}
             depth={depth + 1}
+            ancestors={[...ancestors, String(folder.id)]}
             current={current}
             path={path}
             onSelect={onSelect}

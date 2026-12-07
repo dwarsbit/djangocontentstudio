@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import { TbCaretDownFilled, TbCaretUpFilled } from "react-icons/tb";
 
 import { sizeOf, Thumb } from "@/components/media-library/file-meta";
+import {
+  useDraggableMedia,
+  useMovingMedia,
+} from "@/components/media-library/media-dnd";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -20,7 +24,7 @@ import type { MediaItem } from "@/types";
  * The media library's table view: a row per item with sortable
  * headers where the API supports ordering. Clicking a header cycles
  * ascending and descending; the ordering is remembered per media
- * model.
+ * model. Dragging a row onto a folder moves it (with the selection).
  */
 export function TableView({
   items,
@@ -43,6 +47,7 @@ export function TableView({
   onOrderingChange(ordering: string | null): void;
 }) {
   const { t } = useTranslation();
+  const moving = useMovingMedia();
   const allSelected =
     items.length > 0 && items.every((item) => selectedIds.has(item.id));
 
@@ -188,40 +193,71 @@ export function TableView({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {items.map((item) => {
-            const selected = selectedIds.has(String(item.id));
-
-            return (
-              <TableRow
+          {items
+            .filter((item) => !moving.has(String(item.id)))
+            .map((item) => (
+              <TableViewRow
                 key={item.id}
-                data-state={selected ? "selected" : undefined}
-                onClick={() => onOpen(String(item.id))}
-              >
-                <TableCell
-                  className="w-10"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <Checkbox
-                    aria-label={t("common.select_item")}
-                    checked={selected}
-                    onCheckedChange={() => onToggleSelect(String(item.id))}
-                  />
-                </TableCell>
-                {columns.map((column) => (
-                  <TableCell
-                    key={column.name}
-                    className={cn(column.className, {
-                      "text-right tabular-nums": column.numeric,
-                    })}
-                  >
-                    {column.render(item)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            );
-          })}
+                item={item}
+                columns={columns}
+                selected={selectedIds.has(String(item.id))}
+                onToggle={() => onToggleSelect(String(item.id))}
+                onOpen={() => onOpen(String(item.id))}
+              />
+            ))}
         </TableBody>
       </Table>
     </div>
+  );
+}
+
+function TableViewRow({
+  item,
+  columns,
+  selected,
+  onToggle,
+  onOpen,
+}: {
+  item: MediaItem;
+  columns: {
+    name: string;
+    render(item: MediaItem): ReactNode;
+    className?: string;
+    numeric?: boolean;
+  }[];
+  selected: boolean;
+  onToggle(): void;
+  onOpen(): void;
+}) {
+  const { t } = useTranslation();
+  const { setRef, dragProps, isDragging } = useDraggableMedia(item);
+
+  return (
+    <TableRow
+      ref={setRef}
+      {...dragProps}
+      data-state={selected ? "selected" : undefined}
+      data-dragging={isDragging || undefined}
+      className={cn("transition-opacity", { "opacity-50": isDragging })}
+      onClick={onOpen}
+    >
+      <TableCell className="w-10" onClick={(event) => event.stopPropagation()}>
+        <Checkbox
+          aria-label={t("common.select_item")}
+          checked={selected}
+          onCheckedChange={onToggle}
+        />
+      </TableCell>
+      {columns.map((column) => (
+        <TableCell
+          key={column.name}
+          className={cn(column.className, {
+            "text-right tabular-nums": column.numeric,
+          })}
+        >
+          {column.render(item)}
+        </TableCell>
+      ))}
+    </TableRow>
   );
 }

@@ -16,6 +16,7 @@ import { FolderPath } from "@/components/media-library/folder-path";
 import { FolderPicker } from "@/components/media-library/folder-picker";
 import { Folders } from "@/components/media-library/folders";
 import { ItemEdit } from "@/components/media-library/item-edit";
+import { MediaDndProvider } from "@/components/media-library/media-dnd";
 import { MediaSkeleton } from "@/components/skeletons/list-skeleton";
 import { TenantInfo } from "@/components/tenant-info";
 import { Button } from "@/components/ui/button";
@@ -338,97 +339,103 @@ function MediaLibrary() {
       </PageHeader>
 
       <PageBody>
-        <div
-          {...getRootProps()}
-          className="relative flex gap-6 items-start outline-none"
+        <MediaDndProvider
+          items={items}
+          selected={selected}
+          onMoved={() => setSelected(new Set())}
         >
-          {showFolders && (
-            <aside className="hidden md:block w-52 shrink-0 sticky top-0">
-              <Folders current={folder} onSelect={selectFolder} />
-            </aside>
-          )}
-
-          <div className="flex-1 min-w-0 space-y-3">
+          <div
+            {...getRootProps()}
+            className="relative flex gap-6 items-start outline-none"
+          >
             {showFolders && (
-              <FolderPath folder={folder} onSelect={selectFolder} />
+              <aside className="hidden md:block w-52 shrink-0 sticky top-0">
+                <Folders current={folder} onSelect={selectFolder} />
+              </aside>
             )}
 
-            {isDragActive && (
-              <div className="absolute inset-0 z-10 rounded-lg border-2 border-dashed border-ring bg-background/80 flex items-center justify-center text-sm font-medium select-none pointer-events-none">
-                <span className="flex items-center gap-2">
-                  <PiUploadSimpleBold className="size-4" />
-                  {t("media_library.drop_to_upload")}
-                </span>
-              </div>
-            )}
+            <div className="flex-1 min-w-0 space-y-3">
+              {showFolders && (
+                <FolderPath folder={folder} onSelect={selectFolder} />
+              )}
 
-            {showSkeleton ? (
-              <MediaSkeleton view={view} />
-            ) : !data ? null : items.length === 0 ? (
-              <MediaEmptyState
-                filtered={filtered}
-                onClear={clearAll}
-                onUpload={openPicker}
-              />
-            ) : (
-              <>
-                {view === "grid" && (
-                  <GridView
-                    items={items}
-                    selected={selected}
-                    onToggle={toggleSelect}
-                    onOpen={setEditing}
-                  />
-                )}
-                {view === "list" && (
-                  <ListView
-                    items={items}
-                    selected={selected}
-                    onToggle={toggleSelect}
-                    onOpen={setEditing}
-                  />
-                )}
-                {view === "table" && (
-                  <TableView
-                    items={items}
-                    selectedIds={selected}
-                    onToggleSelect={toggleSelect}
-                    onToggleAll={toggleAll}
-                    onOpen={setEditing}
-                    ordering={ordering}
-                    onOrderingChange={setOrdering}
-                  />
-                )}
-              </>
-            )}
+              {isDragActive && (
+                <div className="absolute inset-0 z-10 rounded-lg border-2 border-dashed border-ring bg-background/80 flex items-center justify-center text-sm font-medium select-none pointer-events-none">
+                  <span className="flex items-center gap-2">
+                    <PiUploadSimpleBold className="size-4" />
+                    {t("media_library.drop_to_upload")}
+                  </span>
+                </div>
+              )}
 
-            {data && !showSkeleton && items.length > 0 && (
-              <div
-                className={cn(
-                  "flex items-center justify-between gap-4 text-sm text-muted-foreground",
-                )}
-              >
-                <span className="tabular-nums select-none">
-                  {t("media_library.items_count", {
-                    count: data.pagination.count,
-                  })}
-                  {data.pagination.pages > 1 &&
-                    ` · ${t("list_view.page_of", data.pagination)}`}
-                </span>
-                <Pagination
-                  current={data.pagination.current}
-                  pages={data.pagination.pages}
-                  onPageChange={(page) =>
-                    setSearchParams((searchParams) => {
-                      searchParams.set("page", `${page}`);
-                      return searchParams;
-                    })
-                  }
+              {showSkeleton ? (
+                <MediaSkeleton view={view} />
+              ) : !data ? null : items.length === 0 ? (
+                <MediaEmptyState
+                  filtered={filtered}
+                  onClear={clearAll}
+                  onUpload={openPicker}
                 />
-              </div>
-            )}
+              ) : (
+                <>
+                  {view === "grid" && (
+                    <GridView
+                      items={items}
+                      selected={selected}
+                      onToggle={toggleSelect}
+                      onOpen={setEditing}
+                    />
+                  )}
+                  {view === "list" && (
+                    <ListView
+                      items={items}
+                      selected={selected}
+                      onToggle={toggleSelect}
+                      onOpen={setEditing}
+                    />
+                  )}
+                  {view === "table" && (
+                    <TableView
+                      items={items}
+                      selectedIds={selected}
+                      onToggleSelect={toggleSelect}
+                      onToggleAll={toggleAll}
+                      onOpen={setEditing}
+                      ordering={ordering}
+                      onOrderingChange={setOrdering}
+                    />
+                  )}
+                </>
+              )}
+
+              {data && !showSkeleton && items.length > 0 && (
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-4 text-sm text-muted-foreground",
+                  )}
+                >
+                  <span className="tabular-nums select-none">
+                    {t("media_library.items_count", {
+                      count: data.pagination.count,
+                    })}
+                    {data.pagination.pages > 1 &&
+                      ` · ${t("list_view.page_of", data.pagination)}`}
+                  </span>
+                  <Pagination
+                    current={data.pagination.current}
+                    pages={data.pagination.pages}
+                    onPageChange={(page) =>
+                      setSearchParams((searchParams) => {
+                        searchParams.set("page", `${page}`);
+                        return searchParams;
+                      })
+                    }
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </MediaDndProvider>
       </PageBody>
 
       {selectedIds.length > 0 && (
