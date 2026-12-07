@@ -124,6 +124,53 @@ Press **⌘S** on macOS or **Ctrl S** on Windows and Linux to save from
 anywhere in the form, also while typing in a field. In a dialog over the
 edit page, the shortcut saves the dialog.
 
+## When someone else saved
+
+Two editors can have the same object open. A save never undoes what
+someone else saved after you opened the object: each field is checked
+against the object as it is now.
+
+- **A field only the other editor changed** keeps their value. Your save
+  goes through, and a message after it names the fields that kept their
+  changes.
+- **A field only you changed** is saved as usual.
+- **A field you both changed, to different values** stops the save. A
+  dialog shows each of those fields with their version and yours: pick
+  **Keep theirs** or **Use mine** per field, then save. Nothing is saved
+  until you choose, and the fields only they changed already show their
+  values.
+
+While the object is open, the edit page also notices a newer save. A
+banner above the form says who saved it and when, and **Load changes**
+brings their changes into the fields you did not change, with the same
+dialog for fields you both changed. A save of your own in another browser
+tab counts too. The banner follows [presence](/docs/presence), so it
+appears on models with presence on. The check on save works on every
+model, also in the dialogs of inlines and related objects.
+
+If the object was deleted while you had it open, the save says so.
+
+The check is on by default. To let the last save win for a model, as in
+the classic Django admin, turn it off on its studio:
+
+```python
+# blog/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+
+from .models import Article
+
+
+@register(Article)
+class ArticleStudio(ModelStudio):
+    detect_conflicts = False
+```
+
+[`DETECT_CONFLICTS`](/docs/settings#detect_conflicts) turns it off for
+every model. Saves outside the admin, such as your own code or the classic
+Django admin, are checked on the next save in the admin as well, but only
+saves in the admin show the banner.
+
 ## Unsaved changes
 
 While an editor changes an object, the edit page keeps the changes in their

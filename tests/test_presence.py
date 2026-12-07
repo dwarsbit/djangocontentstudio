@@ -75,7 +75,7 @@ class HeartbeatTests(PresenceTestCase):
         response = self.beat(self.eva)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"users": []})
+        self.assertEqual(response.json(), {"users": [], "saved": None})
 
         response = self.beat(self.noah, state="editing")
 
@@ -90,7 +90,8 @@ class HeartbeatTests(PresenceTestCase):
                         "avatar": None,
                         "state": "viewing",
                     }
-                ]
+                ],
+                "saved": None,
             },
         )
 

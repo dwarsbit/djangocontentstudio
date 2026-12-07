@@ -1013,6 +1013,31 @@
     "kept": "Kept in this browser at {{when}} until you save",
     "kept_short": "kept"
   },
+  "conflicts": {
+    "you_elsewhere": "you, in another tab",
+    "someone": "someone else",
+    "someone_start": "Someone else",
+    "title": "{{name}} changed this {{object}} too",
+    "title_own": "You changed this {{object}} in another tab too",
+    "description_one": "You both changed this field. Choose which version to keep.",
+    "description_other": "You both changed these {{count}} fields. Choose which version to keep for each.",
+    "legend": "Each field shows what changes from the saved version to yours.",
+    "keep_theirs": "Keep theirs",
+    "use_mine": "Use mine",
+    "cancel": "Cancel",
+    "save": "Save",
+    "apply": "Apply",
+    "kept_one": "Kept {{fields}} as {{name}} saved it meanwhile.",
+    "kept_other": "Kept {{fields}} as {{name}} saved them meanwhile.",
+    "banner_title": "{{name}} saved this {{object}} {{when}}",
+    "banner_title_own": "You saved this {{object}} in another tab {{when}}",
+    "banner_dirty": "Load the changes into the fields you did not change. For fields you both changed, you choose.",
+    "banner_clean": "Load the changes to see the {{object}} as it is now.",
+    "get_changes": "Load changes",
+    "dismiss": "Dismiss",
+    "loaded": "Loaded the changes {{name}} saved.",
+    "gone": "This {{object}} no longer exists: it was deleted while you had it open."
+  },
   "users": {
     "set_password": {
       "menu": "Set password",

@@ -10,8 +10,9 @@ in two tabs stays present until both are closed.
 
 The entries of an object are read, changed and written back without a
 lock: two heartbeats for the same object at the same moment can lose one
-of them, which the next heartbeat restores. Presence is informational;
-nothing is locked or checked on save.
+of them, which the next heartbeat restores. Presence is informational:
+nothing is locked. The heartbeat also carries the object's latest save
+(see conflicts.py), so the edit page learns of newer saves.
 """
 
 import hashlib

@@ -151,6 +151,11 @@ DEFAULTS = {
     "RECOVER_CHANGES": True,
     # Days unsaved changes stay in the browser before they are dropped.
     "RECOVERY_MAX_AGE": 7,
+    # Whether a save from the edit page is checked against saves made
+    # since the page loaded: fields only someone else changed keep their
+    # value, and fields both changed are offered to choose from instead of
+    # being overwritten. A studio opts out with detect_conflicts = False.
+    "DETECT_CONFLICTS": True,
     # The cache alias presence is stored in. Across several processes or
     # servers it must be a shared cache (Redis, Memcached, database).
     "PRESENCE_CACHE": "default",

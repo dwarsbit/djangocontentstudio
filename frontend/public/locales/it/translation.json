@@ -1047,6 +1047,33 @@
     "kept": "Conservato in questo browser alle {{when}} finché non salvi",
     "kept_short": "conservate"
   },
+  "conflicts": {
+    "you_elsewhere": "tu, in un'altra scheda",
+    "someone": "qualcun altro",
+    "someone_start": "qualcun altro",
+    "title": "Anche {{name}} ha modificato questo oggetto ({{object}})",
+    "title_own": "Hai modificato questo oggetto ({{object}}) anche in un'altra scheda",
+    "description_one": "Avete modificato entrambi questo campo. Scegli quale versione tenere.",
+    "description_other": "Avete modificato entrambi questi {{count}} campi. Scegli per ciascuno quale versione tenere.",
+    "description_many": "Avete modificato entrambi questi {{count}} campi. Scegli per ciascuno quale versione tenere.",
+    "legend": "Ogni campo mostra cosa cambia dalla versione salvata alla tua.",
+    "keep_theirs": "Tieni la loro",
+    "use_mine": "Usa la mia",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "apply": "Applica",
+    "kept_one": "{{fields}} è stato mantenuto come l'ha salvato {{name}} nel frattempo.",
+    "kept_other": "{{fields}} sono stati mantenuti come li ha salvati {{name}} nel frattempo.",
+    "kept_many": "{{fields}} sono stati mantenuti come li ha salvati {{name}} nel frattempo.",
+    "banner_title": "{{name}} ha salvato questo oggetto ({{object}}) {{when}}",
+    "banner_title_own": "Hai salvato questo oggetto ({{object}}) in un'altra scheda {{when}}",
+    "banner_dirty": "Carica le modifiche nei campi che non hai modificato. Per i campi modificati da entrambi, scegli tu.",
+    "banner_clean": "Carica le modifiche per vedere l'oggetto ({{object}}) com'è ora.",
+    "get_changes": "Carica modifiche",
+    "dismiss": "Chiudi",
+    "loaded": "Le modifiche di {{name}} sono state caricate.",
+    "gone": "Questo oggetto ({{object}}) non esiste più: è stato eliminato mentre lo avevi aperto."
+  },
   "users": {
     "set_password": {
       "menu": "Imposta password",

@@ -29,7 +29,10 @@ edit page removes the editor right away; an editor whose browser closes
 without leaving the page disappears within a minute.
 
 Presence is informational. It does not lock objects and does not stop
-anyone from saving: like the classic Django admin, the last save wins.
+anyone from saving. What keeps a save from undoing someone else's newer
+changes is the check on save; see
+[When someone else saved](/docs/edit-page#when-someone-else-saved). Through
+presence, the edit page also learns of a newer save while it is open.
 
 ## Who sees what
 

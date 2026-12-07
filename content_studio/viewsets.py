@@ -327,7 +327,9 @@ class BaseModelViewSet(ModelViewSet):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
 
-        return Response(self._with_pending(serializer.data, instance))
+        return Response(
+            self._with_saved(self._with_pending(serializer.data, instance), instance)
+        )
 
     def update(self, request, *args, **kwargs):
         """
@@ -335,33 +337,98 @@ class BaseModelViewSet(ModelViewSet):
         published object is kept as its unpublished changes instead
         (see content_studio.pending), and the response shows the object
         with them.
+
+        A save from the edit page carries the values its fields were
+        loaded with and the fields its editor changed: fields someone
+        else saved since are kept, and fields both changed refuse the
+        save (409, see content_studio.conflicts).
         """
         from .pending import holds_changes, uses_pending_changes
 
-        if self.is_singleton or not uses_pending_changes(self._admin_model):
-            return super().update(request, *args, **kwargs)
-
+        partial = kwargs.pop("partial", False)
         instance = self.get_object()
+        data, kept, saved = self._merge_edit(request, instance)
 
-        if not holds_changes(self._admin_model, instance):
-            return super().update(request, *args, **kwargs)
+        if kept:
+            # The kept fields are left out: the object keeps their values.
+            partial = True
 
-        from .pending import save as save_pending
-
-        serializer = self.get_serializer(
-            instance, data=request.data, partial=kwargs.pop("partial", False)
-        )
+        serializer = self.get_serializer(instance, data=data, partial=partial)
         serializer.is_valid(raise_exception=True)
 
-        try:
-            with transaction.atomic(using=router.db_for_write(self._model)):
-                save_pending(request, self._admin_model, serializer, instance)
-        except DjangoValidationError as error:
-            raise ValidationError(get_error_detail(error))
+        if (
+            not self.is_singleton
+            and uses_pending_changes(self._admin_model)
+            and holds_changes(self._admin_model, instance)
+        ):
+            from .pending import save as save_pending
 
-        return Response(
-            self._with_pending(self.get_serializer(instance).data, instance)
+            try:
+                with transaction.atomic(using=router.db_for_write(self._model)):
+                    save_pending(request, self._admin_model, serializer, instance)
+            except DjangoValidationError as error:
+                raise ValidationError(get_error_detail(error))
+
+            result = self._with_pending(self.get_serializer(instance).data, instance)
+        else:
+            self.perform_update(serializer)
+
+            if getattr(instance, "_prefetched_objects_cache", None):
+                instance._prefetched_objects_cache = {}
+
+            result = dict(serializer.data)
+
+        result = self._with_saved(result, instance)
+
+        if kept:
+            from .conflicts import KEPT_KEY
+
+            result[KEPT_KEY] = {"fields": kept, "saved": saved}
+
+        return Response(result)
+
+    def _merge_edit(self, request, instance):
+        """
+        The values to save, the fields kept from someone else's newer
+        save and who made it; raises EditConflict when both changed a
+        field.
+        """
+        from .conflicts import (
+            EditConflict,
+            is_conflict_detection_enabled,
+            merge,
+            split_request_data,
+            who_saved,
         )
+
+        data, base, changed = split_request_data(request.data)
+
+        if base is None or not is_conflict_detection_enabled(self._admin_model):
+            return data, [], None
+
+        serializer = self.get_serializer(instance)
+        current = self._with_pending(serializer.data, instance)
+        data, kept, conflicts = merge(serializer, data, base, changed, current)
+
+        if conflicts:
+            raise EditConflict(conflicts, who_saved(request, instance))
+
+        return data, kept, who_saved(request, instance) if kept else None
+
+    def _with_saved(self, data, instance):
+        """
+        The edit page's data with the object's save marker, which its
+        presence heartbeat compares to learn of newer saves.
+        """
+        from .conflicts import SAVED_KEY, get_saved_token, is_conflict_detection_enabled
+
+        if not is_conflict_detection_enabled(self._admin_model):
+            return data
+
+        return {
+            **data,
+            SAVED_KEY: get_saved_token(self.request, type(instance), instance.pk),
+        }
 
     def _with_pending(self, data, instance):
         """
@@ -1948,7 +2015,8 @@ class BaseModelViewSet(ModelViewSet):
         """
         The edit page's heartbeat: POST {"session": ..., "state":
         "viewing" | "editing"} records that the user has the object open
-        and answers who else does ({"users": [...]}); DELETE
+        and answers who else does ({"users": [...]}) and, with conflict
+        detection, the object's latest save ("saved"); DELETE
         ?session=... records that the page was left.
         """
         self._check_presence_enabled()
@@ -1974,7 +2042,15 @@ class BaseModelViewSet(ModelViewSet):
         if state not in STATES:
             raise ValidationError(f"The state must be one of {', '.join(STATES)}.")
 
-        return Response({"users": heartbeat(request, obj, session, state)})
+        body = {"users": heartbeat(request, obj, session, state)}
+
+        from .conflicts import get_saved, is_conflict_detection_enabled
+
+        if is_conflict_detection_enabled(self._admin_model):
+            # The latest save, so the page learns of newer ones.
+            body["saved"] = get_saved(request, self._model, obj.pk)
+
+        return Response(body)
 
     def _check_presence_enabled(self):
         # Inline viewsets carry their parent: inline objects are edited

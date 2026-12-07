@@ -1013,6 +1013,31 @@
     "kept": "Bewaard in deze browser om {{when}} tot je opslaat",
     "kept_short": "bewaard"
   },
+  "conflicts": {
+    "you_elsewhere": "jij, in een ander tabblad",
+    "someone": "iemand anders",
+    "someone_start": "Iemand anders",
+    "title": "{{name}} heeft deze {{object}} ook gewijzigd",
+    "title_own": "Je hebt deze {{object}} ook in een ander tabblad gewijzigd",
+    "description_one": "Jullie hebben allebei dit veld gewijzigd. Kies welke versie je houdt.",
+    "description_other": "Jullie hebben allebei deze {{count}} velden gewijzigd. Kies per veld welke versie je houdt.",
+    "legend": "Elk veld toont wat er verandert van de opgeslagen versie naar de jouwe.",
+    "keep_theirs": "Hun versie",
+    "use_mine": "Mijn versie",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "apply": "Toepassen",
+    "kept_one": "{{fields}} is gehouden zoals {{name}} het intussen opsloeg.",
+    "kept_other": "{{fields}} zijn gehouden zoals {{name}} ze intussen opsloeg.",
+    "banner_title": "{{name}} heeft deze {{object}} {{when}} opgeslagen",
+    "banner_title_own": "Je hebt deze {{object}} {{when}} in een ander tabblad opgeslagen",
+    "banner_dirty": "Laad de wijzigingen in de velden die jij niet hebt gewijzigd. Voor velden die jullie allebei wijzigden, kies je zelf.",
+    "banner_clean": "Laad de wijzigingen om de {{object}} te zien zoals die nu is.",
+    "get_changes": "Wijzigingen laden",
+    "dismiss": "Sluiten",
+    "loaded": "De wijzigingen van {{name}} zijn geladen.",
+    "gone": "Deze {{object}} bestaat niet meer: deze is verwijderd terwijl je hem open had."
+  },
   "users": {
     "set_password": {
       "menu": "Wachtwoord instellen",

@@ -1047,6 +1047,33 @@
     "kept": "Conservé dans ce navigateur à {{when}} jusqu'à l'enregistrement",
     "kept_short": "conservées"
   },
+  "conflicts": {
+    "you_elsewhere": "vous, dans un autre onglet",
+    "someone": "quelqu'un d'autre",
+    "someone_start": "Quelqu'un d'autre",
+    "title": "{{name}} a aussi modifié cet objet ({{object}})",
+    "title_own": "Vous avez aussi modifié cet objet ({{object}}) dans un autre onglet",
+    "description_one": "Vous avez tous deux modifié ce champ. Choisissez la version à garder.",
+    "description_other": "Vous avez tous deux modifié ces {{count}} champs. Choisissez pour chacun la version à garder.",
+    "description_many": "Vous avez tous deux modifié ces {{count}} champs. Choisissez pour chacun la version à garder.",
+    "legend": "Chaque champ montre ce qui change entre la version enregistrée et la vôtre.",
+    "keep_theirs": "Garder la leur",
+    "use_mine": "Garder la mienne",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "apply": "Appliquer",
+    "kept_one": "{{fields}} a été gardé tel que {{name}} l'a enregistré entre-temps.",
+    "kept_other": "{{fields}} ont été gardés tels que {{name}} les a enregistrés entre-temps.",
+    "kept_many": "{{fields}} ont été gardés tels que {{name}} les a enregistrés entre-temps.",
+    "banner_title": "{{name}} a enregistré cet objet ({{object}}) {{when}}",
+    "banner_title_own": "Vous avez enregistré cet objet ({{object}}) dans un autre onglet {{when}}",
+    "banner_dirty": "Chargez les modifications dans les champs que vous n'avez pas modifiés. Pour les champs modifiés des deux côtés, vous choisissez.",
+    "banner_clean": "Chargez les modifications pour voir l'objet ({{object}}) tel qu'il est maintenant.",
+    "get_changes": "Charger les modifications",
+    "dismiss": "Fermer",
+    "loaded": "Les modifications de {{name}} ont été chargées.",
+    "gone": "Cet objet ({{object}}) n'existe plus : il a été supprimé pendant que vous l'aviez ouvert."
+  },
   "users": {
     "set_password": {
       "menu": "Définir le mot de passe",

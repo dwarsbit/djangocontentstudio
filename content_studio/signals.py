@@ -155,6 +155,12 @@ def record_change(
 
         save_version(entry, instance, changed_fields, before, after)
 
+    if action != CREATED:
+        # Edit pages that have the object open learn of the change.
+        from .conflicts import mark_saved
+
+        mark_saved(request, instance, action)
+
     tenant_field_name = get_tenant_field_name(model)
     change = Change(
         action=action,
