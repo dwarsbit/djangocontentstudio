@@ -285,6 +285,14 @@
       "alt_text": "Alternativtext",
       "alt_text_hint": "Beschreibt das Bild für Menschen, die es nicht sehen können.",
       "tags": "Tags"
+    },
+    "dnd": {
+      "moved_items_one": "{{count}} Datei nach {{name}} verschoben",
+      "moved_items_other": "{{count}} Dateien nach {{name}} verschoben",
+      "moved_folder": "{{folder}} nach {{name}} verschoben",
+      "undo": "Rückgängig",
+      "files_one": "{{count}} Datei",
+      "files_other": "{{count}} Dateien"
     }
   },
   "widgets": {

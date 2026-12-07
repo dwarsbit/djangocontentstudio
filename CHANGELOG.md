@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.31.0 (unreleased)
+
+### Features
+
+- **Drag files into folders.** In the media library, drag a file (in the
+  grid, list or table) onto a folder in the folder tree or the path above
+  the files to move it there; dragging a selected file moves the whole
+  selection. Folders can be dragged in the tree too, onto another folder to
+  nest them or onto the root. A closed folder opens when you rest on it, the
+  target is highlighted, and the message after the move has **Undo**.
+  Dragging follows the change permission of the media and folder models.
+
 ## 1.30.0 (2026-12-01)
 
 ### Features

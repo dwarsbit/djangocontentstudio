@@ -285,6 +285,14 @@
       "alt_text": "Alt-tekst",
       "alt_text_hint": "Beschrijft de afbeelding voor mensen die haar niet kunnen zien.",
       "tags": "Tags"
+    },
+    "dnd": {
+      "moved_items_one": "{{count}} bestand verplaatst naar {{name}}",
+      "moved_items_other": "{{count}} bestanden verplaatst naar {{name}}",
+      "moved_folder": "{{folder}} verplaatst naar {{name}}",
+      "undo": "Ongedaan maken",
+      "files_one": "{{count}} bestand",
+      "files_other": "{{count}} bestanden"
     }
   },
   "widgets": {

@@ -1,12 +1,18 @@
+import type { ReactNode } from "react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
+import {
+  type MediaDropData,
+  useFolderDropTarget,
+} from "@/components/media-library/media-dnd";
 import { useFolderPath } from "@/hooks/use-folder-path";
 import { cn } from "@/lib/utils";
 
 /**
  * The breadcrumb above the files: the library's root, then the path to
- * the current folder; each segment navigates.
+ * the current folder; each segment navigates, and files or folders
+ * dropped on a segment move to that folder.
  */
 export function FolderPath({
   folder,
@@ -30,33 +36,64 @@ export function FolderPath({
         className,
       )}
     >
-      <button
-        type="button"
-        className={cn(
-          "truncate cursor-pointer hover:text-foreground outline-none focus-visible:underline",
-          path.length ? "text-muted-foreground" : "font-medium",
-        )}
+      <Segment
+        id="media-path-root"
+        drop={{ folder: null, name: t("media_library.title"), ancestors: [] }}
+        current={!path.length}
         onClick={() => onSelect(null)}
       >
         {t("media_library.title")}
-      </button>
+      </Segment>
       {path.map((entry, index) => (
         <Fragment key={entry.id}>
           <span className="text-muted-foreground/50 select-none">/</span>
-          <button
-            type="button"
-            className={cn(
-              "truncate cursor-pointer hover:text-foreground outline-none focus-visible:underline",
-              index === path.length - 1
-                ? "font-medium"
-                : "text-muted-foreground",
-            )}
+          <Segment
+            id={`media-path:${entry.id}`}
+            drop={{
+              folder: String(entry.id),
+              name: entry.name,
+              ancestors: path
+                .slice(0, index)
+                .map((parent) => String(parent.id)),
+            }}
+            current={index === path.length - 1}
             onClick={() => onSelect(entry.id)}
           >
             {entry.name}
-          </button>
+          </Segment>
         </Fragment>
       ))}
     </nav>
+  );
+}
+
+function Segment({
+  id,
+  drop,
+  current,
+  onClick,
+  children,
+}: {
+  id: string;
+  drop: MediaDropData;
+  current: boolean;
+  onClick(): void;
+  children: ReactNode;
+}) {
+  const { setRef, isOver } = useFolderDropTarget(id, drop);
+
+  return (
+    <button
+      ref={setRef}
+      type="button"
+      className={cn(
+        "truncate cursor-pointer rounded-sm px-1 -mx-1 hover:text-foreground outline-none focus-visible:underline",
+        current ? "font-medium" : "text-muted-foreground",
+        { "bg-accent text-foreground ring-2 ring-ring": isOver },
+      )}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }

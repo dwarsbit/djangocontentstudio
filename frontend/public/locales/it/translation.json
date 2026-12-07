@@ -291,6 +291,16 @@
       "alt_text": "Testo alternativo",
       "alt_text_hint": "Descrive l’immagine per chi non può vederla.",
       "tags": "Tag"
+    },
+    "dnd": {
+      "moved_items_one": "{{count}} file spostato in {{name}}",
+      "moved_items_other": "{{count}} file spostati in {{name}}",
+      "moved_items_many": "{{count}} file spostati in {{name}}",
+      "moved_folder": "{{folder}} spostata in {{name}}",
+      "undo": "Annulla",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} file",
+      "files_many": "{{count}} file"
     }
   },
   "widgets": {
