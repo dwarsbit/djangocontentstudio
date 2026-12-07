@@ -140,7 +140,8 @@ def register_media_commands() -> None:
             _("Make thumbnails"),
             "content_studio_thumbnails",
             description=_(
-                "Make the list and picker thumbnails of images that have none."
+                "Make the list and picker thumbnails of images, PDFs and videos that "
+                "have none."
             ),
             options=[
                 CommandOption(

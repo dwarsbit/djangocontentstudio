@@ -220,10 +220,10 @@ def test_the_file_itself_when_it_is_not_an_image(media_root, monkeypatch):
 
 
 @pytest.mark.django_db
-def test_the_file_itself_for_other_types(media_root):
-    item = make_item(b"%PDF-1.4", name="manual.pdf", type="file")
+def test_no_thumbnail_for_other_files(media_root):
+    item = make_item(b"PK\x03\x04", name="archive.zip", type="file")
 
-    assert admin_site.get_thumbnail(item) == item.file.url
+    assert admin_site.get_thumbnail(item) is None
 
 
 @pytest.mark.django_db
@@ -405,7 +405,7 @@ def test_command_makes_missing_thumbnails(media_root, monkeypatch):
 
     out, _ = run_command()
 
-    assert "Checked 2 image(s) and made 3 thumbnail(s)." in out
+    assert "Checked 2 file(s) and made 3 thumbnail(s)." in out
     assert all(
         stored(media_root, item, size).exists()
         for item in (first, second)
@@ -439,7 +439,7 @@ def test_command_reports_images_it_cannot_read(media_root):
     make_item(b"not an image")
     make_item(image_bytes(100, 100))
 
-    with pytest.raises(CommandError, match="1 image"):
+    with pytest.raises(CommandError, match="1 file"):
         run_command()
 
     assert len(list((media_root / "content_studio" / "thumbnails").iterdir())) == 2

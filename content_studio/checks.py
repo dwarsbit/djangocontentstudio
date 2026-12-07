@@ -3904,6 +3904,28 @@ def image_size_warnings() -> list[tuple[str, str]]:
     ]
 
 
+def ffmpeg_warnings() -> list[tuple[str, str]]:
+    """
+    FFMPEG_BINARY set to a program that cannot be found, as (check id,
+    message) pairs: videos then get no thumbnails. The default, ffmpeg,
+    is optional and not reported.
+    """
+    from .media_library.renderers import ffmpeg_path
+
+    binary = cs_settings.FFMPEG_BINARY
+
+    if not binary or binary == "ffmpeg" or ffmpeg_path():
+        return []
+
+    return [
+        (
+            "content_studio.W047",
+            f"FFMPEG_BINARY is {binary!r}, which cannot be found or run: "
+            "videos get no thumbnails, size or duration.",
+        )
+    ]
+
+
 def presence_warnings() -> list[tuple[str, str]]:
     """
     Presence stored in the dummy cache, as (check id, message) pairs:
@@ -5397,6 +5419,11 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         messages.append(checks.Error(error, obj=site.__class__.__name__, id=check_id))
 
     for check_id, warning in image_size_warnings():
+        messages.append(
+            checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
+        )
+
+    for check_id, warning in ffmpeg_warnings():
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )

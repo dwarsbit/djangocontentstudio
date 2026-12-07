@@ -84,14 +84,19 @@ DEFAULTS = {
     # Maximum upload size of a media library file in bytes; None for no
     # limit.
     "MEDIA_LIBRARY_MAX_UPLOAD_SIZE": 50 * 1024 * 1024,
-    # Folder, inside each image's own storage, that the thumbnails of
-    # media library images are saved in (made with Pillow, from the
-    # [images] extra); None turns them off and shows the file itself.
+    # Folder, inside each file's own storage, that the thumbnails of
+    # media library images, PDFs and videos are saved in (made with
+    # Pillow, from the [images] extra; PDFs also need the [pdf] extra and
+    # videos ffmpeg); None turns them off and shows the file itself.
     "THUMBNAIL_FOLDER": "content_studio/thumbnails",
     # The cache alias that remembers which thumbnails exist. Across
     # several processes or servers it must be a shared cache (Redis,
     # Memcached, database).
     "THUMBNAIL_CACHE": "default",
+    # The ffmpeg program that makes the thumbnails of videos (a name on
+    # PATH or a path; ffprobe, which reads their size and duration, is
+    # looked up next to it). None turns video thumbnails off.
+    "FFMPEG_BINARY": "ffmpeg",
     # Sizes every media library image is also made in, for the site and
     # other consumers: {name: {"width", "height", "fit", "format",
     # "quality", "upscale"}}. Empty makes none.

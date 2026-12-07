@@ -577,7 +577,10 @@ https://djangocontentstudio.org/docs/analytics.md.
   `"content_studio.media_library"` to `INSTALLED_APPS` and use
   `"content_studio.media_library.models.Media"` and `...Folder`. Then use
   `MediaField(to)` / `ManyMediaField(to)` from
-  `content_studio.media_library.fields` on your models. Docs:
+  `content_studio.media_library.fields` on your models. Thumbnails need
+  the `images` extra (Pillow); PDFs also the `pdf` extra and videos the
+  `ffmpeg` program (`FFMPEG_BINARY`), made by a Django task after upload;
+  `content_studio_thumbnails` makes missing ones. Docs:
   https://djangocontentstudio.org/docs/media-library.md.
 - **Block fields**: `BlockField(blocks=[TextBlock, ImageBlock], max_num=20)`
   from `content_studio.blocks`, where each block subclasses `Block` and

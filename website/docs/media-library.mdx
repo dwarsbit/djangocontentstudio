@@ -119,19 +119,19 @@ editors' sessions.
 
 ## Thumbnails
 
-The admin shows images in two sizes: small thumbnails in the media library,
-pickers and list pages, and large ones in the cover image widget, cropping
-and the focal point. With the `images` extra installed, Content Studio makes
-both from the uploaded image:
+The admin shows images, PDFs and videos in two sizes: small thumbnails in
+the media library, pickers and list pages, and large ones in the file's
+details, the cover image widget, cropping and the focal point. With the
+`images` extra installed, Content Studio makes both from the uploaded image:
 
 ```bash
 pip install "django-content-studio[images]"
 ```
 
-Thumbnails are saved in the image's own storage, in the folder set by
+Thumbnails are saved in the file's own storage, in the folder set by
 [`THUMBNAIL_FOLDER`](/docs/settings#thumbnail_folder). Content Studio makes
 them when an image is uploaded, replaced or cropped, and the first time an
-image you already have is shown. It removes them with the image.
+image you already have is shown. It removes them with the file.
 
 Making a thumbnail takes a moment, so a library of existing images is slow
 the first time the admin shows it. Make the missing thumbnails in advance:
@@ -140,7 +140,8 @@ the first time the admin shows it. Make the missing thumbnails in advance:
 python manage.py content_studio_thumbnails
 ```
 
-Pass `--all` to make every thumbnail again.
+Pass `--all` to make every thumbnail again, and `--type` (`image`, `pdf` or
+`video`) to make one kind only.
 
 With several worker processes or servers, configure a shared cache for
 [`THUMBNAIL_CACHE`](/docs/settings#thumbnail_cache), such as Redis,
@@ -149,6 +150,36 @@ Memcached or the database cache.
 Without Pillow, with `THUMBNAIL_FOLDER` set to `None`, or for a file it
 cannot read, the admin shows the image file itself. To serve thumbnails
 another way, override [`get_thumbnail`](#customize-with-site-hooks).
+
+### PDFs and videos
+
+A PDF's thumbnail shows its first page and a video's the frame one second
+in (the first frame of a shorter video). A small badge marks them, a play
+button on videos and "PDF" on documents, so editors don't take them for
+images. They need Pillow too, and:
+
+- **PDFs:** the `pdf` extra, which adds
+  [pypdfium2](https://pypi.org/project/pypdfium2/):
+
+  ```bash
+  pip install "django-content-studio[images,pdf]"
+  ```
+
+- **Videos:** the [FFmpeg](https://ffmpeg.org/) program on the server,
+  such as `apt-get install ffmpeg` in a Debian-based image. Content Studio
+  runs the `ffmpeg` it finds on the `PATH`; set
+  [`FFMPEG_BINARY`](/docs/settings#ffmpeg_binary) to use another one.
+
+Rendering a page or a frame takes longer than scaling an image, so a
+[Django task](https://docs.djangoproject.com/en/stable/topics/tasks/) makes
+them after the file is uploaded or replaced, like the
+[image sizes](#making-sizes-in-the-background). Until then, and for a file
+that cannot be read, the admin shows the file's icon. Make the thumbnails
+of PDFs and videos you already have with `content_studio_thumbnails`.
+
+Uploaded files are not trusted: FFmpeg runs without a shell and with a time
+limit, and only reads the file itself (or its URL, for a storage such as S3)
+as one of the common video formats.
 
 ## Image sizes
 
@@ -316,7 +347,8 @@ focal point outside a new crop moves to the crop's nearest edge.
 ## Metadata
 
 The media library can store facts about each file, read once when the file
-is uploaded or replaced: an image's width and height, or a video's duration.
+is uploaded or replaced: an image's width and height, a video's size and
+duration, or the number of pages of a PDF.
 The admin shows them in the file's details, and the
 [cover image widget](/docs/widgets#cover-images) uses an image's size
 to warn about images that are too small.
@@ -347,10 +379,13 @@ to warn about images that are too small.
    ```
 
 2. Install Content Studio with the `images` extra, which adds
-   [Pillow](https://python-pillow.org/) to read the size of images:
+   [Pillow](https://python-pillow.org/) to read the size of images, and the
+   `pdf` extra to count the pages of PDFs. A video's size and duration are
+   read with FFmpeg's `ffprobe`, next to the
+   [`ffmpeg` that makes video thumbnails](#pdfs-and-videos):
 
    ```bash
-   pip install "django-content-studio[images]"
+   pip install "django-content-studio[images,pdf]"
    ```
 
 3. Read the metadata of the files you already have:
@@ -365,12 +400,16 @@ to warn about images that are too small.
    sizes stored another way, such as in KB by an import from an older site.
 
 Images get `{"width": 1600, "height": 900}`, in pixels as the image is shown,
-after its EXIF orientation. Other files get no metadata by default: a video's
-duration and frame rate need a tool such as
-[FFmpeg](https://ffmpeg.org/)'s `ffprobe`. Override `get_media_metadata` on
-your site to read them. It receives the uploaded file and the item's type
-(`"image"`, `"video"`, `"audio"` or `"file"`) and returns a dictionary of
-JSON values:
+after its EXIF orientation. Videos get their width and height as they play
+and their `duration` in seconds, such as
+`{"width": 1920, "height": 1080, "duration": 72.4}`, and PDFs their
+`{"pages": 12}`. Other files get no metadata by default, nor does a file
+when the tool for it is not installed.
+
+Override `get_media_metadata` on your site to read more. It receives the
+uploaded file and the item's type (`"image"`, `"video"`, `"audio"` or
+`"file"`) and returns a dictionary of JSON values. This one adds a video's
+frame rate to what Content Studio reads:
 
 ```python
 # mysite/studio.py
@@ -383,8 +422,10 @@ from content_studio.admin import ContentStudioSite
 
 class BlogStudioSite(ContentStudioSite):
     def get_media_metadata(self, file, type):
+        metadata = super().get_media_metadata(file, type)
+
         if type != "video":
-            return super().get_media_metadata(file, type)
+            return metadata
 
         # ffprobe reads from a path: copy the upload to a temporary file.
         with tempfile.NamedTemporaryFile() as copy:
@@ -402,7 +443,7 @@ class BlogStudioSite(ContentStudioSite):
                     "-select_streams",
                     "v:0",
                     "-show_entries",
-                    "stream=width,height,r_frame_rate:format=duration",
+                    "stream=r_frame_rate",
                     "-of",
                     "json",
                     copy.name,
@@ -412,23 +453,18 @@ class BlogStudioSite(ContentStudioSite):
                 text=True,
             )
 
-        probe = json.loads(result.stdout)
-        stream = probe["streams"][0]
+        stream = json.loads(result.stdout)["streams"][0]
         frames, seconds = stream["r_frame_rate"].split("/")
 
-        return {
-            "width": stream["width"],
-            "height": stream["height"],
-            "duration": float(probe["format"]["duration"]),
-            "frame_rate": round(int(frames) / int(seconds), 2),
-        }
+        return {**metadata, "frame_rate": round(int(frames) / int(seconds), 2)}
 
 
 admin_site = BlogStudioSite()
 ```
 
 The admin shows `width` and `height` in pixels, `duration` in seconds as
-minutes and seconds, and `frame_rate` in frames per second. Other keys are
+minutes and seconds, `frame_rate` in frames per second and `pages` as the
+number of pages. Other keys are
 stored for your own templates and code. The method runs during the upload
 request, so keep it fast; an exception in it fails the upload.
 
@@ -506,10 +542,12 @@ class BlogStudioSite(ContentStudioSite):
 admin_site = BlogStudioSite()
 ```
 
-- **`get_thumbnail(obj, size="small")`** returns the thumbnail URL of an
-  image, `"small"` or `"large"`. By default, a [thumbnail](#thumbnails) made
-  by Content Studio, or the file's own URL. Override it to serve thumbnails
-  from an image service or CDN.
+- **`get_thumbnail(obj, size="small")`** returns the thumbnail URL of a
+  media item, `"small"` or `"large"`. By default, a [thumbnail](#thumbnails)
+  made by Content Studio; an image without one gets the file's own URL, and
+  a PDF or video without one, or any other file, gets `None`, which shows
+  the file's icon. Override it to serve thumbnails from an image service or
+  CDN.
 - **`get_media_serializer_fields(media_model)`** returns the fields of a
   media item the admin works with. By default, all fields; leave out fields
   editors should not see.

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:51+0000\n"
+"POT-Creation-Date: 2026-12-07 09:43+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -100,13 +100,13 @@ msgstr "Programar…"
 msgid "Scheduled %(count)s items."
 msgstr "%(count)s elementos programados."
 
-#: admin.py:825 admin.py:826 contrib/backups/status.py:21
+#: admin.py:824 admin.py:825 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
 #: notifications/tasks.py:162 publishing.py:726
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2162 publishing.py:734 review/models.py:45 user_studios.py:296
+#: admin.py:2185 publishing.py:734 review/models.py:45 user_studios.py:296
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Estado"
@@ -351,7 +351,7 @@ msgid "%(actor)s commented on %(object)s"
 msgstr "%(actor)s comentó en %(object)s"
 
 #: contrib/audit_log/apps.py:8 contrib/audit_log/views.py:342
-#: contrib/status/builtin_commands.py:280
+#: contrib/status/builtin_commands.py:281
 msgid "Audit log"
 msgstr "Registro de auditoría"
 
@@ -1249,98 +1249,101 @@ msgid "Make thumbnails"
 msgstr "Crear miniaturas"
 
 #: contrib/status/builtin_commands.py:143
-msgid "Make the list and picker thumbnails of images that have none."
+msgid ""
+"Make the list and picker thumbnails of images, PDFs and videos that have "
+"none."
 msgstr ""
-"Crea las miniaturas de lista y selector de las imágenes que no las tienen."
+"Crea las miniaturas de lista y selector de las imágenes, PDF y vídeos que no "
+"las tienen."
 
-#: contrib/status/builtin_commands.py:148
+#: contrib/status/builtin_commands.py:149
 msgid "Make every thumbnail again"
 msgstr "Rehacer todas las miniaturas"
 
-#: contrib/status/builtin_commands.py:149
+#: contrib/status/builtin_commands.py:150
 msgid "Also thumbnails that exist. Takes longer."
 msgstr "También las miniaturas existentes. Tarda más."
 
-#: contrib/status/builtin_commands.py:159
+#: contrib/status/builtin_commands.py:160
 msgid "Read media metadata"
 msgstr "Leer metadatos de medios"
 
-#: contrib/status/builtin_commands.py:162
+#: contrib/status/builtin_commands.py:163
 msgid "Read the width, height and file size of items that have no metadata."
 msgstr ""
 "Lee el ancho, el alto y el tamaño de archivo de los elementos sin metadatos."
 
-#: contrib/status/builtin_commands.py:167
+#: contrib/status/builtin_commands.py:168
 msgid "Read every item again"
 msgstr "Volver a leer todos los elementos"
 
-#: contrib/status/builtin_commands.py:168
+#: contrib/status/builtin_commands.py:169
 msgid "Also items that have metadata. Takes longer."
 msgstr "También los elementos con metadatos. Tarda más."
 
-#: contrib/status/builtin_commands.py:226
+#: contrib/status/builtin_commands.py:227
 #, python-format
 msgid "Read ones older than %(days)s days"
 msgstr "Leídas de más de %(days)s días"
 
-#: contrib/status/builtin_commands.py:233
+#: contrib/status/builtin_commands.py:234
 #, python-format
 msgid "unread ones older than %(days)s days"
 msgstr "no leídas de más de %(days)s días"
 
-#: contrib/status/builtin_commands.py:241 notifications/apps.py:11
+#: contrib/status/builtin_commands.py:242 notifications/apps.py:11
 #: notifications/dashboard.py:48 notifications/models.py:24
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: contrib/status/builtin_commands.py:244
+#: contrib/status/builtin_commands.py:245
 msgid "Follows of deleted objects"
 msgstr "Seguimientos de objetos eliminados"
 
-#: contrib/status/builtin_commands.py:257
+#: contrib/status/builtin_commands.py:258
 msgid "History versions"
 msgstr "Versiones del historial"
 
-#: contrib/status/builtin_commands.py:261
+#: contrib/status/builtin_commands.py:262
 #, python-format
 msgid "Of deleted objects, and beyond %(days)s versions per object"
 msgstr "De objetos eliminados, y más allá de %(days)s versiones por objeto"
 
-#: contrib/status/builtin_commands.py:266
+#: contrib/status/builtin_commands.py:267
 msgid "Of deleted objects"
 msgstr "De objetos eliminados"
 
-#: contrib/status/builtin_commands.py:282
+#: contrib/status/builtin_commands.py:283
 #, python-format
 msgid "Entries and sign-in events older than %(days)s days"
 msgstr "Entradas e inicios de sesión de más de %(days)s días"
 
-#: contrib/status/builtin_commands.py:297
+#: contrib/status/builtin_commands.py:298
 msgid "Email log"
 msgstr "Registro de correos"
 
-#: contrib/status/builtin_commands.py:299
+#: contrib/status/builtin_commands.py:300
 #, python-format
 msgid "Logged emails older than %(days)s days"
 msgstr "Correos registrados de más de %(days)s días"
 
-#: contrib/status/builtin_commands.py:311
+#: contrib/status/builtin_commands.py:312
 msgid "Shared draft links"
 msgstr "Enlaces de borrador compartidos"
 
-#: contrib/status/builtin_commands.py:312
+#: contrib/status/builtin_commands.py:313
 msgid "Links that have expired"
 msgstr "Enlaces caducados"
 
-#: contrib/status/builtin_commands.py:321
+#: contrib/status/builtin_commands.py:322
 msgid "Unused uploads"
 msgstr "Subidas sin usar"
 
-#: contrib/status/builtin_commands.py:322
+#: contrib/status/builtin_commands.py:323
 msgid "Files picked in a form but not saved within a day"
 msgstr "Archivos elegidos en un formulario pero no guardados en un día"
 
-#: contrib/status/builtin_commands.py:406
+#: contrib/status/builtin_commands.py:407
 #, python-format
 msgid "Deleted %(count)s notification"
 msgid_plural "Deleted %(count)s notifications"
@@ -1348,12 +1351,12 @@ msgstr[0] "Se eliminó %(count)s notificación"
 msgstr[1] "Se eliminaron %(count)s notificaciones"
 msgstr[2] "Se eliminaron %(count)s notificaciones"
 
-#: contrib/status/builtin_commands.py:411
+#: contrib/status/builtin_commands.py:412
 #, python-format
 msgid ", %(follows)s follows and %(subscriptions)s subscriptions."
 msgstr ", %(follows)s seguimientos y %(subscriptions)s suscripciones."
 
-#: contrib/status/builtin_commands.py:421
+#: contrib/status/builtin_commands.py:422
 #, python-format
 msgid "Deleted %(count)s history version."
 msgid_plural "Deleted %(count)s history versions."
@@ -1361,14 +1364,14 @@ msgstr[0] "Se eliminó %(count)s versión del historial."
 msgstr[1] "Se eliminaron %(count)s versiones del historial."
 msgstr[2] "Se eliminaron %(count)s versiones del historial."
 
-#: contrib/status/builtin_commands.py:434
+#: contrib/status/builtin_commands.py:435
 #, python-format
 msgid "Deleted %(entries)s audit log entries and %(events)s sign-in events."
 msgstr ""
 "Se eliminaron %(entries)s entradas del registro de auditoría y %(events)s "
 "inicios de sesión."
 
-#: contrib/status/builtin_commands.py:446
+#: contrib/status/builtin_commands.py:447
 #, python-format
 msgid "Deleted %(count)s logged email."
 msgid_plural "Deleted %(count)s logged emails."
@@ -1376,7 +1379,7 @@ msgstr[0] "Se eliminó %(count)s correo registrado."
 msgstr[1] "Se eliminaron %(count)s correos registrados."
 msgstr[2] "Se eliminaron %(count)s correos registrados."
 
-#: contrib/status/builtin_commands.py:461
+#: contrib/status/builtin_commands.py:462
 #, python-format
 msgid "Deleted %(count)s expired draft link."
 msgid_plural "Deleted %(count)s expired draft links."
@@ -1384,7 +1387,7 @@ msgstr[0] "Se eliminó %(count)s enlace de borrador caducado."
 msgstr[1] "Se eliminaron %(count)s enlaces de borrador caducados."
 msgstr[2] "Se eliminaron %(count)s enlaces de borrador caducados."
 
-#: contrib/status/builtin_commands.py:474
+#: contrib/status/builtin_commands.py:475
 #, python-format
 msgid "Deleted %(count)s unused upload."
 msgid_plural "Deleted %(count)s unused uploads."
@@ -1392,7 +1395,7 @@ msgstr[0] "Se eliminó %(count)s subida sin usar."
 msgstr[1] "Se eliminaron %(count)s subidas sin usar."
 msgstr[2] "Se eliminaron %(count)s subidas sin usar."
 
-#: contrib/status/builtin_commands.py:481
+#: contrib/status/builtin_commands.py:482
 msgid "Nothing was ticked: nothing was deleted."
 msgstr "No se marcó nada: no se eliminó nada."
 

@@ -252,6 +252,9 @@
     "drop_to_upload": "Solte arquivos para enviá-los",
     "items_count_one": "{{count}} item",
     "items_count_other": "{{count}} itens",
+    "pages_one": "{{count}} página",
+    "pages_other": "{{count}} páginas",
+    "pages_many": "{{count}} páginas",
     "items_count_many": "{{count}} itens",
     "copy_url": "Copiar URL",
     "filters": {

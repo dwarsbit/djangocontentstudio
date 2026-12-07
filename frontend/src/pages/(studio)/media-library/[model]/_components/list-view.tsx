@@ -104,6 +104,7 @@ function ListRow({
               item,
               t(`media_library.file_types.${item.type}`),
               metadataOf(item, metadataAttr),
+              (count) => t("media_library.pages", { count }),
             )}
           </span>
         </span>

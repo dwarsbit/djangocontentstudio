@@ -158,7 +158,7 @@ def build_media_item_serializer(media_model):
         def _thumbnail(self, obj, size):
             admin_site = cs_settings.ADMIN_SITE
 
-            if admin_site and obj.type == "image":
+            if admin_site:
                 return admin_site.get_thumbnail(obj, size)
 
             return None

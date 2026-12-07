@@ -17,6 +17,8 @@ import {
   describeFile,
   extensionOf,
   FileIcon,
+  PreviewBadge,
+  previewKindOf,
 } from "@/components/media-library/file-meta";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -323,13 +325,20 @@ export function ItemCard({
             className="block w-full text-left cursor-pointer outline-none rounded-lg focus-visible:ring-3 focus-visible:ring-ring"
           >
             <div className="aspect-[4/3] bg-muted border-b">
-              {item.type === "image" && item.thumbnail ? (
-                <img
-                  draggable={false}
-                  src={item.thumbnail}
-                  alt=""
-                  className="size-full object-cover"
-                />
+              {item.thumbnail ? (
+                <span className="relative block size-full">
+                  <img
+                    draggable={false}
+                    src={item.thumbnail}
+                    alt=""
+                    className={cn(
+                      "size-full object-cover",
+                      // A PDF shows the top of its first page.
+                      previewKindOf(item) === "pdf" && "object-top",
+                    )}
+                  />
+                  <PreviewBadge item={item} />
+                </span>
               ) : (
                 <div className="size-full flex flex-col items-center justify-center gap-1.5 text-muted-foreground">
                   <FileIcon item={item} className="size-7" />

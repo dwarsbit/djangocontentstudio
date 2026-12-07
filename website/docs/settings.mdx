@@ -347,11 +347,12 @@ library model, or one naming a field that is missing or not a `JSONField`.
 
 ### THUMBNAIL_FOLDER {#thumbnail_folder}
 
-The folder, inside each image's storage, that the
-[thumbnails of media library images](/docs/media-library#thumbnails) are
-saved in. Default: `"content_studio/thumbnails"`. Thumbnails need Pillow,
-from the `images` extra. `None` turns them off: the admin shows the image
-file itself.
+The folder, inside each file's storage, that the
+[thumbnails of media library images, PDFs and videos](/docs/media-library#thumbnails)
+are saved in. Default: `"content_studio/thumbnails"`. Thumbnails need
+Pillow, from the `images` extra; PDFs also need the `pdf` extra and videos
+FFmpeg. `None` turns them off: the admin shows the image file itself, and
+the icon of a PDF or video.
 
 ### THUMBNAIL_CACHE {#thumbnail_cache}
 
@@ -360,6 +361,17 @@ Default: `"default"`. With several worker processes or servers, it must be a
 shared cache, such as Redis, Memcached or the database cache. System check
 `content_studio.E027` reports an alias that is not in `CACHES` while
 thumbnails are on.
+
+### FFMPEG_BINARY {#ffmpeg_binary}
+
+The [FFmpeg](https://ffmpeg.org/) program that makes the
+[thumbnails of videos](/docs/media-library#pdfs-and-videos): a name on the
+`PATH` or a full path. Its `ffprobe`, which reads a video's size and
+duration for the [metadata](/docs/media-library#metadata), is looked up
+next to it. Default: `"ffmpeg"`; when it is not installed, videos show
+their icon. `None` turns video thumbnails and metadata off. System check
+`content_studio.W047` reports a value other than the default that cannot be
+found.
 
 ### IMAGE_SIZES {#image_sizes}
 
