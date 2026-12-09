@@ -149,9 +149,12 @@ describe("Unpublished changes", () => {
     expect(screen.getByTestId("edit-status-pending")).toHaveTextContent(
       "publishing.changes.title",
     );
+    // The card says that there are changes and who saved them, not
+    // which fields: Compare shows those.
     const card = screen.getByTestId("pending-changes");
-    expect(card).toHaveTextContent("Title and Intro");
-    expect(card).toHaveTextContent("publishing.changes.saved_by");
+    expect(card).toHaveTextContent("publishing.changes.title");
+    expect(card).toHaveTextContent("Maya");
+    expect(card).not.toHaveTextContent("Title");
   });
 
   it("publishes the changes, saving unsaved ones first", async () => {

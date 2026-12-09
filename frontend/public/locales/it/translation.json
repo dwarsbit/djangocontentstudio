@@ -1512,12 +1512,10 @@
       "expired": "Scaduto"
     },
     "scheduled_for": "Programmato · {{time}}",
-    "published": "Pubblicato",
     "publish_on": "Pubblica il",
     "unpublish_on": "Ritira il",
     "never": "Mai",
     "not_scheduled": "Non programmato",
-    "set": "Imposta",
     "publish": "Pubblica",
     "publish_now": "Pubblica ora",
     "publish_changes": "Pubblica modifiche",
@@ -1530,7 +1528,8 @@
       "unpublish_toggle": "Ritira in una data",
       "summary": "Va online il {{at}}.",
       "summary_until": "Va online il {{at}} e viene ritirato il {{until}}.",
-      "submit": "Programma"
+      "submit": "Programma",
+      "edit": "Modifica la pianificazione…"
     },
     "unpublish_date": {
       "title": "Data di ritiro",
@@ -1568,6 +1567,12 @@
       "discard": "Scarta",
       "discard_title": "Scartare le modifiche non pubblicate?",
       "discard_description": "«{{name}}» mantiene la versione pubblicata. Le modifiche non si possono recuperare."
+    },
+    "offline": {
+      "title": "Ritira",
+      "choose": "Scegli una data…",
+      "change": "Modifica la data…",
+      "now": "Ritira ora"
     }
   },
   "translations": {
@@ -1669,7 +1674,6 @@
     "anyone": "Chiunque possa pubblicare",
     "after_review": "Dopo la revisione",
     "hint": "Qualcuno che può pubblicare lo revisiona prima che vada online.",
-    "submitted": "Inviato",
     "you": "Tu",
     "reviewer": "Revisore",
     "reviewed_by": "Revisionato da",

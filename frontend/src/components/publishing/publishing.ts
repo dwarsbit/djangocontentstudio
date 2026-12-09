@@ -33,12 +33,11 @@ export interface PublishingControls {
   publishChanges(): Promise<void>;
   discardChanges(): Promise<void>;
   openCompare(): void;
-  // A field's name as the form shows it.
-  fieldLabel(name: string): string;
   openSchedule(): void;
   cancelSchedule(): Promise<void>;
   unpublishNow(): Promise<void>;
   openUnpublishDate(): void;
+  removeUnpublishDate(): Promise<void>;
   // Review before publishing (the review app), or null without it.
   review: ReviewControls | null;
 }

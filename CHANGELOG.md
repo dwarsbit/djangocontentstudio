@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.33.0 (unreleased)
+
+### Changes
+
+- **The Publishing card is a timeline.** The card at the top of the edit
+  page's sidebar now shows an object's publishing as steps: its state, the
+  changes that are not live yet and when it comes down. Each step has its
+  own actions, so nothing waits at the bottom of the card: a draft has
+  **Publish now** and **Schedule…**, the date of scheduled content opens a
+  menu with **Change the schedule…** and **Cancel schedule**, and
+  **Unpublish** on live content opens one to choose, change or remove the
+  unpublish date, or to **Unpublish now**. The card has less to read: it no
+  longer repeats the state badge of the header or lists the changed fields
+  (**Compare** shows them), and the notes about readers, review and the
+  time zone moved into tooltips.
+
 ## 1.32.0 (2026-12-08)
 
 ### Features

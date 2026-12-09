@@ -1452,12 +1452,10 @@
       "expired": "Expired"
     },
     "scheduled_for": "Scheduled · {{time}}",
-    "published": "Published",
     "publish_on": "Publish on",
     "unpublish_on": "Unpublish on",
     "never": "Never",
     "not_scheduled": "Not scheduled",
-    "set": "Set",
     "publish": "Publish",
     "publish_now": "Publish now",
     "publish_changes": "Publish changes",
@@ -1470,7 +1468,8 @@
       "unpublish_toggle": "Unpublish on a date",
       "summary": "Goes live {{at}}.",
       "summary_until": "Goes live {{at}} and comes down {{until}}.",
-      "submit": "Schedule"
+      "submit": "Schedule",
+      "edit": "Change the schedule…"
     },
     "unpublish_date": {
       "title": "Unpublish date",
@@ -1508,6 +1507,12 @@
       "discard": "Discard",
       "discard_title": "Discard the unpublished changes?",
       "discard_description": "“{{name}}” keeps its published version. The changes cannot be brought back."
+    },
+    "offline": {
+      "title": "Unpublish",
+      "choose": "Choose a date…",
+      "change": "Change the date…",
+      "now": "Unpublish now"
     }
   },
   "translations": {
@@ -1607,7 +1612,6 @@
     "anyone": "Anyone who can publish",
     "after_review": "After review",
     "hint": "Someone who can publish reviews it before it goes live.",
-    "submitted": "Submitted",
     "you": "You",
     "reviewer": "Reviewer",
     "reviewed_by": "Reviewed by",

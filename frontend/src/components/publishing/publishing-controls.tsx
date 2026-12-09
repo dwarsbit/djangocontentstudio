@@ -211,11 +211,6 @@ export function PublishingProvider({
     openCompare() {
       setDialog("compare");
     },
-    fieldLabel(name) {
-      const label = model.fields[name]?.verbose_name ?? name;
-
-      return label.charAt(0).toUpperCase() + label.slice(1);
-    },
     async publishNow() {
       await run(
         { action: "publish" },
@@ -255,6 +250,12 @@ export function PublishingProvider({
     },
     openUnpublishDate() {
       setDialog("unpublish_at");
+    },
+    async removeUnpublishDate() {
+      await run(
+        { action: "set_unpublish_at", unpublish_at: null },
+        t("publishing.toast.unpublish_date_removed", { name }),
+      );
     },
     review: config.review
       ? {
