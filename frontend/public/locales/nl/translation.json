@@ -1452,12 +1452,10 @@
       "expired": "Verlopen"
     },
     "scheduled_for": "Ingepland · {{time}}",
-    "published": "Gepubliceerd",
     "publish_on": "Publiceren op",
     "unpublish_on": "Offline halen op",
     "never": "Nooit",
     "not_scheduled": "Niet ingepland",
-    "set": "Instellen",
     "publish": "Publiceren",
     "publish_now": "Nu publiceren",
     "publish_changes": "Wijzigingen publiceren",
@@ -1470,7 +1468,8 @@
       "unpublish_toggle": "Offline halen op een datum",
       "summary": "Gaat live op {{at}}.",
       "summary_until": "Gaat live op {{at}} en gaat offline op {{until}}.",
-      "submit": "Inplannen"
+      "submit": "Inplannen",
+      "edit": "Planning wijzigen…"
     },
     "unpublish_date": {
       "title": "Datum offline halen",
@@ -1498,7 +1497,7 @@
       "changes_discarded": "Niet-gepubliceerde wijzigingen aan “{{name}}” zijn verworpen"
     },
     "changes": {
-      "title": "Niet-gepubliceerde wijzigingen",
+      "title": "Wijzigingen niet live",
       "saved_by": "opgeslagen door {{name}} {{when}}",
       "saved": "opgeslagen {{when}}",
       "hint": "Lezers zien de gepubliceerde versie tot de wijzigingen gepubliceerd zijn.",
@@ -1508,6 +1507,12 @@
       "discard": "Verwerpen",
       "discard_title": "Niet-gepubliceerde wijzigingen verwerpen?",
       "discard_description": "“{{name}}” houdt de gepubliceerde versie. De wijzigingen kunnen niet worden teruggehaald."
+    },
+    "offline": {
+      "title": "Offline",
+      "choose": "Datum kiezen…",
+      "change": "Datum wijzigen…",
+      "now": "Nu offline halen"
     }
   },
   "translations": {
@@ -1607,7 +1612,6 @@
     "anyone": "Iedereen die mag publiceren",
     "after_review": "Na review",
     "hint": "Iemand die mag publiceren reviewt het voordat het live gaat.",
-    "submitted": "Aangeboden",
     "you": "Jij",
     "reviewer": "Reviewer",
     "reviewed_by": "Gereviewd door",

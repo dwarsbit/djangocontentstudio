@@ -39,9 +39,9 @@ test("creates, edits and deletes an article", async ({ page }) => {
 
   // New articles are drafts; Publish puts them live.
   const card = page.getByTestId("publishing-card");
-  await expect(card.getByTestId("publishing-badge")).toHaveText("Draft");
+  await expect(card.getByTestId("publishing-state")).toHaveText("Draft");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(card.getByTestId("publishing-badge")).toHaveText("Published");
+  await expect(card.getByTestId("publishing-state")).toHaveText("Published");
 
   await page.getByRole("button", { name: "Back to the list" }).click();
   await expect(page).toHaveURL(listUrl);

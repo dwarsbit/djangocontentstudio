@@ -158,14 +158,19 @@ describe("Publishing", () => {
     expect(
       screen.getByRole("button", { name: "publishing.publish_now" }),
     ).toBeInTheDocument();
+    // The go-live date opens the menu with Cancel schedule.
+    await userEvent.click(screen.getByTestId("schedule-menu"));
     await userEvent.click(
-      screen.getByRole("button", { name: "publishing.cancel_schedule.ok" }),
+      await screen.findByRole("menuitem", {
+        name: "publishing.cancel_schedule.ok",
+      }),
     );
     // The confirmation dialog's OK button.
-    const buttons = await screen.findAllByRole("button", {
-      name: "publishing.cancel_schedule.ok",
-    });
-    await userEvent.click(buttons[buttons.length - 1]);
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "publishing.cancel_schedule.ok",
+      }),
+    );
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/content/blog.article/7/publishing", {
@@ -182,9 +187,70 @@ describe("Publishing", () => {
     expect(
       screen.queryByRole("button", { name: "publishing.publish" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByTestId("offline-menu")).toHaveTextContent(
+      "publishing.never",
+    );
+  });
+
+  it("takes published content offline from the Offline step", async () => {
+    renderEditor(
+      article({ state: "published", published_at: "2020-01-01T09:00:00Z" }),
+    );
+
+    await userEvent.click(screen.getByTestId("offline-menu"));
     expect(
-      screen.getByRole("button", { name: "publishing.unpublish.ok" }),
+      await screen.findByRole("menuitem", {
+        name: "publishing.offline.choose",
+      }),
     ).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "publishing.offline.now" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "publishing.unpublish.ok" }),
+    );
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/content/blog.article/7/publishing", {
+        action: "unpublish",
+      }),
+    );
+  });
+
+  it("removes the offline date from the Offline step", async () => {
+    renderEditor(
+      article({
+        state: "published",
+        published_at: "2020-01-01T09:00:00Z",
+        unpublish_at: "2040-01-01T09:00:00Z",
+      }),
+    );
+
+    await userEvent.click(screen.getByTestId("offline-menu"));
+    await userEvent.click(
+      await screen.findByRole("menuitem", {
+        name: "publishing.unpublish_date.remove",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/content/blog.article/7/publishing", {
+        action: "set_unpublish_at",
+        unpublish_at: null,
+      }),
+    );
+  });
+
+  it("publishes a draft right away from the card", async () => {
+    renderEditor(article({}));
+
+    await userEvent.click(screen.getByTestId("card-publish-now"));
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/content/blog.article/7/publishing", {
+        action: "publish",
+      }),
+    );
   });
 
   it("schedules from the card", async () => {

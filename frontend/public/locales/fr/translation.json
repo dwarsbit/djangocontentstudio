@@ -1512,12 +1512,10 @@
       "expired": "Expiré"
     },
     "scheduled_for": "Planifié · {{time}}",
-    "published": "Publié",
     "publish_on": "Publier le",
     "unpublish_on": "Dépublier le",
     "never": "Jamais",
     "not_scheduled": "Non planifié",
-    "set": "Définir",
     "publish": "Publier",
     "publish_now": "Publier maintenant",
     "publish_changes": "Publier les modifications",
@@ -1530,7 +1528,8 @@
       "unpublish_toggle": "Dépublier à une date",
       "summary": "En ligne le {{at}}.",
       "summary_until": "En ligne le {{at}} et retiré le {{until}}.",
-      "submit": "Planifier"
+      "submit": "Planifier",
+      "edit": "Modifier la planification…"
     },
     "unpublish_date": {
       "title": "Date de dépublication",
@@ -1568,6 +1567,12 @@
       "discard": "Abandonner",
       "discard_title": "Abandonner les modifications non publiées ?",
       "discard_description": "« {{name}} » garde sa version publiée. Les modifications ne pourront pas être récupérées."
+    },
+    "offline": {
+      "title": "Dépublier",
+      "choose": "Choisir une date…",
+      "change": "Modifier la date…",
+      "now": "Dépublier maintenant"
     }
   },
   "translations": {
@@ -1669,7 +1674,6 @@
     "anyone": "Toute personne pouvant publier",
     "after_review": "Après relecture",
     "hint": "Une personne pouvant publier le relit avant sa mise en ligne.",
-    "submitted": "Soumis",
     "you": "Vous",
     "reviewer": "Relecteur",
     "reviewed_by": "Relu par",

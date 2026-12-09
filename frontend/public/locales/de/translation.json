@@ -1452,12 +1452,10 @@
       "expired": "Abgelaufen"
     },
     "scheduled_for": "Geplant · {{time}}",
-    "published": "Veröffentlicht",
     "publish_on": "Veröffentlichen am",
     "unpublish_on": "Zurückziehen am",
     "never": "Nie",
     "not_scheduled": "Nicht geplant",
-    "set": "Festlegen",
     "publish": "Veröffentlichen",
     "publish_now": "Jetzt veröffentlichen",
     "publish_changes": "Änderungen veröffentlichen",
@@ -1470,7 +1468,8 @@
       "unpublish_toggle": "An einem Datum zurückziehen",
       "summary": "Geht am {{at}} online.",
       "summary_until": "Geht am {{at}} online und am {{until}} offline.",
-      "submit": "Planen"
+      "submit": "Planen",
+      "edit": "Planung ändern…"
     },
     "unpublish_date": {
       "title": "Datum zum Zurückziehen",
@@ -1508,6 +1507,12 @@
       "discard": "Verwerfen",
       "discard_title": "Unveröffentlichte Änderungen verwerfen?",
       "discard_description": "„{{name}}“ behält die veröffentlichte Version. Die Änderungen lassen sich nicht wiederherstellen."
+    },
+    "offline": {
+      "title": "Zurückziehen",
+      "choose": "Datum wählen…",
+      "change": "Datum ändern…",
+      "now": "Jetzt zurückziehen"
     }
   },
   "translations": {
@@ -1607,7 +1612,6 @@
     "anyone": "Alle, die veröffentlichen dürfen",
     "after_review": "Nach der Prüfung",
     "hint": "Jemand, der veröffentlichen darf, prüft es, bevor es live geht.",
-    "submitted": "Eingereicht",
     "you": "Du",
     "reviewer": "Prüfer",
     "reviewed_by": "Geprüft von",

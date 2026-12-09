@@ -1512,12 +1512,10 @@
       "expired": "Expirado"
     },
     "scheduled_for": "Agendado · {{time}}",
-    "published": "Publicado",
     "publish_on": "Publicar em",
     "unpublish_on": "Despublicar em",
     "never": "Nunca",
     "not_scheduled": "Não agendado",
-    "set": "Definir",
     "publish": "Publicar",
     "publish_now": "Publicar agora",
     "publish_changes": "Publicar alterações",
@@ -1530,7 +1528,8 @@
       "unpublish_toggle": "Despublicar em uma data",
       "summary": "Entra no ar em {{at}}.",
       "summary_until": "Entra no ar em {{at}} e sai em {{until}}.",
-      "submit": "Agendar"
+      "submit": "Agendar",
+      "edit": "Alterar o agendamento…"
     },
     "unpublish_date": {
       "title": "Data de despublicação",
@@ -1568,6 +1567,12 @@
       "discard": "Descartar",
       "discard_title": "Descartar as alterações não publicadas?",
       "discard_description": "“{{name}}” mantém a versão publicada. As alterações não podem ser recuperadas."
+    },
+    "offline": {
+      "title": "Despublicar",
+      "choose": "Escolher uma data…",
+      "change": "Alterar a data…",
+      "now": "Despublicar agora"
     }
   },
   "translations": {
@@ -1669,7 +1674,6 @@
     "anyone": "Qualquer pessoa que possa publicar",
     "after_review": "Após a revisão",
     "hint": "Alguém que pode publicar revisa antes de entrar no ar.",
-    "submitted": "Enviado",
     "you": "Você",
     "reviewer": "Revisor",
     "reviewed_by": "Revisado por",
