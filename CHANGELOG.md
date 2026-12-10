@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.33.1 (unreleased)
+## 1.33.1 (2026-12-10)
 
 ### Fixes
 
