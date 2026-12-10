@@ -25,8 +25,20 @@ jobs:
         run: pipx install poetry
 
       # Video thumbnails and metadata are tested with ffmpeg and ffprobe.
+      # Some ubuntu-26.04 runner images (20261207) have only Microsoft's
+      # package repository in apt's sources, not Ubuntu's: add Ubuntu's
+      # archive when ffmpeg can't be found.
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+        run: |
+          sudo apt-get update
+          if ! apt-cache show ffmpeg > /dev/null 2>&1; then
+            codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            for pocket in "" -updates -security; do
+              echo "deb http://archive.ubuntu.com/ubuntu ${codename}${pocket} main universe"
+            done | sudo tee /etc/apt/sources.list.d/ubuntu-archive.list
+            sudo apt-get update
+          fi
+          sudo apt-get install --yes --no-install-recommends ffmpeg
 
       # The extras too: the Excel export is tested with openpyxl.
       - name: Install dependencies
