@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.33.1 (unreleased)
+
+### Fixes
+
+- **Huey's queue and task statistics reconnect when an external Postgres
+  closes an idle connection**, instead of failing until the worker
+  restarts. With `TASKS_URL=db://` and a Postgres on another host (a
+  managed database with an idle session timeout, a load balancer, a NAT),
+  Huey kept using the connection the server had closed: every flush of the
+  task statistics failed ("stats flush failed … the connection is closed"),
+  so the task history missed every run, and an enqueue after an idle
+  period failed in the request. `configure()` now gives the queue and
+  `HUEY_STATS` a database that opens the connection again and retries the
+  query once, never inside a transaction. The URL's options, such as
+  `sslmode`, still apply, and a percent-encoded password is now decoded.
+
 ## 1.33.0 (2026-12-09)
 
 ### Changes

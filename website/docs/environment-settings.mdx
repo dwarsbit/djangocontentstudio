@@ -162,6 +162,11 @@ With a Postgres database, `HUEY_STATS` stores Huey's task statistics there,
 so the web and worker processes share them, unless you set `HUEY_STATS`
 before the call.
 
+Huey's connections to Postgres stay open while idle, outside Django's. When
+the server or the network closes one, such as a managed database's idle
+session timeout or a load balancer, the queue and the statistics open it
+again and retry the query, so they keep working without a worker restart.
+
 ### Mail
 
 | Variable | Default | Sets |
