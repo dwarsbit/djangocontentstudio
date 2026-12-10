@@ -23,10 +23,25 @@ from content_studio.contrib.settings.env import (
     parse_database_url,
     parse_email_url,
 )
-from content_studio.contrib.settings.huey import SqlHuey
+from content_studio.contrib.settings.huey import (
+    ReconnectingPsycopg3Database,
+    SqlHuey,
+)
 
 STRONG_KEY = "k3Y-9vQ!r2#Lm7@pX4$wZ8^tN1&bH6*sD0(fJ5)gU" + "a" * 10
 BASE_ENV = {"DJANGO_SECRET_KEY": STRONG_KEY}
+
+
+def assert_huey_postgres(database, name="app", **params):
+    """A reconnecting Huey database with the URL's name and connect params."""
+    assert isinstance(database, ReconnectingPsycopg3Database)
+    assert database.database == name
+    assert database.connect_params == {
+        "user": "app",
+        "password": "pw",
+        "host": "db",
+        **params,
+    }
 
 
 def run(env, namespace=None, **kwargs):
@@ -138,7 +153,7 @@ def test_production_settings():
         "huey.contrib.djhuey.tasks_backend.HueyBackend"
     )
     assert s["REST_FRAMEWORK"]["NUM_PROXIES"] == 1
-    assert s["HUEY_STATS"] == {"database": "psycopg3://app:pw@db/app"}
+    assert_huey_postgres(s["HUEY_STATS"]["database"])
     assert s["DEFAULT_FROM_EMAIL"] == "site <noreply@example.com>"
     assert s["STORAGES"]["staticfiles"]["BACKEND"] == (
         "whitenoise.storage.CompressedManifestStaticFilesStorage"
@@ -330,7 +345,10 @@ def test_tasks_in_the_database():
     s = run({**POSTGRES, "CACHE_URL": "db://", "TASKS_URL": "db://"})
     assert s["CACHES"]["default"]["BACKEND"].endswith("DatabaseCache")
     assert s["HUEY"]["huey_class"] == "content_studio.contrib.settings.huey.SqlHuey"
-    assert s["HUEY"]["database"] == "psycopg3://app:pw@db/app?sslmode=require"
+    assert_huey_postgres(s["HUEY"]["database"], sslmode="require")
+    assert_huey_postgres(s["HUEY_STATS"]["database"], sslmode="require")
+    # Each has its own connections.
+    assert s["HUEY"]["database"] is not s["HUEY_STATS"]["database"]
     assert s["HUEY"]["create_tables"] is False
     assert s["HUEY"]["immediate"] is False
     assert s["HUEY"]["name"] == "site"
@@ -342,8 +360,28 @@ def test_tasks_in_the_database():
 @pytest.mark.parametrize("scheme", ["postgresql", "pgsql", "postgis"])
 def test_tasks_in_the_database_with_every_postgres_scheme(scheme):
     s = run({"DATABASE_URL": f"{scheme}://app:pw@db/app", "TASKS_URL": "db://"})
-    assert s["HUEY"]["database"] == "psycopg3://app:pw@db/app"
-    assert s["HUEY_STATS"] == {"database": "psycopg3://app:pw@db/app"}
+    assert_huey_postgres(s["HUEY"]["database"])
+    assert_huey_postgres(s["HUEY_STATS"]["database"])
+
+
+def test_huey_postgres_database_reads_the_whole_url():
+    s = run(
+        {
+            "DATABASE_URL": "postgres://us%40er:p%40ss@db.example.com:6432/my%20app"
+            "?sslmode=verify-full&connect_timeout=10",
+            "TASKS_URL": "db://",
+        }
+    )
+    database = s["HUEY"]["database"]
+    assert database.database == "my app"
+    assert database.connect_params == {
+        "user": "us@er",
+        "password": "p@ss",
+        "host": "db.example.com",
+        "port": 6432,
+        "sslmode": "verify-full",
+        "connect_timeout": "10",
+    }
 
 
 def test_tasks_in_a_sqlite_database():
@@ -390,6 +428,7 @@ def test_tasks_run_immediately_without_huey(monkeypatch):
     s = run({**POSTGRES, "TASKS_URL": "db://"})
     assert s["HUEY"]["immediate"] is True
     assert s["TASKS"]["default"]["BACKEND"].endswith("ImmediateBackend")
+    assert "HUEY_STATS" not in s
 
 
 def test_unknown_tasks_url():

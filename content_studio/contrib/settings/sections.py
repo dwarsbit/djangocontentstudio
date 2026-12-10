@@ -172,6 +172,16 @@ def cache(ctx: Context) -> dict[str, Any]:
     return {"CACHES": {"default": parse_cache_url(url, key_prefix=ctx.project_name)}}
 
 
+def huey_postgres_database(url: str) -> Any:
+    """
+    A peewee database for Huey on a Postgres DATABASE_URL that reconnects
+    when the server closes an idle connection; a new one for each use.
+    """
+    from .huey import postgres_database
+
+    return postgres_database(parse_database_url(url))
+
+
 def task_settings(
     tasks_url: str | None,
     cache_url: str | None,
@@ -212,8 +222,9 @@ def task_settings(
     elif scheme == "db":
         database_scheme = _scheme(database_url)
 
+        queue_database: Any
         if database_scheme in POSTGRES_SCHEMES:
-            queue_database = "psycopg3:" + database_url.split(":", 1)[1]
+            queue_database = huey_postgres_database(database_url)
         elif database_scheme == "sqlite":
             queue_database = "sqlite:///" + parse_database_url(database_url)["NAME"]
         else:
@@ -264,8 +275,13 @@ def tasks(ctx: Context) -> dict[str, Any]:
 
     # Huey's task statistics in Postgres, so the web and worker
     # containers share them (the default is a SQLite file per container).
-    if _scheme(url) in POSTGRES_SCHEMES and "HUEY_STATS" not in ctx.namespace:
-        result["HUEY_STATS"] = {"database": "psycopg3:" + url.split(":", 1)[1]}
+    if (
+        _scheme(url) in POSTGRES_SCHEMES
+        and _installed("huey")
+        and _installed("peewee")
+        and "HUEY_STATS" not in ctx.namespace
+    ):
+        result["HUEY_STATS"] = {"database": huey_postgres_database(url)}
 
     return result
 
