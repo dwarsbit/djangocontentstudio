@@ -164,6 +164,8 @@ export interface Model {
     // The translated fields and their column per language; null
     // without translations.
     translations?: TranslationConfig | null;
+    // Where empty relation fields take their value from, by field name.
+    fallbacks?: Record<string, FallbackConfig>;
     list: {
       per_page: number;
       description: string;
@@ -860,7 +862,30 @@ export interface Resource {
   // Previews, on studios with publishing (detail responses): whether
   // the object is live, and whether the editor may share a draft link.
   __preview__?: PreviewInfo | null;
+  // The values empty relation fields fall back to (ModelStudio
+  // fallbacks): rules on list rows, every fallback on detail responses.
+  // null where the fallback leads nowhere.
+  __fallbacks__?: Record<string, FallbackValue | null>;
   [key: string]: unknown;
+}
+
+// Where an empty relation field takes its value from (ModelStudio
+// fallbacks).
+export interface FallbackConfig {
+  // The badge next to a rule's greyed-out value; none without one.
+  label: string | null;
+  // Where the value comes from, for the tooltip: the label or the path.
+  source: string;
+  // Copied when the object is saved, instead of followed.
+  on_save: boolean;
+  // The form fields the paths start from.
+  fields: string[];
+}
+
+// A value a fallback leads to, with where it comes from.
+export interface FallbackValue {
+  value: Resource;
+  source: string;
 }
 
 export interface PreviewInfo {

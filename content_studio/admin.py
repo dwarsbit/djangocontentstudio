@@ -13,6 +13,7 @@ from . import widgets, formats, fields, blocks
 from .actions import get_bulk_actions, get_edit_actions, get_row_actions
 from .exceptions import AlreadyRegistered, NotRegistered
 from .export import get_export_formats, is_exportable
+from .fallbacks import Fallback, serialize_fallbacks
 from .importing import serialize_import
 from .translations import (
     Translations,
@@ -182,6 +183,12 @@ class BaseStudio(Generic[T]):
     # button, such as buttons. On an inline, they show in the header of
     # the inline row's editor.
     edit_header: list[Component] = []
+
+    # Where empty relation fields take their value from, by field name:
+    # {"assignee": Fallback("project.lead")}. A rule shows the value it
+    # falls back to, greyed out, while the field is empty; on_save=True
+    # copies it when the object is saved. See content_studio.fallbacks.
+    fallbacks: dict[str, Fallback] = {}
 
     def __init__(self, model: Type[T], admin_site: "ContentStudioSite"):
         self.model = model
@@ -2054,6 +2061,8 @@ class AdminSerializer:
             # The translated fields and the columns per language, or
             # None without translations.
             "translations": serialize_translations(admin_class),
+            # Where empty relation fields take their value from.
+            "fallbacks": serialize_fallbacks(admin_class),
             "edit": {
                 "header": serialize_edit_header(admin_class),
                 "main": self.serialize_edit_main(request),

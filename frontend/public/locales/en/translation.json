@@ -1834,5 +1834,11 @@
     "choose_first": "Choose {{field}} first",
     "cleared_one": "{{items}} was cleared: it isn’t available for the chosen {{fields}}.",
     "cleared_other": "{{items}} were removed: they aren’t available for the chosen {{fields}}."
+  },
+  "fallbacks": {
+    "from": "From {{source}}",
+    "heading": "Fallback",
+    "selected": "In use",
+    "reset": "Use the fallback again ({{item}})"
   }
 }

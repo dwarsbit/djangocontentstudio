@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.34.0 (unreleased)
+
+### Features
+
+- **Fallback values for relation fields.** `ModelStudio.fallbacks` maps an
+  optional relation to `content_studio.fallbacks.Fallback`, such as
+  `{"assignee": Fallback("project.lead", label="Project lead")}`: while a
+  task has no assignee of its own, the edit page shows the project's lead
+  greyed out in the picker, following the form as it changes, with the
+  label as an optional badge, the fallback as the picker's first option and
+  a reset button to go back to it. The list shows it greyed out with a link
+  icon. Several paths are tried in order. By default the field stays empty
+  and keeps following the fallback; with `on_save=True` every save while it
+  is empty copies the value into the field, which may then be non-null.
+  System check `content_studio.E072` reports a fallback that cannot work.
+
 ## 1.33.1 (2026-12-10)
 
 ### Fixes

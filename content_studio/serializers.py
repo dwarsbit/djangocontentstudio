@@ -552,6 +552,7 @@ class ContentSerializer(serializers.ModelSerializer):
         save_related sets its many-to-many fields. Without a studio, the
         object is saved as ModelSerializer would.
         """
+        from .fallbacks import apply_on_save
         from .validation import full_clean, uses_plain_create
 
         studio = self.context.get("studio")
@@ -583,6 +584,8 @@ class ContentSerializer(serializers.ModelSerializer):
             field_name, code = virtual[column]
             config.adapter.set_value(instance, field_name, code, value)
 
+        # Empty fields with an on_save fallback take its value.
+        apply_on_save(studio, instance)
         full_clean(self, instance, getattr(self, "_server_set_fields", ()))
 
         if studio is not None:
@@ -617,6 +620,7 @@ class ContentSerializer(serializers.ModelSerializer):
         apart from the object (see content_studio.pending). Returns the
         copy, with the values set.
         """
+        from .fallbacks import apply_on_save
         from .validation import full_clean
 
         model = self.Meta.model
@@ -635,6 +639,7 @@ class ContentSerializer(serializers.ModelSerializer):
             else:
                 setattr(candidate, name, value)
 
+        apply_on_save(self.context.get("studio"), candidate)
         full_clean(self, candidate)
 
         return candidate

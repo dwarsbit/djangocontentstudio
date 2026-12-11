@@ -1834,5 +1834,11 @@
     "choose_first": "Wählen Sie zuerst {{field}}",
     "cleared_one": "{{items}} wurde gelöscht: für die gewählte Auswahl bei {{fields}} nicht verfügbar.",
     "cleared_other": "{{items}} wurden entfernt: für die gewählte Auswahl bei {{fields}} nicht verfügbar."
+  },
+  "fallbacks": {
+    "from": "Aus {{source}}",
+    "heading": "Ersatzwert",
+    "selected": "In Verwendung",
+    "reset": "Ersatzwert wieder verwenden ({{item}})"
   }
 }

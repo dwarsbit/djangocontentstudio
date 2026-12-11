@@ -5122,6 +5122,39 @@ def dependent_choices_errors(studio) -> list[tuple[str, str]]:
     return errors
 
 
+def fallback_errors(studio) -> list[tuple[str, str]]:
+    """
+    Fallbacks (ModelStudio.fallbacks) that cannot work, as (check id,
+    message) pairs: not a Fallback, not a relation field, a field the
+    form cannot leave empty, or a path that does not lead to the
+    field's model.
+    """
+    from .fallbacks import fallback_errors as errors_of
+
+    model = getattr(studio, "model", None)
+    fallbacks = getattr(studio, "fallbacks", None)
+
+    if model is None or fallbacks is None:
+        return []
+
+    owner = config_name(studio)
+
+    if not isinstance(fallbacks, dict):
+        return [
+            (
+                "content_studio.E072",
+                f"{owner}.fallbacks must be a dict of field names to "
+                f"Fallback(...).",
+            )
+        ]
+
+    return [
+        ("content_studio.E072", error)
+        for name, fallback in fallbacks.items()
+        for error in errors_of(owner, model, name, fallback)
+    ]
+
+
 def dependent_choices_warnings(studio) -> list[tuple[str, str]]:
     """
     Fields whose limit_choices_to reads a field that is not on the edit
@@ -5270,6 +5303,10 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
 
         for owner in [studio, *(getattr(studio, "inlines", None) or [])]:
             for check_id, error in dependent_choices_errors(owner):
+                messages.append(checks.Error(error, obj=obj, id=check_id))
+
+        for owner in [studio, *(getattr(studio, "inlines", None) or [])]:
+            for check_id, error in fallback_errors(owner):
                 messages.append(checks.Error(error, obj=obj, id=check_id))
 
         for check_id, error in duplication_errors(studio):

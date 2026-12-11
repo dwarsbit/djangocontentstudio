@@ -1847,6 +1847,64 @@ class BaseModelViewSet(ModelViewSet):
             }
         )
 
+    @action(methods=["post"], detail=False, url_path="fallbacks")
+    def fallbacks(self, request):
+        """
+        The values the edit form's empty relation fields fall back to
+        (ModelStudio.fallbacks) for its values, {"values": {...}, "id":
+        <the edited object, if saved>, "fields": [...]}: {"<field>":
+        {"value": <related object>, "source": "..."} or null}. The
+        values are the editor's unsaved input; nothing is stored.
+        """
+        from .fallbacks import resolve_values
+
+        data = request.data if hasattr(request.data, "get") else {}
+        values = data.get("values")
+
+        if not isinstance(values, dict):
+            raise ValidationError("The form values must be an object.")
+
+        studio = self._fallback_studio()
+
+        if studio is None:
+            return Response({})
+
+        names = data.get("fields")
+        if not isinstance(names, list):
+            names = None
+
+        instance = None
+        object_id = data.get("id")
+
+        if object_id not in (None, ""):
+            try:
+                instance = self.get_queryset().filter(pk=object_id).first()
+            except (ValueError, TypeError, DjangoValidationError):
+                instance = None
+
+            if instance is not None and not self._admin_model.has_view_permission(
+                request, instance
+            ):
+                instance = None
+
+        return Response(resolve_values(studio, values, request, instance, names))
+
+    def _fallback_studio(self):
+        """The studio whose fallbacks the edit form shows: an inline
+        editor shows the inline model's own studio's form."""
+        from .fallbacks import get_fallbacks
+
+        if get_fallbacks(self._admin_model):
+            return self._admin_model
+
+        if getattr(self, "parent_model", None) is not None:
+            model_studio = cs_settings.ADMIN_SITE._registry.get(self._model)
+
+            if model_studio is not None and get_fallbacks(model_studio):
+                return model_studio
+
+        return None
+
     def _find_condition(self, condition_id):
         from .admin import iter_conditions
 

@@ -11,6 +11,7 @@ from django.db.models import F, Q
 from content_studio import register, user_studios, widgets
 from content_studio.admin import ModelStudio, RelationDisplay, InlineModelStudio
 from content_studio.analytics import Analytics
+from content_studio.fallbacks import Fallback
 from content_studio.form import (
     ActivityLog,
     Callout,
@@ -370,20 +371,24 @@ class CountryStudio(ModelStudio):
 @register(models.City)
 class CityStudio(ModelStudio):
     icon = "ph-bold ph-buildings"
-    table_display = ["name", "country"]
+    table_display = ["name", "country", "host"]
     search_fields = ["name"]
-    edit_main = ["name", "country"]
+    edit_main = ["name", "country", "host"]
 
 
 @register(models.Meetup)
 class MeetupStudio(ModelStudio):
     icon = "ph-bold ph-users-three"
-    table_display = ["title", "city", "starts_at"]
+    table_display = ["title", "city", "host", "starts_at"]
     search_fields = ["title"]
     edit_main = [
         "title",
         "country",
         # Dependent choices: only the chosen country's cities.
         Field("city", limit_choices_to=Q(country=F("country"))),
+        "host",
         "starts_at",
     ]
+    # A meetup without a host of its own is hosted by its city's host,
+    # shown greyed out with a "City host" badge.
+    fallbacks = {"host": Fallback("city.host", label="City host")}

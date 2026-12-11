@@ -34,6 +34,7 @@ from content_studio.extensions import (
     MainMenuLink,
     UserMenuLink,
 )
+from content_studio.fallbacks import Fallback
 from content_studio.filters import ListFilter
 from content_studio.form import (
     ActivityLog,
@@ -216,6 +217,18 @@ class CategoryStudio(ModelStudio):
 
 # register returns the class itself.
 category_studio: type[CategoryStudio] = CategoryStudio
+
+
+class TaskStudio(ModelStudio):
+    fallbacks = {
+        "assignee": Fallback(
+            "project.lead", "project.team.manager", label=_("Project lead")
+        ),
+        "reviewer": Fallback("project.lead", on_save=True),
+    }
+
+
+lead = TaskStudio.fallbacks["assignee"].resolve(Article())
 
 
 # The site

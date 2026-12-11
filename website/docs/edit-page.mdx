@@ -535,6 +535,103 @@ like an excluded field), or a lookup the related model does not have.
 `content_studio.W046` warns when the value a limit reads is not on the
 edit page, so editors could never change it.
 
+## Fallback values
+
+A relation can fall back to a value of another object: an article without
+an editor of its own is edited by its category's editor. Make the field
+optional and name the fallback in `fallbacks`, a dict of field names to
+`Fallback`:
+
+```python
+# blog/models.py
+from django.conf import settings
+from django.db import models
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+    editor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+
+
+class Article(models.Model):
+    title = models.CharField(max_length=200)
+    category = models.ForeignKey(
+        Category, null=True, blank=True, on_delete=models.SET_NULL
+    )
+    editor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
+```
+
+```python
+# blog/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+from content_studio.fallbacks import Fallback
+
+from .models import Article
+
+
+@register(Article)
+class ArticleStudio(ModelStudio):
+    table_display = ["title", "category", "editor"]
+    fallbacks = {"editor": Fallback("category.editor", label="Category editor")}
+```
+
+The path follows foreign keys and one-to-one fields with dots, from the
+article to a value of the same model as the field. While an article has no
+editor, the edit page shows the category's editor greyed out in the
+picker, with the label as a badge. It follows the form: pick another
+category and the greyed-out editor changes with it, before you save. The
+picker lists the fallback as its first option, and once someone is picked a
+reset button next to it goes back to the fallback. In the list, the editor
+column shows the fallback greyed out with a link icon; hover it to see where
+it comes from.
+
+The `label` is optional. Without it there is no badge, and the tooltip names
+the path with its fields' names, such as "Category › Editor".
+
+Nothing is saved: the article's `editor` stays empty, so the value always
+follows the category, also after you save. To read it in your own code, call
+the fallback:
+
+```python
+editor = ArticleStudio.fallbacks["editor"].resolve(article)
+```
+
+### More than one source
+
+Give several paths to try them in order; the first one with a value wins:
+
+```python
+fallbacks = {
+    "editor": Fallback("category.editor", "category.parent.editor"),
+}
+```
+
+### Copy the value on save
+
+With `on_save=True` the fallback is a default instead of a rule: every
+save while the field is empty copies the value into it. The form shows the
+value greyed out until you save, without a badge, and after the save it is
+a normal value that no longer follows the category. Clearing the field and
+saving copies the fallback again.
+
+```python
+fallbacks = {"editor": Fallback("category.editor", on_save=True)}
+```
+
+The field can then be required in the database (`null=False`) as long as it
+has `blank=True`: saving fails with "This field is required." only when the
+field is empty and no path has a value.
+
+System check `content_studio.E072` reports a fallback that cannot work: a
+field that is not a relation or not `blank=True`, a rule on a field that is
+not `null=True`, or a path that does not follow foreign keys, or does not
+lead to the field's model.
+
 ## Prepopulated fields
 
 Like the classic Django admin, `prepopulated_fields` fills in a field from

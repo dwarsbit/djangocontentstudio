@@ -4,6 +4,7 @@ import { PiLockSimpleBold } from "react-icons/pi";
 import { TbCaretDownFilled, TbCaretUpFilled } from "react-icons/tb";
 import { useNavigate } from "react-router";
 
+import { FallbackValue } from "@/components/formats/fallback-value";
 import { FormatRenderer } from "@/components/formats/renderer";
 import { PresenceIndicator } from "@/components/presence";
 import { Reorderable, RowDragHandle } from "@/components/reorderable";
@@ -35,6 +36,7 @@ import {
   type Id,
   type Model,
   type PresenceUser,
+  type Resource,
 } from "@/types";
 
 import { ListEmptyState } from "./empty-state";
@@ -373,6 +375,9 @@ function TableViewRow({
           column !== name && (item[column] === "" || item[column] == null)
             ? String(item[name] ?? "")
             : undefined;
+        // What an empty field falls back to (ModelStudio.fallbacks).
+        const fallbackValue =
+          (item.__fallbacks__ as Resource["__fallbacks__"])?.[name] ?? null;
 
         return (
           <TableCell
@@ -401,11 +406,18 @@ function TableViewRow({
                   onChange={(next) => edit?.set(item, column, next)}
                   onRevert={() => edit?.revert(item.id, column)}
                 >
-                  <FormatRenderer
-                    value={value}
-                    field={model.fields[name]}
-                    format={format}
-                  />
+                  {R.isNil(value) && fallbackValue ? (
+                    <FallbackValue
+                      fallback={fallbackValue}
+                      field={model.fields[name]}
+                    />
+                  ) : (
+                    <FormatRenderer
+                      value={value}
+                      field={model.fields[name]}
+                      format={format}
+                    />
+                  )}
                 </EditableCell>
               ) : (
                 <TranslatedCell
@@ -414,14 +426,22 @@ function TableViewRow({
                   column={translations?.fields[name]?.[language]}
                   defaultLanguage={translations?.default}
                 >
-                  {(value) => (
-                    <FormatRenderer
-                      // A two-field range shows both of its days.
-                      value={withRangeEnd(format, value, item)}
-                      field={model.fields[name]}
-                      format={format}
-                    />
-                  )}
+                  {(value) =>
+                    R.isNil(value) && fallbackValue ? (
+                      // An empty field shows what it falls back to.
+                      <FallbackValue
+                        fallback={fallbackValue}
+                        field={model.fields[name]}
+                      />
+                    ) : (
+                      <FormatRenderer
+                        // A two-field range shows both of its days.
+                        value={withRangeEnd(format, value, item)}
+                        field={model.fields[name]}
+                        format={format}
+                      />
+                    )
+                  }
                 </TranslatedCell>
               )}
               {index === 0 && (

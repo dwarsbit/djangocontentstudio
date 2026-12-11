@@ -1908,5 +1908,11 @@
     "cleared_one": "Se borró {{items}}: no está disponible para el valor elegido de {{fields}}.",
     "cleared_many": "Se quitaron {{items}}: no están disponibles para el valor elegido de {{fields}}.",
     "cleared_other": "Se quitaron {{items}}: no están disponibles para el valor elegido de {{fields}}."
+  },
+  "fallbacks": {
+    "from": "De {{source}}",
+    "heading": "Valor de respaldo",
+    "selected": "En uso",
+    "reset": "Volver a usar el valor de respaldo ({{item}})"
   }
 }

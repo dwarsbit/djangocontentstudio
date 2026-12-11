@@ -520,3 +520,46 @@ class Trip(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Team(models.Model):
+    """Teams, projects and tasks, for the fallback tests."""
+
+    name = models.CharField(max_length=50)
+    manager = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def __str__(self):
+        return self.name
+
+
+class Project(models.Model):
+    name = models.CharField(max_length=50)
+    lead = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    team = models.ForeignKey(
+        Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def __str__(self):
+        return self.name
+
+
+class Task(models.Model):
+    """An assignee that follows the project's lead, a reviewer copied from it."""
+
+    title = models.CharField(max_length=50)
+    project = models.ForeignKey(
+        Project, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    assignee = models.ForeignKey(
+        "auth.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    reviewer = models.ForeignKey(
+        "auth.User", blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+
+    def __str__(self):
+        return self.title

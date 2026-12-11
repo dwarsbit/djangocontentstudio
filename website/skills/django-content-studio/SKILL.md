@@ -37,7 +37,7 @@ before using an option this skill does not show.
   (`content_studio.models`) are optional. Never import the `blueprint`
   package.
 - **Run `python manage.py check` after every change.** The system checks
-  (`content_studio.E001`–`E071`, `W001`–`W046`, all listed on
+  (`content_studio.E001`–`E072`, `W001`–`W046`, all listed on
   https://djangocontentstudio.org/docs/system-checks.md) report most configuration
   mistakes: unknown fields, required fields missing from the form, duplicate
   IDs, wrong widget types. Treat warnings as bugs.
@@ -350,6 +350,23 @@ values of the same form (Country, then City):
   clears a value that no longer fits (with a note), and saving rejects a
   value that does not fit. Checks: `E071` (cannot work), `W046` (reads a
   field not on the edit page).
+
+### Fallback values
+
+`fallbacks = {"editor": Fallback("category.editor", label="Category editor")}`
+(`from content_studio.fallbacks import Fallback`) makes an empty relation
+fall back to another object's value:
+
+- The path follows `ForeignKey`/`OneToOneField` with dots and must end at
+  the field's model; give several paths to try them in order.
+- By default it is a rule: the field stays empty (needs `null=True,
+  blank=True`) and the editor shows the resolved value greyed out in the
+  form and list, with `label` as an optional badge.
+  `fallback.resolve(obj)` gives the value in code.
+- `on_save=True` copies the value into the field on every save while it is
+  empty (needs `blank=True`; a non-null field refuses the save when no path
+  has a value).
+- Check: `E072`.
 
 ## Widgets
 
