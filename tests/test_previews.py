@@ -21,6 +21,7 @@ from rest_framework.test import APIClient
 from content_studio.admin import admin_site
 from content_studio.checks import preview_errors, preview_middleware_warnings
 from content_studio.previews import (
+    SALT,
     SHARED,
     STAFF,
     get_preview,
@@ -34,7 +35,7 @@ from content_studio.previews.middleware import PreviewMiddleware
 from content_studio.previews.models import PreviewLink
 from content_studio.previews.permissions import create_permissions
 from content_studio.token_backends.jwt import create_access_token
-from tests.testapp.models import Bulletin, Note
+from tests.testapp.models import Bulletin, Note, UUIDUser
 
 NOW = timezone.now()
 HOUR = datetime.timedelta(hours=1)
@@ -195,6 +196,35 @@ class StaffPreviewTests(PreviewTestCase):
         auth_models.User.objects.filter(pk=self.superuser.pk).update(is_active=False)
 
         self.assertIsNone(get_preview(self.site_request(token)))
+
+    def test_old_token_with_an_integer_user_pk_still_works(self):
+        token = signing.dumps(
+            {"m": "testapp.bulletin", "p": str(self.draft.pk), "u": self.superuser.pk},
+            salt=SALT,
+            compress=True,
+        )
+
+        self.assertEqual(get_preview(self.site_request(token)).user, self.superuser)
+
+    def test_token_with_a_bad_user_pk_does_not_work(self):
+        token = signing.dumps(
+            {"m": "testapp.bulletin", "p": str(self.draft.pk), "u": "nope"},
+            salt=SALT,
+            compress=True,
+        )
+
+        self.assertIsNone(get_preview(self.site_request(token)))
+
+    @override_settings(AUTH_USER_MODEL="testapp.UUIDUser")
+    def test_user_model_with_a_uuid_pk(self):
+        editor = UUIDUser.objects.create(username="editor", is_superuser=True)
+
+        token = make_staff_token(editor, self.draft)
+        preview = get_preview(self.site_request(token))
+
+        self.assertEqual(preview.user, editor)
+        self.assertEqual(preview.pk, str(self.draft.pk))
+        self.assertEqual(signing.loads(token, salt=SALT)["u"], str(editor.pk))
 
     def test_preview_url_helper(self):
         url = preview_url(self.studio, self.draft, self.superuser)
