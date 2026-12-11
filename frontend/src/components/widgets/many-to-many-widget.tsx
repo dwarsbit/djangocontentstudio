@@ -23,6 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useHttp } from "@/hooks/use-http";
 import { useRelatedObjectDialog } from "@/hooks/use-related-object-dialog";
 import { DependentPickerContext } from "@/lib/dependent-choices";
+import { useFallbackGhost } from "@/lib/fallbacks";
 import type { Model, Resource, WidgetProps } from "@/types";
 
 import { CreateRelatedItem } from "./related-object-dialog";
@@ -55,6 +56,10 @@ export function ManyToManyWidget({
   // (limit_choices_to) sends those values, to its editor's endpoint.
   const dependent = useContext(DependentPickerContext);
   const relationsPath = dependent?.relationsPath ?? `/content/${model.label}`;
+  // Greyed-out items of a fallback are not the field's own: none can be
+  // removed, and a pick replaces them.
+  const ghost = useFallbackGhost();
+  const own = useMemo(() => (ghost ? [] : value), [ghost, value]);
   const depends = dependent?.depends;
   const { data = [], isLoading } = useQuery({
     enabled: open,
@@ -85,7 +90,7 @@ export function ManyToManyWidget({
     getRelationsBody: () => ({ id }),
     onCreated: (option) => {
       setSearch("");
-      onChange?.([...value, option]);
+      onChange?.([...own, option]);
     },
     // A renamed object keeps its place among the chosen ones.
     onEdited: (option) =>
@@ -99,10 +104,10 @@ export function ManyToManyWidget({
   // The dropdown offers what is not selected yet; selected options are
   // managed through their badges in the trigger.
   const selectables = useMemo<Resource[]>(() => {
-    const selectedIds = new Set(value.map(R.prop<string>("id")));
+    const selectedIds = new Set(own.map(R.prop<string>("id")));
 
     return data.filter((option) => !selectedIds.has(option.id));
-  }, [data, value]);
+  }, [data, own]);
 
   const remove = (option: Resource) => {
     onChange?.(value.filter((current) => current.id !== option.id));
@@ -131,7 +136,7 @@ export function ManyToManyWidget({
                   size="size-3"
                   text="text-[8px]"
                 />
-                {relatedObjects.canEdit ? (
+                {relatedObjects.canEdit && !ghost ? (
                   <button
                     type="button"
                     aria-label={t("widgets.relation_widget.edit", {
@@ -150,20 +155,22 @@ export function ManyToManyWidget({
                 ) : (
                   <span>{option.__str__}</span>
                 )}
-                <button
-                  type="button"
-                  aria-label={t("widgets.relation_widget.remove", {
-                    item: option.__str__,
-                  })}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    remove(option);
-                  }}
-                  className="rounded-full outline-none cursor-pointer hover:bg-muted-foreground/20 focus-visible:ring-1 focus-visible:ring-ring"
-                >
-                  <PiXBold className="size-3" />
-                </button>
+                {!ghost && (
+                  <button
+                    type="button"
+                    aria-label={t("widgets.relation_widget.remove", {
+                      item: option.__str__,
+                    })}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      remove(option);
+                    }}
+                    className="rounded-full outline-none cursor-pointer hover:bg-muted-foreground/20 focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    <PiXBold className="size-3" />
+                  </button>
+                )}
               </Badge>
             ))}
             <FiChevronDown className="size-4 opacity-50 ml-auto shrink-0" />
@@ -195,7 +202,7 @@ export function ManyToManyWidget({
                     <CommandItem
                       key={option.id}
                       onSelect={() => {
-                        onChange?.([...value, option]);
+                        onChange?.([...own, option]);
                       }}
                     >
                       <RelationOption option={option} />

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.35.1 (unreleased)
+
+### Fixes
+
+- **Greyed-out fallback items have no remove button.** A many-to-many or
+  media field that shows its fallback's items greyed out no longer offers to
+  remove one of them, and picking an item replaces the fallback instead of
+  adding to it.
+- **A select's greyed-out fallback is as wide as a filled select**, so the
+  field no longer changes width when it gets a value of its own.
+
 ## 1.35.0 (2026-12-11)
 
 ### Features
