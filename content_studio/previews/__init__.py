@@ -36,6 +36,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from django.apps import apps as django_apps
 from django.core import signing
+from django.core.exceptions import ValidationError
 from django.utils import timezone, translation
 
 from ..settings import cs_settings
@@ -114,7 +115,8 @@ def make_staff_token(user, obj, language: Optional[str] = None) -> str:
             "m": obj._meta.label_lower,
             "p": str(obj.pk),
             "l": language or None,
-            "u": user.pk,
+            # A string, like the object's pk: JSON cannot encode a UUID pk.
+            "u": str(user.pk),
         },
         salt=SALT,
         compress=True,
@@ -277,7 +279,17 @@ def _load_staff(request, token) -> Optional[Preview]:
 
     from django.contrib.auth import get_user_model
 
-    user = get_user_model()._default_manager.filter(pk=data.get("u")).first()
+    User = get_user_model()
+    try:
+        user_pk = User._meta.pk.to_python(data.get("u"))
+    except ValidationError:
+        return None
+
+    user = (
+        User._default_manager.filter(pk=user_pk).first()
+        if user_pk is not None
+        else None
+    )
     studio = get_studio(model)
 
     # The editor may still see the model: a removed editor's links stop.
