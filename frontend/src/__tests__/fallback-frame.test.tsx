@@ -22,10 +22,18 @@ vi.mock("@/hooks/use-admin-info", () => ({
       widgets: {
         [FieldType.CharField]: { name: FieldWidget.InputWidget },
         [FieldType.BooleanField]: { name: FieldWidget.CheckboxWidget },
+        [FieldType.ManyToManyField]: { name: FieldWidget.ManyToManyWidget },
       },
     },
   }),
 }));
+
+vi.mock("@/hooks/use-discover", () => ({
+  useDiscover: () => ({ data: undefined }),
+}));
+
+// cmdk scrolls its selected item into view; jsdom has no layout.
+Element.prototype.scrollIntoView = vi.fn();
 
 const RULE: FallbackConfig = {
   label: "Project",
@@ -52,6 +60,10 @@ function modelWith(fallbacks: Record<string, FallbackConfig>): Model {
         ],
       },
       billable: { type: FieldType.BooleanField },
+      watchers: {
+        type: FieldType.ManyToManyField,
+        related_model: "auth.user",
+      },
     },
   } as unknown as Model;
 }
@@ -63,7 +75,13 @@ function setup(
   config: FallbackConfig = RULE,
 ) {
   httpMock.post.mockReset();
-  httpMock.post.mockResolvedValue({ data: { [name]: resolved } });
+  httpMock.post.mockImplementation((url: string) =>
+    Promise.resolve({
+      data: url.endsWith("/fallbacks")
+        ? { [name]: resolved }
+        : [{ id: "9", __str__: "Jonas Weber" }],
+    }),
+  );
   const onChange = vi.fn();
 
   function Harness() {
@@ -141,5 +159,44 @@ describe("fallback values of other fields", () => {
     expect(
       screen.queryByRole("button", { name: "fallbacks.reset_value" }),
     ).toBeNull();
+  });
+
+  it("keeps a greyed-out select as wide as a filled one", async () => {
+    setup("priority", "", { value: "high", source: "Project" });
+
+    const ghost = (await screen.findByText("High")).closest(
+      "[data-slot=fallback-value]",
+    );
+
+    // Columns stretch the select's trigger, as the form's own column does.
+    expect(ghost).toHaveClass("flex", "flex-col");
+    expect(ghost?.firstElementChild).toHaveClass("flex", "flex-col");
+  });
+
+  it("offers nothing to remove from greyed-out items", async () => {
+    setup("watchers", [], {
+      value: [{ id: "7", __str__: "Maya Lindqvist" }],
+      source: "Project",
+    });
+
+    await screen.findByText("Maya Lindqvist");
+
+    expect(
+      screen.queryByRole("button", { name: /relation_widget.remove/ }),
+    ).toBeNull();
+  });
+
+  it("replaces greyed-out items with what the editor picks", async () => {
+    const { onChange } = setup("watchers", [], {
+      value: [{ id: "7", __str__: "Maya Lindqvist" }],
+      source: "Project",
+    });
+
+    await userEvent.click(await screen.findByText("Maya Lindqvist"));
+    await userEvent.click(await screen.findByText("Jonas Weber"));
+
+    expect(onChange).toHaveBeenCalledWith([
+      { id: "9", __str__: "Jonas Weber" },
+    ]);
   });
 });

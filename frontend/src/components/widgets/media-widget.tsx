@@ -15,6 +15,7 @@ import { ItemEdit } from "@/components/media-library/item-edit";
 import { SelectDialog } from "@/components/media-library/select-dialog";
 import { Button } from "@/components/ui/button";
 import { useRetrieveMedia } from "@/hooks/use-retrieve-media";
+import { useFallbackGhost } from "@/lib/fallbacks";
 import { cn } from "@/lib/utils";
 import type { MediaItem, ModelField, WidgetProps } from "@/types";
 
@@ -88,6 +89,8 @@ function SingleMedia({
   onChange: (value: MediaItem | null) => void;
 }) {
   const { t } = useTranslation();
+  // A fallback's greyed-out item: nothing to remove.
+  const ghost = useFallbackGhost();
   const details = useMediaDetails(() => onChange?.(null));
 
   const chooser = (
@@ -148,7 +151,7 @@ function SingleMedia({
         </div>
       </div>
       {!field.readonly && chooser}
-      {!field.required && !field.readonly && (
+      {!field.required && !field.readonly && !ghost && (
         <Button
           variant="ghost"
           size="sm"
@@ -181,6 +184,10 @@ export function MediaGrid({
   onChange: (value: MediaItem[]) => void;
 }) {
   const { t } = useTranslation();
+  // A fallback's greyed-out items: none can be removed, and what the
+  // editor selects replaces them.
+  const ghost = useFallbackGhost();
+  const own = ghost ? [] : (value ?? []);
   const details = useMediaDetails((deleted) =>
     onChange?.(R.reject(R.whereEq({ id: deleted.id }), value ?? [])),
   );
@@ -227,7 +234,7 @@ export function MediaGrid({
                 </span>
               )}
             </button>
-            {!field.readonly && (
+            {!field.readonly && !ghost && (
               <button
                 type="button"
                 aria-label={t("widgets.media_widget.remove")}
@@ -248,7 +255,7 @@ export function MediaGrid({
         <SelectDialog
           multiple
           onSelect={(v) =>
-            onChange?.([...(value ?? []), ...(Array.isArray(v) ? v : [v])])
+            onChange?.([...own, ...(Array.isArray(v) ? v : [v])])
           }
         >
           <button

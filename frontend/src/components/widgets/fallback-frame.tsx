@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useFallback } from "@/hooks/use-fallback";
 import { isEmptyValue } from "@/lib/content-language";
+import { FallbackGhostContext } from "@/lib/fallbacks";
 import type { Model } from "@/types";
 
 /** A fallback's value as the placeholder of a text input. */
@@ -65,8 +66,17 @@ export function FallbackFrame({
     control = render(value, placeholderOf(ghost.value));
   } else {
     control = (
-      <div data-slot="fallback-value" title={from ?? undefined}>
-        <div className="opacity-60">{render(ghost.value)}</div>
+      // A column, so the widget keeps the width it has with a value.
+      <div
+        data-slot="fallback-value"
+        title={from ?? undefined}
+        className="flex flex-col"
+      >
+        <div className="flex flex-col opacity-60">
+          <FallbackGhostContext value={true}>
+            {render(ghost.value)}
+          </FallbackGhostContext>
+        </div>
         <span className="sr-only">{from}</span>
       </div>
     );
@@ -78,7 +88,7 @@ export function FallbackFrame({
 
   return (
     <div className="flex items-start gap-2">
-      <div className="flex-1 min-w-0">{control}</div>
+      <div className="flex flex-1 min-w-0 flex-col">{control}</div>
       {badge && (
         <span className="flex h-9 items-center" title={from ?? undefined}>
           <FallbackBadge label={badge} />
