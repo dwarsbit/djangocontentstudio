@@ -1913,6 +1913,7 @@
     "from": "Da {{source}}",
     "heading": "Valore di riserva",
     "selected": "In uso",
-    "reset": "Usa di nuovo il valore di riserva ({{item}})"
+    "reset": "Usa di nuovo il valore di riserva ({{item}})",
+    "reset_value": "Usa di nuovo il valore di riserva"
   }
 }

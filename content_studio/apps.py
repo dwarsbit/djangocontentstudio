@@ -1,6 +1,7 @@
 from django.apps import AppConfig
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from packaging.version import Version
 from rest_framework import serializers
@@ -205,8 +206,9 @@ class DjangoContentStudioConfig(AppConfig):
         from .fallbacks import (
             get_fallbacks,
             get_rules,
+            field_kind,
+            related_lookups,
             represent_for,
-            select_related_paths,
         )
         from .form import TableColumn
         from .list_views import (
@@ -535,9 +537,22 @@ class DjangoContentStudioConfig(AppConfig):
                             for name, fallback in get_fallbacks(admin_model).items():
                                 field = fields.get(name)
 
-                                if fallback.on_save and field is not None:
+                                if not fallback.on_save or field is None:
+                                    continue
+
+                                field.required = False
+
+                                try:
+                                    kind = field_kind(model._meta.get_field(name))
+                                except FieldDoesNotExist:
+                                    kind = None
+
+                                if kind == "many":
+                                    field.allow_empty = True
+                                elif kind == "text":
+                                    field.allow_blank = True
+                                else:
                                     field.allow_null = True
-                                    field.required = False
 
                             return fields
 
@@ -1025,12 +1040,14 @@ class DjangoContentStudioConfig(AppConfig):
                 if self.action in ROW_ACTIONS and not self.is_singleton:
                     qs = fetch_related(self._admin_model, qs, self._get_row_columns())
                     # ... and the objects their empty columns fall back to.
-                    lookups = select_related_paths(
+                    selected, prefetched = related_lookups(
                         self._admin_model,
                         [column.field for column in self._get_row_columns()],
                     )
-                    if lookups:
-                        qs = qs.select_related(*lookups)
+                    if selected:
+                        qs = qs.select_related(*selected)
+                    if prefetched:
+                        qs = qs.prefetch_related(*prefetched)
 
                 return qs
 

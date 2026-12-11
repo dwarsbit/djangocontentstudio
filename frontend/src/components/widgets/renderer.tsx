@@ -1,5 +1,6 @@
-import { type ComponentType, useMemo } from "react";
+import { type ComponentType, useContext, useMemo } from "react";
 
+import { ResourcePathContext } from "@/components/content-editor/resource-path";
 import { useAdminInfo } from "@/hooks/use-admin-info";
 import {
   FieldWidget,
@@ -19,6 +20,7 @@ import { DateTimeWidget } from "./date-time-widget";
 import { DateWidget } from "./date-widget";
 import { DurationWidget } from "./duration-widget";
 import { EmbedWidget } from "./embed-widget";
+import { FallbackFrame } from "./fallback-frame";
 import { FallbackWidget } from "./fallback-widget";
 import { FileWidget } from "./file-widget";
 import { ForeignKeyWidget } from "./foreign-key-widget";
@@ -117,6 +119,16 @@ const WIDGETS = {
   [FieldWidget.URLWidget]: URLWidget,
 } as Partial<Record<FieldWidget, WidgetComponent>>;
 
+// Text inputs: a fallback shows as their placeholder.
+const TEXT_WIDGETS = new Set<WidgetComponent | undefined>([
+  WIDGETS[FieldWidget.InputWidget],
+  WIDGETS[FieldWidget.TextAreaWidget],
+  WIDGETS[FieldWidget.EmailWidget],
+  WIDGETS[FieldWidget.URLWidget],
+  WIDGETS[FieldWidget.PhoneWidget],
+  WIDGETS[FieldWidget.MarkdownWidget],
+]);
+
 export function WidgetRenderer({
   value,
   onChange,
@@ -138,6 +150,7 @@ export function WidgetRenderer({
   "aria-invalid"?: boolean;
 }) {
   const { data: info } = useAdminInfo();
+  const resourcePath = useContext(ResourcePathContext);
   const field = model.fields[name];
   const widget: WidgetConfig | null =
     widgetOverride ??
@@ -172,17 +185,40 @@ export function WidgetRenderer({
     );
   }
 
-  return (
+  const renderWidget = (current: unknown, placeholder?: string) => (
     <WidgetComp
-      value={value}
+      value={current}
       onChange={onChange}
       model={model}
       field={field}
       name={name}
-      options={widget?.options}
+      options={
+        placeholder ? { ...widget?.options, placeholder } : widget?.options
+      }
       id={id}
       aria-describedby={ariaDescribedBy}
       aria-invalid={ariaInvalid}
     />
   );
+
+  // A field with a fallback (ModelStudio.fallbacks), in an editor: the
+  // foreign key picker shows it itself.
+  if (
+    resourcePath !== null &&
+    model.admin?.fallbacks?.[name] &&
+    WidgetComp !== WIDGETS[FieldWidget.ForeignKeyWidget]
+  ) {
+    return (
+      <FallbackFrame
+        model={model}
+        name={name}
+        value={value}
+        onChange={onChange}
+        textLike={TEXT_WIDGETS.has(WidgetComp)}
+        render={renderWidget}
+      />
+    );
+  }
+
+  return renderWidget(value);
 }

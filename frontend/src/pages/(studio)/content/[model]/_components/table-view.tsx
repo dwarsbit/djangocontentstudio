@@ -26,7 +26,7 @@ import {
 import { useReorderableRow } from "@/hooks/use-reorderable-row";
 import { useRunAction } from "@/hooks/use-run-action";
 import { cellId, type TableEdit } from "@/hooks/use-table-edit";
-import { useContentLanguage } from "@/lib/content-language";
+import { isEmptyValue, useContentLanguage } from "@/lib/content-language";
 import { withRangeEnd } from "@/lib/date-range";
 import { getEdges, type Move } from "@/lib/reorder";
 import { cn } from "@/lib/utils";
@@ -406,10 +406,11 @@ function TableViewRow({
                   onChange={(next) => edit?.set(item, column, next)}
                   onRevert={() => edit?.revert(item.id, column)}
                 >
-                  {R.isNil(value) && fallbackValue ? (
+                  {isEmptyValue(value) && fallbackValue ? (
                     <FallbackValue
                       fallback={fallbackValue}
                       field={model.fields[name]}
+                      format={format}
                     />
                   ) : (
                     <FormatRenderer
@@ -427,11 +428,12 @@ function TableViewRow({
                   defaultLanguage={translations?.default}
                 >
                   {(value) =>
-                    R.isNil(value) && fallbackValue ? (
+                    isEmptyValue(value) && fallbackValue ? (
                       // An empty field shows what it falls back to.
                       <FallbackValue
                         fallback={fallbackValue}
                         field={model.fields[name]}
+                        format={format}
                       />
                     ) : (
                       <FormatRenderer

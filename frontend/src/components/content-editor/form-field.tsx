@@ -26,7 +26,11 @@ import { Switch } from "@/components/ui/switch";
 import { PermissionMatrixWidget } from "@/components/widgets/permission-matrix-widget";
 import { WidgetRenderer } from "@/components/widgets/renderer";
 import { useAdminInfo } from "@/hooks/use-admin-info";
-import { useContentLanguage, useTranslatedName } from "@/lib/content-language";
+import {
+  isEmptyValue,
+  useContentLanguage,
+  useTranslatedName,
+} from "@/lib/content-language";
 import { withRangeEnd } from "@/lib/date-range";
 import { fieldLabel } from "@/lib/dependent-choices";
 import { cn } from "@/lib/utils";
@@ -225,11 +229,12 @@ export function FormField({
                     format={rangeFormat}
                     display="field"
                   />
-                ) : field.value == null && readonlyFallback ? (
+                ) : isEmptyValue(field.value) && readonlyFallback ? (
                   // An empty field shows what it falls back to.
                   <FallbackValue
                     fallback={readonlyFallback}
                     field={modelField}
+                    display="field"
                   />
                 ) : (
                   <FormatRenderer

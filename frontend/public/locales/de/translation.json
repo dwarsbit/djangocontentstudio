@@ -1839,6 +1839,7 @@
     "from": "Aus {{source}}",
     "heading": "Ersatzwert",
     "selected": "In Verwendung",
-    "reset": "Ersatzwert wieder verwenden ({{item}})"
+    "reset": "Ersatzwert wieder verwenden ({{item}})",
+    "reset_value": "Ersatzwert wieder verwenden"
   }
 }

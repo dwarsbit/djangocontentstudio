@@ -323,5 +323,8 @@ class Meetup(models.Model):
         related_name="+",
     )
 
+    # The title search engines show; the meetup's title until it is set.
+    seo_title = models.CharField("SEO title", max_length=60, blank=True)
+
     def __str__(self):
         return self.title

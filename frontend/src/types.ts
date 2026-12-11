@@ -880,11 +880,16 @@ export interface FallbackConfig {
   on_save: boolean;
   // The form fields the paths start from.
   fields: string[];
+  // The value that leaves the field to its fallback: [] for a
+  // many-to-many field, "" for text, else null.
+  empty?: unknown;
 }
 
 // A value a fallback leads to, with where it comes from.
-export interface FallbackValue {
-  value: Resource;
+export interface FallbackValue<T = unknown> {
+  // A related object, a list of them, or a plain value, as the field
+  // itself has it.
+  value: T;
   source: string;
 }
 

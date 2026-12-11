@@ -1913,6 +1913,7 @@
     "from": "Depuis {{source}}",
     "heading": "Valeur de repli",
     "selected": "Utilisée",
-    "reset": "Utiliser à nouveau la valeur de repli ({{item}})"
+    "reset": "Utiliser à nouveau la valeur de repli ({{item}})",
+    "reset_value": "Utiliser à nouveau la valeur de repli"
   }
 }

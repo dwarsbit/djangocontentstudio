@@ -11,16 +11,16 @@ import type { FallbackConfig, FallbackValue, Model } from "@/types";
 const NO_FIELD = "__fallback_unset__";
 
 /**
- * Where an empty relation field of the edit form takes its value from
+ * Where an empty field of the edit form takes its value from
  * (ModelStudio.fallbacks), and the value it leads to for the form's
  * current values: asked again whenever a field the paths start from
  * changes. Outside an editor, or for a field without a fallback, both
  * are null.
  */
-export function useFallback(
+export function useFallback<T = unknown>(
   model: Model,
   name: string,
-): { config: FallbackConfig | null; resolved: FallbackValue | null } {
+): { config: FallbackConfig | null; resolved: FallbackValue<T> | null } {
   const http = useHttp();
   const resourcePath = useContext(ResourcePathContext);
   const config = model.admin?.fallbacks?.[name] ?? null;
@@ -54,6 +54,8 @@ export function useFallback(
 
   return {
     config: enabled ? config : null,
-    resolved: enabled ? (data?.[name] ?? null) : null,
+    resolved: enabled
+      ? ((data?.[name] as FallbackValue<T> | null | undefined) ?? null)
+      : null,
   };
 }

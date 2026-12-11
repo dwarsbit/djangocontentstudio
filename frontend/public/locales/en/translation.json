@@ -1839,6 +1839,7 @@
     "from": "From {{source}}",
     "heading": "Fallback",
     "selected": "In use",
-    "reset": "Use the fallback again ({{item}})"
+    "reset": "Use the fallback again ({{item}})",
+    "reset_value": "Use the fallback again"
   }
 }

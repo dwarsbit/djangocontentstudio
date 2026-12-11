@@ -1,9 +1,12 @@
 """
-Tests for fallback values of relation fields (ModelStudio.fallbacks):
+Tests for fallback values (ModelStudio.fallbacks):
 declaring them, the values list rows and the edit page show, the
 endpoint the edit form asks with its values, filling on_save fallbacks
 when saving, and the system checks.
 """
+
+import datetime
+from decimal import Decimal
 
 import pytest
 from django.contrib.auth.models import User
@@ -12,11 +15,16 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from content_studio.checks import check_content_studio
-from content_studio.fallbacks import Fallback, describe_path, serialize_fallbacks
+from content_studio.fallbacks import (
+    Fallback,
+    describe_path,
+    get_fallbacks,
+    serialize_fallbacks,
+)
 from content_studio.settings import cs_settings
 from content_studio.token_backends.jwt import create_access_token
-from tests.testapp.admin import TaskAdmin
-from tests.testapp.models import Project, Task, Team
+from tests.testapp.admin import GuideAdmin, TaskAdmin
+from tests.testapp.models import Guide, Project, Task, Team
 
 TASKS = "/api/content/testapp.task"
 
@@ -92,18 +100,20 @@ def test_paths_resolve_in_order(projects, people):
 def test_the_admin_info_describes_the_fallbacks():
     info = serialize_fallbacks(studio())
 
-    assert info == {
+    assert {name: info[name] for name in ("assignee", "reviewer")} == {
         "assignee": {
             "label": "Project lead",
             "source": "Project lead",
             "on_save": False,
             "fields": ["project"],
+            "empty": None,
         },
         "reviewer": {
             "label": None,
             "source": "Project › Lead",
             "on_save": True,
             "fields": ["project"],
+            "empty": None,
         },
     }
 
@@ -139,20 +149,18 @@ def test_list_rows_carry_the_values_empty_columns_fall_back_to(
 
     announce = rows["Announce"]
     assert announce["assignee"] is None
-    assert announce["__fallbacks__"] == {
-        "assignee": {
-            "value": {"id": people["maya"].pk, "__str__": "maya"},
-            "source": "Project lead",
-        }
+    assert announce["__fallbacks__"]["assignee"] == {
+        "value": {"id": people["maya"].pk, "__str__": "maya"},
+        "source": "Project lead",
     }
     # A value of its own needs no fallback.
-    assert rows["Redirects"]["__fallbacks__"] == {}
+    assert "assignee" not in rows["Redirects"]["__fallbacks__"]
     # The second path.
     assert rows["Intranet"]["__fallbacks__"]["assignee"]["value"]["__str__"] == (
         "ruben"
     )
     # Nowhere to fall back to.
-    assert rows["Nobody"]["__fallbacks__"] == {"assignee": None}
+    assert rows["Nobody"]["__fallbacks__"]["assignee"] is None
 
 
 def test_list_rows_fetch_the_fallbacks_with_the_rows(superuser, projects, people):
@@ -217,10 +225,9 @@ def test_the_form_values_take_plain_keys_and_empty_values(superuser, projects):
         ]["__str__"]
         == "ruben"
     )
-    assert resolve(superuser, {"project": None}).data == {
-        "assignee": None,
-        "reviewer": None,
-    }
+    assert resolve(
+        superuser, {"project": None}, fields=["assignee", "reviewer"]
+    ).data == {"assignee": None, "reviewer": None}
     assert resolve(superuser, {"project": {"id": 999999}}).data["assignee"] is None
 
 
@@ -329,6 +336,181 @@ def test_a_required_field_without_a_fallback_value_is_refused(superuser, project
     assert "reviewer" in response.data
 
 
+# Other kinds of fields
+
+
+@pytest.fixture
+def relaunch(projects, people):
+    project = projects["relaunch"]
+    project.deadline = datetime.date(2027, 3, 1)
+    project.priority = "high"
+    project.hourly_rate = Decimal("85.50")
+    project.billable = True
+    project.description = "Move the site to the new platform and redirect old URLs"
+    project.save()
+    project.members.set([people["jonas"], people["priya"]])
+    return project
+
+
+def test_values_of_every_kind_resolve(relaunch, people):
+    task = Task.objects.create(
+        title="Announce", project=relaunch, reviewer=people["jonas"]
+    )
+    fallbacks = TaskAdmin.fallbacks
+
+    def resolve(name):
+        return fallbacks[name].resolve(task, Task._meta.get_field(name))
+
+    assert resolve("due_date") == datetime.date(2027, 3, 1)
+    assert resolve("priority") == "high"
+    assert resolve("hourly_rate") == Decimal("85.50")
+    assert resolve("billable") is True
+    assert resolve("seo_title") == "Announce"
+    assert set(resolve("watchers")) == {people["jonas"], people["priya"]}
+    # A date and time from a date: its midnight.
+    starts_at = resolve("starts_at")
+    assert starts_at.date() == datetime.date(2027, 3, 1)
+    assert (starts_at.hour, starts_at.minute) == (0, 0)
+
+
+def test_a_choice_the_field_does_not_have_is_skipped(relaunch, people):
+    relaunch.priority = "low"
+    relaunch.save()
+    task = Task(project=relaunch)
+
+    assert (
+        TaskAdmin.fallbacks["priority"].resolve(task, Task._meta.get_field("priority"))
+        is None
+    )
+
+
+def test_list_rows_show_values_of_every_kind(superuser, relaunch, people):
+    Task.objects.create(title="Announce", project=relaunch, reviewer=people["jonas"])
+
+    row = client_for(superuser).get(TASKS).json()["results"][0]
+
+    assert row["__fallbacks__"]["due_date"] == {
+        "value": "2027-03-01",
+        "source": "Project › Deadline",
+    }
+    assert row["__fallbacks__"]["priority"]["value"] == "high"
+    assert [user["__str__"] for user in row["__fallbacks__"]["watchers"]["value"]] == [
+        "jonas",
+        "priya",
+    ]
+
+
+def test_a_many_to_many_field_with_items_of_its_own_needs_no_fallback(
+    superuser, relaunch, people
+):
+    task = Task.objects.create(
+        title="Announce", project=relaunch, reviewer=people["jonas"]
+    )
+    task.watchers.set([people["maya"]])
+
+    data = client_for(superuser).get(f"{TASKS}/{task.pk}").json()
+
+    assert "watchers" not in data["__fallbacks__"]
+    assert data["__fallbacks__"]["billable"]["value"] is True
+    assert data["__fallbacks__"]["seo_title"]["value"] == "Announce"
+
+
+def test_the_form_values_resolve_every_kind(superuser, relaunch, people):
+    response = resolve(
+        superuser,
+        {"title": "Launch day", "project": relaunch.pk, "watchers": []},
+        fields=["seo_title", "due_date", "hourly_rate", "watchers"],
+    )
+
+    assert response.status_code == 200, response.data
+    assert response.data["seo_title"]["value"] == "Launch day"
+    assert response.data["due_date"]["value"] == "2027-03-01"
+    assert response.data["hourly_rate"]["value"] == "85.50"
+    assert len(response.data["watchers"]["value"]) == 2
+
+
+def test_the_form_reads_a_many_to_many_field_of_its_own(superuser, people):
+    """A path of one many-to-many field reads the form's items."""
+    original = TaskAdmin.fallbacks
+    TaskAdmin.fallbacks = {**original, "followers": Fallback("watchers")}
+
+    try:
+        response = resolve(
+            superuser,
+            {"watchers": [{"id": people["maya"].pk}]},
+            fields=["followers"],
+        )
+    finally:
+        TaskAdmin.fallbacks = original
+
+    assert [user["__str__"] for user in response.data["followers"]["value"]] == ["maya"]
+
+
+def test_rules_keep_many_to_many_fields_and_values_empty(superuser, relaunch, people):
+    response = client_for(superuser).post(
+        TASKS,
+        {
+            "title": "Announce",
+            "project": {"id": relaunch.pk},
+            "reviewer": {"id": people["jonas"].pk},
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201, response.data
+    task = Task.objects.get()
+    assert list(task.watchers.all()) == []
+    assert task.due_date is None
+    assert task.seo_title == ""
+    assert task.billable is None
+
+
+def test_on_save_copies_values_and_cuts_long_text(superuser, relaunch, people):
+    response = client_for(superuser).post(
+        TASKS,
+        {"title": "Announce", "project": {"id": relaunch.pk}, "reviewer": None},
+        format="json",
+    )
+
+    assert response.status_code == 201, response.data
+    task = Task.objects.get()
+    assert task.hourly_rate == Decimal("85.50")
+    # Cut to the field's 20 characters, ending in an ellipsis.
+    assert task.summary == "Move the site to th…"
+    assert len(task.summary) == 20
+    assert set(task.followers.all()) == {people["jonas"], people["priya"]}
+
+
+def test_on_save_fills_a_many_to_many_field_sent_empty(superuser, relaunch, people):
+    client = client_for(superuser)
+    task = Task.objects.create(
+        title="Announce", project=relaunch, reviewer=people["jonas"]
+    )
+    task.followers.set([people["maya"]])
+
+    # Items of its own stay.
+    response = client.patch(f"{TASKS}/{task.pk}", {"title": "Launch"}, format="json")
+    assert response.status_code == 200, response.data
+    assert list(task.followers.all()) == [people["maya"]]
+
+    response = client.patch(f"{TASKS}/{task.pk}", {"followers": []}, format="json")
+    assert response.status_code == 200, response.data
+    assert set(task.followers.all()) == {people["jonas"], people["priya"]}
+
+
+def test_translated_fields_fall_back_in_each_language(monkeypatch):
+    monkeypatch.setattr(
+        GuideAdmin, "fallbacks", {"body": Fallback("title")}, raising=False
+    )
+    studio_ = cs_settings.ADMIN_SITE._registry[Guide]
+
+    fallbacks = get_fallbacks(studio_)
+
+    assert fallbacks["body"].paths == ("title",)
+    assert fallbacks["body_nl"].paths == ("title_nl",)
+    assert fallbacks["body_de"].paths == ("title_de",)
+
+
 # System checks
 
 
@@ -341,10 +523,18 @@ def test_checks_accept_the_test_studio():
     [
         ({"assignee": "project.lead"}, "must map field names to Fallback"),
         ({"nope": Fallback("project.lead")}, "not a field of Task"),
-        ({"title": Fallback("project.lead")}, "only relation fields"),
+        ({"title": Fallback("project.lead")}, "leads to a relation, not to text"),
+        ({"id": Fallback("project")}, "cannot take a fallback"),
         ({"reviewer": Fallback("project.lead")}, "must be null=True"),
-        ({"assignee": Fallback("project.name")}, "does not follow foreign keys"),
+        ({"assignee": Fallback("project.name")}, "leads to text, not to a relation"),
+        ({"assignee": Fallback("project.name.lead")}, "does not follow foreign keys"),
         ({"assignee": Fallback("project.team")}, "leads to Team, not to User"),
+        ({"due_date": Fallback("project.name")}, "leads to text, not to a date"),
+        (
+            {"watchers": Fallback("project.lead")},
+            "leads to a relation, not to a many-to-many field",
+        ),
+        ({"hourly_rate": Fallback("project.deadline")}, "leads to a date, not to"),
         ({"assignee": Fallback("assignee")}, "starts at the field itself"),
     ],
 )

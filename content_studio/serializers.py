@@ -552,7 +552,7 @@ class ContentSerializer(serializers.ModelSerializer):
         save_related sets its many-to-many fields. Without a studio, the
         object is saved as ModelSerializer would.
         """
-        from .fallbacks import apply_on_save
+        from .fallbacks import apply_on_save, apply_on_save_many
         from .validation import full_clean, uses_plain_create
 
         studio = self.context.get("studio")
@@ -586,6 +586,7 @@ class ContentSerializer(serializers.ModelSerializer):
 
         # Empty fields with an on_save fallback take its value.
         apply_on_save(studio, instance)
+        apply_on_save_many(studio, instance, validated_data)
         full_clean(self, instance, getattr(self, "_server_set_fields", ()))
 
         if studio is not None:

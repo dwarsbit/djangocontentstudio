@@ -537,8 +537,9 @@ edit page, so editors could never change it.
 
 ## Fallback values
 
-A relation can fall back to a value of another object: an article without
-an editor of its own is edited by its category's editor. Make the field
+A field can fall back to a value from elsewhere while it is empty: an
+article without an editor of its own is edited by its category's editor,
+and its SEO title is its title until someone writes one. Make the field
 optional and name the fallback in `fallbacks`, a dict of field names to
 `Fallback`:
 
@@ -601,6 +602,51 @@ the fallback:
 editor = ArticleStudio.fallbacks["editor"].resolve(article)
 ```
 
+### Other kinds of fields
+
+Besides relations, a fallback fills many-to-many fields, text, numbers,
+dates and times, nullable booleans and fields with choices. The path ends in
+a field of the same kind; a path of one field reads the object itself:
+
+```python
+# blog/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+from content_studio.fallbacks import Fallback
+
+from .models import Article
+
+
+@register(Article)
+class ArticleStudio(ModelStudio):
+    fallbacks = {
+        "seo_title": Fallback("title"),
+        "meta_description": Fallback("summary"),
+        "tags": Fallback("category.tags"),
+        "review_by": Fallback("category.review_by"),
+        "comments_enabled": Fallback("category.comments_enabled"),
+    }
+```
+
+- A text field shows the value as its placeholder, so you see the title in
+  the empty SEO title and type over it.
+- Other fields show the value in their own widget, greyed out: the date, the
+  choice, the switch, the items. Change it to make it the article's own; a
+  reset button next to the field goes back to the fallback.
+- A field is empty when it is null, an empty string or, for a many-to-many
+  field, has no items. A text field needs no `null=True`: it stays an empty
+  string. A boolean needs `null=True`, so it has an empty state.
+- Text falls back to any text, a decimal to any number, and a date to a date
+  or a date and time (its day), and the other way round (midnight).
+- A field with choices only takes a value among its own choices; another
+  value is skipped, and the next path is tried.
+- A many-to-many field uses the fallback's items only while it has none of
+  its own; it never adds them to its own items.
+
+In a studio with [translations](/docs/translations), a translated field that
+falls back to another translated field of the object does so in each
+language: the Dutch SEO title falls back to the Dutch title.
+
 ### More than one source
 
 Give several paths to try them in order; the first one with a value wins:
@@ -625,12 +671,15 @@ fallbacks = {"editor": Fallback("category.editor", on_save=True)}
 
 The field can then be required in the database (`null=False`) as long as it
 has `blank=True`: saving fails with "This field is required." only when the
-field is empty and no path has a value.
+field is empty and no path has a value. Text longer than the field's
+`max_length` is cut to fit, ending in an ellipsis, so a meta description can
+fall back to a long summary.
 
 System check `content_studio.E072` reports a fallback that cannot work: a
-field that is not a relation or not `blank=True`, a rule on a field that is
-not `null=True`, or a path that does not follow foreign keys, or does not
-lead to the field's model.
+field that takes no fallback (rich text, JSON, files) or is not
+`blank=True`, a rule on a field that must be `null=True` and is not, or a
+path that does not follow foreign keys or does not end in a field of the
+same kind (or a relation to the same model).
 
 ## Prepopulated fields
 
