@@ -18,6 +18,12 @@
   in each language. System check `content_studio.E072` also reports a path
   that ends in a field of another kind.
 
+### Fixes
+
+- **Preview with a UUID user model.** Preview no longer fails with a server
+  error when `AUTH_USER_MODEL` has a `UUIDField` primary key: the staff
+  preview token stores the user's primary key as a string.
+
 ## 1.34.0 (2026-12-11)
 
 ### Features
