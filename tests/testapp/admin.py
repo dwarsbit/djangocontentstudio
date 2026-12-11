@@ -1,6 +1,7 @@
 from content_studio import filters, register, widgets
 from content_studio.actions import bulk_action
 from content_studio.admin import InlineModelStudio, ModelStudio
+from content_studio.fallbacks import Fallback
 from django.db.models import F, Q
 
 from content_studio.form import DependentChoices, Field, FormSet, TableColumn
@@ -14,6 +15,9 @@ from content_studio.translations import (
 )
 
 from .models import (
+    Project,
+    Task,
+    Team,
     City,
     Country,
     Feature,
@@ -344,3 +348,28 @@ class TripAdmin(ModelStudio):
         ),
         "plan",
     ]
+
+
+@register(Team)
+class TeamAdmin(ModelStudio):
+    table_display = ["name", "manager"]
+    search_fields = ["name"]
+
+
+@register(Project)
+class ProjectAdmin(ModelStudio):
+    table_display = ["name", "lead"]
+    search_fields = ["name"]
+
+
+@register(Task)
+class TaskAdmin(ModelStudio):
+    """Fallbacks; see test_fallbacks."""
+
+    table_display = ["title", "project", "assignee", "reviewer"]
+    fallbacks = {
+        "assignee": Fallback(
+            "project.lead", "project.team.manager", label="Project lead"
+        ),
+        "reviewer": Fallback("project.lead", on_save=True),
+    }

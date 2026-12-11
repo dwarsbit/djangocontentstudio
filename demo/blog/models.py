@@ -284,6 +284,14 @@ class City(models.Model):
     country = models.ForeignKey(
         Country, on_delete=models.CASCADE, related_name="cities"
     )
+    # Hosts the city's meetups that have no host of their own.
+    host = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
 
     class Meta:
         verbose_name_plural = "cities"
@@ -295,7 +303,8 @@ class City(models.Model):
 class Meetup(models.Model):
     """
     A meetup in a city of its country: the city picker only offers the
-    chosen country's cities (dependent choices, see MeetupStudio).
+    chosen country's cities (dependent choices, see MeetupStudio). Without
+    a host of its own, the city's host hosts it (a fallback value).
     """
 
     title = models.CharField(max_length=100)
@@ -306,6 +315,13 @@ class Meetup(models.Model):
         City, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     starts_at = models.DateTimeField(null=True, blank=True)
+    host = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
 
     def __str__(self):
         return self.title

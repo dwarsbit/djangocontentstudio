@@ -202,6 +202,12 @@ class DjangoContentStudioConfig(AppConfig):
         )
         from .date_ranges import list_row_fields
         from .export import fetch_related
+        from .fallbacks import (
+            get_fallbacks,
+            get_rules,
+            represent_for,
+            select_related_paths,
+        )
         from .form import TableColumn
         from .list_views import (
             ROW_ACTIONS,
@@ -370,6 +376,38 @@ class DjangoContentStudioConfig(AppConfig):
                         def get_languages(self, obj):
                             return list_translations.missing_counts(obj)
 
+                # List rows carry the values their empty columns fall
+                # back to (ModelStudio.fallbacks rules), greyed out in
+                # the table.
+                row_fallbacks = (
+                    [
+                        name
+                        for name in get_rules(self._admin_model)
+                        if name in (available_fields or [])
+                    ]
+                    if self.action in ROW_ACTIONS and not self.is_singleton
+                    else []
+                )
+
+                if row_fallbacks:
+                    fallback_studio = self._admin_model
+
+                    class Serializer(Serializer):  # noqa: F811
+                        __fallbacks__ = serializers.SerializerMethodField(
+                            method_name="get_fallbacks"
+                        )
+
+                        class Meta(Serializer.Meta):
+                            fields = list(Serializer.Meta.fields) + ["__fallbacks__"]
+
+                        def get_fallbacks(self, obj):
+                            return represent_for(
+                                fallback_studio,
+                                obj,
+                                self.context.get("request"),
+                                row_fallbacks,
+                            )
+
                 # With inline editing (or a calendar or board that saves
                 # dragged items), list rows say whether the editor may change
                 # them (has_change_permission with the object): rows
@@ -443,6 +481,11 @@ class DjangoContentStudioConfig(AppConfig):
                         __preview__ = serializers.SerializerMethodField(
                             method_name="get_preview"
                         )
+                        # The values the object's empty relation fields
+                        # fall back to (ModelStudio.fallbacks).
+                        __fallbacks__ = serializers.SerializerMethodField(
+                            method_name="get_fallbacks"
+                        )
 
                         def _get_obj(self):
                             return (
@@ -487,7 +530,27 @@ class DjangoContentStudioConfig(AppConfig):
                                 ):
                                     field.read_only = True
 
+                            # A field filled on save may be sent empty,
+                            # even when the model requires a value.
+                            for name, fallback in get_fallbacks(admin_model).items():
+                                field = fields.get(name)
+
+                                if fallback.on_save and field is not None:
+                                    field.allow_null = True
+                                    field.required = False
+
                             return fields
+
+                        def get_fallbacks(self, obj):
+                            if not isinstance(obj, models.Model):
+                                return {}
+
+                            return represent_for(
+                                admin_model,
+                                obj,
+                                self.context.get("request"),
+                                rules_only=False,
+                            )
 
                         def to_internal_value(self, data):
                             # Fields the edit page hides for these
@@ -961,6 +1024,13 @@ class DjangoContentStudioConfig(AppConfig):
                 # with the rows, instead of one query per row.
                 if self.action in ROW_ACTIONS and not self.is_singleton:
                     qs = fetch_related(self._admin_model, qs, self._get_row_columns())
+                    # ... and the objects their empty columns fall back to.
+                    lookups = select_related_paths(
+                        self._admin_model,
+                        [column.field for column in self._get_row_columns()],
+                    )
+                    if lookups:
+                        qs = qs.select_related(*lookups)
 
                 return qs
 

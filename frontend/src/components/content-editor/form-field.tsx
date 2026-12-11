@@ -11,6 +11,7 @@ import { SEOPreview } from "@/components/form-components/seo-preview";
 import { Subtitle } from "@/components/form-components/subtitle";
 import { Text } from "@/components/form-components/text";
 import { Title } from "@/components/form-components/title";
+import { FallbackValue } from "@/components/formats/fallback-value";
 import { FormatRenderer } from "@/components/formats/renderer";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -35,6 +36,7 @@ import {
   type FormatConfig,
   type FormField as IFormField,
   type Model,
+  type Resource,
 } from "@/types";
 
 import {
@@ -91,6 +93,10 @@ export function FormField({
   const readonlyFields = useWatch({ name: "__readonly_fields__" }) as
     string[] | undefined;
   const editorReadOnly = useContext(EditorReadOnlyContext);
+  // The values empty fields fall back to, as the object was loaded.
+  const fallbacks = useWatch({ name: "__fallbacks__" }) as
+    Resource["__fallbacks__"] | undefined;
+  const readonlyFallback = fallbacks?.[formField.name] ?? null;
   const isReadonly =
     editorReadOnly ||
     !modelField ||
@@ -218,6 +224,12 @@ export function FormField({
                     )}
                     format={rangeFormat}
                     display="field"
+                  />
+                ) : field.value == null && readonlyFallback ? (
+                  // An empty field shows what it falls back to.
+                  <FallbackValue
+                    fallback={readonlyFallback}
+                    field={modelField}
                   />
                 ) : (
                   <FormatRenderer

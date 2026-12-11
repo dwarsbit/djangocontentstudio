@@ -48,6 +48,7 @@ export function RelationGlyph({
   if (avatar) {
     return (
       <img
+        data-slot="relation-glyph"
         src={avatar}
         alt=""
         className={cn(size, "rounded-full object-cover shrink-0")}
@@ -58,6 +59,7 @@ export function RelationGlyph({
   if (initials) {
     return (
       <span
+        data-slot="relation-glyph"
         className={cn(
           size,
           colorForInitials(initials),
@@ -75,6 +77,7 @@ export function RelationGlyph({
     // icons, and is centered within its box.
     return (
       <span
+        data-slot="relation-glyph"
         className={cn(
           icon,
           size,

@@ -41,6 +41,7 @@ PUBLIC_MODULES = [
     "content_studio.blocks",
     "content_studio.models",
     "content_studio.managers",
+    "content_studio.fallbacks",
     "content_studio.publishing",
     "content_studio.previews",
     "content_studio.previews.middleware",

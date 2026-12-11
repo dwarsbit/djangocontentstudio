@@ -47,6 +47,13 @@ class ModelStudioPermissions(BasePermission):
                 request
             ) or admin_model.has_add_permission(request)
 
+        if getattr(view, "action", None) == "fallbacks":
+            # The values the form's empty fields fall back to serve the
+            # create form too, and store nothing.
+            return admin_model.has_view_permission(
+                request
+            ) or admin_model.has_add_permission(request)
+
         if getattr(view, "action", None) == "run_component":
             # Buttons enforce their own allowed_permissions on the
             # object (see form.Button); seeing it is the only gate here.

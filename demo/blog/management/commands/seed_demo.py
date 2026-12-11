@@ -178,6 +178,9 @@ class Command(BaseCommand):
             for city_name in city_names:
                 City.objects.get_or_create(name=city_name, country=country)
 
+        # Amsterdam's host hosts its meetups without a host of their own.
+        City.objects.filter(name="Amsterdam", host=None).update(host=editor)
+
         self.stdout.write("Demo seed complete.")
 
     def seed_notifications(self, user, editor, article):
