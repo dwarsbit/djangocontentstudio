@@ -1,6 +1,22 @@
 # Changelog
 
-## 1.34.1 (unreleased)
+## 1.35.0 (unreleased)
+
+### Features
+
+- **Fallback values for more kinds of fields.** Besides relations,
+  `Fallback` now fills many-to-many fields, text, numbers, dates and times,
+  nullable booleans and fields with choices, such as
+  `{"seo_title": Fallback("title"), "due_date": Fallback("project.deadline")}`.
+  A path of one field reads the object itself. A text field shows the value
+  as its placeholder; other fields show it greyed out in their own widget,
+  with the label's badge and a reset button to go back to it. A
+  many-to-many field uses the fallback's items while it has none of its
+  own, a choice field skips values it does not have, and a date takes a
+  date and time's day. With `on_save=True`, text longer than the field
+  allows is cut to fit, ending in an ellipsis. Translated fields fall back
+  in each language. System check `content_studio.E072` also reports a path
+  that ends in a field of another kind.
 
 ### Fixes
 

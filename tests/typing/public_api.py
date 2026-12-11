@@ -225,6 +225,7 @@ class TaskStudio(ModelStudio):
             "project.lead", "project.team.manager", label=_("Project lead")
         ),
         "reviewer": Fallback("project.lead", on_save=True),
+        "seo_title": Fallback("title"),
     }
 
 

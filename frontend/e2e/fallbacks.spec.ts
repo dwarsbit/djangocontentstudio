@@ -64,3 +64,15 @@ test("keeps the host empty on save and still shows the fallback", async ({
     picker(page, "host").locator('[data-slot="fallback-value"]'),
   ).toContainText("editor");
 });
+
+test("shows the title as the SEO title's placeholder", async ({ page }) => {
+  await fieldByLabel(page, "title").fill("Typography night");
+
+  await expect(fieldByLabel(page, "SEO title")).toHaveAttribute(
+    "placeholder",
+    "Typography night",
+  );
+
+  await fieldByLabel(page, "SEO title").fill("Type night");
+  await expect(fieldByLabel(page, "SEO title")).toHaveValue("Type night");
+});

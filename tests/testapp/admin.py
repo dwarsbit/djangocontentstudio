@@ -366,10 +366,27 @@ class ProjectAdmin(ModelStudio):
 class TaskAdmin(ModelStudio):
     """Fallbacks; see test_fallbacks."""
 
-    table_display = ["title", "project", "assignee", "reviewer"]
+    table_display = [
+        "title",
+        "project",
+        "assignee",
+        "reviewer",
+        "watchers",
+        "due_date",
+        "priority",
+    ]
     fallbacks = {
         "assignee": Fallback(
             "project.lead", "project.team.manager", label="Project lead"
         ),
         "reviewer": Fallback("project.lead", on_save=True),
+        "watchers": Fallback("project.members"),
+        "followers": Fallback("project.members", on_save=True),
+        "due_date": Fallback("project.deadline"),
+        "starts_at": Fallback("project.deadline"),
+        "priority": Fallback("project.priority"),
+        "hourly_rate": Fallback("project.hourly_rate", on_save=True),
+        "billable": Fallback("project.billable"),
+        "summary": Fallback("project.description", on_save=True),
+        "seo_title": Fallback("title"),
     }

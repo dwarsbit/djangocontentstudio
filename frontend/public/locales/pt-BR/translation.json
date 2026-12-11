@@ -1913,6 +1913,7 @@
     "from": "De {{source}}",
     "heading": "Valor substituto",
     "selected": "Em uso",
-    "reset": "Usar o valor substituto novamente ({{item}})"
+    "reset": "Usar o valor substituto novamente ({{item}})",
+    "reset_value": "Usar o valor substituto novamente"
   }
 }

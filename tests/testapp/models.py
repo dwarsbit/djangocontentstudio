@@ -545,6 +545,18 @@ class Project(models.Model):
     team = models.ForeignKey(
         Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    members = models.ManyToManyField("auth.User", blank=True, related_name="+")
+    deadline = models.DateField(null=True, blank=True)
+    priority = models.CharField(
+        max_length=10,
+        blank=True,
+        choices=[("low", "Low"), ("normal", "Normal"), ("high", "High")],
+    )
+    hourly_rate = models.DecimalField(
+        max_digits=6, decimal_places=2, null=True, blank=True
+    )
+    billable = models.BooleanField(null=True, blank=True)
+    description = models.TextField(blank=True)
 
     def __str__(self):
         return self.name
@@ -563,6 +575,21 @@ class Task(models.Model):
     reviewer = models.ForeignKey(
         "auth.User", blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    watchers = models.ManyToManyField("auth.User", blank=True, related_name="+")
+    followers = models.ManyToManyField("auth.User", blank=True, related_name="+")
+    due_date = models.DateField(null=True, blank=True)
+    starts_at = models.DateTimeField(null=True, blank=True)
+    priority = models.CharField(
+        max_length=10,
+        blank=True,
+        choices=[("normal", "Normal"), ("high", "High"), ("urgent", "Urgent")],
+    )
+    hourly_rate = models.DecimalField(
+        max_digits=6, decimal_places=2, null=True, blank=True
+    )
+    billable = models.BooleanField(null=True, blank=True)
+    summary = models.CharField(max_length=20, blank=True)
+    seo_title = models.CharField(max_length=60, blank=True)
 
     def __str__(self):
         return self.title

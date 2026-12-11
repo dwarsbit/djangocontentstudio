@@ -353,19 +353,25 @@ values of the same form (Country, then City):
 
 ### Fallback values
 
-`fallbacks = {"editor": Fallback("category.editor", label="Category editor")}`
-(`from content_studio.fallbacks import Fallback`) makes an empty relation
-fall back to another object's value:
+`fallbacks = {"editor": Fallback("category.editor", label="Category editor"), "seo_title": Fallback("title")}`
+(`from content_studio.fallbacks import Fallback`) makes an empty field fall
+back to a value from elsewhere:
 
-- The path follows `ForeignKey`/`OneToOneField` with dots and must end at
-  the field's model; give several paths to try them in order.
-- By default it is a rule: the field stays empty (needs `null=True,
-  blank=True`) and the editor shows the resolved value greyed out in the
-  form and list, with `label` as an optional badge.
+- The path follows `ForeignKey`/`OneToOneField` with dots and ends in a
+  field of the same kind: a relation or many-to-many field to the same
+  model, text, a number, a date/time, a nullable boolean. One field reads
+  the object itself. Give several paths to try them in order.
+- Empty means null, `""` or no many-to-many items. Choice fields skip values
+  they do not have. Translated fields falling back to translated fields of
+  the object do so per language.
+- By default it is a rule: the field stays empty (needs `blank=True`, and
+  `null=True` except for text and many-to-many) and the editor shows the
+  resolved value greyed out (a text input's placeholder) in the form and
+  list, with `label` as an optional badge.
   `fallback.resolve(obj)` gives the value in code.
 - `on_save=True` copies the value into the field on every save while it is
   empty (needs `blank=True`; a non-null field refuses the save when no path
-  has a value).
+  has a value; long text is cut to `max_length` with an ellipsis).
 - Check: `E072`.
 
 ## Widgets

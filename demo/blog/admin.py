@@ -388,7 +388,12 @@ class MeetupStudio(ModelStudio):
         Field("city", limit_choices_to=Q(country=F("country"))),
         "host",
         "starts_at",
+        "seo_title",
     ]
     # A meetup without a host of its own is hosted by its city's host,
-    # shown greyed out with a "City host" badge.
-    fallbacks = {"host": Fallback("city.host", label="City host")}
+    # shown greyed out with a "City host" badge; its SEO title is its
+    # title until an editor writes one.
+    fallbacks = {
+        "host": Fallback("city.host", label="City host"),
+        "seo_title": Fallback("title"),
+    }

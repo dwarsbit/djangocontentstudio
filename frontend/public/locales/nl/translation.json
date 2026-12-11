@@ -1839,6 +1839,7 @@
     "from": "Van {{source}}",
     "heading": "Terugvalwaarde",
     "selected": "In gebruik",
-    "reset": "Terugvalwaarde weer gebruiken ({{item}})"
+    "reset": "Terugvalwaarde weer gebruiken ({{item}})",
+    "reset_value": "Terugvalwaarde weer gebruiken"
   }
 }

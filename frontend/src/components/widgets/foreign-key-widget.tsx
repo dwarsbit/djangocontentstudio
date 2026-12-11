@@ -106,7 +106,7 @@ export function ForeignKeyWidget({
   });
   // Where the field takes its value from while it is empty
   // (ModelStudio.fallbacks): shown greyed out in its place.
-  const fallback = useFallback(model, name);
+  const fallback = useFallback<Resource>(model, name);
   const ghost = R.isNil(value) ? fallback.resolved : null;
   const fallbackFrom = fallback.resolved
     ? t("fallbacks.from", { source: fallback.resolved.source })

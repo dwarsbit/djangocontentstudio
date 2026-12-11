@@ -37,7 +37,7 @@ content_studio/
 ├── paginators.py        # Custom pagination classes
 ├── form.py              # Form and field definitions
 ├── dependent_choices.py # Dependent choices: Field(limit_choices_to=...) as a Q with F() for form values, ChoiceFilter or DependentChoices; serialization (lib/dependent-choices.ts mirrors it), the relations endpoint's narrowing and the save check (E071/W046)
-├── fallbacks.py         # Fallback values: Fallback(*paths, label, on_save) in ModelStudio.fallbacks; resolution, the serialized info and `__fallbacks__` on rows and details, the form's fallbacks endpoint (hooks/use-fallback.ts), on-save copying and E072
+├── fallbacks.py         # Fallback values: Fallback(*paths, label, on_save) in ModelStudio.fallbacks, for relations, many-to-many fields and plain values (field_kind, convert, per-language columns of translated fields); resolution, the serialized info and `__fallbacks__` on rows and details, the form's fallbacks endpoint (hooks/use-fallback.ts; widgets/fallback-frame.tsx shows it for every widget but the foreign key picker), on-save copying and E072
 ├── conditions.py        # when= conditions: Q/Condition serialization and the evaluator mirrored by frontend/src/lib/conditions.ts (tests/conditions_cases.json keeps them in step)
 ├── fields.py            # Optional content fields (HTMLField, TagField, FlexField, ...)
 ├── blocks.py            # BlockField and Block: an ordered list of content blocks
