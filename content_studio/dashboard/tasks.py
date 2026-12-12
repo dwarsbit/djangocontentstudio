@@ -158,7 +158,8 @@ class TaskAdapter:
       hidden=True, call hide_task(key) and leave the task out of the
       lists the adapter returns.
     - on_worker_startup(key, func): run func() once whenever a worker
-      starts.
+      starts, in the worker's process (the heartbeat starts its thread
+      there).
     - runs_in_request(): True when tasks run in the request that enqueues
       them (an immediate mode), so there is no worker.
 

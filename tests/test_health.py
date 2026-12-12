@@ -5,6 +5,7 @@ heartbeat through the task adapters, content_studio_worker_alive, the
 status page's Worker row and the system checks.
 """
 
+import threading
 import time
 import uuid
 
@@ -54,6 +55,8 @@ def clean_state(monkeypatch):
     monkeypatch.setattr(heartbeat, "_connected", [])
     monkeypatch.setattr(task_module, "_hidden_tasks", set())
     cache.delete(heartbeat.CACHE_KEY)
+    yield
+    heartbeat.stop_beating()
 
 
 class Scheduler(TaskAdapter):
@@ -303,10 +306,79 @@ def test_the_heartbeat_is_scheduled_on_an_adapter(shared_cache):
 
     func, minutes, hidden = adapter.periodic[heartbeat.HEARTBEAT_TASK]
     assert (minutes, hidden) == (1, True)
-    assert adapter.startup[heartbeat.HEARTBEAT_TASK] is func
+    assert adapter.startup[heartbeat.HEARTBEAT_TASK] is heartbeat.start_beating
 
     func()
     assert heartbeat.get_last_beat() is not None
+
+
+def test_startup_hooks_alone_are_enough(shared_cache):
+    class StartupOnly(TaskAdapter):
+        def __init__(self):
+            self.startup = {}
+
+        def on_worker_startup(self, key, func):
+            self.startup[key] = func
+
+    adapter = StartupOnly()
+
+    assert heartbeat.get_off_reason() is not None
+    assert heartbeat.connect(adapter) is True
+    assert adapter.startup[heartbeat.HEARTBEAT_TASK] is heartbeat.start_beating
+
+
+@pytest.fixture
+def fast_beat(monkeypatch):
+    """Beat every 50 ms instead of every minute."""
+    monkeypatch.setattr(heartbeat, "INTERVAL_SECONDS", 0.05)
+
+
+def wait_for_beat(after, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        last = heartbeat.get_last_beat()
+        if last is not None and last.timestamp() > after:
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def test_a_worker_start_beats_now_and_keeps_beating(shared_cache, fast_beat):
+    heartbeat.start_beating()
+    assert heartbeat.get_last_beat() is not None
+
+    cache.delete(heartbeat.CACHE_KEY)
+    assert wait_for_beat(0)
+
+
+def test_every_worker_of_a_process_shares_one_thread(shared_cache, fast_beat):
+    heartbeat.start_beating()
+    first = heartbeat._thread
+    heartbeat.start_beating()
+
+    assert heartbeat._thread is first
+    beating = [t for t in threading.enumerate() if t.name == "content-studio-heartbeat"]
+    assert beating == [first]
+    assert first.daemon
+
+
+def test_a_failing_beat_does_not_stop_the_thread(shared_cache, fast_beat, monkeypatch):
+    real = heartbeat.beat
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) == 2:
+            raise ConnectionError("cache down")
+        real()
+
+    monkeypatch.setattr(heartbeat, "beat", flaky)
+    heartbeat.start_beating()
+    stamped = time.time()
+
+    assert wait_for_beat(stamped)
+    assert len(calls) >= 3
+    assert heartbeat._thread.is_alive()
 
 
 def test_the_heartbeat_is_not_scheduled_where_it_cannot_be_seen():
@@ -365,6 +437,32 @@ def test_huey_runs_the_heartbeat_every_minute_and_on_startup(huey, shared_cache)
     cache.delete(heartbeat.CACHE_KEY)
     huey._startup[heartbeat.HEARTBEAT_TASK]()
     assert heartbeat.get_last_beat() is not None
+
+
+def test_the_heartbeat_keeps_beating_while_a_long_task_holds_the_only_worker(
+    huey, shared_cache, fast_beat
+):
+    adapter = HueyAdapter(huey)
+    heartbeat.connect(adapter)
+    started, release = threading.Event(), threading.Event()
+
+    @huey.task()
+    def long_task():
+        started.set()
+        release.wait(10)
+
+    consumer = huey.create_consumer(workers=1, worker_type="thread", periodic=False)
+    consumer.start()
+    try:
+        long_task()
+        assert started.wait(5)
+        busy_since = time.time()
+
+        # The only worker is busy; the process still beats.
+        assert wait_for_beat(busy_since)
+    finally:
+        release.set()
+        consumer.stop(graceful=True)
 
 
 def test_registering_the_heartbeat_twice_on_one_queue_is_fine(huey, shared_cache):

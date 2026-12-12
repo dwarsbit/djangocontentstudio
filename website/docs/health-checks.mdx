@@ -75,10 +75,17 @@ The endpoints answer `GET` and `HEAD` only, and are never cached.
 
 ## Worker heartbeat
 
-With [Huey](/docs/dashboard#huey) installed, Content Studio runs a periodic
-task on Huey's consumer that stamps the time in the default cache every
-minute, and once when a worker starts. The worker check, the status page's
-Worker row and `content_studio_worker_alive` read that stamp.
+With [Huey](/docs/dashboard#huey) installed, Huey's consumer stamps the
+time in the default cache when it starts, and then every minute from a
+background thread. The worker check, the status page's Worker row and
+`content_studio_worker_alive` read that stamp.
+
+The thread beats whatever the workers are doing, so a task that runs for
+an hour doesn't make the worker look dead, even with `HUEY_WORKERS=1`.
+The stamp says that the consumer is running, not that a worker is free:
+tasks that wait without a worker picking them up show on the status
+page's [Tasks row](/docs/system-status#tasks) instead, with Huey's stats
+app installed. A periodic task beats as well, once a worker is free.
 
 The heartbeat runs every minute, so it is left out of the recent runs on
 the [task dashboard](/docs/dashboard#task-dashboard) and the status page,
@@ -88,8 +95,9 @@ either, so it keeps its 2000 events for your own tasks.
 ### Other task backends
 
 The heartbeat runs through the task adapter. A `TaskAdapter` that
-implements `register_periodic_task()`, `on_worker_startup()` and
-`runs_in_request()` gets it the same way; see
+implements `on_worker_startup()` (for the thread) or
+`register_periodic_task()` (for the periodic task), and
+`runs_in_request()`, gets it the same way; see
 [Task adapters](/docs/dashboard#task-dashboard).
 
 Without such an adapter, call `beat()` from your worker every minute, for

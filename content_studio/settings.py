@@ -179,7 +179,8 @@ DEFAULTS = {
     "STATUS_CACHE_TIMEOUT": 60,
     # Seconds after the worker's last heartbeat before the health checks
     # (content_studio.health) and content_studio_worker_alive report it
-    # as stale. The heartbeat beats every minute.
+    # as stale. The heartbeat beats every minute, from a thread of the
+    # worker process, also while every worker is busy.
     "HEALTH_WORKER_STALE_AFTER": 180,
     # Automatic backups (content_studio.contrib.backups): the alias in
     # Django's STORAGES the backups are saved in, and the folder there.

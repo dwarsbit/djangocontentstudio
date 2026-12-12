@@ -272,7 +272,9 @@ workers, such as the [worker heartbeat](/docs/health-checks#worker-heartbeat):
   `hidden=True`, call `hide_task(key)` from `content_studio.dashboard.tasks`
   and leave the task out of the lists the adapter returns; the task lists
   leave it out too.
-- **`on_worker_startup(key, func)`**: run `func()` whenever a worker starts.
+- **`on_worker_startup(key, func)`**: run `func()` whenever a worker starts,
+  in the worker's process. The heartbeat starts its background thread
+  there.
 - **`runs_in_request()`**: `True` when tasks run in the request that
   enqueues them, so there is no worker to watch.
 
