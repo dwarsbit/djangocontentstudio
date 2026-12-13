@@ -13,6 +13,13 @@
   doing. Tasks that wait without a worker still show on the status page's
   Tasks row.
 
+### Changes
+
+- **Updated dependencies.** Content Studio now also accepts rich 15, and
+  the admin's frontend is built with the latest libraries (among them
+  react-router 8, i18next 27 and react-day-picker 10). Nothing changes in
+  how it looks or works.
+
 ## 1.35.1 (2026-12-11)
 
 ### Fixes
