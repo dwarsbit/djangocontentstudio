@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.35.2 (unreleased)
+
+### Fixes
+
+- **The worker heartbeat no longer fails during long tasks.** The heartbeat
+  was a queued task, so it waited for a free worker: a task that ran longer
+  than `HEALTH_WORKER_STALE_AFTER` (3 minutes) on the only worker, such as
+  making thumbnails, made `/statusz`, the status page and
+  `content_studio_worker_alive` report the worker as dead. Huey's consumer
+  now beats every minute from a background thread, whatever its workers are
+  doing. Tasks that wait without a worker still show on the status page's
+  Tasks row.
+
 ## 1.35.1 (2026-12-11)
 
 ### Fixes

@@ -16,8 +16,9 @@ a worker heartbeat and the content_studio_worker_alive command.
         ...
     ]
 
-The heartbeat runs on Huey's consumer by itself. With another task
-backend, call beat() every minute from a worker.
+The heartbeat runs in Huey's consumer by itself, from a background thread
+that keeps beating while every worker is busy. With another task backend,
+call beat() every minute from a worker.
 """
 
 from .checks import (
