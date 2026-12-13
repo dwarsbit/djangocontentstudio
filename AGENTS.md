@@ -142,13 +142,13 @@ frontend/
 | Framework | Django | >=5.2,<7.0 |
 | API | Django REST Framework | >=3.16,<4 |
 | Auth | JWT (PyJWT, own backend; refresh token in httpOnly cookie) | >=2,<3 |
-| Frontend | React | 19.2.7 |
-| Build | Vite | 8.0.16 |
-| Styling | Tailwind CSS | 4.3.0 |
-| State | TanStack Query | 5.101.0 |
-| Forms | React Hook Form + Zod | 7.78.0 + 4.4.3 |
+| Frontend | React | 19.3.1 |
+| Build | Vite | 8.4.2 |
+| Styling | Tailwind CSS | 4.3.5 |
+| State | TanStack Query | 5.108.7 |
+| Forms | React Hook Form + Zod | 7.93.0 + 4.6.7 |
 | UI | Radix UI + ShadCN | various |
-| Editor | TipTap | 3.26.0 |
+| Editor | TipTap | 3.35.2 |
 
 ---
 

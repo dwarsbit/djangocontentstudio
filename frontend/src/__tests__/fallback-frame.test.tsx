@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { type FieldValues, useForm } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 
@@ -87,8 +88,10 @@ function setup(
   function Harness() {
     const form = useForm<FieldValues>({ defaultValues: { id: 3, project: 1 } });
 
+    const [queryClient] = useState(() => new QueryClient());
+
     return (
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <ResourcePathContext value="/content/testapp.task">
           <Form {...form}>
             <WidgetRenderer

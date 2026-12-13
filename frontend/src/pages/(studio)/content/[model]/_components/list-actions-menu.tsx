@@ -104,7 +104,7 @@ function FormatsSubmenu<Format extends string>({
       <DropdownMenuSubContent>
         {formats.map((format) => (
           <DropdownMenuItem key={format} onSelect={() => onSelect(format)}>
-            {t(`export.${format}`)}
+            {t(`export.${String(format)}`)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuSubContent>

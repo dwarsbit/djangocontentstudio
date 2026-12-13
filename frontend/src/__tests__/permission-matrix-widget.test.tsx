@@ -86,8 +86,10 @@ function Harness({
 }) {
   const [value, setValue] = useState(initial);
 
+  const [queryClient] = useState(() => new QueryClient());
+
   return (
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <PermissionMatrixWidget
         name="user_permissions"
         model={MODEL}
