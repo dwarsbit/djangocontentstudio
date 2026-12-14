@@ -2,6 +2,8 @@ import { PiFileBold } from "react-icons/pi";
 
 import { isSafeHref } from "@/lib/html";
 
+import { useOpensRow } from "./row-link";
+
 // A click on a link in a table row opens the file, not the row.
 function stop(event: React.MouseEvent) {
   event.stopPropagation();
@@ -31,6 +33,7 @@ export function FileFormat({
   value: unknown;
   emptyValue?: string | null;
 }) {
+  const opensRow = useOpensRow();
   const file = fileOf(value);
 
   if (!file) {
@@ -43,7 +46,7 @@ export function FileFormat({
     </>
   );
 
-  if (!file.url || !isSafeHref(file.url)) {
+  if (opensRow || !file.url || !isSafeHref(file.url)) {
     return (
       <span className="inline-flex max-w-xs items-center gap-1">{label}</span>
     );

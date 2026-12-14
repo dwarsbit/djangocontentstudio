@@ -18,7 +18,7 @@ import type {
   ModelField,
   Resource,
 } from "@/types";
-import { FieldType, FieldWidget } from "@/types";
+import { FieldFormat, FieldType, FieldWidget } from "@/types";
 
 const httpGetMock = vi.hoisted(() => vi.fn());
 const httpPostMock = vi.hoisted(() => vi.fn());
@@ -987,6 +987,53 @@ describe("ModelListPage", () => {
     renderListPage(makeModel());
 
     await user.click(await screen.findByText("First Article"));
+
+    expect(screen.getByTestId("location-pathname")).toHaveTextContent(
+      "/content/testapp.article/1",
+    );
+  });
+
+  it("opens the item from an email in the first column, not the mail client", async () => {
+    const user = userEvent.setup();
+    httpGetMock.mockResolvedValue({
+      data: makePaginated([
+        {
+          id: "1",
+          __str__: "Ada",
+          email: "ada@example.com",
+          contact: "bob@example.com",
+        },
+      ]),
+    });
+    renderListPage(
+      makeModel({
+        list: {
+          display: [
+            { name: "email", header: null, format: null },
+            { name: "contact", header: null, format: null },
+          ],
+        },
+        fields: {
+          email: {
+            type: FieldType.EmailField,
+            format_class: FieldFormat.EmailFormat,
+          },
+          contact: {
+            type: FieldType.EmailField,
+            format_class: FieldFormat.EmailFormat,
+          },
+        },
+      }),
+    );
+
+    const email = await screen.findByText("ada@example.com");
+    // Other columns keep their mailto: link.
+    expect(
+      screen.getByRole("link", { name: "bob@example.com" }),
+    ).toHaveAttribute("href", "mailto:bob@example.com");
+    expect(email.closest("a")).toBeNull();
+
+    await user.click(email);
 
     expect(screen.getByTestId("location-pathname")).toHaveTextContent(
       "/content/testapp.article/1",

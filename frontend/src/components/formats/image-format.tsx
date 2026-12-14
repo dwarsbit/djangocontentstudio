@@ -1,6 +1,8 @@
 import { isSavedFile } from "@/lib/file-value";
 import { isSafeHref } from "@/lib/html";
 
+import { useOpensRow } from "./row-link";
+
 // A click on the image in a table row opens the image, not the row.
 function stop(event: React.MouseEvent) {
   event.stopPropagation();
@@ -17,6 +19,8 @@ export function ImageFormat({
   value: unknown;
   emptyValue?: string | null;
 }) {
+  const opensRow = useOpensRow();
+
   if (!isSavedFile(value)) {
     return <span>{emptyValue ?? ""}</span>;
   }
@@ -37,7 +41,8 @@ export function ImageFormat({
     />
   );
 
-  return isSafeHref(value.url) ? (
+  // In a first column the image opens the row's item.
+  return !opensRow && isSafeHref(value.url) ? (
     <a
       href={value.url}
       target="_blank"
