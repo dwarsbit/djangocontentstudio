@@ -306,9 +306,19 @@ def get_filter_control(field) -> Optional[str]:
     from .permission_matrix import is_permission_field
     from .settings import cs_settings
 
+    from . import third_party
+
     if not isinstance(field, models.Field):
         # A reverse relation filters like a many-to-many field.
         return "many"
+
+    # django-taggit's tags: a dropdown of the tag names in the list.
+    if third_party.is_taggable_manager(field):
+        return "distinct"
+
+    # django-money: a range of amounts, whatever their currency.
+    if third_party.is_money_field(field):
+        return "number"
 
     if getattr(field, "choices", None):
         return "choices"
@@ -365,6 +375,12 @@ def get_distinct_values(queryset, path: str, search: str = "") -> dict[str, Any]
     narrowed to those containing `search`. At most
     DISTINCT_VALUES_LIMIT; "more" tells whether others exist.
     """
+    # The search narrows the rows before the values are read, so a path
+    # across a many-to-many relation (django-taggit's tags__name) lists
+    # only the matching values, not every value of the matching rows.
+    if search:
+        queryset = queryset.filter(**{f"{path}__icontains": search})
+
     values = (
         queryset.exclude(**{f"{path}__isnull": True})
         .exclude(**{path: ""})
@@ -372,9 +388,6 @@ def get_distinct_values(queryset, path: str, search: str = "") -> dict[str, Any]
         .values_list(path, flat=True)
         .distinct()
     )
-
-    if search:
-        values = values.filter(**{f"{path}__icontains": search})
 
     found = list(values[: DISTINCT_VALUES_LIMIT + 1])
 
@@ -850,6 +863,13 @@ class LookupFilter(BaseFilterBackend):
             lookup = rest or None
             field_name = path
 
+            special = self.third_party_filter(field, path, lookup, value)
+
+            if special is not None:
+                target = exclude_kwargs if is_exclude else filter_kwargs
+                target.update(special)
+                continue
+
             # Default to "in" lookup for multi values that do not
             # have an explicit lookup set.
             if len(value) > 1 and not lookup and "in" in lookups:
@@ -893,6 +913,31 @@ class LookupFilter(BaseFilterBackend):
                 filter_kwargs[key] = casted_value
 
         return filter_kwargs, exclude_kwargs
+
+    @staticmethod
+    def third_party_filter(field, path, lookup, values) -> Optional[dict]:
+        """
+        The filter for a third-party field whose values are not what its
+        column holds, or None: django-taggit's tags filter on their
+        names, rows with any of them; a django-countries
+        CountryField(multiple=True) stores "NL,BE", so it matches rows
+        holding any of the codes.
+        """
+        from . import third_party
+
+        if lookup not in (None, "in"):
+            return None
+
+        values = [value for value in values if value != ""]
+
+        if third_party.is_taggable_manager(field):
+            return {f"{path}__name__in": values}
+
+        if third_party.is_multiple_country_field(field):
+            codes = "|".join(re.escape(value) for value in values) or "(?!)"
+            return {f"{path}__regex": rf"(^|,)({codes})(,|$)"}
+
+        return None
 
     def cast_field_value(self, value: str, field):
         """

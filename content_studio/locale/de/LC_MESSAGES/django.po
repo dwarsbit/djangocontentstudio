@@ -3150,3 +3150,31 @@ msgstr "Unbekannte Änderung."
 #, python-format
 msgid "Nothing was saved: %(count)s items could not be changed."
 msgstr "Nichts gespeichert: %(count)s Einträge konnten nicht geändert werden."
+
+#: third_party.py
+msgid "Enter an amount."
+msgstr "Geben Sie einen Betrag ein."
+
+#: third_party.py
+msgid "Choose a currency from the list."
+msgstr "Wählen Sie eine Währung aus der Liste."
+
+#: third_party.py
+msgid "Choose countries from the list."
+msgstr "Wählen Sie Länder aus der Liste."
+
+#: third_party.py
+msgid "\"{input}\" is not a country in the list."
+msgstr "„{input}“ ist kein Land in der Liste."
+
+#: third_party.py
+msgid "Choose at least one country."
+msgstr "Wählen Sie mindestens ein Land."
+
+#: third_party.py
+msgid "Enter tags as a list of names."
+msgstr "Geben Sie Tags als Liste von Namen ein."
+
+#: third_party.py
+msgid "Add at least one tag."
+msgstr "Fügen Sie mindestens einen Tag hinzu."

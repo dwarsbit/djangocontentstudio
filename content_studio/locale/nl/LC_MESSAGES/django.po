@@ -3132,3 +3132,31 @@ msgstr "Onbekende wijziging."
 #, python-format
 msgid "Nothing was saved: %(count)s items could not be changed."
 msgstr "Niets opgeslagen: %(count)s items konden niet worden gewijzigd."
+
+#: third_party.py
+msgid "Enter an amount."
+msgstr "Vul een bedrag in."
+
+#: third_party.py
+msgid "Choose a currency from the list."
+msgstr "Kies een valuta uit de lijst."
+
+#: third_party.py
+msgid "Choose countries from the list."
+msgstr "Kies landen uit de lijst."
+
+#: third_party.py
+msgid "\"{input}\" is not a country in the list."
+msgstr "\"{input}\" is geen land in de lijst."
+
+#: third_party.py
+msgid "Choose at least one country."
+msgstr "Kies minstens één land."
+
+#: third_party.py
+msgid "Enter tags as a list of names."
+msgstr "Vul tags in als een lijst van namen."
+
+#: third_party.py
+msgid "Add at least one tag."
+msgstr "Voeg minstens één tag toe."

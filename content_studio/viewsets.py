@@ -24,6 +24,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from . import third_party
 from .conditions import normalize as normalize_pk
 from .parsers import ObjectJSONParser
 from .actions import (
@@ -2523,8 +2524,47 @@ class BaseModelViewSet(ModelViewSet):
             raise NotFound("Filter not found.")
 
         search = request.query_params.get("search", "").strip()
+        # django-taggit's tags offer their names.
+        path = (
+            f"{filter_path}__name"
+            if third_party.is_taggable_manager(spec.field)
+            else filter_path
+        )
 
-        return Response(get_distinct_values(self.get_queryset(), filter_path, search))
+        return Response(get_distinct_values(self.get_queryset(), path, search))
+
+    @action(
+        methods=["get"],
+        detail=False,
+        url_path="tags/(?P<field_name>[^/]+)",
+    )
+    def tag_suggestions(self, request, field_name):
+        """
+        The tags a TagWidget(suggestions=True) suggests while typing:
+        the tags saved in the field (a TagField or django-taggit's
+        TaggableManager) on the objects in the list, which leaves out
+        other tenants and trashed objects, the most used first, narrowed
+        to those containing ?search=. Only for fields the edit page
+        renders.
+        """
+        from .admin import get_form_field_names
+        from .tags import get_tag_suggestions, is_tag_field
+
+        try:
+            model_field = self.queryset.model._meta.get_field(field_name)
+        except FieldDoesNotExist:
+            raise NotFound("Tag field not found.")
+
+        if not is_tag_field(model_field) or field_name not in get_form_field_names(
+            self._admin_model, request
+        ):
+            raise NotFound("Tag field not found.")
+
+        search = request.query_params.get("search", "").strip()
+
+        return Response(
+            {"tags": get_tag_suggestions(self.get_queryset(), model_field, search)}
+        )
 
     @action(methods=["post"], detail=False, url_path="relations/(?P<field_name>[^/]+)")
     def get_related_objects(self, request, field_name):

@@ -30,7 +30,7 @@ from django.utils.http import content_disposition_header
 from django.utils.text import capfirst, slugify
 from django.utils.translation import gettext as _
 
-from . import postgres
+from . import postgres, third_party
 from .fields import HTMLField, MultipleChoiceField
 from .form import TableColumn
 
@@ -155,6 +155,15 @@ def get_field_value(obj, field):
         return None if related is None else str(related)
 
     value = field.value_from_object(obj)
+
+    if third_party.is_money_field(field):
+        return third_party.money_display(value)
+
+    if third_party.is_multiple_country_field(field):
+        names = {str(code): name for code, name in field.choices}
+        return ", ".join(
+            str(names.get(code, code)) for code in third_party.country_codes(value)
+        )
 
     if field.flatchoices and value is not None and not isinstance(value, list):
         return getattr(obj, f"get_{field.name}_display")()

@@ -3124,3 +3124,31 @@ msgstr "Alteração desconhecida."
 #, python-format
 msgid "Nothing was saved: %(count)s items could not be changed."
 msgstr "Nada foi salvo: %(count)s itens não puderam ser alterados."
+
+#: third_party.py
+msgid "Enter an amount."
+msgstr "Informe um valor."
+
+#: third_party.py
+msgid "Choose a currency from the list."
+msgstr "Escolha uma moeda da lista."
+
+#: third_party.py
+msgid "Choose countries from the list."
+msgstr "Escolha países da lista."
+
+#: third_party.py
+msgid "\"{input}\" is not a country in the list."
+msgstr "“{input}” não é um país da lista."
+
+#: third_party.py
+msgid "Choose at least one country."
+msgstr "Escolha pelo menos um país."
+
+#: third_party.py
+msgid "Enter tags as a list of names."
+msgstr "Informe as tags como uma lista de nomes."
+
+#: third_party.py
+msgid "Add at least one tag."
+msgstr "Adicione pelo menos uma tag."

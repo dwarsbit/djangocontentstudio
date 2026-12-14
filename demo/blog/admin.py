@@ -379,6 +379,15 @@ class CityStudio(ModelStudio):
     edit_main = ["name", "country", "host"]
 
 
+@register(models.Gear)
+class GearStudio(ModelStudio):
+    icon = "ph-bold ph-backpack"
+    table_display = ["name", "price", "made_in", "ships_to", "tags"]
+    search_fields = ["name", "tags__name"]
+    list_filter = ["price", "made_in", "ships_to", "tags"]
+    edit_main = ["name", "price", "made_in", "ships_to", "tags"]
+
+
 @register(models.Meetup)
 class MeetupStudio(ModelStudio):
     icon = "ph-bold ph-users-three"

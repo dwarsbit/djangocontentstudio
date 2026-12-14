@@ -13,6 +13,7 @@ import { BlockWidget } from "./block-widget/block-widget";
 import { CheckboxWidget } from "./checkbox-widget";
 import { CodeWidget, JSONWidget } from "./code-widget";
 import { ColorPickerWidget } from "./color-picker-widget";
+import { CountryWidget } from "./country-widget";
 import { CoverImageWidget } from "./cover-image-widget/cover-image-widget";
 import { CustomWidget } from "./custom-widget";
 import { DateRangeWidget } from "./date-range-widget";
@@ -34,6 +35,7 @@ import { ManyToManyWidget } from "./many-to-many-widget";
 import { MapWidget } from "./map-widget";
 import { MarkdownWidget } from "./markdown-widget";
 import { MediaWidget } from "./media-widget";
+import { MoneyWidget } from "./money-widget";
 import { MonthWidget } from "./month-widget";
 import { MultiSelectWidget } from "./multi-select-widget";
 import { PasswordWidget } from "./password-widget";
@@ -78,6 +80,7 @@ const WIDGETS = {
   [FieldWidget.CheckboxWidget]: CheckboxWidget,
   [FieldWidget.CodeWidget]: CodeWidget,
   [FieldWidget.ColorPickerWidget]: ColorPickerWidget,
+  [FieldWidget.CountryWidget]: CountryWidget,
   [FieldWidget.CoverImageWidget]: CoverImageWidget,
   [FieldWidget.DateWidget]: DateWidget,
   [FieldWidget.DateRangeWidget]: DateRangeWidget,
@@ -98,6 +101,7 @@ const WIDGETS = {
   [FieldWidget.MapWidget]: MapWidget,
   [FieldWidget.ManyMediaWidget]: ManyMediaWidget,
   [FieldWidget.MediaWidget]: MediaWidget,
+  [FieldWidget.MoneyWidget]: MoneyWidget,
   [FieldWidget.MonthWidget]: MonthWidget,
   [FieldWidget.MultiSelectWidget]: MultiSelectWidget,
   [FieldWidget.PasswordWidget]: PasswordWidget,

@@ -24,6 +24,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    # Third-party fields with default widgets and formats (the Gear model).
+    "djmoney",
+    "django_countries",
+    "taggit",
     "content_studio",
     "content_studio.contrib.password_reset",
     "content_studio.contrib.two_factor",

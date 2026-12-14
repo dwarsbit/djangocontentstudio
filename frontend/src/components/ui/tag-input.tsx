@@ -4,6 +4,11 @@ import * as React from "react";
 import { PiXBold } from "react-icons/pi";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 export interface TagInputProps extends Omit<
@@ -18,6 +23,13 @@ export interface TagInputProps extends Omit<
   maxTags?: number;
   /** Wrapper class name (the bordered "input-like" container). */
   className?: string;
+  /**
+   * Tags to suggest while the input has focus; those already added are
+   * left out. Arrow keys move through them, Enter or a click adds one.
+   */
+  suggestions?: string[];
+  /** Called with the text being typed, to narrow the suggestions. */
+  onInputChange?: (text: string) => void;
 }
 
 /**
@@ -41,15 +53,31 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       className,
       placeholder = "Add a tag...",
       disabled,
+      suggestions,
+      onInputChange,
       ...inputProps
     },
     ref,
   ) => {
-    const [inputValue, setInputValue] = React.useState("");
+    const [inputValue, setInputValueState] = React.useState("");
+    const [focused, setFocused] = React.useState(false);
+    const [highlighted, setHighlighted] = React.useState(-1);
+    const listId = React.useId();
+
+    const setInputValue = (text: string) => {
+      setInputValueState(text);
+      setHighlighted(-1);
+      onInputChange?.(text);
+    };
     const innerRef = React.useRef<HTMLInputElement>(null);
     const inputRef = (ref as React.RefObject<HTMLInputElement>) ?? innerRef;
 
     const atMax = typeof maxTags === "number" && value.length >= maxTags;
+    const offered = (suggestions ?? []).filter(
+      (suggestion) =>
+        !value.some((tag) => tag.toLowerCase() === suggestion.toLowerCase()),
+    );
+    const showSuggestions = focused && !atMax && offered.length > 0;
 
     const commitTag = (raw: string) => {
       const tag = raw.trim();
@@ -74,9 +102,27 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (showSuggestions && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+        e.preventDefault();
+        const step = e.key === "ArrowDown" ? 1 : -1;
+        // -1 is the typed text; the steps wrap around the list.
+        const size = offered.length + 1;
+        setHighlighted((current) => ((current + 1 + step + size) % size) - 1);
+        return;
+      }
+
+      if (e.key === "Escape" && highlighted >= 0) {
+        setHighlighted(-1);
+        return;
+      }
+
       if (e.key === "Enter" || e.key === ",") {
         e.preventDefault();
-        commitTag(inputValue);
+        const suggestion =
+          e.key === "Enter" && showSuggestions
+            ? offered[highlighted]
+            : undefined;
+        commitTag(suggestion ?? inputValue);
         return;
       }
 
@@ -95,12 +141,13 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
     };
 
     const handleBlur = () => {
+      setFocused(false);
       if (inputValue.trim()) {
         commitTag(inputValue);
       }
     };
 
-    return (
+    const field = (
       <div
         className={cn(
           "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1 text-sm",
@@ -144,7 +191,17 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
+          onFocus={() => setFocused(true)}
           onBlur={handleBlur}
+          role={suggestions ? "combobox" : undefined}
+          aria-expanded={suggestions ? showSuggestions : undefined}
+          aria-controls={suggestions ? listId : undefined}
+          aria-autocomplete={suggestions ? "list" : undefined}
+          aria-activedescendant={
+            showSuggestions && highlighted >= 0
+              ? `${listId}-${highlighted}`
+              : undefined
+          }
           placeholder={value.length === 0 ? placeholder : atMax ? "" : ""}
           className={cn(
             "flex-1 min-w-[80px] text-sm bg-transparent outline-none placeholder:text-muted-foreground",
@@ -152,6 +209,49 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
           )}
         />
       </div>
+    );
+
+    if (!suggestions) {
+      return field;
+    }
+
+    // The list opens in a portal, so a card with hidden overflow around
+    // the form does not cut it off. It opens and closes with the input's
+    // focus and keeps the focus in the input.
+    return (
+      <Popover open={showSuggestions}>
+        <PopoverAnchor asChild>{field}</PopoverAnchor>
+        <PopoverContent
+          asChild
+          align="start"
+          role="listbox"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          className="max-h-60 w-(--radix-popover-trigger-width) min-w-48 overflow-auto p-1 text-sm"
+        >
+          <ul id={listId}>
+            {offered.map((suggestion, index) => (
+              <li
+                key={suggestion}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === highlighted}
+                className={cn(
+                  "cursor-default rounded-sm px-2 py-1.5 select-none",
+                  index === highlighted && "bg-accent text-accent-foreground",
+                )}
+                onMouseEnter={() => setHighlighted(index)}
+                // Keeps the focus in the input, so blur does not add
+                // the typed text first.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => commitTag(suggestion)}
+              >
+                {suggestion}
+              </li>
+            ))}
+          </ul>
+        </PopoverContent>
+      </Popover>
     );
   },
 );

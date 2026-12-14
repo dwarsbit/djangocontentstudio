@@ -51,7 +51,7 @@ from rest_framework.exceptions import ValidationError
 
 from .contrib.status.registry import register_task
 from .export import CHUNK_SIZE, FORMULA_PREFIXES, _Echo
-from . import postgres
+from . import postgres, third_party
 from .fields import MultipleChoiceField, TagField
 from .settings import cs_settings
 from .utils import get_tenant_field_name, get_tenant_scoped_queryset
@@ -282,6 +282,9 @@ def get_raw_value(field, obj, lookups: dict[str, str]):
     """A model field's value as an import reads it back."""
     lookup = lookups.get(field.name)
 
+    if third_party.is_taggable_manager(field):
+        return sorted({tag.name for tag in getattr(obj, field.name).all()})
+
     if field.many_to_many:
         return [
             _related_value(related, lookup)
@@ -299,6 +302,15 @@ def get_raw_value(field, obj, lookups: dict[str, str]):
     if postgres.is_range_field(field):
         return postgres.range_to_dict(field, value)
 
+    if third_party.is_money_field(field):
+        return third_party.money_display(value)
+
+    if third_party.is_multiple_country_field(field):
+        return third_party.country_codes(value)
+
+    if third_party.is_country_field(field):
+        return third_party.country_codes(value)[0] if value else ""
+
     return value
 
 
@@ -306,6 +318,7 @@ def _is_list_field(field) -> bool:
     """A field whose value is a list of plain values, written comma-separated."""
     return (
         field.many_to_many
+        or third_party.is_multiple_country_field(field)
         or isinstance(field, (TagField, MultipleChoiceField))
         or _is_flat_array_field(field)
     )
@@ -902,6 +915,23 @@ class ValueReader:
         if not isinstance(value, (dict, list)) or self.file_format != JSON:
             value = _unescape(value)
 
+        if third_party.is_taggable_manager(field) or (
+            third_party.is_multiple_country_field(field)
+        ):
+            if _is_blank(value):
+                return []
+
+            return [str(_number(item)).strip() for item in _split_list(value)]
+
+        if third_party.is_money_field(field):
+            if _is_blank(value):
+                return None
+
+            if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
+                return {"amount": str(value)}
+
+            return value
+
         if field.many_to_many:
             if _is_blank(value):
                 return []
@@ -1380,7 +1410,10 @@ def is_unchanged(instance, validated_data: dict) -> bool:
         except FieldDoesNotExist:
             return False
 
-        if field.many_to_many:
+        if third_party.is_taggable_manager(field):
+            current = set(getattr(instance, name).names())
+            new = set(value or [])
+        elif field.many_to_many:
             current = {
                 str(pk) for pk in getattr(instance, name).values_list("pk", flat=True)
             }

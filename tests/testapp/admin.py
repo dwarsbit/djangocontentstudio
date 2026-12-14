@@ -34,6 +34,7 @@ from .models import (
     LandingPage,
     NewsItem,
     Note,
+    Offer,
     Page,
     Part,
     Product,
@@ -299,6 +300,22 @@ class FeatureAdmin(ModelStudio):
         super().save_model(request, obj, data, change)
 
     saves: list = []
+
+
+@register(Offer)
+class OfferAdmin(ModelStudio):
+    edit_main = [
+        "name",
+        "price",
+        "fee",
+        "origin",
+        "markets",
+        "tags",
+        Field("labels", widget=widgets.TagWidget(suggestions=True)),
+    ]
+    table_display = ["name", "price", "origin", "markets", "tags"]
+    list_filter = ["price", "origin", "markets", "tags"]
+    search_fields = ["name", "tags__name"]
 
 
 @register(Festival)

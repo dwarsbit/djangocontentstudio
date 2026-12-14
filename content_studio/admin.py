@@ -1005,8 +1005,12 @@ class ContentStudioSite:
         "DecimalRangeField": widgets.RangeWidget,
         "DateRangeField": widgets.DateRangeWidget,
         "DateTimeRangeField": widgets.RangeWidget,
-        # Common third-party fields
+        # Common third-party fields, by name: none of the packages is a
+        # dependency.
         "AutoSlugField": widgets.SlugWidget,
+        "MoneyField": widgets.MoneyWidget,
+        "CountryField": widgets.CountryWidget,
+        "TaggableManager": widgets.TagWidget(suggestions=True),
     }
 
     default_format_mapping: dict[
@@ -1059,8 +1063,11 @@ class ContentStudioSite:
         "DecimalRangeField": formats.RangeFormat,
         "DateRangeField": formats.DateRangeFormat,
         "DateTimeRangeField": formats.RangeFormat,
-        # Common third-party fields
+        # Common third-party fields, by name.
         "AutoSlugField": formats.TextFormat,
+        "MoneyField": formats.MoneyFormat,
+        "CountryField": formats.CountryFormat,
+        "TaggableManager": formats.TagFormat,
     }
 
     def __init__(self, name: str = "content_studio"):

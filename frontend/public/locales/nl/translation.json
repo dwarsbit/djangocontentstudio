@@ -600,6 +600,18 @@
       "order": "Het begin mag niet na het einde liggen.",
       "order_exclusive": "Het begin moet voor het einde liggen.",
       "exclusive_hint": "(niet inbegrepen)"
+    },
+    "money_widget": {
+      "currency": "Valuta: {{currency}}",
+      "search": "Valuta zoeken...",
+      "no_results": "Geen valuta gevonden."
+    },
+    "country_widget": {
+      "placeholder": "Kies een land",
+      "add": "Land toevoegen",
+      "search": "Landen zoeken...",
+      "no_results": "Geen land gevonden.",
+      "remove": "{{country}} verwijderen"
     }
   },
   "formats": {

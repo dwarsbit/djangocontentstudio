@@ -613,6 +613,18 @@
       "order": "O início não pode ser depois do fim.",
       "order_exclusive": "O início deve ser antes do fim.",
       "exclusive_hint": "(não incluído)"
+    },
+    "money_widget": {
+      "currency": "Moeda: {{currency}}",
+      "search": "Buscar moedas...",
+      "no_results": "Nenhuma moeda encontrada."
+    },
+    "country_widget": {
+      "placeholder": "Escolha um país",
+      "add": "Adicionar um país",
+      "search": "Buscar países...",
+      "no_results": "Nenhum país encontrado.",
+      "remove": "Remover {{country}}"
     }
   },
   "formats": {
