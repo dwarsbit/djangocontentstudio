@@ -448,8 +448,11 @@ def get_filter_specs(
     model = model or getattr(studio, "model", None)
     specs = []
 
-    # A studio with publishing filters on the state first.
-    if get_publishing(studio) is not None:
+    # A studio with publishing filters on the state first, unless it
+    # leaves that filter out (status_filter=False).
+    publishing = get_publishing(studio)
+
+    if publishing is not None and publishing.status_filter:
         specs.append(CustomFilterSpec(get_status_filter_class()(studio)))
 
     for entry in getattr(studio, "list_filter", None) or []:

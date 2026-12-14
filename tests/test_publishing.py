@@ -20,12 +20,14 @@ from rest_framework.test import APIClient
 
 from content_studio.admin import AdminSerializer, ModelStudio, admin_site
 from content_studio.checks import publishing_errors
+from content_studio.filters import get_filter_specs
 from content_studio.publishing import (
     DRAFT,
     EXPIRED,
     PUBLISHED,
     SCHEDULED,
     STATUS_COLUMN,
+    STATUS_FILTER,
     Publishing,
     get_state,
     live,
@@ -191,6 +193,34 @@ class AdminPayloadTests(PublishingTestCase):
 
         self.assertTrue(config.status_column)
         self.assertIn(STATUS_COLUMN, [column["name"] for column in columns])
+
+    def test_status_filter_can_be_left_out(self):
+        studio = admin_site._registry[Story]
+        config = Publishing("published_at", status_filter=False)
+        request = SimpleNamespace(user=self.superuser)
+
+        with mock.patch.object(type(studio), "publishing", config):
+            names = [spec.name for spec in get_filter_specs(studio)]
+            data = AdminSerializer(studio).serialize(request)
+
+        self.assertNotIn(STATUS_FILTER, names)
+        self.assertNotIn(
+            STATUS_FILTER, [entry["name"] for entry in data["list"]["filter"]]
+        )
+        # The Status column stays.
+        self.assertIn(
+            STATUS_COLUMN, [column["name"] for column in data["list"]["display"]]
+        )
+
+    def test_status_filter_is_on_by_default(self):
+        studio = admin_site._registry[Story]
+        config = Publishing("published_at")
+
+        with mock.patch.object(type(studio), "publishing", config):
+            names = [spec.name for spec in get_filter_specs(studio)]
+
+        self.assertTrue(config.status_filter)
+        self.assertEqual(names[0], STATUS_FILTER)
 
     def test_studios_without_publishing_are_unchanged(self):
         request = SimpleNamespace(user=self.superuser)
