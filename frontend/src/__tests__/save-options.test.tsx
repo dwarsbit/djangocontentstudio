@@ -250,6 +250,73 @@ describe("Save options", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("says the object was saved after a plain save", async () => {
+    const user = userEvent.setup();
+    const router = renderEditor("/content/testapp.article/7");
+    const title = await screen.findByDisplayValue("Hello");
+    await user.type(title, "!");
+
+    await user.click(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("editor.saved:Hello!"),
+    );
+    expect(toast.success).toHaveBeenCalledTimes(1);
+    expect(router.state.location.pathname).toBe("/content/testapp.article/7");
+  });
+
+  it("says the object was created after a plain create", async () => {
+    const user = userEvent.setup();
+    const router = renderEditor("/content/testapp.article/new");
+    const [title] = await screen.findAllByRole("textbox");
+    await user.type(title, "Fresh");
+
+    await user.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("editor.created:Fresh"),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/content/testapp.article/8"),
+    );
+  });
+
+  it("leaves the message to the studio's own create result", async () => {
+    httpMock.post.mockImplementation((_url: string, values: object) =>
+      Promise.resolve({
+        data: {
+          ...values,
+          id: 8,
+          __str__: "Fresh",
+          __result__: { message: "Invite sent" },
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderEditor("/content/testapp.article/new");
+    const [title] = await screen.findAllByRole("textbox");
+    await user.type(title, "Fresh");
+
+    await user.click(screen.getByRole("button", { name: "common.create" }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Invite sent"),
+    );
+    expect(toast.success).not.toHaveBeenCalledWith("editor.created:Fresh");
+  });
+
+  it("does not say it saved when the save fails", async () => {
+    httpMock.put.mockRejectedValue(new Error("Nope"));
+    const user = userEvent.setup();
+    renderEditor("/content/testapp.article/7");
+    await screen.findByDisplayValue("hello");
+
+    await user.click(screen.getByRole("button", { name: "common.save" }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it("saves and opens an empty create form", async () => {
     const user = userEvent.setup();
     const router = renderEditor("/content/testapp.article/7");
