@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.37.1 (unreleased)
+
+### Fixes
+
+- **Image field preview no longer squeezes the file name.** Since the PDF
+  and video thumbnails in 1.31.0, a single media field with an image grew
+  its preview to the image's own size, pushing the file name and its type
+  and size down to a couple of characters beside the Replace and Remove
+  buttons. The preview is a small square again.
+
 ## 1.37.0 (2026-12-14)
 
 ### Features
