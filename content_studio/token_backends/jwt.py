@@ -23,6 +23,11 @@ which must be shared across processes and servers):
 Tokens issued before ``sid`` and ``auth_time`` existed keep working: their
 ``iat`` counts as the login time and they are revoked by ``jti`` only.
 
+With the sessions app (``content_studio.contrib.sessions``) each session
+also has a row: written at login, followed on refresh and while in use,
+ended at logout. A refresh of a session ended there is refused, even when
+the cache lost the revocation.
+
 All configuration lives in the ``CONTENT_STUDIO`` settings namespace and the
 tokens are signed with the project's own key, so consuming projects that run
 their own JWT stack (e.g. djangorestframework-simplejwt) never conflict with
@@ -128,6 +133,11 @@ def _password_fingerprint(user, secret=None):
         secret=secret,
         algorithm="sha256",
     ).hexdigest()[:32]
+
+
+def password_fingerprint_matches(user, fingerprint) -> bool:
+    """Whether a token fingerprint is from the user's current password."""
+    return _password_fingerprint_matches(user, fingerprint)
 
 
 def _password_fingerprint_matches(user, fingerprint):
@@ -238,6 +248,25 @@ def _revoke_session(payload):
     _token_cache().set(_revoked_key("sid", sid), True, max(timeout, 1))
 
 
+def revoke_session(sid, auth_time=None):
+    """Revoke every token of a session, by its id."""
+    payload = {"sid": sid}
+    if auth_time is not None:
+        payload["auth_time"] = auth_time
+    _revoke_session(payload)
+
+
+def _sessions():
+    """The sessions app's tracking module, or None without the app."""
+    from ..contrib.sessions import tracking
+
+    return tracking if tracking.installed() else None
+
+
+def _unverified_claims(token):
+    return pyjwt.decode(token, options={"verify_signature": False})
+
+
 def _check_not_revoked(payload, check_jti=True):
     keys = [_revoked_key("jti", payload["jti"])] if check_jti else []
     if payload.get("sid"):
@@ -339,8 +368,13 @@ class JsonWebTokenAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Invalid token type.")
 
         _check_not_revoked(payload)
+        user = _get_user(payload)
 
-        return _get_user(payload), parts[1]
+        sessions = _sessions()
+        if sessions is not None:
+            sessions.touch(payload.get("sid"), request)
+
+        return user, parts[1]
 
     def authenticate_header(self, request):
         return self.keyword
@@ -385,6 +419,14 @@ class JsonWebTokenViewSet(ViewSet):
         _check_not_revoked(payload, check_jti=False)
         _check_session_age(payload)
         user = _get_user(payload)
+
+        # Logged out from the Security tab: refused even when the cache
+        # lost the revocation.
+        sessions = _sessions()
+        if sessions is not None and not sessions.refresh_allowed(payload.get("sid")):
+            _revoke_session(payload)
+            raise AuthenticationFailed("Invalid or expired token.")
+
         _consume_refresh_token(payload)
 
         # Tokens from before sessions carried an id start one now; the
@@ -393,16 +435,25 @@ class JsonWebTokenViewSet(ViewSet):
         auth_time = payload.get("auth_time", payload["iat"])
         two_factor = bool(payload.get("tfa"))
 
+        refresh_token = create_refresh_token(
+            user, sid=sid, auth_time=auth_time, two_factor=two_factor
+        )
         response = Response(
             {"access": create_access_token(user, sid=sid, two_factor=two_factor)}
         )
-        _set_refresh_cookie(
-            response,
-            create_refresh_token(
-                user, sid=sid, auth_time=auth_time, two_factor=two_factor
-            ),
-            request,
-        )
+        _set_refresh_cookie(response, refresh_token, request)
+
+        if sessions is not None:
+            claims = _unverified_claims(refresh_token)
+            sessions.refreshed(
+                user,
+                request,
+                sid=sid,
+                auth_time=int(auth_time),
+                expires_at=claims["exp"],
+                fingerprint=claims["pwd"],
+                two_factor=two_factor,
+            )
 
         return response
 
@@ -431,6 +482,10 @@ class JsonWebTokenViewSet(ViewSet):
                 signed_out = _signed_out_user(payload)
             _revoke_jti(payload)
             _revoke_session(payload)
+
+            sessions = _sessions()
+            if sessions is not None:
+                sessions.logged_out(payload.get("sid"))
 
         if signed_out is not None:
             _send_logged_out(request, signed_out)
@@ -474,6 +529,39 @@ def _bearer_token(request):
         return None
 
     return parts[1]
+
+
+def request_session_id(request):
+    """The session id of the request's access token, if it has a valid one."""
+    token = _bearer_token(request)
+
+    if not token:
+        return None
+
+    try:
+        payload = _decode(token)
+    except AuthenticationFailed:
+        return None
+
+    if payload.get("token_type") != ACCESS_TOKEN_TYPE:
+        return None
+
+    return payload.get("sid")
+
+
+def _request_session_id(request, user):
+    """
+    The session a new one replaces: the request's own, when a logged-in
+    user changes their password or two-factor login.
+    """
+    # Only an authenticated API request: reading request.user would
+    # authenticate a login request's stale Authorization header.
+    request_user = getattr(request, "_user", None)
+
+    if request_user is None or getattr(request_user, "pk", None) != user.pk:
+        return None
+
+    return request_session_id(request)
 
 
 def _request_two_factor(request) -> bool:
@@ -560,6 +648,7 @@ class JsonWebTokenBackend:
             two_factor = _request_two_factor(request)
 
         session = _new_session()
+        refresh_token = create_refresh_token(user, **session, two_factor=two_factor)
         response = Response(
             {
                 "access": create_access_token(
@@ -567,10 +656,19 @@ class JsonWebTokenBackend:
                 )
             }
         )
-        _set_refresh_cookie(
-            response,
-            create_refresh_token(user, **session, two_factor=two_factor),
-            request,
-        )
+        _set_refresh_cookie(response, refresh_token, request)
+
+        sessions = _sessions()
+        if sessions is not None:
+            claims = _unverified_claims(refresh_token)
+            sessions.started(
+                user,
+                request,
+                **session,
+                expires_at=claims["exp"],
+                fingerprint=claims["pwd"],
+                two_factor=two_factor,
+                replaces=_request_session_id(request, user),
+            )
 
         return response

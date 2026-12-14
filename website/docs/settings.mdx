@@ -81,6 +81,14 @@ The maximum number of wrong two-factor codes per account, such as
 code until the period has passed since the first wrong one. `None` removes
 the limit. Counted in [`TOKEN_CACHE`](#token_cache).
 
+### SESSIONS_NEW_DEVICE_EMAIL {#sessions_new_device_email}
+
+Whether the [sessions app](/docs/profile#sessions) emails editors when
+someone logs in to their account from a browser it has not used in the last
+30 days. Default: `False`. A browser counts as the browser name and
+operating system, such as Firefox on macOS; the IP address is not compared,
+and an editor's first login sends no email.
+
 ### TOKEN_BACKEND {#token_backend}
 
 The backend that manages sessions. Leave it at the default: it is the only

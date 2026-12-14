@@ -4004,6 +4004,26 @@ def ffmpeg_warnings() -> list[tuple[str, str]]:
     ]
 
 
+def sessions_warnings() -> list[tuple[str, str]]:
+    """
+    The sessions app with another token backend than Content Studio's
+    own (W048): its tokens carry no session id, so no sessions are listed.
+    """
+    from .contrib.sessions import tracking
+
+    if not tracking.installed() or tracking.available():
+        return []
+
+    return [
+        (
+            "content_studio.W048",
+            "content_studio.contrib.sessions is installed, but TOKEN_BACKEND "
+            "is not Content Studio's JsonWebTokenBackend, so the Security "
+            "tab lists no sessions.",
+        )
+    ]
+
+
 def presence_warnings() -> list[tuple[str, str]]:
     """
     Presence stored in the dummy cache, as (check id, message) pairs:
@@ -5585,6 +5605,11 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         )
 
     for check_id, warning in presence_warnings():
+        messages.append(
+            checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
+        )
+
+    for check_id, warning in sessions_warnings():
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )

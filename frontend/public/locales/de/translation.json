@@ -920,6 +920,7 @@
     "title": "Profil",
     "overview": "Übersicht",
     "edit": "Profil bearbeiten",
+    "security": "Sicherheit",
     "superuser": "Superuser",
     "member_since": "Mitglied seit",
     "last_login": "Letzte Anmeldung",
@@ -970,6 +971,28 @@
         "close": "Speichern und schließen",
         "close_help": "Zurück zur Liste."
       }
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "description": "Wo du angemeldet bist. Melde eine Sitzung ab, die du nicht kennst, und ändere dein Passwort.",
+      "error": "Deine Sitzungen konnten nicht geladen werden.",
+      "only_here": "Du bist nirgendwo sonst angemeldet.",
+      "this_device": "Dieses Gerät",
+      "logged_in": "Angemeldet am {{date}}",
+      "active_now": "Jetzt aktiv",
+      "active": "Aktiv {{when}}",
+      "last_active": "Zuletzt aktiv am {{date}}",
+      "log_out": "Abmelden",
+      "log_out_label": "{{label}} abmelden",
+      "log_out_others": "Überall sonst abmelden",
+      "confirm_title": "Überall sonst abmelden?",
+      "confirm_description_one": "Damit wird {{count}} andere Sitzung abgemeldet. Hier bleibst du angemeldet.",
+      "confirm_description_other": "Damit werden {{count}} andere Sitzungen abgemeldet. Hier bleibst du angemeldet.",
+      "confirm_ok_one": "{{count}} Sitzung abmelden",
+      "confirm_ok_other": "{{count}} Sitzungen abmelden",
+      "ended": "Sitzung abgemeldet",
+      "ended_others_one": "{{count}} Sitzung abgemeldet",
+      "ended_others_other": "{{count}} Sitzungen abgemeldet"
     }
   },
   "history": {

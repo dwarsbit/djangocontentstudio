@@ -284,6 +284,10 @@ DEFAULTS = {
     # Wrong two-factor codes per account (on top of the login rate limit
     # per IP), such as "10/hour"; None turns the limit off.
     "TWO_FACTOR_THROTTLE_RATE": "10/hour",
+    # Whether the sessions app (content_studio.contrib.sessions) emails
+    # users when someone logs in to their account with a browser it has
+    # not used in the last 30 days.
+    "SESSIONS_NEW_DEVICE_EMAIL": False,
     # Token backend used to authenticate the admin API.
     "TOKEN_BACKEND": "content_studio.token_backends.JsonWebTokenBackend",
     # Access token lifetime in seconds; the token lives in browser memory.

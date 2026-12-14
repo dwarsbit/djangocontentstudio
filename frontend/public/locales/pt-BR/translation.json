@@ -947,6 +947,7 @@
     "title": "Perfil",
     "overview": "Visão geral",
     "edit": "Editar perfil",
+    "security": "Segurança",
     "superuser": "Superusuário",
     "member_since": "Membro desde",
     "last_login": "Último acesso",
@@ -997,6 +998,31 @@
         "close": "Salvar e fechar",
         "close_help": "Voltar para a lista."
       }
+    },
+    "sessions": {
+      "title": "Sessões",
+      "description": "Onde você está conectado. Encerre uma sessão que você não reconhece e altere sua senha.",
+      "error": "Não foi possível carregar suas sessões.",
+      "only_here": "Você não está conectado em nenhum outro lugar.",
+      "this_device": "Este dispositivo",
+      "logged_in": "Entrou em {{date}}",
+      "active_now": "Ativa agora",
+      "active": "Ativa {{when}}",
+      "last_active": "Última atividade em {{date}}",
+      "log_out": "Sair",
+      "log_out_label": "Encerrar {{label}}",
+      "log_out_others": "Sair de todos os outros lugares",
+      "confirm_title": "Sair de todos os outros lugares?",
+      "confirm_description_one": "Isso encerra {{count}} outra sessão. Você continua conectado aqui.",
+      "confirm_description_other": "Isso encerra {{count}} outras sessões. Você continua conectado aqui.",
+      "confirm_description_many": "Isso encerra {{count}} outras sessões. Você continua conectado aqui.",
+      "confirm_ok_one": "Encerrar {{count}} sessão",
+      "confirm_ok_other": "Encerrar {{count}} sessões",
+      "confirm_ok_many": "Encerrar {{count}} sessões",
+      "ended": "Sessão encerrada",
+      "ended_others_one": "{{count}} sessão encerrada",
+      "ended_others_other": "{{count}} sessões encerradas",
+      "ended_others_many": "{{count}} sessões encerradas"
     }
   },
   "history": {

@@ -947,6 +947,7 @@
     "title": "Profil",
     "overview": "Vue d’ensemble",
     "edit": "Modifier le profil",
+    "security": "Sécurité",
     "superuser": "Superutilisateur",
     "member_since": "Membre depuis",
     "last_login": "Dernière connexion",
@@ -997,6 +998,31 @@
         "close": "Enregistrer et fermer",
         "close_help": "Revenir à la liste."
       }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Où vous êtes connecté. Déconnectez une session que vous ne reconnaissez pas et changez votre mot de passe.",
+      "error": "Vos sessions n'ont pas pu être chargées.",
+      "only_here": "Vous n'êtes connecté nulle part ailleurs.",
+      "this_device": "Cet appareil",
+      "logged_in": "Connecté le {{date}}",
+      "active_now": "Actif maintenant",
+      "active": "Actif {{when}}",
+      "last_active": "Dernière activité le {{date}}",
+      "log_out": "Se déconnecter",
+      "log_out_label": "Déconnecter {{label}}",
+      "log_out_others": "Se déconnecter partout ailleurs",
+      "confirm_title": "Se déconnecter partout ailleurs ?",
+      "confirm_description_one": "Cela déconnecte {{count}} autre session. Vous restez connecté ici.",
+      "confirm_description_other": "Cela déconnecte {{count}} autres sessions. Vous restez connecté ici.",
+      "confirm_description_many": "Cela déconnecte {{count}} autres sessions. Vous restez connecté ici.",
+      "confirm_ok_one": "Déconnecter {{count}} session",
+      "confirm_ok_other": "Déconnecter {{count}} sessions",
+      "confirm_ok_many": "Déconnecter {{count}} sessions",
+      "ended": "Session déconnectée",
+      "ended_others_one": "{{count}} session déconnectée",
+      "ended_others_other": "{{count}} sessions déconnectées",
+      "ended_others_many": "{{count}} sessions déconnectées"
     }
   },
   "history": {
