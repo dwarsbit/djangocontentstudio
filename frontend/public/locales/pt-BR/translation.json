@@ -1136,6 +1136,7 @@
     "get_changes": "Carregar alterações",
     "dismiss": "Fechar",
     "loaded": "As alterações de {{name}} foram carregadas.",
+    "loaded_own": "Suas alterações de outra aba foram carregadas.",
     "gone": "Este objeto ({{object}}) não existe mais: foi excluído enquanto você o tinha aberto."
   },
   "users": {

@@ -1096,6 +1096,7 @@
     "get_changes": "Änderungen laden",
     "dismiss": "Schließen",
     "loaded": "Die Änderungen von {{name}} wurden geladen.",
+    "loaded_own": "Ihre Änderungen aus einem anderen Tab wurden geladen.",
     "gone": "{{object}} gibt es nicht mehr: Es wurde gelöscht, während Sie es geöffnet hatten."
   },
   "users": {

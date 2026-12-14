@@ -10,6 +10,15 @@
   own computed column, then shows as is. The Status filter and the
   Publishing card stay.
 
+### Fixes
+
+- **"Get changes" clears the newer-save banner on singletons.** On a
+  singleton's edit page (such as site settings), every save came back as
+  "You saved this in another tab", and Get changes or a refresh did not
+  make it go away. The page now knows its own latest save, and Get changes
+  always clears the banner. The message after loading your own changes
+  from another tab now reads properly too.
+
 ## 1.38.1 (2026-12-14)
 
 ### Fixes
