@@ -237,6 +237,8 @@ function EditorForm({
     mode: SaveMode | null;
   } | null>(null);
   const saveMode = useRef<SaveMode>("save");
+  // The last save's own message (get_created_result) was shown.
+  const resultShown = useRef(false);
   const saverName = useSaverName();
   // The fields' names as a sentence: "Title, Lead and Body".
   const fieldList = (names: string[]) => {
@@ -575,6 +577,7 @@ function EditorForm({
   // create does not open the new object first.
   async function onSubmit(values: z.infer<typeof formSchema>, leaving = false) {
     setNonFieldErrors([]);
+    resultShown.current = false;
 
     try {
       const { __result__: result, ...saved } = (await save(
@@ -586,6 +589,7 @@ function EditorForm({
       // What the studio's get_created_result reports, shown once.
       if (result) {
         showResult(result);
+        resultShown.current = !!result.message;
       }
 
       // The saved data becomes the form's new baseline: the form is
@@ -698,7 +702,18 @@ function EditorForm({
   };
 
   async function saveWith(mode: SaveMode = "save") {
-    await saveAndReport(mode);
+    const isCreate = !form.getValues("id");
+    const saved = await saveAndReport(mode);
+
+    // Save stays on the object: say it worked, unless the studio's own
+    // message already did. Leaving saves say so themselves.
+    if (saved && mode === "save" && !resultShown.current) {
+      toast.success(
+        t(isCreate ? "editor.created" : "editor.saved", {
+          object: saved.__str__ || model.verbose_name,
+        }),
+      );
+    }
   }
 
   // Saves; resolves the saved object, or null when nothing was saved.

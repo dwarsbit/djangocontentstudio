@@ -9,6 +9,11 @@
   its preview to the image's own size, pushing the file name and its type
   and size down to a couple of characters beside the Replace and Remove
   buttons. The preview is a small square again.
+- **Save says it saved.** A plain Save (or ⌘S/Ctrl S), which keeps you on
+  the object, showed no message at all once it was done: only Save and add
+  another and Save and close did. It now shows "… was saved." (or "… was
+  created." for a new object), unless the studio's `get_created_result`
+  already shows its own message.
 
 ## 1.37.0 (2026-12-14)
 
