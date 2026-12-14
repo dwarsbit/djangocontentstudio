@@ -412,6 +412,40 @@ describe("Editor edit conflicts", () => {
     expect(toast.success).toHaveBeenCalledWith("conflicts.loaded");
   });
 
+  it("loads an own save from another tab and hides the banner", async () => {
+    useDiscoverMock.mockReturnValue(
+      discover({
+        ...makeModel(),
+        admin: { ...makeModel().admin, presence: true },
+      } as Model),
+    );
+    // The loaded object carries no save marker: the banner still goes.
+    serve(
+      { id: "abc", title: "Old title", is_published: false, __saved__: "t1" },
+      { id: "abc", title: "My other title", is_published: false },
+    );
+    httpMock.post.mockResolvedValue({
+      data: { users: [], saved: { ...BEN, own: true, user: BEN_USER } },
+    });
+    httpMock.delete.mockResolvedValue({});
+
+    renderEditor(<Editor modelLabel="testapp.article" id="abc" />);
+
+    expect(await screen.findByTestId("newer-save-banner")).toHaveTextContent(
+      "conflicts.banner_title_own",
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "conflicts.get_changes" }),
+    );
+
+    expect(
+      await screen.findByDisplayValue("My other title"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("newer-save-banner")).not.toBeInTheDocument();
+    expect(toast.success).toHaveBeenCalledWith("conflicts.loaded_own");
+  });
+
   it("does not show its own save as newer", async () => {
     useDiscoverMock.mockReturnValue(
       discover({

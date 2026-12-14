@@ -131,7 +131,9 @@ class BaseModelViewSet(ModelViewSet):
         doesn't exist this will raise a NotFound exception.
         """
         if self.is_singleton:
-            return super().retrieve(request, *args, **kwargs)
+            # Our retrieve, not DRF's: it adds the save marker and the
+            # pending changes, as for any other object.
+            return self.retrieve(request, *args, **kwargs)
 
         return super().list(request, *args, **kwargs)
 

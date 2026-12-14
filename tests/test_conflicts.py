@@ -355,3 +355,27 @@ def test_staff_without_change_permission_get_no_details(db, article):
     response = save(viewer, article, loaded, {"title": "Summer sale"})
 
     assert response.status_code == 403
+
+
+def test_a_singleton_carries_its_save_marker(ada):
+    from tests.testapp.models import SiteSettings
+
+    settings = SiteSettings.objects.create()
+    url = "/api/content/testapp.sitesettings"
+    response = api_for(ada).put(
+        f"{url}/{settings.pk}", {"site_name": "Amarte"}, format="json"
+    )
+    assert response.status_code == 200
+    token = response.json()["__saved__"]
+
+    # The edit page loads a singleton without its id: the marker comes
+    # along, so the heartbeat does not take the save for a newer one.
+    loaded = api_for(ada).get(url).json()
+    beat = api_for(ada).post(
+        f"{url}/{settings.pk}/presence",
+        {"session": "tab", "state": "viewing"},
+        format="json",
+    )
+
+    assert loaded["__saved__"] == token
+    assert beat.json()["saved"]["token"] == token

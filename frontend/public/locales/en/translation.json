@@ -1096,6 +1096,7 @@
     "get_changes": "Load changes",
     "dismiss": "Dismiss",
     "loaded": "Loaded the changes {{name}} saved.",
+    "loaded_own": "Loaded the changes you saved in another tab.",
     "gone": "This {{object}} no longer exists: it was deleted while you had it open."
   },
   "users": {
