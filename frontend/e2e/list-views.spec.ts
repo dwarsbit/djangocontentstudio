@@ -20,7 +20,7 @@ test("the article list offers both views and toggles between them", async ({
   // the meta badge from the demo's custom get_status_display. Parallel
   // tests add more published articles, so scope to the first badge —
   // the seeded article leads the pk-ordered list.
-  const row = page.getByText("Hello, Content Studio");
+  const row = page.getByRole("main").getByText("Hello, Content Studio");
   await expect(row).toBeVisible();
   await expect(
     page.getByText("Published", { exact: true }).first(),
@@ -39,7 +39,9 @@ test("the article list offers both views and toggles between them", async ({
   await page.getByTitle("List view").click();
   await page.reload();
   await expect(page.getByTitle("List view")).toBeVisible();
-  await expect(page.getByText("Hello, Content Studio")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hello, Content Studio"),
+  ).toBeVisible();
 });
 
 test("custom filters and filters across relations narrow the list", async ({
@@ -57,7 +59,9 @@ test("custom filters and filters across relations narrow the list", async ({
     .click();
   await page.keyboard.press("Escape");
 
-  await expect(page.getByText("Hello, Content Studio")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hello, Content Studio"),
+  ).toBeVisible();
   await expect(page.getByText("Tips and tricks for inlines")).toBeHidden();
   await expect(
     page.getByRole("button", { name: /^Reach.*Steady/ }),
@@ -71,6 +75,8 @@ test("custom filters and filters across relations narrow the list", async ({
   await page.getByRole("spinbutton", { name: "Min" }).fill("5");
   await page.keyboard.press("Enter");
 
-  await expect(page.getByText("Hello, Content Studio")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hello, Content Studio"),
+  ).toBeVisible();
   await expect(page.getByText("Tips and tricks for inlines")).toBeHidden();
 });
