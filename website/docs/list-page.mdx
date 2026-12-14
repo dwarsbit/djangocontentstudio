@@ -587,16 +587,18 @@ class ArticleStudio(ModelStudio):
 The studio's `actions` attribute chooses which actions are offered:
 
 ```python
-actions = None                   # the default: delete, export and every @bulk_action
+actions = None                   # the default: edit, delete, export and every @bulk_action
 actions = []                     # no bulk actions
 actions = ["publish", "delete"]  # exactly these, in this order
 ```
 
 `"export"` names the built-in export, which is offered when the studio
-[exports its list](#exporting-the-list).
+[exports its list](#exporting-the-list), and `"edit"` the built-in
+[bulk edit](#changing-fields-in-bulk), offered when the studio sets
+`bulk_edit`.
 
 System check `content_studio.E007` reports unknown or duplicate names and
-an action that would replace the built-in delete or export.
+an action that would replace the built-in edit, delete or export.
 
 ### Asking for values first
 
@@ -667,6 +669,55 @@ text, when set, becomes the dialog's description.
 System check `content_studio.E051` reports fields that are not model fields
 and have no `form_field`, fields that cannot be edited, conditions that read
 other fields or use a `Condition`, and a method without the `data` argument.
+
+### Changing fields in bulk
+
+`bulk_edit` names the fields editors can set on every selected object at
+once, without you writing an action. The bulk bar then offers **Edit**:
+
+```python
+# blog/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+
+from .models import Article
+
+
+@register(Article)
+class ArticleStudio(ModelStudio):
+    bulk_edit = ["status", "author", "featured", "tags"]
+```
+
+The dialog starts with one field: editors pick it, set the value with the
+edit page's widget and save. **Add field** sets more fields in the same
+save. When the field is a column of the table, the dialog shows what the
+selection holds now, such as "Now: Draft (8), Published (4)".
+
+For a many-to-many field, editors choose what happens to each object's
+items: **Add** the picked items (the default), **Remove** them, or
+**Replace** the object's items with them.
+
+Each object saves through the same path as the edit page: the studio's
+[save hooks](/docs/edit-page), the model's `clean()` and unique checks, the
+editor stamps, an entry in its [history](/docs/history) and, for live
+objects with [unpublished changes](/docs/publishing), its unpublished
+changes. Objects that already hold the values are left alone. The save is
+all or nothing: when any object refuses the values, nothing is saved and the
+dialog lists each object with its reason. There is no Undo: restore an
+object from its history.
+
+Edit needs change permission, on the model and on each selected object. The
+dialog only offers fields the edit page writes and that are not read-only
+for the editor. On a [translated](/docs/translations) field, it sets the
+language the list shows. Override `get_bulk_edit(request)` to choose the
+fields per request.
+
+With `actions = None`, Edit comes first in the bulk bar; in an explicit
+`actions` list, `"edit"` places it. System check `content_studio.E073`
+reports names that are not fields the edit page writes, read-only fields,
+the primary key, unique fields (one value cannot go on several objects),
+file fields, reverse relations and the fields
+[publishing](/docs/publishing) sets.
 
 ## Row actions
 

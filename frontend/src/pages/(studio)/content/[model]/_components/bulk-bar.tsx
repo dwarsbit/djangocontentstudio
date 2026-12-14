@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { BulkEditDialog } from "@/components/bulk-edit-dialog";
 import { ExportMenu } from "@/components/export-menu";
 import { BulkBar } from "@/components/ui/bulk-bar";
 import { Button } from "@/components/ui/button";
@@ -8,7 +10,7 @@ import { useExport } from "@/hooks/use-export";
 import { useRunAction } from "@/hooks/use-run-action";
 import { getDownloadErrorMessage } from "@/lib/download";
 import { cn } from "@/lib/utils";
-import type { BulkAction, ExportFormat, Model } from "@/types";
+import type { BulkAction, ExportFormat, Model, Resource } from "@/types";
 
 /**
  * The bulk bar: shown while rows are selected in the table view, it
@@ -16,23 +18,28 @@ import type { BulkAction, ExportFormat, Model } from "@/types";
  * from the action itself (a server-side string), an action with fields
  * asks for its values in a dialog first, and the selection is cleared
  * after a successful action. The built-in export downloads the
- * selection, in the list's ordering, and keeps it selected.
+ * selection, in the list's ordering, and keeps it selected. The built-in
+ * Edit (bulk_edit) opens the bulk edit dialog.
  */
 export function ContentBulkBar({
   model,
   actions,
   ids,
+  rows,
   ordering,
   onDone,
 }: {
   model: Model;
   actions: BulkAction[];
   ids: string[];
+  // The rows on screen, for what the selection holds now.
+  rows?: Resource[];
   ordering?: string | null;
   onDone(): void;
 }) {
   const { t } = useTranslation();
   const { runAction, dialog, isPending } = useRunAction(model);
+  const [editing, setEditing] = useState<BulkAction | null>(null);
 
   const { mutateAsync: runExport, isPending: isExporting } = useExport(
     model.label,
@@ -72,7 +79,11 @@ export function ContentBulkBar({
               "text-destructive hover:bg-destructive/10 hover:text-destructive":
                 action.destructive,
             })}
-            onClick={() => runAction(action, ids, { onDone })}
+            onClick={() =>
+              action.bulk_edit
+                ? setEditing(action)
+                : runAction(action, ids, { onDone })
+            }
           >
             {action.icon && <span className={cn(action.icon, "text-sm")} />}
             {action.label}
@@ -80,6 +91,18 @@ export function ContentBulkBar({
         ),
       )}
       {dialog}
+      {editing?.bulk_edit && (
+        <BulkEditDialog
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          model={model}
+          fields={editing.bulk_edit.fields}
+          many={editing.bulk_edit.many}
+          ids={ids}
+          rows={rows}
+          onDone={onDone}
+        />
+      )}
     </BulkBar>
   );
 }

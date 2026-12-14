@@ -32,6 +32,9 @@ DELETE_ACTION_ID = "delete"
 # The id of the built-in export action.
 EXPORT_ACTION_ID = "export"
 
+# The id of the built-in bulk edit action (ModelStudio.bulk_edit).
+EDIT_ACTION_ID = "edit"
+
 # The id of the built-in duplicate row action.
 DUPLICATE_ACTION_ID = "duplicate"
 
@@ -142,6 +145,11 @@ class BulkAction:
     # The formats the built-in export offers; None for other actions.
     formats: Optional[tuple[str, ...]] = None
 
+    # The fields the built-in bulk edit offers, and its model; None for
+    # other actions.
+    bulk_edit: Optional[tuple[str, ...]] = None
+    model: Optional[type] = None
+
     def serialize(self):
         data = {
             "id": self.id,
@@ -158,10 +166,18 @@ class BulkAction:
         if self.form is not None:
             data["fields"] = self.form.serialize()
 
+        if self.bulk_edit is not None:
+            data["bulk_edit"] = {
+                "fields": list(self.bulk_edit),
+                # The many-to-many fields, which add, remove or replace.
+                "many": [name for name in self.bulk_edit if _is_many(self.model, name)],
+            }
+
         return data
 
     def run(self, request, queryset, data=None):
-        """Run the handler; an action with fields also gets the values."""
+        """Run the handler; an action with fields also gets the values.
+        The built-in bulk edit runs in the bulk endpoint instead."""
         if self.form is not None:
             return self.handler(request, queryset, data or {})
 
@@ -231,6 +247,46 @@ def _soft_delete_action(field):
         return len(objects)
 
     return handler
+
+
+_EDIT_META = BulkActionMeta(
+    label=_("Edit"),
+    icon="ph-bold ph-pencil-simple",
+    confirm=None,
+    allowed_permissions=("change",),
+    destructive=False,
+)
+
+
+def _edit_action(studio, request) -> Optional[BulkAction]:
+    """
+    The built-in bulk edit, or None when the request may set no field.
+    It has no handler of its own: the bulk endpoint saves each object
+    through its update path (see bulk_edit.py).
+    """
+    from .bulk_edit import declared_bulk_edit
+
+    names = (
+        declared_bulk_edit(studio) if request is None else studio.get_bulk_edit(request)
+    )
+
+    if not names:
+        return None
+
+    return BulkAction(
+        id=EDIT_ACTION_ID,
+        handler=None,
+        meta=_EDIT_META,
+        bulk_edit=tuple(names),
+        model=studio.model,
+    )
+
+
+def _is_many(model, name) -> bool:
+    try:
+        return bool(model._meta.get_field(name).many_to_many)
+    except Exception:
+        return False
 
 
 _EXPORT_META = BulkActionMeta(
@@ -441,23 +497,29 @@ def get_bulk_actions(studio, request=None) -> list[BulkAction]:
     The bulk actions offered to the request, in the configured order.
 
     The studio's actions attribute selects them: None (the default)
-    offers the built-in delete, the built-in export (when the studio
-    offers export) and every declared action, an empty list disables
-    bulk actions entirely, and an explicit list offers exactly those
-    names (with "delete" and "export" naming the built-ins). Actions the
-    user lacks permission for are left out.
+    offers the built-in edit (when the studio sets bulk_edit), the
+    built-in delete, the built-in export (when the studio offers export)
+    and every declared action, an empty list disables bulk actions
+    entirely, and an explicit list offers exactly those names (with
+    "edit", "delete" and "export" naming the built-ins). Actions the
+    user lacks permission for are left out, and so is the edit when the
+    request may set none of its fields.
     """
     from .export import get_export_formats, is_exportable
 
     from .publishing import get_publishing
 
+    from .bulk_edit import declared_bulk_edit
+
     declared = declared_bulk_actions(studio)
     exportable = is_exportable(studio)
     publishable = get_publishing(studio) is not None
+    editable = bool(declared_bulk_edit(studio))
 
     names = getattr(studio, "actions", None)
     if names is None:
         names = [
+            *([EDIT_ACTION_ID] if editable else []),
             DELETE_ACTION_ID,
             *([EXPORT_ACTION_ID] if exportable else []),
             *(PUBLISHING_ACTION_IDS if publishable else ()),
@@ -467,6 +529,7 @@ def get_bulk_actions(studio, request=None) -> list[BulkAction]:
                 name
                 for name in declared.keys()
                 if not (exportable and name == EXPORT_ACTION_ID)
+                and not (editable and name == EDIT_ACTION_ID)
             ),
         ]
 
@@ -480,6 +543,11 @@ def get_bulk_actions(studio, request=None) -> list[BulkAction]:
                 meta=_EXPORT_META,
                 formats=tuple(get_export_formats()),
             )
+        elif name == EDIT_ACTION_ID and editable:
+            action = _edit_action(studio, request)
+
+            if action is None:
+                continue
         elif name == DELETE_ACTION_ID:
             action = _builtin_delete(studio)
         elif name in PUBLISHING_ACTION_IDS:

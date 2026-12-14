@@ -691,6 +691,7 @@ export function ModelListPage() {
             model={model}
             actions={actions}
             ids={Array.from(selected)}
+            rows={data?.results}
             ordering={effectiveOrdering}
             onDone={clearSelection}
           />

@@ -321,6 +321,9 @@ export interface BulkAction {
   formats?: ExportFormat[];
   // The inputs the action asks for in a dialog before it runs.
   fields?: FormField[];
+  // The built-in bulk edit: the fields it may set, and which of them
+  // hold many objects (added, removed or replaced).
+  bulk_edit?: { fields: string[]; many: string[] };
 }
 
 export type ExportFormat = "csv" | "xlsx";

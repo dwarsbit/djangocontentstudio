@@ -52,7 +52,7 @@ content_studio/
 ├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
 ├── postgres.py          # django.contrib.postgres fields (ArrayField, HStoreField, ranges), imported lazily: the range helpers (inclusive upper end for integer/date ranges, stored [)) used by RangeSerializerField, exports and imports
-├── checks.py            # System checks (content_studio.E001-E064, E068-E072, W001-W039, W044-W048; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
+├── checks.py            # System checks (content_studio.E001-E064, E068-E073, W001-W039, W044-W048; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions
 ├── action_forms.py      # Action input forms: fields= on @bulk_action/Button, serialized for the dialog and validated (model fields through the serializer, form fields through form_field.clean)
@@ -73,6 +73,7 @@ content_studio/
 ├── user_studios.py      # The default UserStudio and GroupStudio, registered when a project registers none
 ├── extensions.py        # Extension base classes
 ├── filters.py           # Filter definitions
+├── bulk_edit.py         # Bulk edit: ModelStudio.bulk_edit / get_bulk_edit, the built-in "edit" bulk action's fields, the many-to-many modes (add/remove/replace) and the all-or-nothing save of each selected object through the viewset's update path (run from ContentViewSet.bulk), E073
 ├── table_edit.py        # Inline editing of the table: ModelStudio.table_edit (alias list_editable), get_table_edit's default, the field kinds a cell edits; the save is ContentViewSet.table_edit (api/content/<model>/<id>/table-edit)
 ├── translations.py      # Translated content: ModelStudio.translations, Translations, the adapters (columns, modeltranslation, parler), CONTENT_LANGUAGES, the Missing translation filter and the search expansion
 ├── languages.py         # The admin's languages (LANGUAGES), and the per-request pick: language cookie, Accept-Language, LANGUAGE_CODE; urls.py wraps every view with admin_language

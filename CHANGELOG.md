@@ -15,6 +15,17 @@
   Run `manage.py migrate` after adding the app. System check
   `content_studio.W048` reports the app with another token backend.
 
+- **Bulk edit.** List the fields editors may change in bulk with
+  `bulk_edit = ["status", "author", "tags"]`, and the bulk bar offers
+  **Edit**: pick a field, set it with the edit page's widget and save it on
+  every selected object. **Add field** sets several fields at once, and
+  many-to-many fields add, remove or replace the picked items. Each object
+  saves like on its edit page (save hooks, validation, history, unpublished
+  changes), all or nothing: when one object refuses the values, nothing is
+  saved and the dialog lists why. Override `get_bulk_edit(request)` to
+  choose the fields per request. System check `content_studio.E073`
+  reports fields bulk edit cannot set.
+
 ### Fixes
 
 - **The worker heartbeat no longer fails during long tasks.** The heartbeat

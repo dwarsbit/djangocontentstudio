@@ -1864,5 +1864,30 @@
     "selected": "In Verwendung",
     "reset": "Ersatzwert wieder verwenden ({{item}})",
     "reset_value": "Ersatzwert wieder verwenden"
+  },
+  "bulk_edit": {
+    "title_one": "{{count}} Eintrag bearbeiten",
+    "title_other": "{{count}} Einträge bearbeiten",
+    "description": "Felder für alle ausgewählten Einträge setzen. Jeder Eintrag wird gespeichert, als hättest du ihn bearbeitet.",
+    "field": "Feld",
+    "choose_field": "Feld auswählen",
+    "add_field": "Feld hinzufügen",
+    "remove_field": "Feld entfernen",
+    "mode": "Änderung",
+    "mode_add": "Hinzufügen",
+    "mode_remove": "Entfernen",
+    "mode_replace": "Ersetzen",
+    "now": "Aktuell: {{values}}",
+    "different_one": "{{count}} verschiedener Wert",
+    "different_other": "{{count}} verschiedene Werte",
+    "empty": "Leer",
+    "yes": "Ja",
+    "no": "Nein",
+    "save_one": "{{count}} Eintrag speichern",
+    "save_other": "{{count}} Einträge speichern",
+    "saved_one": "{{count}} Eintrag geändert",
+    "saved_other": "{{count}} Einträge geändert",
+    "unchanged": "Nichts geändert: Die ausgewählten Einträge haben diese Werte bereits.",
+    "forbidden": "Du darfst nicht alle ausgewählten Einträge ändern."
   }
 }

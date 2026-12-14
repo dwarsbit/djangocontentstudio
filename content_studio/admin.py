@@ -459,6 +459,11 @@ class ModelStudio(BaseStudio[T]):
     # table_edit).
     list_editable: Optional[list[str]] = None
 
+    # Fields the bulk bar's Edit action sets on every selected object:
+    # model fields the edit page writes. Each object saves through the
+    # same save as the edit page. Empty, the default, offers no Edit.
+    bulk_edit: list[str] = []
+
     # The columns that may be sorted on; None allows all.
     sortable_by: Optional[list[str]] = None
 
@@ -698,6 +703,20 @@ class ModelStudio(BaseStudio[T]):
         from .table_edit import get_default_table_edit
 
         return get_default_table_edit(self, request)
+
+    def get_bulk_edit(self, request: HttpRequest) -> list[str]:
+        """
+        The fields this request may set with the bulk bar's Edit action.
+        The default is bulk_edit without the fields the editor cannot
+        write: read-only fields, fields the edit page does not write,
+        and every field for editors without change permission. Override
+        it to offer bulk edit to some editors only; objects the editor
+        may not change (has_change_permission with the object) refuse
+        the edit either way.
+        """
+        from .bulk_edit import get_default_bulk_edit
+
+        return get_default_bulk_edit(self, request)
 
     def has_comment_permission(self, request: HttpRequest, obj: T) -> bool:
         """

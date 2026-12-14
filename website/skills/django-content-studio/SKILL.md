@@ -217,8 +217,12 @@ adds other inputs, `when=` takes `Q` over the dialog's values. `Button`
 takes the same `fields` (`handle(obj, request, data)`). `row_actions` picks
 the actions in each list row's ⋯ menu (default `["duplicate", "delete"]`,
 duplicate only with `allow_duplication`); `edit_actions` picks the
-`@bulk_action` methods in the edit page's ⋯ menu (default none). Docs:
-https://djangocontentstudio.org/docs/list-page.md.
+`@bulk_action` methods in the edit page's ⋯ menu (default none). For
+setting fields on the selection, prefer `bulk_edit = ["status", "author"]`
+over a custom action: the bulk bar's built-in Edit sets them on every
+selected object through the edit page's save (hooks, validation, history),
+all or nothing, with Add/Remove/Replace for many-to-many fields (check
+E073). Docs: https://djangocontentstudio.org/docs/list-page.md.
 
 ## Edit page
 

@@ -3129,3 +3129,20 @@ msgstr "Estado de la respuesta"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Respuesta"
+
+#: bulk_edit.py
+msgid "Pick a field to change."
+msgstr "Elige un campo para cambiar."
+
+#: bulk_edit.py
+msgid "This field cannot be changed in bulk."
+msgstr "Este campo no se puede cambiar en bloque."
+
+#: bulk_edit.py
+msgid "Unknown change."
+msgstr "Cambio desconocido."
+
+#: bulk_edit.py
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "No se guardó nada: %(count)s elementos no se pudieron cambiar."
