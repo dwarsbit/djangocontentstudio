@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.38.1 (unreleased)
+## 1.38.1 (2026-12-14)
 
 ### Fixes
 
