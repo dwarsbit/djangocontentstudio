@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.38.0 (unreleased)
+## 1.38.0 (2026-12-14)
 
 ### Features
 
