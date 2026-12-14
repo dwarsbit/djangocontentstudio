@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.38.1 (unreleased)
+
+### Fixes
+
+- **The first column opens the item, also for an email address.** When a
+  table's first column was an email address, a URL or a file, clicking it
+  opened your email client, the page or the file instead of the item. In
+  the first column these now show as plain text and open the item; other
+  columns keep their links.
+
 ## 1.38.0 (2026-12-14)
 
 ### Features

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 
 import { FallbackValue } from "@/components/formats/fallback-value";
 import { FormatRenderer } from "@/components/formats/renderer";
+import { RowLinkContext } from "@/components/formats/row-link";
 import { PresenceIndicator } from "@/components/presence";
 import { Reorderable, RowDragHandle } from "@/components/reorderable";
 import { EditableCell } from "@/components/table-edit/editable-cell";
@@ -387,49 +388,28 @@ function TableViewRow({
               "text-right tabular-nums": isNumeric(model.fields[name]?.type),
             })}
           >
-            <div
-              className={cn("min-h-8 items-center flex", {
-                truncate: !editable,
-                "min-w-0": editable,
-                "justify-end": isNumeric(model.fields[name]?.type),
-              })}
-            >
-              {editable ? (
-                <EditableCell
-                  model={model}
-                  name={name}
-                  value={value}
-                  saving={!!edit?.saving.has(cellId(item.id, column))}
-                  saved={!!edit?.saved.has(cellId(item.id, column))}
-                  error={edit?.errors[item.id]?.[column]}
-                  placeholder={fallback}
-                  onChange={(next) => edit?.set(item, column, next)}
-                  onRevert={() => edit?.revert(item.id, column)}
-                >
-                  {isEmptyValue(value) && fallbackValue ? (
-                    <FallbackValue
-                      fallback={fallbackValue}
-                      field={model.fields[name]}
-                      format={format}
-                    />
-                  ) : (
-                    <FormatRenderer
-                      value={value}
-                      field={model.fields[name]}
-                      format={format}
-                    />
-                  )}
-                </EditableCell>
-              ) : (
-                <TranslatedCell
-                  item={item}
-                  name={name}
-                  column={translations?.fields[name]?.[language]}
-                  defaultLanguage={translations?.default}
-                >
-                  {(value) =>
-                    isEmptyValue(value) && fallbackValue ? (
-                      // An empty field shows what it falls back to.
+            {/* The first column opens the item, so its value is no link. */}
+            <RowLinkContext.Provider value={index === 0}>
+              <div
+                className={cn("min-h-8 items-center flex", {
+                  truncate: !editable,
+                  "min-w-0": editable,
+                  "justify-end": isNumeric(model.fields[name]?.type),
+                })}
+              >
+                {editable ? (
+                  <EditableCell
+                    model={model}
+                    name={name}
+                    value={value}
+                    saving={!!edit?.saving.has(cellId(item.id, column))}
+                    saved={!!edit?.saved.has(cellId(item.id, column))}
+                    error={edit?.errors[item.id]?.[column]}
+                    placeholder={fallback}
+                    onChange={(next) => edit?.set(item, column, next)}
+                    onRevert={() => edit?.revert(item.id, column)}
+                  >
+                    {isEmptyValue(value) && fallbackValue ? (
                       <FallbackValue
                         fallback={fallbackValue}
                         field={model.fields[name]}
@@ -437,33 +417,57 @@ function TableViewRow({
                       />
                     ) : (
                       <FormatRenderer
-                        // A two-field range shows both of its days.
-                        value={withRangeEnd(format, value, item)}
+                        value={value}
                         field={model.fields[name]}
                         format={format}
                       />
-                    )
-                  }
-                </TranslatedCell>
-              )}
-              {index === 0 && (
-                <PresenceIndicator users={presence} className="ml-2" />
-              )}
-              {index === 0 &&
-                !!edit?.editable.length &&
-                item.__can_change__ === false && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="ml-2 text-muted-foreground shrink-0">
-                        <PiLockSimpleBold />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent side="top">
-                      {t("table_edit.locked", { model: model.verbose_name })}
-                    </TooltipContent>
-                  </Tooltip>
+                    )}
+                  </EditableCell>
+                ) : (
+                  <TranslatedCell
+                    item={item}
+                    name={name}
+                    column={translations?.fields[name]?.[language]}
+                    defaultLanguage={translations?.default}
+                  >
+                    {(value) =>
+                      isEmptyValue(value) && fallbackValue ? (
+                        // An empty field shows what it falls back to.
+                        <FallbackValue
+                          fallback={fallbackValue}
+                          field={model.fields[name]}
+                          format={format}
+                        />
+                      ) : (
+                        <FormatRenderer
+                          // A two-field range shows both of its days.
+                          value={withRangeEnd(format, value, item)}
+                          field={model.fields[name]}
+                          format={format}
+                        />
+                      )
+                    }
+                  </TranslatedCell>
                 )}
-            </div>
+                {index === 0 && (
+                  <PresenceIndicator users={presence} className="ml-2" />
+                )}
+                {index === 0 &&
+                  !!edit?.editable.length &&
+                  item.__can_change__ === false && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="ml-2 text-muted-foreground shrink-0">
+                          <PiLockSimpleBold />
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">
+                        {t("table_edit.locked", { model: model.verbose_name })}
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+              </div>
+            </RowLinkContext.Provider>
           </TableCell>
         );
       })}
