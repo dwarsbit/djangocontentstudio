@@ -185,7 +185,7 @@ class FavoritesTests(TestCase):
         data = self.client.get("/api/discover").json()
 
         self.assertEqual(data["favorites"], {"enabled": True, "stored": True})
-        self.assertEqual(data["recent"], {"limit": 5})
+        self.assertEqual(data["recent"], {"limit": 5, "stored": True, "show": True})
 
         with override_settings(
             CONTENT_STUDIO={"MAIN_MENU_FAVORITES": False, "MAIN_MENU_RECENT": 0}
@@ -193,7 +193,7 @@ class FavoritesTests(TestCase):
             data = self.client.get("/api/discover").json()
 
         self.assertEqual(data["favorites"], {"enabled": False, "stored": False})
-        self.assertEqual(data["recent"], {"limit": 0})
+        self.assertEqual(data["recent"], {"limit": 0, "stored": True, "show": True})
 
     def test_star_a_model_and_an_object(self):
         response = self.star("testapp.category")

@@ -47,13 +47,27 @@ def favorites_info() -> dict[str, Any]:
     }
 
 
-def recent_info() -> dict[str, Any]:
+def recent_info(user=None) -> dict[str, Any]:
+    """
+    How many recent pages the main menu lists, and whether the editor
+    shows them: chosen in their preferences with the preferences app
+    ("stored"), in the browser without it.
+    """
     try:
         limit = max(int(cs_settings.MAIN_MENU_RECENT or 0), 0)
     except (TypeError, ValueError):
         limit = 0
 
-    return {"limit": limit}
+    stored = apps.is_installed(PREFERENCES_APP)
+    show = True
+
+    if stored and limit and user is not None and user.is_authenticated:
+        from .preferences.models import UserPreferences
+
+        preferences = UserPreferences.objects.filter(user=user).first()
+        show = preferences.show_recent if preferences else True
+
+    return {"limit": limit, "stored": stored, "show": show}
 
 
 def get_studio(label: str):

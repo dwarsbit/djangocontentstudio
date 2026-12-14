@@ -10,6 +10,7 @@ import { Form } from "@/components/ui/form";
 import { PageBody } from "@/components/ui/page-header";
 import { useDiscover } from "@/hooks/use-discover";
 import { type Profile, useUpdateProfile } from "@/hooks/use-profile";
+import { useShowRecent } from "@/hooks/use-recent-items";
 import { applyFieldErrors, getFieldMessage } from "@/lib/server-errors";
 import { cn, getErrorMessage } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ import { ProfileCard, ProfileHeader } from "./profile-header";
  */
 export function EditProfile({ profile }: { profile?: Profile }) {
   const { t } = useTranslation();
+  const showRecent = useShowRecent();
   const { data: discover } = useDiscover();
   const { mutateAsync: save, isPending } = useUpdateProfile();
   const form = useForm<Record<string, unknown>>({
@@ -129,9 +131,9 @@ export function EditProfile({ profile }: { profile?: Profile }) {
                 </Form>
               </Card>
             )}
-            {/* With the preferences app. */}
-            {profile.preferences && (
-              <PreferencesCard preferences={profile.preferences} />
+            {/* With the preferences app, or recent pages to hide. */}
+            {(profile.preferences || showRecent.available) && (
+              <PreferencesCard preferences={profile.preferences ?? null} />
             )}
           </div>
         )}

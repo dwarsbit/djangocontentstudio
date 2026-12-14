@@ -223,7 +223,7 @@ class AdminApiViewSet(ViewSet):
             "extensions": get_extensions(request),
             # The main menu's Favorites and Recent sections.
             "favorites": favorites_info(),
-            "recent": recent_info(),
+            "recent": recent_info(request.user),
             # The server's time zone: conditions compare dates in it, so
             # the browser decides "today" the way a save does.
             "time_zone": timezone.get_current_timezone_name(),

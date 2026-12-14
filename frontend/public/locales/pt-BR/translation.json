@@ -990,6 +990,9 @@
       "save_action": "Ação de salvar padrão",
       "save_action_help": "O que o botão Salvar faz nas páginas de edição. As outras opções ficam no menu ao lado, e {{shortcut}} sempre salva e continua na página.",
       "saved": "Preferências salvas",
+      "show_recent": "Mostrar páginas recentes",
+      "show_recent_help": "Lista as últimas páginas que você abriu no menu principal e na paleta de comandos.",
+      "show_recent_help_browser": "Lista as últimas páginas que você abriu no menu principal e na paleta de comandos. Salvo neste navegador.",
       "save_actions": {
         "save": "Salvar",
         "save_help": "Continuar no objeto.",

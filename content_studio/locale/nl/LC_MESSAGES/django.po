@@ -3111,3 +3111,7 @@ msgstr "menufavorieten"
 #, python-format
 msgid "You can keep up to %(count)s favorites."
 msgstr "Je kunt maximaal %(count)s favorieten bewaren."
+
+#: preferences/models.py:38
+msgid "Show recent pages"
+msgstr "Recente pagina's tonen"

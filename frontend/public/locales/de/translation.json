@@ -963,6 +963,9 @@
       "save_action": "Standard-Speicheraktion",
       "save_action_help": "Was die Schaltfläche Speichern auf Bearbeitungsseiten tut. Die anderen bleiben im Menü daneben, und {{shortcut}} speichert immer und bleibt auf der Seite.",
       "saved": "Einstellungen gespeichert",
+      "show_recent": "Zuletzt geöffnete Seiten anzeigen",
+      "show_recent_help": "Die zuletzt geöffneten Seiten im Hauptmenü und in der Befehlspalette anzeigen.",
+      "show_recent_help_browser": "Die zuletzt geöffneten Seiten im Hauptmenü und in der Befehlspalette anzeigen. Wird in diesem Browser gespeichert.",
       "save_actions": {
         "save": "Speichern",
         "save_help": "Beim Objekt bleiben.",

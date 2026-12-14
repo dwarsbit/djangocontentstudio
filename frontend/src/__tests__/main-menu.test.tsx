@@ -439,6 +439,33 @@ describe("Main menu favorites and recent", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("leaves recent pages out when the editor hides them", () => {
+    useDiscoverMock.mockReturnValue(
+      nestedDiscover({ recent: { limit: 5, stored: true, show: false } }),
+    );
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([{ model: "blog.post", id: "2", title: "Two", at: 3 }]),
+    );
+
+    renderMenu();
+
+    expect(screen.queryByRole("link", { name: /Two/ })).not.toBeInTheDocument();
+  });
+
+  it("leaves recent pages out when hidden in this browser", () => {
+    useDiscoverMock.mockReturnValue(nestedDiscover({ recent: { limit: 5 } }));
+    localStorage.setItem("recent-hidden:1", "[true]");
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([{ model: "blog.post", id: "2", title: "Two", at: 3 }]),
+    );
+
+    renderMenu();
+
+    expect(screen.queryByRole("link", { name: /Two/ })).not.toBeInTheDocument();
+  });
+
   it("leaves recent pages out of the icon rail", () => {
     localStorage.setItem("main-menu-collapsed", "true");
     useDiscoverMock.mockReturnValue(nestedDiscover({ recent: { limit: 5 } }));

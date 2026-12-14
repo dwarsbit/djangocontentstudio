@@ -31,6 +31,9 @@ class UserPreferences(models.Model):
         default=SaveAction.SAVE,
         verbose_name=_("Default save action"),
     )
+    # Whether the main menu and the command palette list the pages the
+    # editor opened last (MAIN_MENU_RECENT).
+    show_recent = models.BooleanField(default=True, verbose_name=_("Show recent pages"))
 
     class Meta:
         verbose_name = _("user preferences")

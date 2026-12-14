@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import { useDiscover } from "@/hooks/use-discover";
 import { useMe } from "@/hooks/use-me";
+import { useUpdatePreferences } from "@/hooks/use-profile";
 import { useStoredList } from "@/lib/stored-list";
 import { useTenant } from "@/tenant";
 
@@ -37,11 +38,13 @@ export function useRecentItems() {
   const limit = discover?.recent?.limit ?? 0;
   const [items, update] = useStoredList<RecentItem>(useStorageKey());
   const known = new Set((discover?.models ?? []).map((model) => model.label));
+  const { show } = useShowRecent();
+  const enabled = limit > 0 && show;
 
   return {
-    enabled: limit > 0,
+    enabled,
     // Models the editor no longer sees are left out.
-    items: limit > 0 ? items.filter((item) => known.has(item.model)) : [],
+    items: enabled ? items.filter((item) => known.has(item.model)) : [],
     limit,
     remove(model: string, id: string | null) {
       update((items) => items.filter((item) => !same(item, model, id)));
@@ -53,6 +56,45 @@ export function useRecentItems() {
           ...items.filter((item) => !same(item, model, id)),
         ].slice(0, KEPT),
       );
+    },
+  };
+}
+
+/**
+ * Whether the editor shows recent pages: a preference with the
+ * preferences app, kept in this browser without it. `available` is
+ * false when MAIN_MENU_RECENT turns them off for everyone.
+ */
+export function useShowRecent() {
+  const { data: discover } = useDiscover();
+  const { data: me } = useMe();
+  const { mutate: savePreferences } = useUpdatePreferences();
+  const stored = !!discover?.recent?.stored;
+  // A one-entry list: [true] while hidden in this browser.
+  const [hidden, setHidden] = useStoredList<boolean>(
+    !stored && me ? `recent-hidden:${me.id}` : null,
+  );
+
+  return {
+    available: (discover?.recent?.limit ?? 0) > 0,
+    stored,
+    show: stored ? discover?.recent?.show !== false : hidden[0] !== true,
+    setShow(
+      show: boolean,
+      options?: { onSuccess?(): void; onError?(error: unknown): void },
+    ) {
+      if (stored) {
+        savePreferences(
+          { show_recent: show },
+          {
+            onSuccess: () => options?.onSuccess?.(),
+            onError: options?.onError,
+          },
+        );
+      } else {
+        setHidden(() => (show ? [] : [true]));
+        options?.onSuccess?.();
+      }
     },
   };
 }

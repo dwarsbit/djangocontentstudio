@@ -963,6 +963,9 @@
       "save_action": "Standaard opslagactie",
       "save_action_help": "Wat de knop Opslaan op bewerkpagina's doet. De andere staan in het menu ernaast, en {{shortcut}} slaat altijd op en blijft op de pagina.",
       "saved": "Voorkeuren opgeslagen",
+      "show_recent": "Recente pagina's tonen",
+      "show_recent_help": "Toon de pagina's die je het laatst opende in het hoofdmenu en het commandopalet.",
+      "show_recent_help_browser": "Toon de pagina's die je het laatst opende in het hoofdmenu en het commandopalet. Bewaard in deze browser.",
       "save_actions": {
         "save": "Opslaan",
         "save_help": "Blijf op het object.",

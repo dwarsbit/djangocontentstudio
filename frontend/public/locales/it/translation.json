@@ -990,6 +990,9 @@
       "save_action": "Azione di salvataggio predefinita",
       "save_action_help": "Cosa fa il pulsante Salva nelle pagine di modifica. Le altre azioni restano nel menu accanto, e {{shortcut}} salva sempre e resta sulla pagina.",
       "saved": "Preferenze salvate",
+      "show_recent": "Mostra pagine recenti",
+      "show_recent_help": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi.",
+      "show_recent_help_browser": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi. Salvato in questo browser.",
       "save_actions": {
         "save": "Salva",
         "save_help": "Resta sull’oggetto.",

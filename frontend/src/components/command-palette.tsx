@@ -125,7 +125,7 @@ export function CommandPalette({
   );
 
   const recent = useRecentItems();
-  const recentItems = recent.items.slice(0, recent.limit);
+  const recentItems = recent.enabled ? recent.items.slice(0, recent.limit) : [];
 
   const hasStaticEntries =
     navigableModels.length > 0 ||

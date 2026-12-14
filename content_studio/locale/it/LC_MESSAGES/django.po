@@ -3102,3 +3102,7 @@ msgstr "preferiti del menu"
 #, python-format
 msgid "You can keep up to %(count)s favorites."
 msgstr "Puoi tenere fino a %(count)s preferiti."
+
+#: preferences/models.py:38
+msgid "Show recent pages"
+msgstr "Mostra pagine recenti"

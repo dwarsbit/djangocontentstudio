@@ -22,7 +22,9 @@
 - **Recent pages.** The main menu lists the edit pages the editor opened
   last, without their favorites, and the command palette offers them before
   anything is typed. They are kept in the browser. `MAIN_MENU_RECENT` sets
-  how many show (5); `0` turns the list off.
+  how many show (5); `0` turns the list off. Editors hide the list with
+  **Show recent pages** in their profile's Preferences card, kept on the
+  account with `content_studio.preferences` and in the browser without it.
 - **Sessions on the profile page.** With the new optional app
   `content_studio.contrib.sessions`, the profile page has a **Security**
   tab that lists where the editor is logged in: browser, system, IP
