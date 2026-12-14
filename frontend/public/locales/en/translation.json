@@ -1878,5 +1878,30 @@
     "selected": "In use",
     "reset": "Use the fallback again ({{item}})",
     "reset_value": "Use the fallback again"
+  },
+  "bulk_edit": {
+    "title_one": "Edit {{count}} item",
+    "title_other": "Edit {{count}} items",
+    "description": "Set fields on every selected item. Each item saves as if you edited it.",
+    "field": "Field",
+    "choose_field": "Choose a field",
+    "add_field": "Add field",
+    "remove_field": "Remove field",
+    "mode": "Change",
+    "mode_add": "Add",
+    "mode_remove": "Remove",
+    "mode_replace": "Replace",
+    "now": "Now: {{values}}",
+    "different_one": "{{count}} different value",
+    "different_other": "{{count}} different values",
+    "empty": "Empty",
+    "yes": "Yes",
+    "no": "No",
+    "save_one": "Save {{count}} item",
+    "save_other": "Save {{count}} items",
+    "saved_one": "Changed {{count}} item",
+    "saved_other": "Changed {{count}} items",
+    "unchanged": "Nothing changed: the selected items already have these values.",
+    "forbidden": "You may not change all selected items."
   }
 }

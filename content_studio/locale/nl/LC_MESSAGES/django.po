@@ -3115,3 +3115,20 @@ msgstr "Je kunt maximaal %(count)s favorieten bewaren."
 #: preferences/models.py:38
 msgid "Show recent pages"
 msgstr "Recente pagina's tonen"
+
+#: bulk_edit.py
+msgid "Pick a field to change."
+msgstr "Kies een veld om te wijzigen."
+
+#: bulk_edit.py
+msgid "This field cannot be changed in bulk."
+msgstr "Dit veld kan niet in bulk worden gewijzigd."
+
+#: bulk_edit.py
+msgid "Unknown change."
+msgstr "Onbekende wijziging."
+
+#: bulk_edit.py
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "Niets opgeslagen: %(count)s items konden niet worden gewijzigd."

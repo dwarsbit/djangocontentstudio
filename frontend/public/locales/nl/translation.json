@@ -1878,5 +1878,30 @@
     "selected": "In gebruik",
     "reset": "Terugvalwaarde weer gebruiken ({{item}})",
     "reset_value": "Terugvalwaarde weer gebruiken"
+  },
+  "bulk_edit": {
+    "title_one": "{{count}} item bewerken",
+    "title_other": "{{count}} items bewerken",
+    "description": "Stel velden in op alle geselecteerde items. Elk item wordt opgeslagen alsof je het zelf bewerkte.",
+    "field": "Veld",
+    "choose_field": "Kies een veld",
+    "add_field": "Veld toevoegen",
+    "remove_field": "Veld verwijderen",
+    "mode": "Wijziging",
+    "mode_add": "Toevoegen",
+    "mode_remove": "Verwijderen",
+    "mode_replace": "Vervangen",
+    "now": "Nu: {{values}}",
+    "different_one": "{{count}} verschillende waarde",
+    "different_other": "{{count}} verschillende waarden",
+    "empty": "Leeg",
+    "yes": "Ja",
+    "no": "Nee",
+    "save_one": "{{count}} item opslaan",
+    "save_other": "{{count}} items opslaan",
+    "saved_one": "{{count}} item gewijzigd",
+    "saved_other": "{{count}} items gewijzigd",
+    "unchanged": "Niets gewijzigd: de geselecteerde items hebben deze waarden al.",
+    "forbidden": "Je mag niet alle geselecteerde items wijzigen."
   }
 }

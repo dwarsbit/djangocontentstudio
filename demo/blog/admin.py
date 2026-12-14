@@ -160,6 +160,9 @@ class ArticleStudio(ModelStudio):
     # Edited in place in the table: each cell saves when the editor
     # leaves it. The title, the first column, opens the article.
     table_edit = ["featured", "views", "author"]
+    # Edit in the bulk bar: set these on every selected article at
+    # once; categories are added, removed or replaced.
+    bulk_edit = ["stage", "author", "featured", "categories"]
     # The views of the list page, with a toggle: the table, the list,
     # the calendar of the publishing date, a board by stage and a
     # gallery of the covers.

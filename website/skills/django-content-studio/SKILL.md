@@ -37,7 +37,7 @@ before using an option this skill does not show.
   (`content_studio.models`) are optional. Never import the `blueprint`
   package.
 - **Run `python manage.py check` after every change.** The system checks
-  (`content_studio.E001`–`E073`, `W001`–`W046`, all listed on
+  (`content_studio.E001`–`E074`, `W001`–`W046`, all listed on
   https://djangocontentstudio.org/docs/system-checks.md) report most configuration
   mistakes: unknown fields, required fields missing from the form, duplicate
   IDs, wrong widget types. Treat warnings as bugs.
@@ -217,8 +217,12 @@ adds other inputs, `when=` takes `Q` over the dialog's values. `Button`
 takes the same `fields` (`handle(obj, request, data)`). `row_actions` picks
 the actions in each list row's ⋯ menu (default `["duplicate", "delete"]`,
 duplicate only with `allow_duplication`); `edit_actions` picks the
-`@bulk_action` methods in the edit page's ⋯ menu (default none). Docs:
-https://djangocontentstudio.org/docs/list-page.md.
+`@bulk_action` methods in the edit page's ⋯ menu (default none). For
+setting fields on the selection, prefer `bulk_edit = ["status", "author"]`
+over a custom action: the bulk bar's built-in Edit sets them on every
+selected object through the edit page's save (hooks, validation, history),
+all or nothing, with Add/Remove/Replace for many-to-many fields (check
+E074). Docs: https://djangocontentstudio.org/docs/list-page.md.
 
 ## Edit page
 

@@ -23,6 +23,7 @@ from .actions import (
     PUBLISHING_ACTION_IDS,
     DUPLICATE_ACTION_ID,
     EXPORT_ACTION_ID,
+    EDIT_ACTION_ID,
     declared_bulk_actions,
 )
 from .admin import (
@@ -367,11 +368,33 @@ def bulk_action_errors(studio) -> list[tuple[str, str]]:
             )
         )
 
+    from .bulk_edit import declared_bulk_edit
+
+    editable = bool(declared_bulk_edit(studio))
+
+    if editable and EDIT_ACTION_ID in declared:
+        errors.append(
+            (
+                "content_studio.E007",
+                f"{studio.__class__.__name__}.bulk action "
+                f"{EDIT_ACTION_ID!r} shadows the built-in edit action of "
+                "bulk_edit; give it another name.",
+            )
+        )
+
     if actions is not None:
         seen = set()
 
         for name in actions:
-            if name == EXPORT_ACTION_ID and not exportable and name not in declared:
+            if name == EDIT_ACTION_ID and not editable and name not in declared:
+                errors.append(
+                    (
+                        "content_studio.E007",
+                        f"{studio.__class__.__name__}.actions contains "
+                        f"{name!r}, but the studio sets no bulk_edit fields.",
+                    )
+                )
+            elif name == EXPORT_ACTION_ID and not exportable and name not in declared:
                 errors.append(
                     (
                         "content_studio.E007",
@@ -393,7 +416,7 @@ def bulk_action_errors(studio) -> list[tuple[str, str]]:
                         )
                     )
             elif (
-                name not in (DELETE_ACTION_ID, EXPORT_ACTION_ID)
+                name not in (DELETE_ACTION_ID, EXPORT_ACTION_ID, EDIT_ACTION_ID)
                 and name not in declared
             ):
                 errors.append(
@@ -3286,6 +3309,67 @@ def table_edit_errors(studio) -> list[tuple[str, str]]:
     return errors
 
 
+def bulk_edit_errors(studio) -> list[tuple[str, str]]:
+    """
+    A misconfigured bulk_edit, as (check id, message) pairs (E074): each
+    name must be a model field that bulk edit can set (not the primary
+    key, a unique, file or publishing field, or a reverse relation),
+    written by the edit page and not read-only.
+    """
+    from .bulk_edit import bulk_edit_field_error
+
+    owner = f"{studio.__class__.__name__}.bulk_edit"
+    names = getattr(studio, "bulk_edit", None)
+
+    if names is None:
+        return []
+
+    if not isinstance(names, (list, tuple)):
+        return [("content_studio.E074", f"{owner} must be a list of field names.")]
+
+    errors = []
+
+    try:
+        form_names = edit_form_field_names(studio)
+    except Exception:
+        form_names = None
+
+    readonly = set(getattr(studio, "readonly_fields", None) or [])
+    seen = set()
+
+    for name in names:
+        if not isinstance(name, str):
+            errors.append(
+                (
+                    "content_studio.E074",
+                    f"{owner} entries must be field names; got {name!r}.",
+                )
+            )
+            continue
+
+        if name in seen:
+            errors.append(
+                ("content_studio.E074", f"{owner} has {name!r} more than once.")
+            )
+            continue
+
+        seen.add(name)
+        reason = bulk_edit_field_error(studio, name)
+
+        if reason is None and form_names is not None and name not in form_names:
+            reason = "is not a field the edit page writes"
+
+        if reason is None and name in readonly:
+            reason = "is read-only"
+
+        if reason:
+            errors.append(
+                ("content_studio.E074", f"{owner} has {name!r}, which {reason}.")
+            )
+
+    return errors
+
+
 def table_edit_warnings(studio) -> list[tuple[str, str]]:
     """
     Inline editing that does not show, or the Django admin's name for it
@@ -5355,6 +5439,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
         for check_id, error in table_edit_errors(studio):
+            messages.append(checks.Error(error, obj=obj, id=check_id))
+
+        for check_id, error in bulk_edit_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
         for check_id, error in edit_form_config_errors(studio):

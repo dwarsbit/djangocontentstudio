@@ -3106,3 +3106,20 @@ msgstr "Puoi tenere fino a %(count)s preferiti."
 #: preferences/models.py:38
 msgid "Show recent pages"
 msgstr "Mostra pagine recenti"
+
+#: bulk_edit.py
+msgid "Pick a field to change."
+msgstr "Scegli un campo da modificare."
+
+#: bulk_edit.py
+msgid "This field cannot be changed in bulk."
+msgstr "Questo campo non può essere modificato in blocco."
+
+#: bulk_edit.py
+msgid "Unknown change."
+msgstr "Modifica sconosciuta."
+
+#: bulk_edit.py
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "Nulla è stato salvato: %(count)s elementi non sono stati modificati."
