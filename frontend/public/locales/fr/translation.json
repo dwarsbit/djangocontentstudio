@@ -92,7 +92,18 @@
     "status": "État du système",
     "language": "Langue",
     "language_failed": "La langue n’a pas pu être modifiée.",
-    "audit_log": "Journal d'audit"
+    "audit_log": "Journal d'audit",
+    "recent": "Récents",
+    "empty_group": "Aucun modèle"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "add_named": "Ajouter {{name}} aux favoris",
+    "remove_named": "Retirer {{name}} des favoris",
+    "options": "Options pour {{name}}",
+    "failed": "Vos favoris n’ont pas pu être enregistrés."
   },
   "editor": {
     "title_create": "Créer : {{modelName}}",
@@ -948,6 +959,7 @@
     "title": "Profil",
     "overview": "Vue d’ensemble",
     "edit": "Modifier le profil",
+    "security": "Sécurité",
     "superuser": "Superutilisateur",
     "member_since": "Membre depuis",
     "last_login": "Dernière connexion",
@@ -990,6 +1002,9 @@
       "save_action": "Action d’enregistrement par défaut",
       "save_action_help": "Ce que fait le bouton Enregistrer sur les pages de modification. Les autres restent dans le menu à côté, et {{shortcut}} enregistre toujours sans quitter la page.",
       "saved": "Préférences enregistrées",
+      "show_recent": "Afficher les pages récentes",
+      "show_recent_help": "Lister les dernières pages ouvertes dans le menu principal et la palette de commandes.",
+      "show_recent_help_browser": "Lister les dernières pages ouvertes dans le menu principal et la palette de commandes. Enregistré dans ce navigateur.",
       "save_actions": {
         "save": "Enregistrer",
         "save_help": "Rester sur l’objet.",
@@ -998,6 +1013,31 @@
         "close": "Enregistrer et fermer",
         "close_help": "Revenir à la liste."
       }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Où vous êtes connecté. Déconnectez une session que vous ne reconnaissez pas et changez votre mot de passe.",
+      "error": "Vos sessions n'ont pas pu être chargées.",
+      "only_here": "Vous n'êtes connecté nulle part ailleurs.",
+      "this_device": "Cet appareil",
+      "logged_in": "Connecté le {{date}}",
+      "active_now": "Actif maintenant",
+      "active": "Actif {{when}}",
+      "last_active": "Dernière activité le {{date}}",
+      "log_out": "Se déconnecter",
+      "log_out_label": "Déconnecter {{label}}",
+      "log_out_others": "Se déconnecter partout ailleurs",
+      "confirm_title": "Se déconnecter partout ailleurs ?",
+      "confirm_description_one": "Cela déconnecte {{count}} autre session. Vous restez connecté ici.",
+      "confirm_description_other": "Cela déconnecte {{count}} autres sessions. Vous restez connecté ici.",
+      "confirm_description_many": "Cela déconnecte {{count}} autres sessions. Vous restez connecté ici.",
+      "confirm_ok_one": "Déconnecter {{count}} session",
+      "confirm_ok_other": "Déconnecter {{count}} sessions",
+      "confirm_ok_many": "Déconnecter {{count}} sessions",
+      "ended": "Session déconnectée",
+      "ended_others_one": "{{count}} session déconnectée",
+      "ended_others_other": "{{count}} sessions déconnectées",
+      "ended_others_many": "{{count}} sessions déconnectées"
     }
   },
   "history": {
@@ -1927,5 +1967,34 @@
     "selected": "Utilisée",
     "reset": "Utiliser à nouveau la valeur de repli ({{item}})",
     "reset_value": "Utiliser à nouveau la valeur de repli"
+  },
+  "bulk_edit": {
+    "title_one": "Modifier {{count}} élément",
+    "title_other": "Modifier {{count}} éléments",
+    "title_many": "Modifier {{count}} éléments",
+    "description": "Définissez des champs sur tous les éléments sélectionnés. Chaque élément est enregistré comme si vous l’aviez modifié.",
+    "field": "Champ",
+    "choose_field": "Choisir un champ",
+    "add_field": "Ajouter un champ",
+    "remove_field": "Retirer le champ",
+    "mode": "Modification",
+    "mode_add": "Ajouter",
+    "mode_remove": "Retirer",
+    "mode_replace": "Remplacer",
+    "now": "Actuellement : {{values}}",
+    "different_one": "{{count}} valeur différente",
+    "different_other": "{{count}} valeurs différentes",
+    "different_many": "{{count}} valeurs différentes",
+    "empty": "Vide",
+    "yes": "Oui",
+    "no": "Non",
+    "save_one": "Enregistrer {{count}} élément",
+    "save_other": "Enregistrer {{count}} éléments",
+    "save_many": "Enregistrer {{count}} éléments",
+    "saved_one": "{{count}} élément modifié",
+    "saved_other": "{{count}} éléments modifiés",
+    "saved_many": "{{count}} éléments modifiés",
+    "unchanged": "Rien n’a changé : les éléments sélectionnés ont déjà ces valeurs.",
+    "forbidden": "Vous ne pouvez pas modifier tous les éléments sélectionnés."
   }
 }

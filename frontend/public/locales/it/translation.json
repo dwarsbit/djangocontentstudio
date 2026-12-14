@@ -92,7 +92,18 @@
     "status": "Stato del sistema",
     "language": "Lingua",
     "language_failed": "Non è stato possibile cambiare la lingua.",
-    "audit_log": "Registro attività"
+    "audit_log": "Registro attività",
+    "recent": "Recenti",
+    "empty_group": "Nessun modello"
+  },
+  "favorites": {
+    "title": "Preferiti",
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti",
+    "add_named": "Aggiungi {{name}} ai preferiti",
+    "remove_named": "Rimuovi {{name}} dai preferiti",
+    "options": "Opzioni per {{name}}",
+    "failed": "Non è stato possibile salvare i preferiti."
   },
   "editor": {
     "title_create": "Crea {{modelName}}",
@@ -948,6 +959,7 @@
     "title": "Profilo",
     "overview": "Panoramica",
     "edit": "Modifica profilo",
+    "security": "Sicurezza",
     "superuser": "Superutente",
     "member_since": "Membro dal",
     "last_login": "Ultimo accesso",
@@ -990,6 +1002,9 @@
       "save_action": "Azione di salvataggio predefinita",
       "save_action_help": "Cosa fa il pulsante Salva nelle pagine di modifica. Le altre azioni restano nel menu accanto, e {{shortcut}} salva sempre e resta sulla pagina.",
       "saved": "Preferenze salvate",
+      "show_recent": "Mostra pagine recenti",
+      "show_recent_help": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi.",
+      "show_recent_help_browser": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi. Salvato in questo browser.",
       "save_actions": {
         "save": "Salva",
         "save_help": "Resta sull’oggetto.",
@@ -998,6 +1013,31 @@
         "close": "Salva e chiudi",
         "close_help": "Torna all’elenco."
       }
+    },
+    "sessions": {
+      "title": "Sessioni",
+      "description": "Dove hai effettuato l'accesso. Disconnetti una sessione che non riconosci e cambia la password.",
+      "error": "Impossibile caricare le tue sessioni.",
+      "only_here": "Non hai effettuato l'accesso da nessun'altra parte.",
+      "this_device": "Questo dispositivo",
+      "logged_in": "Accesso il {{date}}",
+      "active_now": "Attiva ora",
+      "active": "Attiva {{when}}",
+      "last_active": "Ultima attività il {{date}}",
+      "log_out": "Esci",
+      "log_out_label": "Disconnetti {{label}}",
+      "log_out_others": "Esci da tutte le altre parti",
+      "confirm_title": "Uscire da tutte le altre parti?",
+      "confirm_description_one": "Questo disconnette {{count}} altra sessione. Qui resti connesso.",
+      "confirm_description_other": "Questo disconnette {{count}} altre sessioni. Qui resti connesso.",
+      "confirm_description_many": "Questo disconnette {{count}} altre sessioni. Qui resti connesso.",
+      "confirm_ok_one": "Disconnetti {{count}} sessione",
+      "confirm_ok_other": "Disconnetti {{count}} sessioni",
+      "confirm_ok_many": "Disconnetti {{count}} sessioni",
+      "ended": "Sessione disconnessa",
+      "ended_others_one": "{{count}} sessione disconnessa",
+      "ended_others_other": "{{count}} sessioni disconnesse",
+      "ended_others_many": "{{count}} sessioni disconnesse"
     }
   },
   "history": {
@@ -1927,5 +1967,34 @@
     "selected": "In uso",
     "reset": "Usa di nuovo il valore di riserva ({{item}})",
     "reset_value": "Usa di nuovo il valore di riserva"
+  },
+  "bulk_edit": {
+    "title_one": "Modifica {{count}} elemento",
+    "title_other": "Modifica {{count}} elementi",
+    "title_many": "Modifica {{count}} elementi",
+    "description": "Imposta i campi su tutti gli elementi selezionati. Ogni elemento viene salvato come se lo avessi modificato tu.",
+    "field": "Campo",
+    "choose_field": "Scegli un campo",
+    "add_field": "Aggiungi campo",
+    "remove_field": "Rimuovi campo",
+    "mode": "Modifica",
+    "mode_add": "Aggiungi",
+    "mode_remove": "Rimuovi",
+    "mode_replace": "Sostituisci",
+    "now": "Ora: {{values}}",
+    "different_one": "{{count}} valore diverso",
+    "different_other": "{{count}} valori diversi",
+    "different_many": "{{count}} valori diversi",
+    "empty": "Vuoto",
+    "yes": "Sì",
+    "no": "No",
+    "save_one": "Salva {{count}} elemento",
+    "save_other": "Salva {{count}} elementi",
+    "save_many": "Salva {{count}} elementi",
+    "saved_one": "{{count}} elemento modificato",
+    "saved_other": "{{count}} elementi modificati",
+    "saved_many": "{{count}} elementi modificati",
+    "unchanged": "Nessuna modifica: gli elementi selezionati hanno già questi valori.",
+    "forbidden": "Non puoi modificare tutti gli elementi selezionati."
   }
 }

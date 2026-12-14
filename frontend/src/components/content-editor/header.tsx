@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { PiArrowLeftBold, PiDotsThreeBold } from "react-icons/pi";
 import { toast } from "sonner";
 
+import { FavoriteButton } from "@/components/favorite-button";
 import {
   FollowButton,
   FollowMenuItem,
@@ -35,7 +36,9 @@ import {
 } from "@/components/ui/tooltip";
 import { useAdminInfo } from "@/hooks/use-admin-info";
 import useConfirmDialog from "@/hooks/use-confirm-dialog";
+import { useFavorites } from "@/hooks/use-favorites";
 import { useHttp } from "@/hooks/use-http";
+import { useRecordRecent } from "@/hooks/use-recent-items";
 import { useRunAction } from "@/hooks/use-run-action";
 import { isSafeHref } from "@/lib/html";
 import { formatKeptAt } from "@/lib/recovery";
@@ -111,6 +114,25 @@ export function Header({
   const form = useFormContext();
   const isCreate = !resource?.id;
   const isSingleton = model?.admin.is_singleton ?? false;
+  // The page as a favorite and a recent item: a singleton's is the
+  // model's. Not for dialogs or the create page.
+  const page =
+    !dialog && !isCreate && resource && model
+      ? {
+          model: model.label,
+          id: isSingleton ? null : String(resource.id),
+          title: isSingleton ? model.verbose_name_plural : resource.__str__,
+        }
+      : null;
+  useRecordRecent(page?.model, page?.id, page?.title);
+  const { rename: renameFavorite } = useFavorites();
+  useEffect(() => {
+    if (page) {
+      renameFavorite(page.model, page.id, page.title);
+    }
+    // renameFavorite changes with every render; the page decides.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page?.model, page?.id, page?.title]);
   // Follow, with the notifications app; not in dialogs (inline rows and
   // related objects are followed through their own pages).
   const canFollow =
@@ -277,6 +299,14 @@ export function Header({
             }
             meta={
               <>
+                {page && (
+                  <FavoriteButton
+                    model={page.model}
+                    objectId={page.id}
+                    title={page.title}
+                    className="-ml-1"
+                  />
+                )}
                 {resource && publishing && (
                   <PublishingBadge
                     state={publishing.info.state}

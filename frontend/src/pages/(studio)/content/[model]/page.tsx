@@ -19,6 +19,7 @@ import {
   ContentLanguageProvider,
   LanguageMenu,
 } from "@/components/content-editor/content-language";
+import { FavoriteButton } from "@/components/favorite-button";
 import { HeaderTabs } from "@/components/header-tabs";
 import { ImportDialog } from "@/components/import-dialog";
 import {
@@ -392,6 +393,14 @@ export function ModelListPage() {
             )
           }
           title={model.verbose_name_plural}
+          meta={
+            <FavoriteButton
+              model={model.label}
+              objectId={null}
+              title={model.verbose_name_plural}
+              className="-ml-1"
+            />
+          }
           description={model.admin.list.description}
           actions={
             <>
@@ -691,6 +700,7 @@ export function ModelListPage() {
             model={model}
             actions={actions}
             ids={Array.from(selected)}
+            rows={data?.results}
             ordering={effectiveOrdering}
             onDone={clearSelection}
           />

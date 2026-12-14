@@ -71,6 +71,10 @@ const router = createBrowserRouter(
                   element: <ProfilePage tab="edit" />,
                 },
                 {
+                  path: "profile/security",
+                  element: <ProfilePage tab="security" />,
+                },
+                {
                   path: "status",
                   element: <StatusPage />,
                 },

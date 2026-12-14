@@ -92,7 +92,18 @@
     "status": "Status do sistema",
     "language": "Idioma",
     "language_failed": "Não foi possível alterar o idioma.",
-    "audit_log": "Log de auditoria"
+    "audit_log": "Log de auditoria",
+    "recent": "Recentes",
+    "empty_group": "Nenhum modelo"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Adicionar aos favoritos",
+    "remove": "Remover dos favoritos",
+    "add_named": "Adicionar {{name}} aos favoritos",
+    "remove_named": "Remover {{name}} dos favoritos",
+    "options": "Opções de {{name}}",
+    "failed": "Não foi possível salvar seus favoritos."
   },
   "editor": {
     "title_create": "Criar {{modelName}}",
@@ -948,6 +959,7 @@
     "title": "Perfil",
     "overview": "Visão geral",
     "edit": "Editar perfil",
+    "security": "Segurança",
     "superuser": "Superusuário",
     "member_since": "Membro desde",
     "last_login": "Último acesso",
@@ -990,6 +1002,9 @@
       "save_action": "Ação de salvar padrão",
       "save_action_help": "O que o botão Salvar faz nas páginas de edição. As outras opções ficam no menu ao lado, e {{shortcut}} sempre salva e continua na página.",
       "saved": "Preferências salvas",
+      "show_recent": "Mostrar páginas recentes",
+      "show_recent_help": "Lista as últimas páginas que você abriu no menu principal e na paleta de comandos.",
+      "show_recent_help_browser": "Lista as últimas páginas que você abriu no menu principal e na paleta de comandos. Salvo neste navegador.",
       "save_actions": {
         "save": "Salvar",
         "save_help": "Continuar no objeto.",
@@ -998,6 +1013,31 @@
         "close": "Salvar e fechar",
         "close_help": "Voltar para a lista."
       }
+    },
+    "sessions": {
+      "title": "Sessões",
+      "description": "Onde você está conectado. Encerre uma sessão que você não reconhece e altere sua senha.",
+      "error": "Não foi possível carregar suas sessões.",
+      "only_here": "Você não está conectado em nenhum outro lugar.",
+      "this_device": "Este dispositivo",
+      "logged_in": "Entrou em {{date}}",
+      "active_now": "Ativa agora",
+      "active": "Ativa {{when}}",
+      "last_active": "Última atividade em {{date}}",
+      "log_out": "Sair",
+      "log_out_label": "Encerrar {{label}}",
+      "log_out_others": "Sair de todos os outros lugares",
+      "confirm_title": "Sair de todos os outros lugares?",
+      "confirm_description_one": "Isso encerra {{count}} outra sessão. Você continua conectado aqui.",
+      "confirm_description_other": "Isso encerra {{count}} outras sessões. Você continua conectado aqui.",
+      "confirm_description_many": "Isso encerra {{count}} outras sessões. Você continua conectado aqui.",
+      "confirm_ok_one": "Encerrar {{count}} sessão",
+      "confirm_ok_other": "Encerrar {{count}} sessões",
+      "confirm_ok_many": "Encerrar {{count}} sessões",
+      "ended": "Sessão encerrada",
+      "ended_others_one": "{{count}} sessão encerrada",
+      "ended_others_other": "{{count}} sessões encerradas",
+      "ended_others_many": "{{count}} sessões encerradas"
     }
   },
   "history": {
@@ -1927,5 +1967,34 @@
     "selected": "Em uso",
     "reset": "Usar o valor substituto novamente ({{item}})",
     "reset_value": "Usar o valor substituto novamente"
+  },
+  "bulk_edit": {
+    "title_one": "Editar {{count}} item",
+    "title_other": "Editar {{count}} itens",
+    "title_many": "Editar {{count}} itens",
+    "description": "Defina campos em todos os itens selecionados. Cada item é salvo como se você o tivesse editado.",
+    "field": "Campo",
+    "choose_field": "Escolha um campo",
+    "add_field": "Adicionar campo",
+    "remove_field": "Remover campo",
+    "mode": "Alteração",
+    "mode_add": "Adicionar",
+    "mode_remove": "Remover",
+    "mode_replace": "Substituir",
+    "now": "Agora: {{values}}",
+    "different_one": "{{count}} valor diferente",
+    "different_other": "{{count}} valores diferentes",
+    "different_many": "{{count}} valores diferentes",
+    "empty": "Vazio",
+    "yes": "Sim",
+    "no": "Não",
+    "save_one": "Salvar {{count}} item",
+    "save_other": "Salvar {{count}} itens",
+    "save_many": "Salvar {{count}} itens",
+    "saved_one": "{{count}} item alterado",
+    "saved_other": "{{count}} itens alterados",
+    "saved_many": "{{count}} itens alterados",
+    "unchanged": "Nada mudou: os itens selecionados já têm esses valores.",
+    "forbidden": "Você não pode alterar todos os itens selecionados."
   }
 }

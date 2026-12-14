@@ -91,7 +91,18 @@
     "status": "Systeemstatus",
     "language": "Taal",
     "language_failed": "De taal kon niet worden gewijzigd.",
-    "audit_log": "Auditlog"
+    "audit_log": "Auditlog",
+    "recent": "Recent",
+    "empty_group": "Geen modellen"
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "add": "Toevoegen aan favorieten",
+    "remove": "Verwijderen uit favorieten",
+    "add_named": "{{name}} toevoegen aan favorieten",
+    "remove_named": "{{name}} verwijderen uit favorieten",
+    "options": "Opties voor {{name}}",
+    "failed": "Je favorieten konden niet worden opgeslagen."
   },
   "editor": {
     "title_create": "Maak {{modelName}} aan",
@@ -921,6 +932,7 @@
     "title": "Profiel",
     "overview": "Overzicht",
     "edit": "Profiel bewerken",
+    "security": "Beveiliging",
     "superuser": "Superuser",
     "member_since": "Lid sinds",
     "last_login": "Laatst ingelogd",
@@ -963,6 +975,9 @@
       "save_action": "Standaard opslagactie",
       "save_action_help": "Wat de knop Opslaan op bewerkpagina's doet. De andere staan in het menu ernaast, en {{shortcut}} slaat altijd op en blijft op de pagina.",
       "saved": "Voorkeuren opgeslagen",
+      "show_recent": "Recente pagina's tonen",
+      "show_recent_help": "Toon de pagina's die je het laatst opende in het hoofdmenu en het commandopalet.",
+      "show_recent_help_browser": "Toon de pagina's die je het laatst opende in het hoofdmenu en het commandopalet. Bewaard in deze browser.",
       "save_actions": {
         "save": "Opslaan",
         "save_help": "Blijf op het object.",
@@ -971,6 +986,28 @@
         "close": "Opslaan en sluiten",
         "close_help": "Ga terug naar de lijst."
       }
+    },
+    "sessions": {
+      "title": "Sessies",
+      "description": "Waar je bent ingelogd. Log een sessie die je niet herkent uit en wijzig je wachtwoord.",
+      "error": "Je sessies konden niet worden geladen.",
+      "only_here": "Je bent nergens anders ingelogd.",
+      "this_device": "Dit apparaat",
+      "logged_in": "Ingelogd {{date}}",
+      "active_now": "Nu actief",
+      "active": "Actief {{when}}",
+      "last_active": "Laatst actief {{date}}",
+      "log_out": "Uitloggen",
+      "log_out_label": "{{label}} uitloggen",
+      "log_out_others": "Overal anders uitloggen",
+      "confirm_title": "Overal anders uitloggen?",
+      "confirm_description_one": "Hiermee log je {{count}} andere sessie uit. Hier blijf je ingelogd.",
+      "confirm_description_other": "Hiermee log je {{count}} andere sessies uit. Hier blijf je ingelogd.",
+      "confirm_ok_one": "{{count}} sessie uitloggen",
+      "confirm_ok_other": "{{count}} sessies uitloggen",
+      "ended": "Sessie uitgelogd",
+      "ended_others_one": "{{count}} sessie uitgelogd",
+      "ended_others_other": "{{count}} sessies uitgelogd"
     }
   },
   "history": {
@@ -1853,5 +1890,30 @@
     "selected": "In gebruik",
     "reset": "Terugvalwaarde weer gebruiken ({{item}})",
     "reset_value": "Terugvalwaarde weer gebruiken"
+  },
+  "bulk_edit": {
+    "title_one": "{{count}} item bewerken",
+    "title_other": "{{count}} items bewerken",
+    "description": "Stel velden in op alle geselecteerde items. Elk item wordt opgeslagen alsof je het zelf bewerkte.",
+    "field": "Veld",
+    "choose_field": "Kies een veld",
+    "add_field": "Veld toevoegen",
+    "remove_field": "Veld verwijderen",
+    "mode": "Wijziging",
+    "mode_add": "Toevoegen",
+    "mode_remove": "Verwijderen",
+    "mode_replace": "Vervangen",
+    "now": "Nu: {{values}}",
+    "different_one": "{{count}} verschillende waarde",
+    "different_other": "{{count}} verschillende waarden",
+    "empty": "Leeg",
+    "yes": "Ja",
+    "no": "Nee",
+    "save_one": "{{count}} item opslaan",
+    "save_other": "{{count}} items opslaan",
+    "saved_one": "{{count}} item gewijzigd",
+    "saved_other": "{{count}} items gewijzigd",
+    "unchanged": "Niets gewijzigd: de geselecteerde items hebben deze waarden al.",
+    "forbidden": "Je mag niet alle geselecteerde items wijzigen."
   }
 }

@@ -10,7 +10,6 @@ same signals, stay out of the log.
 
 import datetime
 import logging
-import re
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.signals import (
@@ -21,10 +20,12 @@ from django.contrib.auth.signals import (
 from django.core.cache import cache
 from django.db import router, transaction
 from django.utils import timezone
-from django.utils.translation import gettext as _
 
 from ...settings import cs_settings
 from ...throttling import client_ip
+
+# Kept here for imports from before content_studio.user_agents existed.
+from ...user_agents import BROWSERS, SYSTEMS, describe_user_agent  # noqa: F401
 
 logger = logging.getLogger("content_studio.audit_log")
 
@@ -181,40 +182,3 @@ def maybe_prune():
             prune()
     except Exception:
         logger.warning("Could not prune the audit log.", exc_info=True)
-
-
-# Browsers, most specific first: Edge and Opera say Chrome too, Chrome
-# says Safari.
-BROWSERS = [
-    ("Edge", re.compile(r"Edg(?:e|A|iOS)?/")),
-    ("Opera", re.compile(r"OPR/|Opera")),
-    ("Samsung Internet", re.compile(r"SamsungBrowser/")),
-    ("Firefox", re.compile(r"Firefox/|FxiOS/")),
-    ("Chrome", re.compile(r"Chrome/|CriOS/")),
-    ("Safari", re.compile(r"Safari/")),
-]
-
-SYSTEMS = [
-    ("iOS", re.compile(r"iPhone|iPad|iPod")),
-    ("Android", re.compile(r"Android")),
-    ("ChromeOS", re.compile(r"CrOS")),
-    ("Windows", re.compile(r"Windows")),
-    ("macOS", re.compile(r"Mac OS X|Macintosh")),
-    ("Linux", re.compile(r"Linux")),
-]
-
-
-def describe_user_agent(user_agent: str) -> str:
-    """A short label for a user agent, such as "Firefox on macOS"."""
-    if not user_agent:
-        return ""
-
-    browser = next(
-        (name for name, pattern in BROWSERS if pattern.search(user_agent)), ""
-    )
-    system = next((name for name, pattern in SYSTEMS if pattern.search(user_agent)), "")
-
-    if browser and system:
-        return _("%(browser)s on %(system)s") % {"browser": browser, "system": system}
-
-    return browser or system or user_agent[:60]

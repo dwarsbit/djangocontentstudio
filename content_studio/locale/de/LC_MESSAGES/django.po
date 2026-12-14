@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 09:43+0000\n"
+"POT-Creation-Date: 2026-12-14 07:06+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -99,13 +99,13 @@ msgstr "Planen…"
 msgid "Scheduled %(count)s items."
 msgstr "%(count)s Einträge geplant."
 
-#: admin.py:824 admin.py:825 contrib/backups/status.py:21
+#: admin.py:838 admin.py:839 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
 #: notifications/tasks.py:162 publishing.py:726
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2185 publishing.py:734 review/models.py:45 user_studios.py:296
+#: admin.py:2201 publishing.py:734 review/models.py:45 user_studios.py:296
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Status"
@@ -369,8 +369,9 @@ msgstr "Abgemeldet"
 msgid "kind"
 msgstr "Art"
 
-#: contrib/audit_log/models.py:28 contrib/status/models.py:27
-#: contrib/two_factor/models.py:28 contrib/two_factor/models.py:55
+#: contrib/audit_log/models.py:28 contrib/sessions/models.py:31
+#: contrib/status/models.py:27 contrib/two_factor/models.py:28
+#: contrib/two_factor/models.py:55
 msgid "user"
 msgstr "Benutzer"
 
@@ -378,7 +379,7 @@ msgstr "Benutzer"
 msgid "username"
 msgstr "Benutzername"
 
-#: contrib/audit_log/models.py:38
+#: contrib/audit_log/models.py:38 contrib/sessions/models.py:41
 msgid "method"
 msgstr "Methode"
 
@@ -387,10 +388,12 @@ msgid "reason"
 msgstr "Grund"
 
 #: contrib/audit_log/models.py:42 contrib/audit_log/views.py:358
+#: contrib/sessions/models.py:43
+#: templates/content_studio/sessions/new_login.txt:6
 msgid "IP address"
 msgstr "IP-Adresse"
 
-#: contrib/audit_log/models.py:43
+#: contrib/audit_log/models.py:43 contrib/sessions/models.py:44
 msgid "user agent"
 msgstr "User-Agent"
 
@@ -420,16 +423,12 @@ msgstr "Eintragsaktion"
 msgid "entry actions"
 msgstr "Eintragsaktionen"
 
-#: contrib/audit_log/recording.py:218
-#, python-format
-msgid "%(browser)s on %(system)s"
-msgstr "%(browser)s unter %(system)s"
-
 #: contrib/audit_log/views.py:206
 msgid "This cursor is not valid."
 msgstr "Dieser Cursor ist ungültig."
 
 #: contrib/audit_log/views.py:348
+#: templates/content_studio/sessions/new_login.txt:7
 msgid "Time"
 msgstr "Zeit"
 
@@ -467,6 +466,7 @@ msgid "Reason"
 msgstr "Grund"
 
 #: contrib/audit_log/views.py:359
+#: templates/content_studio/sessions/new_login.txt:5
 msgid "Browser"
 msgstr "Browser"
 
@@ -841,39 +841,43 @@ msgstr "E-Mail-Aktivität"
 msgid "The email backend did not send it."
 msgstr "Das E-Mail-Backend hat sie nicht gesendet."
 
-#: contrib/email_activity/kinds.py:29
+#: contrib/email_activity/kinds.py:30
 msgid "Invite"
 msgstr "Einladung"
 
-#: contrib/email_activity/kinds.py:30
+#: contrib/email_activity/kinds.py:31
 msgid "Password link"
 msgstr "Passwort-Link"
 
-#: contrib/email_activity/kinds.py:31
+#: contrib/email_activity/kinds.py:32
 msgid "Password reset"
 msgstr "Passwort zurücksetzen"
 
-#: contrib/email_activity/kinds.py:32
+#: contrib/email_activity/kinds.py:33
 msgid "Two-factor reset"
 msgstr "Zwei-Faktor-Zurücksetzung"
 
-#: contrib/email_activity/kinds.py:33
+#: contrib/email_activity/kinds.py:34
 msgid "Email address changed"
 msgstr "E-Mail-Adresse geändert"
 
-#: contrib/email_activity/kinds.py:34 notifications/tasks.py:152
+#: contrib/email_activity/kinds.py:35 notifications/tasks.py:152
 msgid "Notification digest"
 msgstr "Benachrichtigungsübersicht"
 
-#: contrib/email_activity/kinds.py:35
+#: contrib/email_activity/kinds.py:36
 msgid "Test email"
 msgstr "Test-E-Mail"
 
-#: contrib/email_activity/kinds.py:36
+#: contrib/email_activity/kinds.py:37
 msgid "Error report"
 msgstr "Fehlerbericht"
 
-#: contrib/email_activity/kinds.py:75
+#: contrib/email_activity/kinds.py:38
+msgid "New login"
+msgstr "Neue Anmeldung"
+
+#: contrib/email_activity/kinds.py:77
 msgid "Other"
 msgstr "Sonstige"
 
@@ -1024,6 +1028,75 @@ msgid ""
 msgstr ""
 "Ihr Passwort wurde zurückgesetzt. Wenn Sie das nicht waren, wenden Sie sich "
 "bitte an Ihren Administrator."
+
+#: contrib/sessions/apps.py:12
+msgid "Sessions"
+msgstr "Sitzungen"
+
+#: contrib/sessions/emails.py:72
+msgid "Unknown browser"
+msgstr "Unbekannter Browser"
+
+#: contrib/sessions/emails.py:73
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: contrib/sessions/emails.py:83
+#, python-format
+msgid "New login to %(site)s"
+msgstr "Neue Anmeldung bei %(site)s"
+
+#: contrib/sessions/models.py:21
+msgid "Logged out"
+msgstr "Abgemeldet"
+
+#: contrib/sessions/models.py:23
+msgid "Logged out from another session"
+msgstr "Von einer anderen Sitzung abgemeldet"
+
+#: contrib/sessions/models.py:26
+msgid "Replaced"
+msgstr "Ersetzt"
+
+#: contrib/sessions/models.py:35
+msgid "session id"
+msgstr "Sitzungs-ID"
+
+#: contrib/sessions/models.py:38
+msgid "fingerprint"
+msgstr "Fingerabdruck"
+
+#: contrib/sessions/models.py:42
+msgid "two-factor"
+msgstr "Zwei-Faktor"
+
+#: contrib/sessions/models.py:45
+msgid "logged in at"
+msgstr "angemeldet am"
+
+#: contrib/sessions/models.py:46
+msgid "last active at"
+msgstr "zuletzt aktiv am"
+
+#: contrib/sessions/models.py:48 previews/models.py:31
+msgid "expires at"
+msgstr "läuft ab am"
+
+#: contrib/sessions/models.py:49
+msgid "ended at"
+msgstr "beendet am"
+
+#: contrib/sessions/models.py:51
+msgid "end reason"
+msgstr "Grund der Beendigung"
+
+#: contrib/sessions/models.py:55
+msgid "session"
+msgstr "Sitzung"
+
+#: contrib/sessions/models.py:56
+msgid "sessions"
+msgstr "Sitzungen"
 
 #: contrib/settings/apps.py:27
 msgid "Environment settings"
@@ -1538,7 +1611,7 @@ msgstr "Letzte Läufe"
 msgid "The latest tasks the workers ran"
 msgstr "Die letzten Aufgaben, die die Worker ausgeführt haben"
 
-#: dashboard/tasks.py:346
+#: dashboard/tasks.py:347
 msgid "Tasks"
 msgstr "Aufgaben"
 
@@ -1654,7 +1727,7 @@ msgstr "Noch kein Heartbeat von einem Worker. Läuft der Worker?"
 msgid "No heartbeat for %(minutes)s minutes. Is the worker running?"
 msgstr "Seit %(minutes)s Minuten kein Heartbeat. Läuft der Worker?"
 
-#: health/heartbeat.py:111
+#: health/heartbeat.py:186
 #, python-format
 msgid ""
 "The cache (%(name)s) isn't shared between processes, so a worker's heartbeat "
@@ -1663,15 +1736,15 @@ msgstr ""
 "Der Cache (%(name)s) wird nicht zwischen Prozessen geteilt, daher ist der "
 "Heartbeat eines Workers nicht sichtbar."
 
-#: health/heartbeat.py:118
+#: health/heartbeat.py:193
 msgid "Tasks run in the request, so there is no worker."
 msgstr "Tasks laufen in der Anfrage, daher gibt es keinen Worker."
 
-#: health/heartbeat.py:126
+#: health/heartbeat.py:197
 msgid "No task backend connected."
 msgstr "Kein Task-Backend verbunden."
 
-#: health/heartbeat.py:127
+#: health/heartbeat.py:198
 msgid "The task backend doesn't send a heartbeat."
 msgstr "Das Task-Backend sendet keinen Heartbeat."
 
@@ -2232,10 +2305,6 @@ msgstr "Schlüssel-Hash"
 msgid "note"
 msgstr "Notiz"
 
-#: previews/models.py:31
-msgid "expires at"
-msgstr "läuft ab am"
-
 #: previews/models.py:32
 msgid "opens"
 msgstr "Aufrufe"
@@ -2256,7 +2325,7 @@ msgstr "geteilte Entwurfslinks"
 msgid "Enter your current password to confirm."
 msgstr "Gib zur Bestätigung dein aktuelles Passwort ein."
 
-#: profile.py:151 profile.py:453
+#: profile.py:151 profile.py:455
 msgid "Your current password is not correct."
 msgstr "Ihr aktuelles Passwort ist nicht korrekt."
 
@@ -2265,9 +2334,13 @@ msgstr "Ihr aktuelles Passwort ist nicht korrekt."
 msgid "Your email address for %(site)s was changed"
 msgstr "Deine E-Mail-Adresse für %(site)s wurde geändert"
 
-#: profile.py:459
+#: profile.py:461
 msgid "Enter a new password."
 msgstr "Geben Sie ein neues Passwort ein."
+
+#: profile.py:518
+msgid "Use Log out to end this session."
+msgstr "Verwende Abmelden, um diese Sitzung zu beenden."
 
 #: publishing.py:71
 msgid "Draft"
@@ -2520,6 +2593,32 @@ msgstr "Link läuft ab am %(date)s"
 msgid "Edit"
 msgstr "Bearbeiten"
 
+#: templates/content_studio/sessions/new_login.txt:1
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Someone just logged in to %(site_title)s with your account, from a browser "
+"that has not been used for it in the last 30 days."
+msgstr ""
+"Hallo %(name)s,\n"
+"\n"
+"gerade hat sich jemand mit deinem Konto bei %(site_title)s angemeldet, aus "
+"einem Browser, der in den letzten 30 Tagen nicht dafür verwendet wurde."
+
+#: templates/content_studio/sessions/new_login.txt:9
+msgid "Was this you? Then there is nothing to do."
+msgstr "Warst du das? Dann musst du nichts tun."
+
+#: templates/content_studio/sessions/new_login.txt:11
+#, python-format
+msgid ""
+"Not you? Log out that session and change your password:\n"
+"%(url)s"
+msgstr ""
+"Warst du das nicht? Melde diese Sitzung ab und ändere dein Passwort:\n"
+"%(url)s"
+
 #: templates/content_studio/users/email_changed.txt:1
 #, python-format
 msgid ""
@@ -2615,6 +2714,11 @@ msgstr "Der Upload ist abgelaufen. Wählen Sie die Datei erneut aus."
 #: uploads.py:130
 msgid "The upload is not valid."
 msgstr "Der Upload ist ungültig."
+
+#: user_agents.py:55
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s unter %(system)s"
 
 #: user_studios.py:67
 msgid "This user has not logged in yet."
@@ -2743,12 +2847,12 @@ msgstr ""
 "Das Objekt konnte nicht gespeichert werden: Es steht im Konflikt mit einem "
 "vorhandenen Objekt."
 
-#: viewsets.py:742
+#: viewsets.py:809
 #, python-format
 msgid "The file is too large; it can be %(size)s at most."
 msgstr "Die Datei ist zu groß; sie darf höchstens %(size)s groß sein."
 
-#: viewsets.py:781
+#: viewsets.py:848
 #, python-format
 msgid ""
 "The file has %(count)s rows; at most %(max)s can be imported at once. Split "
@@ -2757,70 +2861,70 @@ msgstr ""
 "Die Datei hat %(count)s Zeilen; höchstens %(max)s können auf einmal "
 "importiert werden. Teilen Sie sie in kleinere Dateien auf."
 
-#: viewsets.py:877
+#: viewsets.py:944
 msgid "The object could not be restored: it conflicts with an existing object."
 msgstr ""
 "Das Objekt konnte nicht wiederhergestellt werden: Es steht im Konflikt mit "
 "einem vorhandenen Objekt."
 
-#: viewsets.py:946
+#: viewsets.py:1013
 msgid "This model is published after review: submit it for review."
 msgstr ""
 "Dieses Modell wird nach einer Prüfung veröffentlicht: reiche es zur Prüfung "
 "ein."
 
-#: viewsets.py:967
+#: viewsets.py:1034
 msgid "There are no unpublished changes."
 msgstr "Es gibt keine unveröffentlichten Änderungen."
 
-#: viewsets.py:1157
+#: viewsets.py:1224
 msgid "There are no unpublished changes to review."
 msgstr "Es gibt keine unveröffentlichten Änderungen zu prüfen."
 
-#: viewsets.py:1176
+#: viewsets.py:1243
 msgid "This person cannot review it."
 msgstr "Diese Person kann es nicht prüfen."
 
-#: viewsets.py:1192
+#: viewsets.py:1259
 msgid "This object is not in review."
 msgstr "Dieses Objekt ist nicht in Prüfung."
 
-#: viewsets.py:1204
+#: viewsets.py:1271
 #, python-format
 msgid "Unknown review action %(action)s."
 msgstr "Unbekannte Prüfaktion %(action)s."
 
-#: viewsets.py:1212
+#: viewsets.py:1279
 msgid "Say what to change."
 msgstr "Sag, was geändert werden soll."
 
-#: viewsets.py:1227
+#: viewsets.py:1294
 msgid "It changed since you opened it. Look at the changes again."
 msgstr ""
 "Es wurde geändert, seit du es geöffnet hast. Sieh dir die Änderungen erneut "
 "an."
 
-#: viewsets.py:1240
+#: viewsets.py:1307
 msgid "Live content is approved to publish now."
 msgstr "Live-Inhalte werden zur sofortigen Veröffentlichung freigegeben."
 
-#: viewsets.py:1301
+#: viewsets.py:1368
 msgid "Unknown language."
 msgstr "Unbekannte Sprache."
 
-#: viewsets.py:1344
+#: viewsets.py:1411
 msgid "This is live: copy its link instead of sharing a draft link."
 msgstr "Das ist live: Kopiere den Link, statt einen Entwurfslink zu teilen."
 
-#: viewsets.py:1363
+#: viewsets.py:1430
 msgid "Enter a valid date."
 msgstr "Gib ein gültiges Datum ein."
 
-#: viewsets.py:1370
+#: viewsets.py:1437
 msgid "Pick a date in the future."
 msgstr "Wähle ein Datum in der Zukunft."
 
-#: viewsets.py:2040
+#: viewsets.py:2174
 msgid "Changed by someone else since you loaded the list."
 msgstr "Seit dem Laden der Liste von jemand anderem geändert."
 
@@ -3008,6 +3112,44 @@ msgstr "Antwortstatus"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Antwort"
+
+#: preferences/models.py:66
+msgid "Position"
+msgstr "Position"
+
+#: preferences/models.py:70
+msgid "menu favorite"
+msgstr "Menüfavorit"
+
+#: preferences/models.py:71
+msgid "menu favorites"
+msgstr "Menüfavoriten"
+
+#: favorites.py:205
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Sie können bis zu %(count)s Favoriten behalten."
+
+#: preferences/models.py:38
+msgid "Show recent pages"
+msgstr "Zuletzt geöffnete Seiten anzeigen"
+
+#: bulk_edit.py
+msgid "Pick a field to change."
+msgstr "Wähle ein Feld zum Ändern."
+
+#: bulk_edit.py
+msgid "This field cannot be changed in bulk."
+msgstr "Dieses Feld kann nicht in großen Mengen geändert werden."
+
+#: bulk_edit.py
+msgid "Unknown change."
+msgstr "Unbekannte Änderung."
+
+#: bulk_edit.py
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "Nichts gespeichert: %(count)s Einträge konnten nicht geändert werden."
 
 #: third_party.py
 msgid "Enter an amount."

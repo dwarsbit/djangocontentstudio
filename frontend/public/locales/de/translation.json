@@ -91,7 +91,18 @@
     "status": "Systemstatus",
     "language": "Sprache",
     "language_failed": "Die Sprache konnte nicht geändert werden.",
-    "audit_log": "Audit-Log"
+    "audit_log": "Audit-Log",
+    "recent": "Zuletzt geöffnet",
+    "empty_group": "Keine Modelle"
+  },
+  "favorites": {
+    "title": "Favoriten",
+    "add": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen",
+    "add_named": "{{name}} zu Favoriten hinzufügen",
+    "remove_named": "{{name}} aus Favoriten entfernen",
+    "options": "Optionen für {{name}}",
+    "failed": "Ihre Favoriten konnten nicht gespeichert werden."
   },
   "editor": {
     "title_create": "{{modelName}} erstellen",
@@ -921,6 +932,7 @@
     "title": "Profil",
     "overview": "Übersicht",
     "edit": "Profil bearbeiten",
+    "security": "Sicherheit",
     "superuser": "Superuser",
     "member_since": "Mitglied seit",
     "last_login": "Letzte Anmeldung",
@@ -963,6 +975,9 @@
       "save_action": "Standard-Speicheraktion",
       "save_action_help": "Was die Schaltfläche Speichern auf Bearbeitungsseiten tut. Die anderen bleiben im Menü daneben, und {{shortcut}} speichert immer und bleibt auf der Seite.",
       "saved": "Einstellungen gespeichert",
+      "show_recent": "Zuletzt geöffnete Seiten anzeigen",
+      "show_recent_help": "Die zuletzt geöffneten Seiten im Hauptmenü und in der Befehlspalette anzeigen.",
+      "show_recent_help_browser": "Die zuletzt geöffneten Seiten im Hauptmenü und in der Befehlspalette anzeigen. Wird in diesem Browser gespeichert.",
       "save_actions": {
         "save": "Speichern",
         "save_help": "Beim Objekt bleiben.",
@@ -971,6 +986,28 @@
         "close": "Speichern und schließen",
         "close_help": "Zurück zur Liste."
       }
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "description": "Wo du angemeldet bist. Melde eine Sitzung ab, die du nicht kennst, und ändere dein Passwort.",
+      "error": "Deine Sitzungen konnten nicht geladen werden.",
+      "only_here": "Du bist nirgendwo sonst angemeldet.",
+      "this_device": "Dieses Gerät",
+      "logged_in": "Angemeldet am {{date}}",
+      "active_now": "Jetzt aktiv",
+      "active": "Aktiv {{when}}",
+      "last_active": "Zuletzt aktiv am {{date}}",
+      "log_out": "Abmelden",
+      "log_out_label": "{{label}} abmelden",
+      "log_out_others": "Überall sonst abmelden",
+      "confirm_title": "Überall sonst abmelden?",
+      "confirm_description_one": "Damit wird {{count}} andere Sitzung abgemeldet. Hier bleibst du angemeldet.",
+      "confirm_description_other": "Damit werden {{count}} andere Sitzungen abgemeldet. Hier bleibst du angemeldet.",
+      "confirm_ok_one": "{{count}} Sitzung abmelden",
+      "confirm_ok_other": "{{count}} Sitzungen abmelden",
+      "ended": "Sitzung abgemeldet",
+      "ended_others_one": "{{count}} Sitzung abgemeldet",
+      "ended_others_other": "{{count}} Sitzungen abgemeldet"
     }
   },
   "history": {
@@ -1853,5 +1890,30 @@
     "selected": "In Verwendung",
     "reset": "Ersatzwert wieder verwenden ({{item}})",
     "reset_value": "Ersatzwert wieder verwenden"
+  },
+  "bulk_edit": {
+    "title_one": "{{count}} Eintrag bearbeiten",
+    "title_other": "{{count}} Einträge bearbeiten",
+    "description": "Felder für alle ausgewählten Einträge setzen. Jeder Eintrag wird gespeichert, als hättest du ihn bearbeitet.",
+    "field": "Feld",
+    "choose_field": "Feld auswählen",
+    "add_field": "Feld hinzufügen",
+    "remove_field": "Feld entfernen",
+    "mode": "Änderung",
+    "mode_add": "Hinzufügen",
+    "mode_remove": "Entfernen",
+    "mode_replace": "Ersetzen",
+    "now": "Aktuell: {{values}}",
+    "different_one": "{{count}} verschiedener Wert",
+    "different_other": "{{count}} verschiedene Werte",
+    "empty": "Leer",
+    "yes": "Ja",
+    "no": "Nein",
+    "save_one": "{{count}} Eintrag speichern",
+    "save_other": "{{count}} Einträge speichern",
+    "saved_one": "{{count}} Eintrag geändert",
+    "saved_other": "{{count}} Einträge geändert",
+    "unchanged": "Nichts geändert: Die ausgewählten Einträge haben diese Werte bereits.",
+    "forbidden": "Du darfst nicht alle ausgewählten Einträge ändern."
   }
 }

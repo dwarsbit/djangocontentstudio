@@ -4,6 +4,49 @@
 
 ### Features
 
+- **Subgroups and links in model groups.** A `ModelGroup`'s `models` can
+  now hold another `ModelGroup`, shown as a subgroup that opens to list its
+  models indented (in the icon rail, an icon whose menu lists them), and
+  `MainMenuLink` or `MainMenuButton` entries, which show in the group
+  instead of at the top of the menu. Groups nest one level deep. The menu
+  remembers which groups an editor opened, in the browser. System check
+  `content_studio.E073` reports groups nested deeper, entries of another
+  kind and group names used twice.
+- **Favorites in the main menu.** A star next to a model in the menu and
+  on list and edit page titles adds the model or the object to the
+  editor's favorites, a group at the top of the menu that the editor
+  reorders by dragging or from each favorite's menu. With
+  `content_studio.preferences` installed they are kept on the account (run
+  `migrate` for its new table); without it, in the browser.
+  `MAIN_MENU_FAVORITES = False` turns them off.
+- **Recent pages.** The main menu lists the edit pages the editor opened
+  last, without their favorites, and the command palette offers them before
+  anything is typed. They are kept in the browser. `MAIN_MENU_RECENT` sets
+  how many show (5); `0` turns the list off. Editors hide the list with
+  **Show recent pages** in their profile's Preferences card, kept on the
+  account with `content_studio.preferences` and in the browser without it.
+- **Sessions on the profile page.** With the new optional app
+  `content_studio.contrib.sessions`, the profile page has a **Security**
+  tab that lists where the editor is logged in: browser, system, IP
+  address, when they logged in and when the session was last active. They
+  can log out one session or **Log out everywhere else**. The password and
+  two-factor cards move from the Edit profile tab to the Security tab.
+  Set `SESSIONS_NEW_DEVICE_EMAIL = True` to email editors when someone logs
+  in to their account from a browser it has not used in the last 30 days.
+  Run `manage.py migrate` after adding the app. System check
+  `content_studio.W048` reports the app with another token backend.
+
+- **Bulk edit.** List the fields editors may change in bulk with
+  `bulk_edit = ["status", "author", "tags"]`, and the bulk bar offers
+  **Edit**: pick a field, set it with the edit page's widget and save it on
+  every selected object. **Add field** sets several fields at once, and
+  many-to-many fields add, remove or replace the picked items. Each object
+  saves like on its edit page (save hooks, validation, history, unpublished
+  changes), all or nothing: when one object refuses the values, nothing is
+  saved and the dialog lists why. Override `get_bulk_edit(request)` to
+  choose the fields per request. System check `content_studio.E074`
+  reports fields bulk edit cannot set.
+
 - **Widgets and formats for django-money, django-countries and
   django-taggit.** Their fields get a proper editor and list display
   without configuration, and none of the packages becomes a dependency. A

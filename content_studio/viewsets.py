@@ -28,6 +28,7 @@ from . import third_party
 from .conditions import normalize as normalize_pk
 from .parsers import ObjectJSONParser
 from .actions import (
+    EDIT_ACTION_ID,
     EXPORT_ACTION_ID,
     check_object_permissions,
     get_bulk_actions,
@@ -2278,6 +2279,15 @@ class BaseModelViewSet(ModelViewSet):
         # The resolution above gates on model-level permissions; the
         # selection must also pass them per object.
         check_object_permissions(self._admin_model, request, action.meta, queryset)
+
+        # The built-in bulk edit saves each object through the update
+        # path of the edit page, all or nothing.
+        if action.id == EDIT_ACTION_ID and action.bulk_edit is not None:
+            from .bulk_edit import run as run_bulk_edit
+
+            return Response(
+                run_bulk_edit(self, request, queryset, request.data.get("data"))
+            )
 
         # The values of the action's dialog, validated like a save.
         data = None

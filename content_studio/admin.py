@@ -57,13 +57,26 @@ class ModelGroup:
     A group of models in the main menu: a heading with the models listed
     under it. A group starts collapsed when `collapsed` is set; the group
     holding the current model is always expanded.
+
+    Besides models, `models` takes other groups (one level deep: a
+    subgroup is a row that opens to show its own models) and main menu
+    links and buttons, in the order written:
+
+        ModelGroup("shop", models=[
+            Product,
+            ModelGroup("pricing", icon="ph-bold ph-tag", models=[PriceList, Discount]),
+            MainMenuLink("/reports/", "Reports", icon="ph-bold ph-chart-bar"),
+        ])
+
+    Links and buttons placed in a group are added to the site's
+    extensions on setup; they need no second listing there.
     """
 
     name: str
     label: StrOrPromise
     icon: Optional[str]
     color: Optional[str]
-    models: list[Type[Model]]
+    models: list[Any]
     collapsed: bool
 
     def __init__(
@@ -72,15 +85,69 @@ class ModelGroup:
         label: Optional[StrOrPromise] = None,
         icon: Optional[str] = None,
         color: Optional[str] = None,
-        models: Optional[list[Type[Model]]] = None,
+        models: Optional[Sequence[Any]] = None,
         collapsed: bool = False,
     ):
         self.name = name
         self.label = label or name.capitalize()
         self.icon = icon
         self.color = color
-        self.models = models or []
+        self.models = list(models or [])
         self.collapsed = collapsed
+
+    def get_models(self) -> list[Type[Model]]:
+        """The group's models, those of its subgroups included, in order."""
+        result: list[Type[Model]] = []
+
+        for item in self.models:
+            if isinstance(item, ModelGroup):
+                result.extend(item.get_models())
+            elif isinstance(item, type) and issubclass(item, Model):
+                result.append(item)
+
+        return result
+
+    def get_subgroups(self) -> list["ModelGroup"]:
+        return [item for item in self.models if isinstance(item, ModelGroup)]
+
+    def get_extensions(self) -> list[Any]:
+        """The links and buttons in the group and its subgroups."""
+        result: list[Any] = []
+
+        for item in self.models:
+            if isinstance(item, ModelGroup):
+                result.extend(item.get_extensions())
+            elif is_menu_item_extension(item):
+                result.append(item)
+
+        return result
+
+
+# The extension types a model group can hold: the main menu's links and
+# buttons (not the user menu's, which subclass them).
+MENU_ITEM_EXTENSION_TYPES = ("MainMenuLink", "MainMenuButton")
+
+
+def is_menu_item_extension(item: Any) -> bool:
+    return getattr(item, "extension_type", None) in MENU_ITEM_EXTENSION_TYPES
+
+
+def get_site_extensions(site) -> list[Any]:
+    """
+    The site's extensions: those in `extensions`, then the links and
+    buttons placed in its model groups that are not listed there.
+    """
+    extensions = list(getattr(site, "extensions", None) or [])
+
+    for group in getattr(site, "model_groups", None) or []:
+        if not isinstance(group, ModelGroup):
+            continue
+
+        for extension in group.get_extensions():
+            if not any(existing is extension for existing in extensions):
+                extensions.append(extension)
+
+    return extensions
 
 
 class RelationDisplay:
@@ -459,6 +526,11 @@ class ModelStudio(BaseStudio[T]):
     # table_edit).
     list_editable: Optional[list[str]] = None
 
+    # Fields the bulk bar's Edit action sets on every selected object:
+    # model fields the edit page writes. Each object saves through the
+    # same save as the edit page. Empty, the default, offers no Edit.
+    bulk_edit: list[str] = []
+
     # The columns that may be sorted on; None allows all.
     sortable_by: Optional[list[str]] = None
 
@@ -698,6 +770,20 @@ class ModelStudio(BaseStudio[T]):
         from .table_edit import get_default_table_edit
 
         return get_default_table_edit(self, request)
+
+    def get_bulk_edit(self, request: HttpRequest) -> list[str]:
+        """
+        The fields this request may set with the bulk bar's Edit action.
+        The default is bulk_edit without the fields the editor cannot
+        write: read-only fields, fields the edit page does not write,
+        and every field for editors without change permission. Override
+        it to offer bulk edit to some editors only; objects the editor
+        may not change (has_change_permission with the object) refuse
+        the edit either way.
+        """
+        from .bulk_edit import get_default_bulk_edit
+
+        return get_default_bulk_edit(self, request)
 
     def has_comment_permission(self, request: HttpRequest, obj: T) -> bool:
         """
@@ -1059,6 +1145,14 @@ class ContentStudioSite:
             if isinstance(extension, DashboardPage)
         ]
 
+    def _add_group_extensions(self):
+        extensions = get_site_extensions(self)
+
+        if len(extensions) != len(self.extensions or []):
+            # A new list: `extensions` may be a class attribute shared
+            # by other sites.
+            self.extensions = extensions
+
     def is_registered(self, model) -> bool:
         """
         Check the registry for the given model.
@@ -1069,6 +1163,11 @@ class ContentStudioSite:
         # The user model and Django's groups are manageable out of the
         # box; projects that register their own studios take precedence.
         self._register_default_user_studio()
+
+        # Links and buttons placed in a model group are extensions like
+        # those in `extensions`: the discover data, the run endpoint and
+        # the checks find them there.
+        self._add_group_extensions()
 
         # Add token backend's view set to the
         # Content Studio router.
@@ -1091,6 +1190,13 @@ class ContentStudioSite:
             from .analytics.views import set_up_router as set_up_analytics_router
 
             set_up_analytics_router()
+
+        # The editor's favorites, kept by the preferences app.
+        from .favorites import favorites_stored
+        from .favorites import set_up_router as set_up_favorites_router
+
+        if favorites_stored():
+            set_up_favorites_router()
 
         # The profile page of the signed-in user.
         from .profile import set_up_router as set_up_profile_router

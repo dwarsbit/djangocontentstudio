@@ -23,6 +23,7 @@ EMAIL_CHANGED = "email_changed"
 NOTIFICATION_DIGEST = "notification_digest"
 TEST = "test"
 ERROR_REPORT = "error_report"
+NEW_LOGIN = "new_login"
 
 # Content Studio's own kinds; other kinds are shown as they are written.
 LABELS = {
@@ -34,6 +35,7 @@ LABELS = {
     NOTIFICATION_DIGEST: _("Notification digest"),
     TEST: _("Test email"),
     ERROR_REPORT: _("Error report"),
+    NEW_LOGIN: _("New login"),
 }
 
 # The kind of the emails sent in this context, and who sent them.

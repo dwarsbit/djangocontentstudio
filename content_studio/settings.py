@@ -161,6 +161,13 @@ DEFAULTS = {
     # value, and fields both changed are offered to choose from instead of
     # being overwritten. A studio opts out with detect_conflicts = False.
     "DETECT_CONFLICTS": True,
+    # Whether editors can star models and objects as favorites, listed
+    # at the top of the main menu. They are kept on the server with the
+    # preferences app, in the editor's browser without it.
+    "MAIN_MENU_FAVORITES": True,
+    # How many of the edit pages an editor opened last the main menu's
+    # Recent section lists (kept in the browser); 0 turns it off.
+    "MAIN_MENU_RECENT": 5,
     # The cache alias presence is stored in. Across several processes or
     # servers it must be a shared cache (Redis, Memcached, database).
     "PRESENCE_CACHE": "default",
@@ -277,6 +284,10 @@ DEFAULTS = {
     # Wrong two-factor codes per account (on top of the login rate limit
     # per IP), such as "10/hour"; None turns the limit off.
     "TWO_FACTOR_THROTTLE_RATE": "10/hour",
+    # Whether the sessions app (content_studio.contrib.sessions) emails
+    # users when someone logs in to their account with a browser it has
+    # not used in the last 30 days.
+    "SESSIONS_NEW_DEVICE_EMAIL": False,
     # Token backend used to authenticate the admin API.
     "TOKEN_BACKEND": "content_studio.token_backends.JsonWebTokenBackend",
     # Access token lifetime in seconds; the token lives in browser memory.

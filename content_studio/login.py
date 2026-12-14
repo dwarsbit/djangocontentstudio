@@ -141,6 +141,15 @@ def finish_login(user, request, *, two_factor: bool = False, method: str = "pass
     """
     django_request = getattr(request, "_request", request)
     mark_sign_in(django_request)
+
+    # How the session started, for the sessions app.
+    from .contrib.sessions.tracking import LOGIN_METHOD_ATTR
+
+    try:
+        setattr(django_request, LOGIN_METHOD_ATTR, method)
+    except AttributeError:
+        pass
+
     user_logged_in.send(
         sender=user.__class__, request=django_request, user=user, method=method
     )

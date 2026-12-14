@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "content_studio.contrib.email_activity",
     "content_studio.contrib.audit_log",
     "content_studio.contrib.captcha",
+    "content_studio.contrib.sessions",
     "content_studio.contrib.settings",
     "content_studio.media_library",
     "content_studio.webhooks",

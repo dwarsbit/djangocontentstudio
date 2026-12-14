@@ -92,7 +92,18 @@
     "status": "Estado del sistema",
     "language": "Idioma",
     "language_failed": "No se pudo cambiar el idioma.",
-    "audit_log": "Registro de auditoría"
+    "audit_log": "Registro de auditoría",
+    "recent": "Recientes",
+    "empty_group": "Sin modelos"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Añadir a favoritos",
+    "remove": "Quitar de favoritos",
+    "add_named": "Añadir {{name}} a favoritos",
+    "remove_named": "Quitar {{name}} de favoritos",
+    "options": "Opciones de {{name}}",
+    "failed": "No se pudieron guardar tus favoritos."
   },
   "editor": {
     "title_create": "Crear {{modelName}}",
@@ -948,6 +959,7 @@
     "title": "Perfil",
     "overview": "Resumen",
     "edit": "Editar perfil",
+    "security": "Seguridad",
     "superuser": "Superusuario",
     "member_since": "Miembro desde",
     "last_login": "Último inicio de sesión",
@@ -990,6 +1002,9 @@
       "save_action": "Acción de guardado predeterminada",
       "save_action_help": "Lo que hace el botón Guardar en las páginas de edición. Las demás opciones siguen en el menú de al lado, y {{shortcut}} siempre guarda y permanece en la página.",
       "saved": "Preferencias guardadas",
+      "show_recent": "Mostrar páginas recientes",
+      "show_recent_help": "Muestra las últimas páginas que abriste en el menú principal y en la paleta de comandos.",
+      "show_recent_help_browser": "Muestra las últimas páginas que abriste en el menú principal y en la paleta de comandos. Se guarda en este navegador.",
       "save_actions": {
         "save": "Guardar",
         "save_help": "Permanecer en el objeto.",
@@ -998,6 +1013,31 @@
         "close": "Guardar y cerrar",
         "close_help": "Volver a la lista."
       }
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "description": "Dónde has iniciado sesión. Cierra una sesión que no reconozcas y cambia tu contraseña.",
+      "error": "No se pudieron cargar tus sesiones.",
+      "only_here": "No has iniciado sesión en ningún otro sitio.",
+      "this_device": "Este dispositivo",
+      "logged_in": "Inició sesión el {{date}}",
+      "active_now": "Activa ahora",
+      "active": "Activa {{when}}",
+      "last_active": "Última actividad el {{date}}",
+      "log_out": "Cerrar sesión",
+      "log_out_label": "Cerrar sesión de {{label}}",
+      "log_out_others": "Cerrar sesión en todos los demás sitios",
+      "confirm_title": "¿Cerrar sesión en todos los demás sitios?",
+      "confirm_description_one": "Esto cierra {{count}} sesión más. Aquí sigues con la sesión iniciada.",
+      "confirm_description_other": "Esto cierra {{count}} sesiones más. Aquí sigues con la sesión iniciada.",
+      "confirm_description_many": "Esto cierra {{count}} sesiones más. Aquí sigues con la sesión iniciada.",
+      "confirm_ok_one": "Cerrar {{count}} sesión",
+      "confirm_ok_other": "Cerrar {{count}} sesiones",
+      "confirm_ok_many": "Cerrar {{count}} sesiones",
+      "ended": "Sesión cerrada",
+      "ended_others_one": "{{count}} sesión cerrada",
+      "ended_others_other": "{{count}} sesiones cerradas",
+      "ended_others_many": "{{count}} sesiones cerradas"
     }
   },
   "history": {
@@ -1927,5 +1967,34 @@
     "selected": "En uso",
     "reset": "Volver a usar el valor de respaldo ({{item}})",
     "reset_value": "Volver a usar el valor de respaldo"
+  },
+  "bulk_edit": {
+    "title_one": "Editar {{count}} elemento",
+    "title_other": "Editar {{count}} elementos",
+    "title_many": "Editar {{count}} elementos",
+    "description": "Establece campos en todos los elementos seleccionados. Cada elemento se guarda como si lo hubieras editado.",
+    "field": "Campo",
+    "choose_field": "Elige un campo",
+    "add_field": "Añadir campo",
+    "remove_field": "Quitar campo",
+    "mode": "Cambio",
+    "mode_add": "Añadir",
+    "mode_remove": "Quitar",
+    "mode_replace": "Reemplazar",
+    "now": "Ahora: {{values}}",
+    "different_one": "{{count}} valor distinto",
+    "different_other": "{{count}} valores distintos",
+    "different_many": "{{count}} valores distintos",
+    "empty": "Vacío",
+    "yes": "Sí",
+    "no": "No",
+    "save_one": "Guardar {{count}} elemento",
+    "save_other": "Guardar {{count}} elementos",
+    "save_many": "Guardar {{count}} elementos",
+    "saved_one": "{{count}} elemento cambiado",
+    "saved_other": "{{count}} elementos cambiados",
+    "saved_many": "{{count}} elementos cambiados",
+    "unchanged": "Nada ha cambiado: los elementos seleccionados ya tienen estos valores.",
+    "forbidden": "No puedes cambiar todos los elementos seleccionados."
   }
 }

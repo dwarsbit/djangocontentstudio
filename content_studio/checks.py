@@ -23,6 +23,7 @@ from .actions import (
     PUBLISHING_ACTION_IDS,
     DUPLICATE_ACTION_ID,
     EXPORT_ACTION_ID,
+    EDIT_ACTION_ID,
     declared_bulk_actions,
 )
 from .admin import (
@@ -367,11 +368,33 @@ def bulk_action_errors(studio) -> list[tuple[str, str]]:
             )
         )
 
+    from .bulk_edit import declared_bulk_edit
+
+    editable = bool(declared_bulk_edit(studio))
+
+    if editable and EDIT_ACTION_ID in declared:
+        errors.append(
+            (
+                "content_studio.E007",
+                f"{studio.__class__.__name__}.bulk action "
+                f"{EDIT_ACTION_ID!r} shadows the built-in edit action of "
+                "bulk_edit; give it another name.",
+            )
+        )
+
     if actions is not None:
         seen = set()
 
         for name in actions:
-            if name == EXPORT_ACTION_ID and not exportable and name not in declared:
+            if name == EDIT_ACTION_ID and not editable and name not in declared:
+                errors.append(
+                    (
+                        "content_studio.E007",
+                        f"{studio.__class__.__name__}.actions contains "
+                        f"{name!r}, but the studio sets no bulk_edit fields.",
+                    )
+                )
+            elif name == EXPORT_ACTION_ID and not exportable and name not in declared:
                 errors.append(
                     (
                         "content_studio.E007",
@@ -393,7 +416,7 @@ def bulk_action_errors(studio) -> list[tuple[str, str]]:
                         )
                     )
             elif (
-                name not in (DELETE_ACTION_ID, EXPORT_ACTION_ID)
+                name not in (DELETE_ACTION_ID, EXPORT_ACTION_ID, EDIT_ACTION_ID)
                 and name not in declared
             ):
                 errors.append(
@@ -798,8 +821,10 @@ def duplicate_id_errors(site) -> list[tuple[str, str]]:
     """
     errors = []
 
+    from .admin import get_site_extensions
+
     seen = {}
-    for extension in getattr(site, "extensions", None) or []:
+    for extension in get_site_extensions(site):
         key = str(extension.extension_id)
         if key in seen:
             errors.append(
@@ -3284,6 +3309,67 @@ def table_edit_errors(studio) -> list[tuple[str, str]]:
     return errors
 
 
+def bulk_edit_errors(studio) -> list[tuple[str, str]]:
+    """
+    A misconfigured bulk_edit, as (check id, message) pairs (E074): each
+    name must be a model field that bulk edit can set (not the primary
+    key, a unique, file or publishing field, or a reverse relation),
+    written by the edit page and not read-only.
+    """
+    from .bulk_edit import bulk_edit_field_error
+
+    owner = f"{studio.__class__.__name__}.bulk_edit"
+    names = getattr(studio, "bulk_edit", None)
+
+    if names is None:
+        return []
+
+    if not isinstance(names, (list, tuple)):
+        return [("content_studio.E074", f"{owner} must be a list of field names.")]
+
+    errors = []
+
+    try:
+        form_names = edit_form_field_names(studio)
+    except Exception:
+        form_names = None
+
+    readonly = set(getattr(studio, "readonly_fields", None) or [])
+    seen = set()
+
+    for name in names:
+        if not isinstance(name, str):
+            errors.append(
+                (
+                    "content_studio.E074",
+                    f"{owner} entries must be field names; got {name!r}.",
+                )
+            )
+            continue
+
+        if name in seen:
+            errors.append(
+                ("content_studio.E074", f"{owner} has {name!r} more than once.")
+            )
+            continue
+
+        seen.add(name)
+        reason = bulk_edit_field_error(studio, name)
+
+        if reason is None and form_names is not None and name not in form_names:
+            reason = "is not a field the edit page writes"
+
+        if reason is None and name in readonly:
+            reason = "is read-only"
+
+        if reason:
+            errors.append(
+                ("content_studio.E074", f"{owner} has {name!r}, which {reason}.")
+            )
+
+    return errors
+
+
 def table_edit_warnings(studio) -> list[tuple[str, str]]:
     """
     Inline editing that does not show, or the Django admin's name for it
@@ -3659,10 +3745,15 @@ def model_group_warnings(site) -> list[tuple[str, str]]:
     pairs. The model groups drive the menu; an unregistered model
     renders a dead entry.
     """
+    from .admin import ModelGroup
+
     warnings = []
 
     for group in getattr(site, "model_groups", None) or []:
-        for model in group.models:
+        if not isinstance(group, ModelGroup):
+            continue
+
+        for model in group.get_models():
             if not site.is_registered(model):
                 warnings.append(
                     (
@@ -3675,6 +3766,77 @@ def model_group_warnings(site) -> list[tuple[str, str]]:
                 )
 
     return warnings
+
+
+def model_group_errors(site) -> list[tuple[str, str]]:
+    """
+    Model groups the main menu cannot show, as (check id, message) pairs:
+    a group that is not a ModelGroup, a subgroup inside a subgroup, an
+    item that is neither a model, a ModelGroup nor a main menu link or
+    button, and two groups sharing a name (the menu remembers whether a
+    group is open by its name).
+    """
+    from .admin import ModelGroup, is_menu_item_extension
+
+    errors = []
+    names: dict[str, int] = {}
+
+    def describe(item) -> str:
+        return getattr(item, "__name__", None) or type(item).__name__
+
+    def walk(group, depth):
+        names[group.name] = names.get(group.name, 0) + 1
+
+        for item in group.models:
+            if isinstance(item, ModelGroup):
+                if depth >= 1:
+                    errors.append(
+                        (
+                            "content_studio.E073",
+                            f"The model group {item.name!r} is inside the "
+                            f"subgroup {group.name!r}; groups nest one level "
+                            "deep. Move it up a level.",
+                        )
+                    )
+
+                walk(item, depth + 1)
+            elif not (
+                is_menu_item_extension(item)
+                or (isinstance(item, type) and issubclass(item, models.Model))
+            ):
+                errors.append(
+                    (
+                        "content_studio.E073",
+                        f"The model group {group.name!r} lists "
+                        f"{describe(item)!r}, which is not a model, a "
+                        "ModelGroup, a MainMenuLink or a MainMenuButton.",
+                    )
+                )
+
+    for group in getattr(site, "model_groups", None) or []:
+        if not isinstance(group, ModelGroup):
+            errors.append(
+                (
+                    "content_studio.E073",
+                    f"model_groups lists {describe(group)!r}, which is not "
+                    "a ModelGroup.",
+                )
+            )
+            continue
+
+        walk(group, 0)
+
+    for name, count in names.items():
+        if count > 1:
+            errors.append(
+                (
+                    "content_studio.E073",
+                    f"{count} model groups are named {name!r}; give each "
+                    "group its own name.",
+                )
+            )
+
+    return errors
 
 
 def media_library_warnings() -> list[tuple[str, str]]:
@@ -3922,6 +4084,26 @@ def ffmpeg_warnings() -> list[tuple[str, str]]:
             "content_studio.W047",
             f"FFMPEG_BINARY is {binary!r}, which cannot be found or run: "
             "videos get no thumbnails, size or duration.",
+        )
+    ]
+
+
+def sessions_warnings() -> list[tuple[str, str]]:
+    """
+    The sessions app with another token backend than Content Studio's
+    own (W048): its tokens carry no session id, so no sessions are listed.
+    """
+    from .contrib.sessions import tracking
+
+    if not tracking.installed() or tracking.available():
+        return []
+
+    return [
+        (
+            "content_studio.W048",
+            "content_studio.contrib.sessions is installed, but TOKEN_BACKEND "
+            "is not Content Studio's JsonWebTokenBackend, so the Security "
+            "tab lists no sessions.",
         )
     ]
 
@@ -5259,6 +5441,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         for check_id, error in table_edit_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
+        for check_id, error in bulk_edit_errors(studio):
+            messages.append(checks.Error(error, obj=obj, id=check_id))
+
         for check_id, error in edit_form_config_errors(studio):
             messages.append(checks.Error(error, obj=obj, id=check_id))
 
@@ -5483,6 +5668,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )
 
+    for check_id, error in model_group_errors(site):
+        messages.append(checks.Error(error, obj=site.__class__.__name__, id=check_id))
+
     for check_id, warning in model_group_warnings(site):
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
@@ -5504,6 +5692,11 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         )
 
     for check_id, warning in presence_warnings():
+        messages.append(
+            checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
+        )
+
+    for check_id, warning in sessions_warnings():
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )

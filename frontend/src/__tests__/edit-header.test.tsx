@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { type ReactNode, useEffect } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialogProvider } from "@/components/confirm-dialog-provider";
 import { Header } from "@/components/content-editor/header";
@@ -24,6 +25,13 @@ vi.mock("react-i18next", () => ({
 }));
 
 const follow = vi.hoisted(() => ({ following: false }));
+const discoverState = vi.hoisted(() => ({ data: undefined as unknown }));
+
+vi.mock("@/hooks/use-discover", () => ({
+  useDiscover: () => ({ data: discoverState.data }),
+}));
+
+vi.mock("@/hooks/use-me", () => ({ useMe: () => ({ data: { id: 1 } }) }));
 
 vi.mock("@/hooks/use-notifications", () => ({
   useFollow: () => ({
@@ -151,5 +159,53 @@ describe("The Follow button", () => {
     expect(
       screen.getByRole("button", { name: "notifications.follow.following" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("The edit header's star and recent pages", () => {
+  afterEach(() => {
+    discoverState.data = undefined;
+    localStorage.clear();
+  });
+
+  it("has no star while favorites are off", () => {
+    renderHeader();
+
+    expect(
+      screen.queryByRole("button", { name: "favorites.add_named" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("stars the object and records the page as opened", async () => {
+    discoverState.data = {
+      models: [model],
+      favorites: { enabled: true, stored: false },
+      recent: { limit: 5 },
+    };
+    renderHeader();
+
+    expect(JSON.parse(localStorage.getItem("recent-items:1:")!)).toEqual([
+      expect.objectContaining({
+        model: "testapp.article",
+        id: "7",
+        title: "Hello",
+      }),
+    ]);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "favorites.add_named" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "favorites.remove_named" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(JSON.parse(localStorage.getItem("favorites:1:")!)).toEqual([
+      {
+        id: "testapp.article:7",
+        model: "testapp.article",
+        object_id: "7",
+        title: "Hello",
+      },
+    ]);
   });
 });

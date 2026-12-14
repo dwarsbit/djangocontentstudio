@@ -128,8 +128,18 @@ export interface SessionUser {
   username: string;
 }
 
+/** An entry of a model group, in the order the site wrote them. */
+export type ModelGroupItem =
+  | { type: "model"; model: string }
+  | { type: "group"; group: ModelGroup }
+  | { type: "extension"; extension_id: string };
+
 export interface ModelGroup {
+  // Every model in the group, its subgroups' included.
   models: string[];
+  // Models, subgroups and links/buttons in order; absent from older
+  // servers, where `models` is the group's content.
+  items?: ModelGroupItem[];
   name: string;
   icon: string | null;
   // Accepted for compatibility; the main menu no longer shows it.
@@ -321,6 +331,9 @@ export interface BulkAction {
   formats?: ExportFormat[];
   // The inputs the action asks for in a dialog before it runs.
   fields?: FormField[];
+  // The built-in bulk edit: the fields it may set, and which of them
+  // hold many objects (added, removed or replaced).
+  bulk_edit?: { fields: string[]; many: string[] };
 }
 
 export type ExportFormat = "csv" | "xlsx";

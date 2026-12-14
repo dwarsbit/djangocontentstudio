@@ -294,6 +294,7 @@ def preferences_data(user) -> Optional[dict]:
         "save_action": (
             preferences.save_action if preferences else UserPreferences.SaveAction.SAVE
         ),
+        "show_recent": preferences.show_recent if preferences else True,
     }
 
 
@@ -305,6 +306,7 @@ class PreferencesSerializer(serializers.Serializer):
             "save_action": serializers.ChoiceField(
                 choices=UserPreferences.SaveAction.choices, required=False
             ),
+            "show_recent": serializers.BooleanField(required=False),
         }
 
 
@@ -373,6 +375,8 @@ class ProfileViewSet(ViewSet):
             "password": can_change_password(user),
             "two_factor": two_factor_state(user),
             "preferences": preferences_data(user),
+            # With the sessions app: the Security tab lists them.
+            "sessions": sessions_available(),
         }
 
     def list(self, request):
@@ -479,6 +483,64 @@ class ProfileViewSet(ViewSet):
             )
         )
 
+    @action(methods=["get"], detail=False, url_path="sessions")
+    def sessions(self, request):
+        """Where the user is logged in: their live sessions."""
+        from .contrib.sessions import tracking
+
+        if not sessions_available():
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        sessions, current = own_sessions(request)
+
+        return Response(
+            {"items": [tracking.serialize(session, current) for session in sessions]}
+        )
+
+    @action(methods=["post"], detail=False, url_path="sessions/end")
+    def end_session(self, request):
+        """Log out one of the user's other sessions."""
+        from .contrib.sessions import tracking
+
+        if not sessions_available():
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        sessions, current = own_sessions(request)
+        session_id = str(request.data.get("id") or "")
+        session = next(
+            (session for session in sessions if str(session.pk) == session_id), None
+        )
+
+        if session is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        if current and session.sid == current:
+            # This browser logs out with the user menu's Log out.
+            return Response(
+                {"detail": _("Use Log out to end this session.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        tracking.end(session)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(methods=["post"], detail=False, url_path="sessions/end-others")
+    def end_other_sessions(self, request):
+        """Log out every session but the request's own."""
+        from .contrib.sessions import tracking
+
+        if not sessions_available():
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        sessions, current = own_sessions(request)
+        others = [session for session in sessions if session.sid != current]
+
+        for session in others:
+            tracking.end(session)
+
+        return Response({"ended": len(others)})
+
     @action(methods=["get"], detail=False, url_path="activity")
     def activity(self, request):
         """
@@ -507,6 +569,24 @@ class ProfileViewSet(ViewSet):
             limit = 10
 
         return Response({"items": recent_content(request, limit)})
+
+
+def sessions_available() -> bool:
+    from .contrib.sessions import tracking
+
+    return tracking.available()
+
+
+def own_sessions(request) -> tuple[list, Optional[str]]:
+    """The user's live sessions, the request's own first, and its id."""
+    from .contrib.sessions import tracking
+    from .token_backends.jwt import request_session_id
+
+    current = request_session_id(request)
+    sessions = tracking.live_sessions(request.user)
+    sessions.sort(key=lambda session: session.sid != current)
+
+    return sessions, current
 
 
 def own_entries(request):
