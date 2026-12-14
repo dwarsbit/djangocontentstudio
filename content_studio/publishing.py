@@ -140,6 +140,10 @@ class Publishing:
     with its choice labels. The Status filter, the Publishing card, the
     actions and each row's state (used by the board, gallery and
     calendar views) stay.
+
+    status_filter=False leaves the list's Status filter out, for studios
+    that filter on the state with a list_filter of their own. The Status
+    column, the Publishing card and the actions stay.
     """
 
     def __init__(
@@ -151,9 +155,11 @@ class Publishing:
         status_values: Optional[Mapping[str, Any]] = None,
         pending_changes: bool = False,
         status_column: bool = True,
+        status_filter: bool = True,
     ):
         self.published_at = published_at
         self.status_column = bool(status_column)
+        self.status_filter = bool(status_filter)
         self.pending_changes = bool(pending_changes)
         self.unpublish_at = unpublish_at or None
         self.status = status or None

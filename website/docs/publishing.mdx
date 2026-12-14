@@ -110,7 +110,8 @@ article shows up the minute it goes live.
   filter, and the bulk actions **Publish now**, **Schedule…** and
   **Unpublish**. On a studio with a status field, the Status column takes the
   place of that field's column. Set `status_column=False` to leave the Status
-  column out and show the state your own way.
+  column out and show the state your own way, and `status_filter=False` to
+  leave the Status filter out when a `list_filter` of your own filters on it.
 - **The calendar**, when `list_views` offers `"calendar"`, shows the
   content on the day it goes live, and editors reschedule by dragging an
   item to another day: see [Calendar](/docs/list-page#calendar).
@@ -245,6 +246,7 @@ class ArticleStudio(ModelStudio):
 | `status` | A field to keep in step with the state, such as a `status` choice field, or `None`. |
 | `status_values` | The value of `status` for each state: `"draft"` and `"published"` are needed, `"scheduled"` and `"expired"` fall back to the draft value. |
 | `status_column` | Show the list's **Status** column. `False` leaves it out, for studios that show the state their own way: the status field's own column (with its choice labels) or a computed column in `table_display` then shows instead. The Status filter, the Publishing card and the actions stay. Default `True`. |
+| `status_filter` | Show the list's **Status** filter. `False` leaves it out, for studios that filter on the state with a `list_filter` of their own. The Status column, the Publishing card and the actions stay. Default `True`. |
 | `pending_changes` | Keep edits to published objects as [unpublished changes](#unpublished-changes) until **Publish changes**. Needs `content_studio.history`. Default `False`. |
 
 The [system checks](/docs/system-checks) report a configuration

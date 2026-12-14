@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.40.0 (unreleased)
+
+### Features
+
+- **Leave the list's Status filter out.** `Publishing(status_filter=False)`
+  leaves the list's Status filter out, for studios that filter on the
+  state with a `list_filter` of their own. The Status column and the
+  Publishing card stay.
+
 ## 1.39.0 (2026-12-14)
 
 ### Features
