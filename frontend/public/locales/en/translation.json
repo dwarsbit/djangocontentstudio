@@ -91,7 +91,18 @@
     "status": "System status",
     "language": "Language",
     "language_failed": "The language could not be changed.",
-    "audit_log": "Audit log"
+    "audit_log": "Audit log",
+    "recent": "Recent",
+    "empty_group": "No models"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "add_named": "Add {{name}} to favorites",
+    "remove_named": "Remove {{name}} from favorites",
+    "options": "Options for {{name}}",
+    "failed": "Your favorites could not be saved."
   },
   "editor": {
     "title_create": "Create {{modelName}}",
@@ -952,6 +963,9 @@
       "save_action": "Default save action",
       "save_action_help": "What the Save button on edit pages does. The others stay in the menu next to it, and {{shortcut}} always saves and stays.",
       "saved": "Preferences saved",
+      "show_recent": "Show recent pages",
+      "show_recent_help": "List the pages you opened last in the main menu and the command palette.",
+      "show_recent_help_browser": "List the pages you opened last in the main menu and the command palette. Kept in this browser.",
       "save_actions": {
         "save": "Save",
         "save_help": "Stay on the object.",

@@ -71,6 +71,8 @@ export interface ProfileSession {
 export interface ProfilePreferences {
   // What the edit page's Save button does.
   save_action: SaveMode;
+  // Whether the main menu and the palette list recent pages.
+  show_recent?: boolean;
 }
 
 export type ProfileMetric = "total" | "created" | "updated" | "deleted";
@@ -178,10 +180,15 @@ export function useUpdatePreferences() {
 
       return data;
     },
-    onSuccess(preferences) {
+    onSuccess(preferences, values) {
       queryClient.setQueryData<Profile>(PROFILE_KEY, (profile) =>
         profile ? { ...profile, preferences } : profile,
       );
+
+      // The main menu reads it from the discover data.
+      if ("show_recent" in values) {
+        queryClient.invalidateQueries({ queryKey: ["model-groups"] });
+      }
     },
   });
 }

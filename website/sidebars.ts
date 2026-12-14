@@ -40,6 +40,7 @@ const sidebars: { docs: Item[]; guides: Item[] } = {
       "multi-tenancy",
       "branding",
       "languages",
+      "main-menu",
       "command-palette",
       "presence",
     ]),

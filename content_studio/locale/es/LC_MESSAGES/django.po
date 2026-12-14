@@ -3129,3 +3129,24 @@ msgstr "Estado de la respuesta"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Respuesta"
+
+#: preferences/models.py:66
+msgid "Position"
+msgstr "Posición"
+
+#: preferences/models.py:70
+msgid "menu favorite"
+msgstr "favorito del menú"
+
+#: preferences/models.py:71
+msgid "menu favorites"
+msgstr "favoritos del menú"
+
+#: favorites.py:205
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Puedes guardar hasta %(count)s favoritos."
+
+#: preferences/models.py:38
+msgid "Show recent pages"
+msgstr "Mostrar páginas recientes"

@@ -66,7 +66,9 @@ class PreferencesTests(ProfileTestCase):
     def test_defaults_without_a_choice(self):
         data = self.client.get("/api/profile").json()
 
-        self.assertEqual(data["preferences"], {"save_action": "save"})
+        self.assertEqual(
+            data["preferences"], {"save_action": "save", "show_recent": True}
+        )
         self.assertFalse(UserPreferences.objects.exists())
 
     def test_saves_the_default_save_action(self):
@@ -75,13 +77,13 @@ class PreferencesTests(ProfileTestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json(), {"save_action": "close"})
+        self.assertEqual(response.json(), {"save_action": "close", "show_recent": True})
         self.assertEqual(
             UserPreferences.objects.get(user=self.user).save_action, "close"
         )
         self.assertEqual(
             self.client.get("/api/profile").json()["preferences"],
-            {"save_action": "close"},
+            {"save_action": "close", "show_recent": True},
         )
 
         self.client.post(
@@ -91,6 +93,14 @@ class PreferencesTests(ProfileTestCase):
         self.assertEqual(
             UserPreferences.objects.get(user=self.user).save_action, "add_another"
         )
+
+    def test_hides_recent_pages(self):
+        response = self.client.post(
+            "/api/profile/preferences", {"show_recent": False}, format="json"
+        )
+
+        self.assertEqual(response.json(), {"save_action": "save", "show_recent": False})
+        self.assertFalse(self.client.get("/api/discover").json()["recent"]["show"])
 
     def test_refuses_an_unknown_save_action(self):
         response = self.client.post(

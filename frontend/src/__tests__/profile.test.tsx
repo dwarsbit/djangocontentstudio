@@ -518,6 +518,81 @@ describe("Profile page", () => {
   });
 });
 
+describe("The recent pages preference", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it("is saved with the preferences app", async () => {
+    const user = userEvent.setup();
+    httpMock.get.mockImplementation(async (url: string) => respond(url));
+    httpMock.post.mockResolvedValue({
+      data: { save_action: "save", show_recent: false },
+    });
+    useDiscoverMock.mockReturnValue({
+      data: {
+        user_model: "auth.User",
+        models: [userModel, articleModel],
+        recent: { limit: 5, stored: true, show: true },
+      },
+    });
+    renderPage("/profile/edit");
+
+    const toggle = await screen.findByRole("switch", {
+      name: "profile.preferences.show_recent",
+    });
+    expect(toggle).toBeChecked();
+
+    await user.click(toggle);
+
+    await waitFor(() =>
+      expect(httpMock.post).toHaveBeenCalledWith("/profile/preferences", {
+        show_recent: false,
+      }),
+    );
+    expect(toastMock.success).toHaveBeenCalledWith("profile.preferences.saved");
+  });
+
+  it("is kept in the browser without the app", async () => {
+    const user = userEvent.setup();
+    httpMock.get.mockImplementation(async (url: string) => {
+      if (url === "/me") return { data: { id: 1 } };
+      if (url === "/profile")
+        return { data: { ...profile, preferences: null } };
+      return respond(url);
+    });
+    useDiscoverMock.mockReturnValue({
+      data: {
+        user_model: "auth.User",
+        models: [userModel, articleModel],
+        recent: { limit: 5, stored: false },
+      },
+    });
+    renderPage("/profile/edit");
+
+    expect(
+      await screen.findByText("profile.preferences.show_recent_help_browser"),
+    ).toBeInTheDocument();
+    // The save action needs the app.
+    expect(
+      screen.queryByRole("radiogroup", {
+        name: "profile.preferences.save_action",
+      }),
+    ).not.toBeInTheDocument();
+
+    await waitFor(() => expect(httpMock.get).toHaveBeenCalledWith("/me"));
+    await user.click(
+      screen.getByRole("switch", { name: "profile.preferences.show_recent" }),
+    );
+
+    expect(JSON.parse(localStorage.getItem("recent-hidden:1")!)).toEqual([
+      true,
+    ]);
+    expect(httpMock.post).not.toHaveBeenCalled();
+  });
+});
+
 describe("Sessions on the Security tab", () => {
   const now = new Date().toISOString();
   const sessions = {
