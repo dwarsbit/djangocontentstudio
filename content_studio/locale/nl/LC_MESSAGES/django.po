@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 09:43+0000\n"
+"POT-Creation-Date: 2026-12-14 07:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -105,13 +105,13 @@ msgstr "Inplannen…"
 msgid "Scheduled %(count)s items."
 msgstr "%(count)s items ingepland."
 
-#: admin.py:824 admin.py:825 contrib/backups/status.py:21
+#: admin.py:838 admin.py:839 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
 #: notifications/tasks.py:162 publishing.py:726
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2185 publishing.py:734 review/models.py:45 user_studios.py:296
+#: admin.py:2201 publishing.py:734 review/models.py:45 user_studios.py:296
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Status"
@@ -374,8 +374,9 @@ msgstr "Uitgelogd"
 msgid "kind"
 msgstr "soort"
 
-#: contrib/audit_log/models.py:28 contrib/status/models.py:27
-#: contrib/two_factor/models.py:28 contrib/two_factor/models.py:55
+#: contrib/audit_log/models.py:28 contrib/sessions/models.py:31
+#: contrib/status/models.py:27 contrib/two_factor/models.py:28
+#: contrib/two_factor/models.py:55
 msgid "user"
 msgstr "gebruiker"
 
@@ -383,7 +384,7 @@ msgstr "gebruiker"
 msgid "username"
 msgstr "gebruikersnaam"
 
-#: contrib/audit_log/models.py:38
+#: contrib/audit_log/models.py:38 contrib/sessions/models.py:41
 msgid "method"
 msgstr "methode"
 
@@ -392,10 +393,12 @@ msgid "reason"
 msgstr "reden"
 
 #: contrib/audit_log/models.py:42 contrib/audit_log/views.py:358
+#: contrib/sessions/models.py:43
+#: templates/content_studio/sessions/new_login.txt:6
 msgid "IP address"
 msgstr "IP-adres"
 
-#: contrib/audit_log/models.py:43
+#: contrib/audit_log/models.py:43 contrib/sessions/models.py:44
 msgid "user agent"
 msgstr "user-agent"
 
@@ -425,16 +428,12 @@ msgstr "actie van item"
 msgid "entry actions"
 msgstr "acties van items"
 
-#: contrib/audit_log/recording.py:218
-#, python-format
-msgid "%(browser)s on %(system)s"
-msgstr "%(browser)s op %(system)s"
-
 #: contrib/audit_log/views.py:206
 msgid "This cursor is not valid."
 msgstr "Deze cursor is ongeldig."
 
 #: contrib/audit_log/views.py:348
+#: templates/content_studio/sessions/new_login.txt:7
 msgid "Time"
 msgstr "Tijd"
 
@@ -472,6 +471,7 @@ msgid "Reason"
 msgstr "Reden"
 
 #: contrib/audit_log/views.py:359
+#: templates/content_studio/sessions/new_login.txt:5
 msgid "Browser"
 msgstr "Browser"
 
@@ -846,39 +846,43 @@ msgstr "E-mailactiviteit"
 msgid "The email backend did not send it."
 msgstr "De e-mailbackend heeft hem niet verstuurd."
 
-#: contrib/email_activity/kinds.py:29
+#: contrib/email_activity/kinds.py:30
 msgid "Invite"
 msgstr "Uitnodiging"
 
-#: contrib/email_activity/kinds.py:30
+#: contrib/email_activity/kinds.py:31
 msgid "Password link"
 msgstr "Wachtwoordlink"
 
-#: contrib/email_activity/kinds.py:31
+#: contrib/email_activity/kinds.py:32
 msgid "Password reset"
 msgstr "Wachtwoord herstellen"
 
-#: contrib/email_activity/kinds.py:32
+#: contrib/email_activity/kinds.py:33
 msgid "Two-factor reset"
 msgstr "Tweestapsverificatie hersteld"
 
-#: contrib/email_activity/kinds.py:33
+#: contrib/email_activity/kinds.py:34
 msgid "Email address changed"
 msgstr "E-mailadres gewijzigd"
 
-#: contrib/email_activity/kinds.py:34 notifications/tasks.py:152
+#: contrib/email_activity/kinds.py:35 notifications/tasks.py:152
 msgid "Notification digest"
 msgstr "Meldingsoverzicht"
 
-#: contrib/email_activity/kinds.py:35
+#: contrib/email_activity/kinds.py:36
 msgid "Test email"
 msgstr "Test-e-mail"
 
-#: contrib/email_activity/kinds.py:36
+#: contrib/email_activity/kinds.py:37
 msgid "Error report"
 msgstr "Foutrapport"
 
-#: contrib/email_activity/kinds.py:75
+#: contrib/email_activity/kinds.py:38
+msgid "New login"
+msgstr "Nieuwe login"
+
+#: contrib/email_activity/kinds.py:77
 msgid "Other"
 msgstr "Overig"
 
@@ -1027,6 +1031,75 @@ msgid ""
 msgstr ""
 "Je wachtwoord is gewijzigd. Neem contact op met je administrator als jij dit "
 "niet hebt gedaan."
+
+#: contrib/sessions/apps.py:12
+msgid "Sessions"
+msgstr "Sessies"
+
+#: contrib/sessions/emails.py:72
+msgid "Unknown browser"
+msgstr "Onbekende browser"
+
+#: contrib/sessions/emails.py:73
+msgid "Unknown"
+msgstr "Onbekend"
+
+#: contrib/sessions/emails.py:83
+#, python-format
+msgid "New login to %(site)s"
+msgstr "Nieuwe login bij %(site)s"
+
+#: contrib/sessions/models.py:21
+msgid "Logged out"
+msgstr "Uitgelogd"
+
+#: contrib/sessions/models.py:23
+msgid "Logged out from another session"
+msgstr "Uitgelogd vanuit een andere sessie"
+
+#: contrib/sessions/models.py:26
+msgid "Replaced"
+msgstr "Vervangen"
+
+#: contrib/sessions/models.py:35
+msgid "session id"
+msgstr "sessie-id"
+
+#: contrib/sessions/models.py:38
+msgid "fingerprint"
+msgstr "vingerafdruk"
+
+#: contrib/sessions/models.py:42
+msgid "two-factor"
+msgstr "tweestapsverificatie"
+
+#: contrib/sessions/models.py:45
+msgid "logged in at"
+msgstr "ingelogd op"
+
+#: contrib/sessions/models.py:46
+msgid "last active at"
+msgstr "laatst actief op"
+
+#: contrib/sessions/models.py:48 previews/models.py:31
+msgid "expires at"
+msgstr "verloopt op"
+
+#: contrib/sessions/models.py:49
+msgid "ended at"
+msgstr "beëindigd op"
+
+#: contrib/sessions/models.py:51
+msgid "end reason"
+msgstr "reden van beëindiging"
+
+#: contrib/sessions/models.py:55
+msgid "session"
+msgstr "sessie"
+
+#: contrib/sessions/models.py:56
+msgid "sessions"
+msgstr "sessies"
 
 #: contrib/settings/apps.py:27
 msgid "Environment settings"
@@ -1537,7 +1610,7 @@ msgstr "Recente runs"
 msgid "The latest tasks the workers ran"
 msgstr "De laatste taken die de workers hebben uitgevoerd"
 
-#: dashboard/tasks.py:346
+#: dashboard/tasks.py:347
 msgid "Tasks"
 msgstr "Taken"
 
@@ -1653,7 +1726,7 @@ msgstr "Nog geen hartslag van een worker. Draait de worker?"
 msgid "No heartbeat for %(minutes)s minutes. Is the worker running?"
 msgstr "Al %(minutes)s minuten geen hartslag. Draait de worker?"
 
-#: health/heartbeat.py:111
+#: health/heartbeat.py:186
 #, python-format
 msgid ""
 "The cache (%(name)s) isn't shared between processes, so a worker's heartbeat "
@@ -1662,15 +1735,15 @@ msgstr ""
 "De cache (%(name)s) wordt niet gedeeld tussen processen, dus de hartslag van "
 "een worker is niet te zien."
 
-#: health/heartbeat.py:118
+#: health/heartbeat.py:193
 msgid "Tasks run in the request, so there is no worker."
 msgstr "Taken draaien in het verzoek, dus er is geen worker."
 
-#: health/heartbeat.py:126
+#: health/heartbeat.py:197
 msgid "No task backend connected."
 msgstr "Geen taaksysteem gekoppeld."
 
-#: health/heartbeat.py:127
+#: health/heartbeat.py:198
 msgid "The task backend doesn't send a heartbeat."
 msgstr "Het taaksysteem stuurt geen hartslag."
 
@@ -2229,10 +2302,6 @@ msgstr "sleutelhash"
 msgid "note"
 msgstr "notitie"
 
-#: previews/models.py:31
-msgid "expires at"
-msgstr "verloopt op"
-
 #: previews/models.py:32
 msgid "opens"
 msgstr "keer geopend"
@@ -2253,7 +2322,7 @@ msgstr "gedeelde conceptlinks"
 msgid "Enter your current password to confirm."
 msgstr "Vul je huidige wachtwoord in om te bevestigen."
 
-#: profile.py:151 profile.py:453
+#: profile.py:151 profile.py:455
 msgid "Your current password is not correct."
 msgstr "Je huidige wachtwoord is niet juist."
 
@@ -2262,9 +2331,13 @@ msgstr "Je huidige wachtwoord is niet juist."
 msgid "Your email address for %(site)s was changed"
 msgstr "Je e-mailadres voor %(site)s is gewijzigd"
 
-#: profile.py:459
+#: profile.py:461
 msgid "Enter a new password."
 msgstr "Vul een nieuw wachtwoord in."
+
+#: profile.py:518
+msgid "Use Log out to end this session."
+msgstr "Gebruik Uitloggen om deze sessie te beëindigen."
 
 #: publishing.py:71
 msgid "Draft"
@@ -2513,6 +2586,32 @@ msgstr "Link verloopt %(date)s"
 msgid "Edit"
 msgstr "Bewerken"
 
+#: templates/content_studio/sessions/new_login.txt:1
+#, python-format
+msgid ""
+"Hi %(name)s,\n"
+"\n"
+"Someone just logged in to %(site_title)s with your account, from a browser "
+"that has not been used for it in the last 30 days."
+msgstr ""
+"Hoi %(name)s,\n"
+"\n"
+"Er is zojuist ingelogd op %(site_title)s met jouw account, vanuit een "
+"browser die er de afgelopen 30 dagen niet voor is gebruikt."
+
+#: templates/content_studio/sessions/new_login.txt:9
+msgid "Was this you? Then there is nothing to do."
+msgstr "Was jij dit? Dan hoef je niets te doen."
+
+#: templates/content_studio/sessions/new_login.txt:11
+#, python-format
+msgid ""
+"Not you? Log out that session and change your password:\n"
+"%(url)s"
+msgstr ""
+"Was jij dit niet? Log die sessie uit en wijzig je wachtwoord:\n"
+"%(url)s"
+
 #: templates/content_studio/users/email_changed.txt:1
 #, python-format
 msgid ""
@@ -2607,6 +2706,11 @@ msgstr "De upload is verlopen. Kies het bestand opnieuw."
 #: uploads.py:130
 msgid "The upload is not valid."
 msgstr "De upload is niet geldig."
+
+#: user_agents.py:55
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s op %(system)s"
 
 #: user_studios.py:67
 msgid "This user has not logged in yet."
@@ -2732,12 +2836,12 @@ msgid "The object could not be saved: it conflicts with an existing object."
 msgstr ""
 "Het object kon niet worden opgeslagen: het botst met een bestaand object."
 
-#: viewsets.py:742
+#: viewsets.py:809
 #, python-format
 msgid "The file is too large; it can be %(size)s at most."
 msgstr "Het bestand is te groot; het mag hoogstens %(size)s zijn."
 
-#: viewsets.py:781
+#: viewsets.py:848
 #, python-format
 msgid ""
 "The file has %(count)s rows; at most %(max)s can be imported at once. Split "
@@ -2746,65 +2850,65 @@ msgstr ""
 "Het bestand heeft %(count)s rijen; er kunnen er hoogstens %(max)s tegelijk "
 "worden geïmporteerd. Splits het op in kleinere bestanden."
 
-#: viewsets.py:877
+#: viewsets.py:944
 msgid "The object could not be restored: it conflicts with an existing object."
 msgstr ""
 "Het object kon niet worden hersteld: het botst met een bestaand object."
 
-#: viewsets.py:946
+#: viewsets.py:1013
 msgid "This model is published after review: submit it for review."
 msgstr "Dit model wordt na review gepubliceerd: bied het ter review aan."
 
-#: viewsets.py:967
+#: viewsets.py:1034
 msgid "There are no unpublished changes."
 msgstr "Er zijn geen niet-gepubliceerde wijzigingen."
 
-#: viewsets.py:1157
+#: viewsets.py:1224
 msgid "There are no unpublished changes to review."
 msgstr "Er zijn geen ongepubliceerde wijzigingen om te reviewen."
 
-#: viewsets.py:1176
+#: viewsets.py:1243
 msgid "This person cannot review it."
 msgstr "Deze persoon kan het niet reviewen."
 
-#: viewsets.py:1192
+#: viewsets.py:1259
 msgid "This object is not in review."
 msgstr "Dit object is niet in review."
 
-#: viewsets.py:1204
+#: viewsets.py:1271
 #, python-format
 msgid "Unknown review action %(action)s."
 msgstr "Onbekende reviewactie %(action)s."
 
-#: viewsets.py:1212
+#: viewsets.py:1279
 msgid "Say what to change."
 msgstr "Zeg wat er moet veranderen."
 
-#: viewsets.py:1227
+#: viewsets.py:1294
 msgid "It changed since you opened it. Look at the changes again."
 msgstr "Het is gewijzigd sinds je het opende. Bekijk de wijzigingen opnieuw."
 
-#: viewsets.py:1240
+#: viewsets.py:1307
 msgid "Live content is approved to publish now."
 msgstr "Live content wordt goedgekeurd om nu te publiceren."
 
-#: viewsets.py:1301
+#: viewsets.py:1368
 msgid "Unknown language."
 msgstr "Onbekende taal."
 
-#: viewsets.py:1344
+#: viewsets.py:1411
 msgid "This is live: copy its link instead of sharing a draft link."
 msgstr "Dit is live: kopieer de link in plaats van een conceptlink te delen."
 
-#: viewsets.py:1363
+#: viewsets.py:1430
 msgid "Enter a valid date."
 msgstr "Voer een geldige datum in."
 
-#: viewsets.py:1370
+#: viewsets.py:1437
 msgid "Pick a date in the future."
 msgstr "Kies een datum in de toekomst."
 
-#: viewsets.py:2040
+#: viewsets.py:2174
 msgid "Changed by someone else since you loaded the list."
 msgstr "Iemand anders heeft dit gewijzigd sinds je de lijst hebt geladen."
 

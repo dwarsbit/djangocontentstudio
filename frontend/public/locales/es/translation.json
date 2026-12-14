@@ -936,6 +936,7 @@
     "title": "Perfil",
     "overview": "Resumen",
     "edit": "Editar perfil",
+    "security": "Seguridad",
     "superuser": "Superusuario",
     "member_since": "Miembro desde",
     "last_login": "Último inicio de sesión",
@@ -986,6 +987,31 @@
         "close": "Guardar y cerrar",
         "close_help": "Volver a la lista."
       }
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "description": "Dónde has iniciado sesión. Cierra una sesión que no reconozcas y cambia tu contraseña.",
+      "error": "No se pudieron cargar tus sesiones.",
+      "only_here": "No has iniciado sesión en ningún otro sitio.",
+      "this_device": "Este dispositivo",
+      "logged_in": "Inició sesión el {{date}}",
+      "active_now": "Activa ahora",
+      "active": "Activa {{when}}",
+      "last_active": "Última actividad el {{date}}",
+      "log_out": "Cerrar sesión",
+      "log_out_label": "Cerrar sesión de {{label}}",
+      "log_out_others": "Cerrar sesión en todos los demás sitios",
+      "confirm_title": "¿Cerrar sesión en todos los demás sitios?",
+      "confirm_description_one": "Esto cierra {{count}} sesión más. Aquí sigues con la sesión iniciada.",
+      "confirm_description_other": "Esto cierra {{count}} sesiones más. Aquí sigues con la sesión iniciada.",
+      "confirm_description_many": "Esto cierra {{count}} sesiones más. Aquí sigues con la sesión iniciada.",
+      "confirm_ok_one": "Cerrar {{count}} sesión",
+      "confirm_ok_other": "Cerrar {{count}} sesiones",
+      "confirm_ok_many": "Cerrar {{count}} sesiones",
+      "ended": "Sesión cerrada",
+      "ended_others_one": "{{count}} sesión cerrada",
+      "ended_others_other": "{{count}} sesiones cerradas",
+      "ended_others_many": "{{count}} sesiones cerradas"
     }
   },
   "history": {

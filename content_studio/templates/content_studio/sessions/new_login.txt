@@ -1,0 +1,13 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Hi {{ name }},
+
+Someone just logged in to {{ site_title }} with your account, from a browser that has not been used for it in the last 30 days.{% endblocktranslate %}
+
+{% translate "Browser" %}: {{ browser }}
+{% translate "IP address" %}: {{ ip_address }}
+{% translate "Time" %}: {{ time }}
+
+{% translate "Was this you? Then there is nothing to do." %}
+
+{% blocktranslate %}Not you? Log out that session and change your password:
+{{ url }}{% endblocktranslate %}
+{% endautoescape %}

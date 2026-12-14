@@ -9,20 +9,21 @@ import { HeaderTabs } from "@/components/header-tabs";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import type { ProfileUser } from "@/hooks/use-profile";
+import { hasSecurity, type ProfileUser, useProfile } from "@/hooks/use-profile";
 
 dayjs.extend(relativeTime);
 dayjs.extend(localizedFormat);
 
-/** The page header with the Overview and Edit profile tabs. */
+/** The page header with the Overview, Edit profile and Security tabs. */
 export function ProfileHeader({
   current,
   actions,
 }: {
-  current: "/profile" | "/profile/edit";
+  current: "/profile" | "/profile/edit" | "/profile/security";
   actions?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { data: profile } = useProfile();
 
   return (
     <PageHeader
@@ -35,6 +36,9 @@ export function ProfileHeader({
         tabs={[
           { label: t("profile.overview"), to: "/profile" },
           { label: t("profile.edit"), to: "/profile/edit" },
+          ...(hasSecurity(profile)
+            ? [{ label: t("profile.security"), to: "/profile/security" }]
+            : []),
         ]}
       />
     </PageHeader>

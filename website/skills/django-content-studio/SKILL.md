@@ -669,9 +669,14 @@ Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.m
   https://djangocontentstudio.org/docs/multi-tenancy.md
 - Login backends, sessions and password reset:
   https://djangocontentstudio.org/docs/authentication.md
-- The profile page (every editor's own changes, details and password;
+- The profile page (every editor's own changes, details, and a Security
+  tab with password, two-factor and sessions;
   `ContentStudioSite.profile_fields` picks the user model fields editors
-  may change, default `first_name`, `last_name`, `email`):
+  may change, default `first_name`, `last_name`, `email`; the optional
+  `content_studio.contrib.sessions` lists where the editor is logged in,
+  with log out per session and everywhere else, and
+  `SESSIONS_NEW_DEVICE_EMAIL` emails a login from a new browser; check
+  W048):
   https://djangocontentstudio.org/docs/profile.md
 - User management (adding a user emails an invite to set their password,
   admins send password links or set a password; staff who are not

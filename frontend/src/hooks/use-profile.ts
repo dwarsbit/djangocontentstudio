@@ -42,6 +42,29 @@ export interface Profile {
   two_factor?: ProfileTwoFactor | null;
   // The editor's preferences, when the preferences app is installed.
   preferences?: ProfilePreferences | null;
+  // Whether the sessions app lists where the user is logged in.
+  sessions?: boolean;
+}
+
+/** Whether the profile has anything for the Security tab. */
+export function hasSecurity(profile?: Profile) {
+  return Boolean(profile?.password || profile?.two_factor || profile?.sessions);
+}
+
+// A login of the user's, from the sessions app.
+export interface ProfileSession {
+  id: number;
+  browser: string;
+  system: string;
+  label: string;
+  device: "desktop" | "phone" | "tablet";
+  ip_address: string | null;
+  method: string;
+  two_factor: boolean;
+  created_at: string;
+  last_active_at: string;
+  // Whether this is the session the page runs in.
+  current: boolean;
 }
 
 // The editor's own settings for the admin.
@@ -197,6 +220,64 @@ export function useChangePassword() {
     },
     onSuccess(data) {
       setToken(data.access);
+    },
+  });
+}
+
+const SESSIONS_KEY = [...PROFILE_KEY, "sessions"];
+
+/** Where the user is logged in: this session first, then the others. */
+export function useSessions({ enabled = true }: { enabled?: boolean } = {}) {
+  const http = useHttp();
+
+  return useQuery({
+    enabled,
+    retry: false,
+    queryKey: SESSIONS_KEY,
+    async queryFn() {
+      const { data } = await http.get<{ items: ProfileSession[] }>(
+        "/profile/sessions",
+      );
+
+      return data.items;
+    },
+  });
+}
+
+/** Logs out one of the user's other sessions. */
+export function useEndSession() {
+  const http = useHttp();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    async mutationFn(id: number) {
+      await http.post("/profile/sessions/end", { id });
+    },
+    onSuccess(_, id) {
+      queryClient.setQueryData<ProfileSession[]>(SESSIONS_KEY, (items) =>
+        items?.filter((item) => item.id !== id),
+      );
+    },
+  });
+}
+
+/** Logs out every session but this one. */
+export function useEndOtherSessions() {
+  const http = useHttp();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    async mutationFn() {
+      const { data } = await http.post<{ ended: number }>(
+        "/profile/sessions/end-others",
+      );
+
+      return data.ended;
+    },
+    onSuccess() {
+      queryClient.setQueryData<ProfileSession[]>(SESSIONS_KEY, (items) =>
+        items?.filter((item) => item.current),
+      );
     },
   });
 }

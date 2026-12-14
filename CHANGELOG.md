@@ -1,6 +1,19 @@
 # Changelog
 
-## 1.35.2 (unreleased)
+## 1.36.0 (unreleased)
+
+### Features
+
+- **Sessions on the profile page.** With the new optional app
+  `content_studio.contrib.sessions`, the profile page has a **Security**
+  tab that lists where the editor is logged in: browser, system, IP
+  address, when they logged in and when the session was last active. They
+  can log out one session or **Log out everywhere else**. The password and
+  two-factor cards move from the Edit profile tab to the Security tab.
+  Set `SESSIONS_NEW_DEVICE_EMAIL = True` to email editors when someone logs
+  in to their account from a browser it has not used in the last 30 days.
+  Run `manage.py migrate` after adding the app. System check
+  `content_studio.W048` reports the app with another token backend.
 
 ### Fixes
 

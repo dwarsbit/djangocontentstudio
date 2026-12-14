@@ -909,6 +909,7 @@
     "title": "Profile",
     "overview": "Overview",
     "edit": "Edit profile",
+    "security": "Security",
     "superuser": "Superuser",
     "member_since": "Member since",
     "last_login": "Last login",
@@ -959,6 +960,28 @@
         "close": "Save and close",
         "close_help": "Go back to the list."
       }
+    },
+    "sessions": {
+      "title": "Sessions",
+      "description": "Where you are logged in. Log out a session you don't recognise and change your password.",
+      "error": "Your sessions could not be loaded.",
+      "only_here": "You are not logged in anywhere else.",
+      "this_device": "This device",
+      "logged_in": "Logged in {{date}}",
+      "active_now": "Active now",
+      "active": "Active {{when}}",
+      "last_active": "Last active {{date}}",
+      "log_out": "Log out",
+      "log_out_label": "Log out {{label}}",
+      "log_out_others": "Log out everywhere else",
+      "confirm_title": "Log out everywhere else?",
+      "confirm_description_one": "This logs out {{count}} other session. You stay logged in here.",
+      "confirm_description_other": "This logs out {{count}} other sessions. You stay logged in here.",
+      "confirm_ok_one": "Log out {{count}} session",
+      "confirm_ok_other": "Log out {{count}} sessions",
+      "ended": "Session logged out",
+      "ended_others_one": "Logged out {{count}} session",
+      "ended_others_other": "Logged out {{count}} sessions"
     }
   },
   "history": {
