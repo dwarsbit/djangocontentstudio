@@ -1,6 +1,26 @@
 # Changelog
 
-## 1.35.2 (unreleased)
+## 1.36.0 (unreleased)
+
+### Features
+
+- **Widgets and formats for django-money, django-countries and
+  django-taggit.** Their fields get a proper editor and list display
+  without configuration, and none of the packages becomes a dependency. A
+  `MoneyField` is edited with the new `MoneyWidget`, the amount with a
+  searchable currency picker beside it (a label when the field allows one
+  currency), and shows in its own currency with the new `MoneyFormat`. A
+  `CountryField` is edited with the new `CountryWidget`, a searchable list
+  with flags (pills with `multiple=True`, which could not be saved before),
+  and shows as flag and name with the new `CountryFormat(show="name" |
+  "code" | "flag")`. A `TaggableManager` is edited as tags with
+  suggestions and shows as pills; before, its tags were not shown or
+  saved. All three filter in `list_filter`, export and import, and their
+  changes show in the history.
+- **Tag suggestions.** `TagWidget(suggestions=True)` suggests the tags
+  already saved in the field while typing, the most used first. It is the
+  default for django-taggit's tags; for a `TagField` it is off unless you
+  set it.
 
 ### Fixes
 

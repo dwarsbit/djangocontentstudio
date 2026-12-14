@@ -15,6 +15,7 @@ import { BooleanFormat } from "./boolean-format";
 import { ChoiceFormat } from "./choice-format";
 import { CodeFormat } from "./code-format";
 import { ColorFormat } from "./color-format";
+import { CountryFormat } from "./country-format";
 import { CustomFormat } from "./custom-format";
 import { DateFormat } from "./date-format";
 import { DateRangeFormat } from "./date-range-format";
@@ -31,7 +32,12 @@ import { EmailFormat, LinkFormat } from "./link-format";
 import { ManyToManyFormat } from "./many-to-many-format";
 import { ManyMediaFormat, MediaFormat } from "./media-format";
 import { MonthFormat } from "./month-format";
-import { CurrencyFormat, NumberFormat, PercentFormat } from "./number-format";
+import {
+  CurrencyFormat,
+  MoneyFormat,
+  NumberFormat,
+  PercentFormat,
+} from "./number-format";
 import { ProgressFormat } from "./progress-format";
 import { RangeFormat } from "./range-format";
 import { TagFormat } from "./tag-format";
@@ -52,6 +58,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.BooleanFormat]: BooleanFormat,
   [FieldFormat.CodeFormat]: CodeFormat,
   [FieldFormat.ColorFormat]: ColorFormat,
+  [FieldFormat.CountryFormat]: CountryFormat,
   [FieldFormat.CurrencyFormat]: CurrencyFormat,
   [FieldFormat.DateFormat]: DateFormat,
   [FieldFormat.DateRangeFormat]: DateRangeFormat,
@@ -69,6 +76,7 @@ const FORMATS: Partial<Record<FieldFormat, FormatComponent>> = {
   [FieldFormat.ManyMediaFormat]: ManyMediaFormat,
   [FieldFormat.ManyToManyFormat]: ManyToManyFormat,
   [FieldFormat.MediaFormat]: MediaFormat,
+  [FieldFormat.MoneyFormat]: MoneyFormat,
   [FieldFormat.MonthFormat]: MonthFormat,
   [FieldFormat.NumberFormat]: NumberFormat,
   [FieldFormat.PercentFormat]: PercentFormat,
@@ -107,8 +115,12 @@ export function FormatRenderer({
 
   const FormatComp = useMemo(() => {
     // A field with choices shows their labels, unless its format is a
-    // badge, which shows them too, in color.
-    if (field?.choices && formatClass !== FieldFormat.BadgeFormat) {
+    // badge, which shows them too, in color, or a country's, with flags.
+    if (
+      field?.choices &&
+      formatClass !== FieldFormat.BadgeFormat &&
+      formatClass !== FieldFormat.CountryFormat
+    ) {
       return ChoiceFormat;
     }
     return FORMATS[formatClass] ?? TextFormat;

@@ -455,6 +455,17 @@ export interface ModelField {
   size?: number;
   // A PostgreSQL range field: the kind of its two ends.
   range_kind?: RangeKind;
+  // A django-money MoneyField: its currencies ([code, name]), the one a
+  // new value starts in and the digits after the decimal point.
+  currencies?: [string, string][];
+  default_currency?: string | null;
+  decimal_places?: number;
+}
+
+// A django-money MoneyField's value.
+export interface MoneyValue {
+  amount: string;
+  currency: string;
 }
 
 export type RangeKind = "integer" | "decimal" | "date" | "datetime";
@@ -602,6 +613,11 @@ export interface CharacterCountOptions {
   show_count?: boolean;
   // A soft limit: the counter warns past it.
   recommended_length?: number;
+}
+
+export interface TagWidgetOptions {
+  // Suggest the tags already saved in the field while typing.
+  suggestions?: boolean;
 }
 
 export interface InputWidgetOptions extends CharacterCountOptions {
@@ -1132,6 +1148,10 @@ export enum FieldType {
   DecimalRangeField = "DecimalRangeField",
   HStoreField = "HStoreField",
   IntegerRangeField = "IntegerRangeField",
+  // Third-party fields: django-money, django-countries, django-taggit.
+  CountryField = "CountryField",
+  MoneyField = "MoneyField",
+  TaggableManager = "TaggableManager",
   BlockField = "BlockField",
   BooleanField = "BooleanField",
   CharField = "CharField",
@@ -1164,6 +1184,7 @@ export enum FieldFormat {
   BooleanFormat = "BooleanFormat",
   CodeFormat = "CodeFormat",
   ColorFormat = "ColorFormat",
+  CountryFormat = "CountryFormat",
   CurrencyFormat = "CurrencyFormat",
   // A format of the project's own (CustomFormat): its component and
   // script come with the config.
@@ -1182,6 +1203,7 @@ export enum FieldFormat {
   ManyMediaFormat = "ManyMediaFormat",
   ManyToManyFormat = "ManyToManyFormat",
   MediaFormat = "MediaFormat",
+  MoneyFormat = "MoneyFormat",
   MonthFormat = "MonthFormat",
   NumberFormat = "NumberFormat",
   PercentFormat = "PercentFormat",
@@ -1201,6 +1223,7 @@ export enum FieldWidget {
   CheckboxWidget = "CheckboxWidget",
   CodeWidget = "CodeWidget",
   ColorPickerWidget = "ColorPickerWidget",
+  CountryWidget = "CountryWidget",
   // A widget of the project's own (CustomWidget): its component and
   // script come with the config.
   CustomWidget = "CustomWidget",
@@ -1222,6 +1245,7 @@ export enum FieldWidget {
   ManyToManyWidget = "ManyToManyWidget",
   MapWidget = "MapWidget",
   MediaWidget = "MediaWidget",
+  MoneyWidget = "MoneyWidget",
   MonthWidget = "MonthWidget",
   CoverImageWidget = "CoverImageWidget",
   ManyMediaWidget = "ManyMediaWidget",

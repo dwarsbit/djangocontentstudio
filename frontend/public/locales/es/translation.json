@@ -602,6 +602,18 @@
       "order": "El inicio no puede ser posterior al final.",
       "order_exclusive": "El inicio debe ser anterior al final.",
       "exclusive_hint": "(no incluido)"
+    },
+    "money_widget": {
+      "currency": "Moneda: {{currency}}",
+      "search": "Buscar monedas...",
+      "no_results": "No se encontró ninguna moneda."
+    },
+    "country_widget": {
+      "placeholder": "Elige un país",
+      "add": "Añadir un país",
+      "search": "Buscar países...",
+      "no_results": "No se encontró ningún país.",
+      "remove": "Quitar {{country}}"
     }
   },
   "formats": {

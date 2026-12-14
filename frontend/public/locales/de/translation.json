@@ -589,6 +589,18 @@
       "order": "Der Anfang darf nicht nach dem Ende liegen.",
       "order_exclusive": "Der Anfang muss vor dem Ende liegen.",
       "exclusive_hint": "(nicht enthalten)"
+    },
+    "money_widget": {
+      "currency": "Währung: {{currency}}",
+      "search": "Währungen suchen...",
+      "no_results": "Keine Währung gefunden."
+    },
+    "country_widget": {
+      "placeholder": "Land auswählen",
+      "add": "Land hinzufügen",
+      "search": "Länder suchen...",
+      "no_results": "Kein Land gefunden.",
+      "remove": "{{country}} entfernen"
     }
   },
   "formats": {

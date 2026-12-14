@@ -5,6 +5,7 @@ __all__ = [
     "BooleanFormat",
     "ColorFormat",
     "CodeFormat",
+    "CountryFormat",
     "CurrencyFormat",
     "CustomFormat",
     "DateFormat",
@@ -24,6 +25,7 @@ __all__ = [
     "ManyMediaFormat",
     "ManyToManyFormat",
     "MediaFormat",
+    "MoneyFormat",
     "MonthFormat",
     "NumberFormat",
     "PercentFormat",
@@ -608,6 +610,41 @@ class ProgressFormat(BaseFormat):
 
     def get_options(self) -> dict[str, Any]:
         return {"max_value": self.max_value}
+
+
+class MoneyFormat(NumberFormat):
+    """
+    A django-money MoneyField's amount in its own currency, in the
+    editor's language: € 1,250.00. Each row shows the currency it is
+    saved in; amounts are never converted. The default for MoneyField.
+    """
+
+    def __init__(self, *, decimals: int | None = None, compact: bool = False):
+        super().__init__(decimals=decimals, compact=compact)
+
+
+# What a CountryFormat shows beside the flag.
+COUNTRY_SHOW = ("name", "code", "flag")
+
+
+class CountryFormat(BaseFormat):
+    """
+    A django-countries CountryField as its flag and name (🇳🇱 Netherlands).
+    show="code" shows the flag and code (🇳🇱 NL), show="flag" only the
+    flag; both keep the name on hover. Several countries show as the
+    first three, then "+N". The default for CountryField.
+    """
+
+    def __init__(self, *, show: str = "name"):
+        if show not in COUNTRY_SHOW:
+            raise ValueError(
+                f'CountryFormat show must be "name", "code" or "flag"; got {show!r}.'
+            )
+
+        self.show = show
+
+    def get_options(self) -> dict[str, Any]:
+        return {"show": self.show}
 
 
 class TagFormat(BaseFormat):

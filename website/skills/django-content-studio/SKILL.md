@@ -407,6 +407,15 @@ Widgets to choose (all in `content_studio.widgets`):
 | `CoverImageWidget(aspect_ratio, min_width, min_height)` | a `MediaField` cover image |
 | `FileWidget` | `FileField`, `ImageField` |
 | `ForeignKeyWidget(allow_create=True)`, `ManyToManyWidget(allow_create=True)` | relations; `allow_create=False` turns off creating and editing related objects from the picker |
+| `TagWidget(suggestions=False)` | `TagField`; `suggestions=True` suggests the tags already saved in the field while typing |
+| `MoneyWidget`, `CountryWidget` | defaults for django-money `MoneyField` (amount + currency picker from `currency_choices`) and django-countries `CountryField` (searchable, flags, `multiple=True` as pills) |
+
+Third-party fields need no setup beyond the packages themselves: django-money
+`MoneyField` → `MoneyWidget`/`MoneyFormat`, django-countries `CountryField` →
+`CountryWidget`/`CountryFormat`, django-taggit `TaggableManager` →
+`TagWidget(suggestions=True)`/`TagFormat`. All three filter in `list_filter`
+(amount range, countries, tag names); search tags with `tags__name` in
+`search_fields`.
 
 Relation pickers create related objects: when the related model is
 registered with a studio and the editor may add to it, the picker ends
@@ -434,7 +443,9 @@ such as `Highlight("blue", _("Scheduled"))`),
 `DateRangeFormat(end_field, style="short" | "medium" | "long", show_length=False, highlight_past, highlight_future, highlight_current)` (Dec 3 – 9, 2026; "From …" for an open end; automatic on a two-field `DateRangeWidget` column; highlights for ended, upcoming and running ranges), `TextFormat(max_length, lines)`,
 `DurationFormat(style)`, `ProgressFormat(max_value=100)`,
 `BooleanFormat(labels=("In stock", "Sold out"), colors=("green", "red"))`,
-`CodeFormat`, `FileSizeFormat`, `KeyValueFormat` (`HStoreField`), `RangeFormat` (number ranges: 1–5, ≥ 18). Docs:
+`CodeFormat`, `FileSizeFormat`, `KeyValueFormat` (`HStoreField`), `RangeFormat` (number ranges: 1–5, ≥ 18),
+`MoneyFormat(decimals, compact)` (django-money, each row in its own currency),
+`CountryFormat(show="name" | "code" | "flag")` (django-countries). Docs:
 https://djangocontentstudio.org/docs/widgets.md#formats.
 
 ## The site: menus, dashboard, extensions

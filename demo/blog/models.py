@@ -13,6 +13,9 @@ and formats are exercised too.
 
 from django.conf import settings
 from django.db import models
+from django_countries.fields import CountryField
+from djmoney.models.fields import MoneyField
+from taggit.managers import TaggableManager
 
 from content_studio.blocks import Block, BlockField
 from content_studio.fields import ColorField, HTMLField, MonthField
@@ -328,3 +331,30 @@ class Meetup(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Gear(models.Model):
+    """
+    Travel gear the magazine sells: a price in euros, dollars or pounds
+    (django-money), where it is made and where it ships (django-countries)
+    and tags (django-taggit).
+    """
+
+    name = models.CharField(max_length=100)
+    price = MoneyField(
+        max_digits=10,
+        decimal_places=2,
+        default_currency="EUR",
+        currency_choices=[("EUR", "Euro"), ("USD", "US Dollar"), ("GBP", "Pound")],
+        null=True,
+        blank=True,
+    )
+    made_in = CountryField(blank=True)
+    ships_to = CountryField(multiple=True, blank=True)
+    tags = TaggableManager(blank=True)
+
+    class Meta:
+        verbose_name_plural = "gear"
+
+    def __str__(self):
+        return self.name

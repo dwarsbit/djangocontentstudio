@@ -2980,3 +2980,31 @@ msgstr "Stato della risposta"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Risposta"
+
+#: third_party.py
+msgid "Enter an amount."
+msgstr "Inserisci un importo."
+
+#: third_party.py
+msgid "Choose a currency from the list."
+msgstr "Scegli una valuta dall'elenco."
+
+#: third_party.py
+msgid "Choose countries from the list."
+msgstr "Scegli i paesi dall'elenco."
+
+#: third_party.py
+msgid "\"{input}\" is not a country in the list."
+msgstr "«{input}» non è un paese dell'elenco."
+
+#: third_party.py
+msgid "Choose at least one country."
+msgstr "Scegli almeno un paese."
+
+#: third_party.py
+msgid "Enter tags as a list of names."
+msgstr "Inserisci i tag come elenco di nomi."
+
+#: third_party.py
+msgid "Add at least one tag."
+msgstr "Aggiungi almeno un tag."

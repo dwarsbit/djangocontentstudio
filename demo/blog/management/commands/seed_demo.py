@@ -4,8 +4,9 @@ from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+from djmoney.money import Money
 
-from demo.blog.models import Article, Category, City, Country, Review
+from demo.blog.models import Article, Category, City, Country, Gear, Review
 
 DEMO_PASSWORD = "admin1234"
 
@@ -180,6 +181,32 @@ class Command(BaseCommand):
 
         # Amsterdam's host hosts its meetups without a host of their own.
         City.objects.filter(name="Amsterdam", host=None).update(host=editor)
+
+        # Gear with prices, countries and tags (django-money,
+        # django-countries, django-taggit).
+        for name, price, made_in, ships_to, tags in (
+            (
+                "Rain shell",
+                Money("189.00", "EUR"),
+                "NO",
+                ["NL", "BE", "DE"],
+                ["rain", "jackets"],
+            ),
+            ("Trail runners", Money("145.00", "USD"), "US", ["US", "CA"], ["shoes"]),
+            (
+                "Wool beanie",
+                Money("29.50", "GBP"),
+                "GB",
+                ["GB", "IE", "NL", "FR"],
+                ["wool", "winter"],
+            ),
+        ):
+            gear, created = Gear.objects.get_or_create(
+                name=name,
+                defaults={"price": price, "made_in": made_in, "ships_to": ships_to},
+            )
+            if created:
+                gear.tags.set(tags)
 
         self.stdout.write("Demo seed complete.")
 

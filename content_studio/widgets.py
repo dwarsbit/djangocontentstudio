@@ -4,6 +4,7 @@ __all__ = [
     "CheckboxWidget",
     "CodeWidget",
     "ColorPickerWidget",
+    "CountryWidget",
     "CoverImageWidget",
     "CustomWidget",
     "DateRangeWidget",
@@ -25,6 +26,7 @@ __all__ = [
     "MapWidget",
     "MarkdownWidget",
     "MediaWidget",
+    "MoneyWidget",
     "MonthWidget",
     "MultiSelectWidget",
     "PasswordWidget",
@@ -987,7 +989,37 @@ class ColorPickerWidget(BaseWidget):
 
 
 class TagWidget(BaseWidget):
-    pass
+    """
+    Tags as pills, typed freely: Enter, Tab or a comma adds one. With
+    suggestions=True, typing suggests the tags already saved in the
+    field (the most used first); new tags can still be typed. The
+    default for TagField (without suggestions) and for django-taggit's
+    TaggableManager (with them).
+    """
+
+    def __init__(self, *, suggestions: bool = False):
+        check_bool("TagWidget", "suggestions", suggestions)
+        self.suggestions = suggestions
+
+    def get_options(self) -> dict[str, Any]:
+        return {"suggestions": self.suggestions or None}
+
+
+class MoneyWidget(BaseWidget):
+    """
+    A django-money MoneyField's amount with its currency beside it: a
+    searchable picker of the field's currency_choices, or the currency
+    as a label when the field allows only one. The default for
+    MoneyField.
+    """
+
+
+class CountryWidget(BaseWidget):
+    """
+    A searchable picker of a django-countries CountryField's countries,
+    each with its flag; with multiple=True, several countries as pills.
+    The default for CountryField.
+    """
 
 
 class BlockWidget(BaseWidget):

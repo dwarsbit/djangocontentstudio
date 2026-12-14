@@ -11,7 +11,7 @@ from rest_framework import serializers
 from rest_framework.fields import SkipField
 from rest_framework.relations import RelatedField
 
-from content_studio import custom_components, postgres
+from content_studio import custom_components, postgres, third_party
 from content_studio.formats import CustomFormat
 from content_studio.permission_matrix import (
     check_permission_changes,
@@ -648,6 +648,15 @@ class ContentSerializer(serializers.ModelSerializer):
     def get_field_names(self, declared_fields, info):
         fields = list(super().get_field_names(declared_fields, info))
 
+        # django-taggit's managers are left out of "__all__" by DRF
+        # (they do not serialize); the admin edits them like any field.
+        if getattr(self.Meta, "fields", None) in (serializers.ALL_FIELDS, None):
+            excluded = set(getattr(self.Meta, "exclude", None) or ())
+
+            for manager in third_party.taggable_managers(self.Meta.model):
+                if manager.name not in fields and manager.name not in excluded:
+                    fields.append(manager.name)
+
         for name in self._get_named_properties():
             if name not in fields and name not in declared_fields:
                 fields.append(name)
@@ -695,6 +704,29 @@ class ContentSerializer(serializers.ModelSerializer):
             # A blank file field can be cleared.
             field_kwargs["allow_null"] = model_field.blank
 
+        if third_party.is_money_field(model_field):
+            field_class = third_party.MoneySerializerField
+            field_kwargs = {
+                key: value
+                for key, value in field_kwargs.items()
+                if key in ("required", "read_only", "label", "help_text", "allow_null")
+            }
+            field_kwargs["model_field"] = model_field
+
+        if third_party.is_country_field(model_field) and issubclass(
+            field_class, serializers.ChoiceField
+        ):
+            field_class = third_party.CountrySerializerField
+
+        if third_party.is_multiple_country_field(model_field):
+            field_class = third_party.MultipleCountrySerializerField
+            field_kwargs = {
+                key: value
+                for key, value in field_kwargs.items()
+                if key in ("required", "read_only", "label", "help_text")
+            }
+            field_kwargs["model_field"] = model_field
+
         if postgres.is_range_field(model_field):
             field_class = RangeSerializerField
             field_kwargs = {
@@ -710,6 +742,15 @@ class ContentSerializer(serializers.ModelSerializer):
         """
         Override to handle property fields.
         """
+        # django-taggit's tags: a list of names (DRF skips the manager).
+        for manager in third_party.taggable_managers(model_class):
+            if manager.name == field_name:
+                return third_party.TagListSerializerField, {
+                    "model_field": manager,
+                    "label": manager.verbose_name,
+                    "required": False,
+                }
+
         # A translated attribute of a parler model is a proxy of the
         # active language, not a model field.
         parler_meta = getattr(model_class, "_parler_meta", None)
@@ -883,6 +924,11 @@ class ModelSerializer:
             if field.name == tenant_field:
                 fields[field.name]["readonly"] = True
 
+        # django-money's currency columns are edited with their amount.
+        for name in third_party.currency_field_names(self.model):
+            if name in fields:
+                fields[name]["readonly"] = True
+
         self.add_translation_fields(fields)
 
         return fields
@@ -991,11 +1037,26 @@ class ModelSerializer:
         if field.unique and not field.primary_key:
             data["unique"] = True
 
-        if field.is_relation:
+        # django-taggit's tags are names typed in a tag input, not a
+        # picker of related objects.
+        if field.is_relation and not third_party.is_taggable_manager(field):
             data["related_model"] = field.related_model._meta.label_lower
 
+        if third_party.is_money_field(field):
+            data.update(third_party.money_info(field))
+
+        if third_party.is_multiple_country_field(field):
+            data["multiple"] = True
+
         if getattr(field, "choices", None) is not None:
-            data["choices"] = field.choices
+            # Callable choices (django-countries' CountryField among them)
+            # come as an iterator that the JSON encoder turns into an
+            # object; the frontend reads a list of [value, label] pairs.
+            data["choices"] = (
+                field.choices
+                if isinstance(field.choices, (list, tuple))
+                else list(field.choices)
+            )
 
         if getattr(field, "max_length", None) is not None:
             data["max_length"] = field.max_length

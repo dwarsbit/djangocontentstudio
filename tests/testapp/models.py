@@ -7,6 +7,9 @@ from django.db.models.functions import Lower
 from content_studio.blocks import Block, BlockField
 from content_studio.fields import HTMLField, MonthField, TagField, URLPathField
 from content_studio.models import ManualOrderModel, PublishableModel
+from django_countries.fields import CountryField
+from djmoney.models.fields import MoneyField
+from taggit.managers import TaggableManager
 
 
 class Category(models.Model):
@@ -593,6 +596,34 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Offer(models.Model):
+    """Fields of django-money, django-countries and django-taggit."""
+
+    name = models.CharField(max_length=50)
+    price = MoneyField(
+        max_digits=10,
+        decimal_places=2,
+        default_currency="EUR",
+        currency_choices=[("EUR", "Euro"), ("USD", "US Dollar")],
+        null=True,
+        blank=True,
+    )
+    fee = MoneyField(
+        max_digits=8,
+        decimal_places=2,
+        default_currency="EUR",
+        currency_choices=[("EUR", "Euro")],
+        default=0,
+    )
+    origin = CountryField(blank=True)
+    markets = CountryField(multiple=True, blank=True)
+    tags = TaggableManager(blank=True)
+    labels = TagField()
+
+    def __str__(self):
+        return self.name
 
 
 class UUIDUser(AbstractBaseUser):

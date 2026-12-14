@@ -65,3 +65,32 @@ export function CurrencyFormat(props: Props) {
 export function PercentFormat(props: Props) {
   return <FieldNumber {...props} style="percent" />;
 }
+
+/**
+ * A django-money MoneyField's amount in its own currency (€1,250.00):
+ * each row in the currency it is saved in.
+ */
+export function MoneyFormat({ value, ...props }: Props) {
+  const money =
+    value && typeof value === "object" && "amount" in value
+      ? (value as { amount: unknown; currency?: unknown })
+      : null;
+
+  if (money === null) {
+    return <FieldNumber {...props} value={value} style="decimal" />;
+  }
+
+  const currency =
+    typeof money.currency === "string" && money.currency
+      ? money.currency
+      : undefined;
+
+  return (
+    <FieldNumber
+      {...props}
+      value={money.amount}
+      options={{ ...props.options, currency }}
+      style={currency ? "currency" : "decimal"}
+    />
+  );
+}

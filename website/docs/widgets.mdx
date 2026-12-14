@@ -33,9 +33,14 @@ the widget from the field's type, so most models need no configuration.
 | `HStoreField` (PostgreSQL)                | `KeyValueWidget`                             |
 | Range fields (PostgreSQL)                 | `RangeWidget`, `DateRangeWidget`             |
 | `AutoSlugField` (django-extensions)       | `SlugWidget`                                 |
+| `MoneyField` (django-money)               | `MoneyWidget`                                |
+| `CountryField` (django-countries)         | `CountryWidget`                              |
+| `TaggableManager` (django-taggit)         | `TagWidget(suggestions=True)`                |
 
 Fields with choices get a select. Fields of other types get a plain input.
-The PostgreSQL fields are described under [PostgreSQL fields](#postgresql-fields).
+The PostgreSQL fields are described under [PostgreSQL fields](#postgresql-fields),
+the fields of django-money, django-countries and django-taggit under
+[Third-party fields](#third-party-fields).
 The permission matrix is described under
 [User management](/docs/users#permissions-and-groups).
 
@@ -197,6 +202,11 @@ an error when the studio is defined, not when an editor opens the page.
 - **`MapWidget(lng_field=None, center=None, zoom=None)`**: see
   [Maps](#maps).
 - **`EmbedWidget(placeholder=None)`**: see [Embeds](#embeds).
+- **`TagWidget(suggestions=False)`**: with `suggestions=True`, typing
+  suggests the tags already saved in the field, the most used first, up
+  to ten. New tags can still be typed. Arrow keys move through the
+  suggestions; Enter or a click adds one. For a `TagField`, the tags of
+  the latest 5,000 objects are counted.
 - **`ForeignKeyWidget(allow_create=True)`** and
   **`ManyToManyWidget(allow_create=True)`**: see
   [Related objects](#related-objects).
@@ -873,6 +883,85 @@ date and time pickers, from and to; its end is not in the range.
 
 A nested `ArrayField` (an array of arrays) is edited as JSON.
 
+## Third-party fields
+
+Content Studio has widgets and formats for the fields of three popular
+packages: [django-money](https://github.com/django-money/django-money),
+[django-countries](https://github.com/SmileyChris/django-countries) and
+[django-taggit](https://github.com/jazzband/django-taggit). None of them is
+a dependency: Content Studio maps their fields by name and uses the
+widgets only when your models have those fields. Add the packages to your
+project and to `INSTALLED_APPS` as their documentation describes.
+
+```python
+# shop/models.py
+from django.db import models
+from django_countries.fields import CountryField
+from djmoney.models.fields import MoneyField
+from taggit.managers import TaggableManager
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=100)
+    price = MoneyField(
+        max_digits=10,
+        decimal_places=2,
+        default_currency="EUR",
+        currency_choices=[("EUR", "Euro"), ("USD", "US Dollar")],
+        null=True,
+        blank=True,
+    )
+    made_in = CountryField(blank=True)
+    ships_to = CountryField(multiple=True, blank=True)
+    tags = TaggableManager(blank=True)
+```
+
+```python
+# shop/admin.py
+from content_studio import register
+from content_studio.admin import ModelStudio
+
+from .models import Product
+
+
+@register(Product)
+class ProductStudio(ModelStudio):
+    table_display = ["name", "price", "made_in", "ships_to", "tags"]
+    list_filter = ["price", "made_in", "ships_to", "tags"]
+    search_fields = ["name", "tags__name"]
+```
+
+- **`MoneyField`** is edited with `MoneyWidget`: the amount, with the
+  currency beside it. With more than one currency in the field's
+  `currency_choices`, the currency is picked from a searchable list; with
+  one, it shows as a label. A new value starts in the field's
+  `default_currency`. Emptying the box of an optional field clears the
+  value. On the list page the amount shows in its own currency, such as
+  €1,250.00 (`MoneyFormat`); amounts are never converted. The filter takes
+  a range of amounts and sorting orders by amount, whatever the currency.
+- **`CountryField`** is edited with `CountryWidget`: a searchable list of
+  the field's countries, each with its flag. With `multiple=True` the
+  chosen countries show as pills and the list adds more. The list follows
+  the field's own countries, so `countries=`, `COUNTRIES_ONLY` and
+  `COUNTRIES_FIRST` apply, and the names are in the editor's language. On
+  the list page a country shows as its flag and name (`CountryFormat`).
+  Its filter offers the countries; for a `multiple=True` field it finds
+  the objects with any of the picked countries.
+- **`TaggableManager`** is edited with `TagWidget(suggestions=True)`: tags
+  as pills, typed freely, with the tags already used on the model
+  suggested while typing. The tags are saved once the object is saved,
+  and show as pills on the list page (`TagFormat`). Its filter offers the
+  tag names and finds the objects with any of the picked tags. Add
+  `tags__name` to `search_fields` to search on them.
+
+Exports write a price as `EUR 1250.00`, countries by their names and tags
+comma-separated. The export **For import** writes country codes instead,
+and an import reads `EUR 12.50`, `12.50 EUR` or an amount alone (in the
+default currency), countries by code or name, and comma-separated tags.
+
+The flags are emoji, so they need no images. A country without a two-letter
+code, such as a custom one, shows its name only.
+
 ## Change the default for a field type
 
 To change the widget for every field of a type, extend the site's
@@ -929,6 +1018,9 @@ Content Studio picks the format from the field's type:
 | `HStoreField` (PostgreSQL)                | `KeyValueFormat`                 | The pairs as "key: value" pills                                         |
 | Number, datetime ranges (PostgreSQL)      | `RangeFormat`                    | 1–5, ≥ 18 or ≤ 9                                                        |
 | `DateRangeField` (PostgreSQL)             | `DateRangeFormat`                | Dec 3 – 9, 2026                                                         |
+| `MoneyField` (django-money)               | `MoneyFormat`                    | The amount in its own currency (€1,250.00)                              |
+| `CountryField` (django-countries)         | `CountryFormat`                  | The flag and name (🇳🇱 Netherlands)                                       |
+| `TaggableManager` (django-taggit)         | `TagFormat`                      | The tags as pills                                                       |
 
 Fields with choices show the choice's label. Lists of tags, related objects
 and media show the first three, then "+2" for the rest.
@@ -993,6 +1085,12 @@ TableColumn(field="body", format=TextFormat(max_length=80)),
 - **`CurrencyFormat`**: the currency as an ISO 4217 code, such as `"EUR"` or
   `"USD"`, and `decimals` and `compact` as for `NumberFormat`. Without
   `decimals`, the currency's own minor units are shown (cents for euros).
+- **`MoneyFormat(decimals=None, compact=False)`**: for a django-money
+  `MoneyField`; the options of `CurrencyFormat` without the currency,
+  which comes from each value.
+- **`CountryFormat(show="name")`**: for a django-countries `CountryField`.
+  `show="code"` shows the flag and code (🇳🇱 NL) and `show="flag"` the flag
+  alone; both keep the name on hover.
 - **`PercentFormat`**: the value is the percentage, so 91 shows as 91%.
   With `fraction=True` the value is a fraction of one, so 0.91 shows as
   91%. `decimals` as for `NumberFormat`; one decimal is shown without it.
