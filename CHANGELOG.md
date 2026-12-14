@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.38.2 (unreleased)
+## 1.39.0 (unreleased)
+
+### Features
+
+- **Leave the list's Status column out.** `Publishing(status_column=False)`
+  leaves the list's Status column out, for studios that show the
+  publishing state their own way. The status field's own column, or your
+  own computed column, then shows as is. The Status filter and the
+  Publishing card stay.
 
 ### Fixes
 

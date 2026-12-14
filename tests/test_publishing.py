@@ -25,6 +25,7 @@ from content_studio.publishing import (
     EXPIRED,
     PUBLISHED,
     SCHEDULED,
+    STATUS_COLUMN,
     Publishing,
     get_state,
     live,
@@ -160,6 +161,36 @@ class AdminPayloadTests(PublishingTestCase):
         names = [column["name"] for column in data["list"]["display"]]
         self.assertEqual(names, ["title", "__publishing__"])
         self.assertFalse(data["list"]["publishing"]["unpublish"])
+
+    def test_status_column_can_be_left_out(self):
+        studio = admin_site._registry[Story]
+        config = Publishing(
+            "published_at",
+            status="status",
+            status_values={"draft": "draft", "published": "live"},
+            status_column=False,
+        )
+        request = SimpleNamespace(user=self.superuser)
+
+        with mock.patch.object(type(studio), "publishing", config):
+            data = AdminSerializer(studio).serialize(request)
+
+        names = [column["name"] for column in data["list"]["display"]]
+        # The status field keeps its own column; the filter stays.
+        self.assertEqual(names, ["title", "status"])
+        self.assertNotIn(STATUS_COLUMN, names)
+        self.assertEqual(data["list"]["filter"][0]["name"], "publishing_status")
+        self.assertIsNotNone(data["list"]["publishing"])
+
+    def test_status_column_is_on_by_default(self):
+        studio = admin_site._registry[Story]
+        config = Publishing("published_at")
+
+        with mock.patch.object(type(studio), "publishing", config):
+            columns = AdminSerializer(studio).get_table_display()
+
+        self.assertTrue(config.status_column)
+        self.assertIn(STATUS_COLUMN, [column["name"] for column in columns])
 
     def test_studios_without_publishing_are_unchanged(self):
         request = SimpleNamespace(user=self.superuser)
