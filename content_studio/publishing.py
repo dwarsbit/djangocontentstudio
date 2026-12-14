@@ -133,6 +133,13 @@ class Publishing:
     as unpublished changes (see content_studio.pending), and Publish
     changes makes them live. It needs the history app
     (content_studio.history), which stores them.
+
+    status_column=False leaves the list's Status column out, for studios
+    that show the publishing state their own way, such as a computed
+    column in table_display: the status field's own column then shows
+    with its choice labels. The Status filter, the Publishing card, the
+    actions and each row's state (used by the board, gallery and
+    calendar views) stay.
     """
 
     def __init__(
@@ -143,8 +150,10 @@ class Publishing:
         status: Optional[str] = None,
         status_values: Optional[Mapping[str, Any]] = None,
         pending_changes: bool = False,
+        status_column: bool = True,
     ):
         self.published_at = published_at
+        self.status_column = bool(status_column)
         self.pending_changes = bool(pending_changes)
         self.unpublish_at = unpublish_at or None
         self.status = status or None

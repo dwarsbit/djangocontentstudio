@@ -2310,7 +2310,7 @@ class AdminSerializer:
             columns.append(data)
         config = get_publishing(self.admin_class)
 
-        if config is None:
+        if config is None or not config.status_column:
             return columns
 
         # The Status column: in place of the status field, else after
