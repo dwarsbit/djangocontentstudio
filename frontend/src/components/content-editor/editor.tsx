@@ -475,7 +475,11 @@ function EditorForm({
         mode,
       });
     } else if (mode === null) {
-      toast.success(t("conflicts.loaded", { name: saverName(saved) }));
+      toast.success(
+        saved?.own
+          ? t("conflicts.loaded_own")
+          : t("conflicts.loaded", { name: saverName(saved) }),
+      );
     }
 
     return clashing;
@@ -486,6 +490,14 @@ function EditorForm({
 
     try {
       await loadNewer(newerSave, null);
+
+      // The loaded object is at least as new as that save, also when
+      // its response carries no marker of its own.
+      const token = newerSave?.token;
+
+      if (token) {
+        setSeenSaves((tokens) => R.union(tokens, [token]));
+      }
     } catch (e: unknown) {
       toast.error(getErrorMessage(e));
     } finally {

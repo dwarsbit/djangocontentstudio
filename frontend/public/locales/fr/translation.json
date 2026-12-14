@@ -1136,6 +1136,7 @@
     "get_changes": "Charger les modifications",
     "dismiss": "Fermer",
     "loaded": "Les modifications de {{name}} ont été chargées.",
+    "loaded_own": "Vos modifications d'un autre onglet ont été chargées.",
     "gone": "Cet objet ({{object}}) n'existe plus : il a été supprimé pendant que vous l'aviez ouvert."
   },
   "users": {

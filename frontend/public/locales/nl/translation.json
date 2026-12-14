@@ -1096,6 +1096,7 @@
     "get_changes": "Wijzigingen laden",
     "dismiss": "Sluiten",
     "loaded": "De wijzigingen van {{name}} zijn geladen.",
+    "loaded_own": "Je wijzigingen uit een ander tabblad zijn geladen.",
     "gone": "Deze {{object}} bestaat niet meer: deze is verwijderd terwijl je hem open had."
   },
   "users": {

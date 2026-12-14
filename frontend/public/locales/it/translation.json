@@ -1136,6 +1136,7 @@
     "get_changes": "Carica modifiche",
     "dismiss": "Chiudi",
     "loaded": "Le modifiche di {{name}} sono state caricate.",
+    "loaded_own": "Le tue modifiche da un'altra scheda sono state caricate.",
     "gone": "Questo oggetto ({{object}}) non esiste più: è stato eliminato mentre lo avevi aperto."
   },
   "users": {
