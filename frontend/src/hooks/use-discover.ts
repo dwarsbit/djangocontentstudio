@@ -25,6 +25,10 @@ export function useDiscover() {
         devtools?: boolean;
         dashboard: Dashboard;
         extensions: Extension[];
+        // The main menu's Favorites (stored: on the server, else in the
+        // browser) and Recent sections; absent from older servers.
+        favorites?: { enabled: boolean; stored: boolean };
+        recent?: { limit: number };
         model_groups: ModelGroup[];
         models: Model[];
         user_model: string;

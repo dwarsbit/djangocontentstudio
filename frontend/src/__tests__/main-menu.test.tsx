@@ -9,7 +9,11 @@ import { ValueDialogProvider } from "@/components/value-dialog-provider";
 import { MainMenu } from "@/pages/(studio)/_components/main-menu";
 import { ExtensionType } from "@/types";
 
-const httpMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const httpMock = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
+  delete: vi.fn(),
+}));
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 const useDiscoverMock = vi.hoisted(() => vi.fn());
 
@@ -18,7 +22,10 @@ vi.mock("@/hooks/use-discover", () => ({ useDiscover: useDiscoverMock }));
 vi.mock("@/hooks/use-admin-info", () => ({
   useAdminInfo: () => ({ data: undefined }),
 }));
-vi.mock("@/hooks/use-me", () => ({ useMe: () => ({ data: undefined }) }));
+const meMock = vi.hoisted(() => ({
+  data: undefined as { id: number } | undefined,
+}));
+vi.mock("@/hooks/use-me", () => ({ useMe: () => meMock }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 vi.mock("@/components/theme-provider", () => ({
   useTheme: () => ({ theme: "light", setTheme: vi.fn() }),
@@ -205,5 +212,243 @@ describe("Main menu active item", () => {
   ])("on %s marks %j", (path, expected) => {
     renderMenu(path);
     expect(current()).toEqual(expected);
+  });
+});
+
+const models = [
+  {
+    label: "blog.post",
+    verbose_name: "post",
+    verbose_name_plural: "posts",
+    admin: {},
+  },
+  {
+    label: "blog.postcategory",
+    verbose_name: "category",
+    verbose_name_plural: "categories",
+    admin: {},
+  },
+  {
+    label: "shop.order",
+    verbose_name: "order",
+    verbose_name_plural: "orders",
+    admin: {},
+  },
+];
+
+function nestedDiscover(extra: object = {}) {
+  return {
+    data: {
+      ...discover().data,
+      model_groups: [
+        {
+          name: "content",
+          label: "Content",
+          models: ["blog.post", "blog.postcategory"],
+          items: [
+            { type: "model", model: "blog.post" },
+            {
+              type: "group",
+              group: {
+                name: "taxonomy",
+                label: "Taxonomy",
+                icon: null,
+                models: ["blog.postcategory"],
+                items: [{ type: "model", model: "blog.postcategory" }],
+              },
+            },
+            { type: "extension", extension_id: "link-1" },
+          ],
+        },
+      ],
+      models,
+      ...extra,
+    },
+  };
+}
+
+describe("Main menu nested groups", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    meMock.data = undefined;
+  });
+
+  it("shows subgroups and links inside their group", async () => {
+    useDiscoverMock.mockReturnValue(nestedDiscover());
+    const user = userEvent.setup();
+
+    renderMenu();
+
+    const subgroup = screen.getByRole("button", { name: "Taxonomy" });
+    expect(subgroup).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("link", { name: "categories" }),
+    ).toBeInTheDocument();
+    // A link placed in a group shows there only.
+    expect(screen.getAllByText("Website")).toHaveLength(1);
+
+    await user.click(subgroup);
+
+    expect(
+      screen.queryByRole("link", { name: "categories" }),
+    ).not.toBeInTheDocument();
+    expect(localStorage.getItem("main-menu-group:taxonomy")).toBe("closed");
+  });
+
+  it("opens the subgroup holding the current model", () => {
+    localStorage.setItem("main-menu-group:taxonomy", "closed");
+    useDiscoverMock.mockReturnValue(nestedDiscover());
+
+    renderMenu("/content/blog.postcategory/3");
+
+    expect(screen.getByRole("link", { name: "categories" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("falls back to the group's models without items", () => {
+    useDiscoverMock.mockReturnValue({
+      data: {
+        ...discover().data,
+        model_groups: [{ name: "blog", label: "Blog", models: ["blog.post"] }],
+        models,
+      },
+    });
+
+    renderMenu();
+
+    expect(screen.getByRole("link", { name: "posts" })).toBeInTheDocument();
+  });
+
+  it("lists a subgroup's models in a menu in the icon rail", async () => {
+    localStorage.setItem("main-menu-collapsed", "true");
+    useDiscoverMock.mockReturnValue(nestedDiscover());
+    const user = userEvent.setup();
+
+    renderMenu();
+    await user.click(screen.getByRole("button", { name: "Taxonomy" }));
+
+    expect(
+      await screen.findByRole("menuitem", { name: "categories" }),
+    ).toHaveAttribute("href", "/content/blog.postcategory");
+  });
+});
+
+describe("Main menu favorites and recent", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    meMock.data = {
+      id: 1,
+      username: "ada",
+      first_name: "Ada",
+      last_name: "L",
+      email: "",
+    } as never;
+  });
+
+  const section = (name: string) =>
+    screen.queryByRole("button", { name, expanded: true });
+
+  it("stars a model and keeps it in the browser without the app", async () => {
+    useDiscoverMock.mockReturnValue(
+      nestedDiscover({ favorites: { enabled: true, stored: false } }),
+    );
+    const user = userEvent.setup();
+
+    renderMenu();
+    expect(section("favorites.title")).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole("button", { name: "favorites.add_named" })[0],
+    );
+
+    expect(section("favorites.title")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "posts" })).toHaveLength(2);
+    expect(JSON.parse(localStorage.getItem("favorites:1:")!)).toEqual([
+      {
+        id: "blog.post:",
+        model: "blog.post",
+        object_id: null,
+        title: "posts",
+      },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "favorites.options" }));
+    await user.click(
+      await screen.findByRole("menuitem", { name: "favorites.remove" }),
+    );
+
+    expect(section("favorites.title")).not.toBeInTheDocument();
+  });
+
+  it("lists stored favorites with an object's model beside it", async () => {
+    useDiscoverMock.mockReturnValue(
+      nestedDiscover({ favorites: { enabled: true, stored: true } }),
+    );
+    httpMock.get.mockResolvedValue({
+      data: [
+        { id: 4, model: "blog.post", object_id: "12", title: "Hello" },
+        { id: 5, model: "gone.model", object_id: null, title: "gone" },
+      ],
+    });
+
+    renderMenu();
+
+    const link = await screen.findByRole("link", { name: /Hello/ });
+    expect(link).toHaveAttribute("href", "/content/blog.post/12");
+    expect(link).toHaveTextContent("post");
+    expect(httpMock.get).toHaveBeenCalledWith("/favorites");
+    // Models the editor no longer sees are left out.
+    expect(screen.queryByText("gone")).not.toBeInTheDocument();
+  });
+
+  it("lists recent pages, without favorites, up to the limit", () => {
+    useDiscoverMock.mockReturnValue(
+      nestedDiscover({
+        favorites: { enabled: true, stored: false },
+        recent: { limit: 2 },
+      }),
+    );
+    localStorage.setItem(
+      "favorites:1:",
+      JSON.stringify([
+        { id: "blog.post:1", model: "blog.post", object_id: "1", title: "One" },
+      ]),
+    );
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([
+        { model: "blog.post", id: "1", title: "One", at: 4 },
+        { model: "blog.post", id: "2", title: "Two", at: 3 },
+        { model: "shop.order", id: "3", title: "Three", at: 2 },
+        { model: "blog.post", id: "4", title: "Four", at: 1 },
+      ]),
+    );
+
+    renderMenu();
+
+    expect(section("main_menu.recent")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /One/ })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /Two/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Three/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Four/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("leaves recent pages out of the icon rail", () => {
+    localStorage.setItem("main-menu-collapsed", "true");
+    useDiscoverMock.mockReturnValue(nestedDiscover({ recent: { limit: 5 } }));
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([{ model: "blog.post", id: "2", title: "Two", at: 3 }]),
+    );
+
+    renderMenu();
+
+    expect(screen.queryByRole("link", { name: "Two" })).not.toBeInTheDocument();
   });
 });

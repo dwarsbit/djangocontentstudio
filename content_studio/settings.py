@@ -161,6 +161,13 @@ DEFAULTS = {
     # value, and fields both changed are offered to choose from instead of
     # being overwritten. A studio opts out with detect_conflicts = False.
     "DETECT_CONFLICTS": True,
+    # Whether editors can star models and objects as favorites, listed
+    # at the top of the main menu. They are kept on the server with the
+    # preferences app, in the editor's browser without it.
+    "MAIN_MENU_FAVORITES": True,
+    # How many of the edit pages an editor opened last the main menu's
+    # Recent section lists (kept in the browser); 0 turns it off.
+    "MAIN_MENU_RECENT": 5,
     # The cache alias presence is stored in. Across several processes or
     # servers it must be a shared cache (Redis, Memcached, database).
     "PRESENCE_CACHE": "default",

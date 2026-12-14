@@ -396,3 +396,49 @@ admin_site = BlogStudioSite()
 A group starts open; `collapsed=True` starts it closed, which suits groups
 editors rarely need. The group that holds the page you are on always
 opens. Editors open and close groups by clicking the heading.
+
+A group's `models` can also hold a `ModelGroup`, which shows as a subgroup:
+a row that opens to list its models indented, and in the icon rail an icon
+whose menu lists them. Subgroups nest one level deep. A `MainMenuLink` or
+`MainMenuButton` in `models` shows in the group, in its place among the
+models, instead of at the top of the menu; the site adds it to its
+extensions, so you do not list it twice.
+
+```python
+# mysite/studio.py
+from content_studio.admin import ContentStudioSite, ModelGroup
+from content_studio.extensions import MainMenuLink
+
+from shop.models import Brand, Category, Order, Product
+
+
+class ShopStudioSite(ContentStudioSite):
+    model_groups = [
+        ModelGroup(
+            "shop",
+            label="Shop",
+            icon="ph-bold ph-storefront",
+            models=[
+                Product,
+                Order,
+                ModelGroup(
+                    "catalog",
+                    label="Catalog",
+                    icon="ph-bold ph-tag",
+                    models=[Category, Brand],
+                ),
+                MainMenuLink(
+                    url="https://payments.example.com",
+                    label="Payments",
+                    icon="ph-bold ph-credit-card",
+                ),
+            ],
+        ),
+    ]
+```
+
+Each group needs its own name, subgroups included: the menu remembers
+which groups an editor opened by name. System check
+[`content_studio.E073`](/docs/system-checks) reports groups nested deeper,
+entries that are not a model, a group, a link or a button, and names used
+twice. See [Main menu](/docs/main-menu) for favorites and recent pages.

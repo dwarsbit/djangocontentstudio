@@ -2990,3 +2990,20 @@ msgstr "Antwoordstatus"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Antwoord"
+
+#: preferences/models.py:66
+msgid "Position"
+msgstr "Positie"
+
+#: preferences/models.py:70
+msgid "menu favorite"
+msgstr "menufavoriet"
+
+#: preferences/models.py:71
+msgid "menu favorites"
+msgstr "menufavorieten"
+
+#: favorites.py:205
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Je kunt maximaal %(count)s favorieten bewaren."

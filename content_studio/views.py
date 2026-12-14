@@ -3,6 +3,7 @@ import uuid
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.password_validation import password_validators_help_texts
+from django.db.models import Model
 from django.urls import reverse, NoReverseMatch
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -19,8 +20,15 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 
 from . import __version__, branding, custom_components, devtools
-from .admin import AdminSerializer, ModelStudio, ModelGroup
+from .admin import (
+    AdminSerializer,
+    ModelStudio,
+    ModelGroup,
+    get_site_extensions,
+    is_menu_item_extension,
+)
 from .exceptions import NotConfigured
+from .favorites import favorites_info, recent_info
 from .extensions import MainMenuButton
 from .languages import (
     LANGUAGES,
@@ -171,8 +179,7 @@ class AdminApiViewSet(ViewSet):
         button = next(
             (
                 extension
-                for extension in getattr(cs_settings.ADMIN_SITE, "extensions", None)
-                or []
+                for extension in get_site_extensions(cs_settings.ADMIN_SITE)
                 if isinstance(extension, MainMenuButton)
                 and extension.extension_id == extension_uuid
             ),
@@ -214,6 +221,9 @@ class AdminApiViewSet(ViewSet):
             "model_groups": get_model_groups(),
             "user_model": settings.AUTH_USER_MODEL,
             "extensions": get_extensions(request),
+            # The main menu's Favorites and Recent sections.
+            "favorites": favorites_info(),
+            "recent": recent_info(),
             # The server's time zone: conditions compare dates in it, so
             # the browser decides "today" the way a save does.
             "time_zone": timezone.get_current_timezone_name(),
@@ -480,17 +490,35 @@ def get_model_groups():
     # Get custom model groups or use the default one
     model_groups = getattr(admin_site, "model_groups", None) or default_group
 
-    return [
-        {
-            "name": group.name,
-            "icon": group.icon,
-            "color": group.color,
-            "label": group.label,
-            "collapsed": group.collapsed,
-            "models": [m._meta.label_lower for m in group.models],
-        }
-        for group in model_groups
-    ]
+    return [serialize_model_group(group) for group in model_groups]
+
+
+def serialize_model_group(group: ModelGroup) -> dict:
+    """
+    A model group for the main menu. `models` lists every model in it,
+    its subgroups' included (the command palette and the notification
+    settings read it); `items` keeps the written order: models,
+    subgroups and the links and buttons placed in the group.
+    """
+    items = []
+
+    for item in group.models:
+        if isinstance(item, ModelGroup):
+            items.append({"type": "group", "group": serialize_model_group(item)})
+        elif is_menu_item_extension(item):
+            items.append({"type": "extension", "extension_id": str(item.extension_id)})
+        elif isinstance(item, type) and issubclass(item, Model):
+            items.append({"type": "model", "model": item._meta.label_lower})
+
+    return {
+        "name": group.name,
+        "icon": group.icon,
+        "color": group.color,
+        "label": group.label,
+        "collapsed": group.collapsed,
+        "models": [m._meta.label_lower for m in group.get_models()],
+        "items": items,
+    }
 
 
 def get_widgets():
@@ -523,6 +551,6 @@ def get_extensions(request):
 
     return [
         extension.serialize()
-        for extension in getattr(admin_site, "extensions", None) or []
+        for extension in get_site_extensions(admin_site)
         if extension.is_visible(request)
     ]

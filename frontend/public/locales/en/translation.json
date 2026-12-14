@@ -91,7 +91,18 @@
     "status": "System status",
     "language": "Language",
     "language_failed": "The language could not be changed.",
-    "audit_log": "Audit log"
+    "audit_log": "Audit log",
+    "recent": "Recent",
+    "empty_group": "No models"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "add_named": "Add {{name}} to favorites",
+    "remove_named": "Remove {{name}} from favorites",
+    "options": "Options for {{name}}",
+    "failed": "Your favorites could not be saved."
   },
   "editor": {
     "title_create": "Create {{modelName}}",

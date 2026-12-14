@@ -92,7 +92,18 @@
     "status": "Stato del sistema",
     "language": "Lingua",
     "language_failed": "Non è stato possibile cambiare la lingua.",
-    "audit_log": "Registro attività"
+    "audit_log": "Registro attività",
+    "recent": "Recenti",
+    "empty_group": "Nessun modello"
+  },
+  "favorites": {
+    "title": "Preferiti",
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti",
+    "add_named": "Aggiungi {{name}} ai preferiti",
+    "remove_named": "Rimuovi {{name}} dai preferiti",
+    "options": "Opzioni per {{name}}",
+    "failed": "Non è stato possibile salvare i preferiti."
   },
   "editor": {
     "title_create": "Crea {{modelName}}",

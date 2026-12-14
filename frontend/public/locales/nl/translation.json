@@ -91,7 +91,18 @@
     "status": "Systeemstatus",
     "language": "Taal",
     "language_failed": "De taal kon niet worden gewijzigd.",
-    "audit_log": "Auditlog"
+    "audit_log": "Auditlog",
+    "recent": "Recent",
+    "empty_group": "Geen modellen"
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "add": "Toevoegen aan favorieten",
+    "remove": "Verwijderen uit favorieten",
+    "add_named": "{{name}} toevoegen aan favorieten",
+    "remove_named": "{{name}} verwijderen uit favorieten",
+    "options": "Opties voor {{name}}",
+    "failed": "Je favorieten konden niet worden opgeslagen."
   },
   "editor": {
     "title_create": "Maak {{modelName}} aan",

@@ -1,0 +1,69 @@
+# 🧭 Main menu
+
+The main menu on the left leads to every page of the admin: the dashboard,
+the media library, the links and buttons of your
+[extensions](/docs/extensions), and the registered models in their
+[model groups](/docs/registering-models#model-groups). Editors also keep
+their own **Favorites** at the top of it, and see the pages they opened
+last under **Recent**.
+
+The button next to the site's name collapses the menu to a rail of icons,
+which shows the labels as tooltips. Below 1024 pixels wide, the menu is
+always collapsed. The menu remembers which groups an editor opened or
+closed, in the browser.
+
+## Favorites
+
+The star next to a model in the menu, on a list page's title or on an edit
+page's title adds the model or the object to the editor's favorites; the
+star again takes it out. Favorites appear in their own group at the top of
+the menu, in the order the editor gives them: drag a favorite by its grip,
+or use its menu to move it up or down or remove it. An object's model shows
+quietly beside its name. In the icon rail, favorites are icons above the
+model groups.
+
+The menu leaves out favorites of models the editor can no longer view.
+Each tenant has its own favorites.
+
+Favorites follow the editor to every device when the preferences app is
+installed:
+
+1. Add the preferences app to your project:
+
+   ```python
+   # mysite/settings.py
+   INSTALLED_APPS = [
+       # ...
+       "content_studio",
+       "content_studio.preferences",
+   ]
+   ```
+
+2. Run `manage.py migrate` to create its tables.
+
+With the app, the menu also leaves out objects the editor may not view or
+that are in the trash, and drops the favorite of an object that was
+deleted for good. An editor keeps up to 50 favorites.
+
+Without the app, favorites are kept in the browser: they stay on the
+device and the browser where the editor made them. Set
+[`MAIN_MENU_FAVORITES`](/docs/settings#main_menu_favorites) to `False` to
+turn favorites off.
+
+## Recent
+
+**Recent** lists the edit pages the editor opened last, newest first,
+including pages they could only view. A singleton's page counts as its
+model. Favorites are not repeated there. The pages opened last also head
+the [command palette](/docs/command-palette) before you type.
+
+Recent pages are kept in the browser, per editor and per tenant, and are
+not shown in the icon rail. [`MAIN_MENU_RECENT`](/docs/settings#main_menu_recent)
+sets how many the menu shows, 5 by default; `0` turns the list off.
+
+## Related pages
+
+- [Registering models](/docs/registering-models#model-groups)
+- [Extensions](/docs/extensions)
+- [Command palette](/docs/command-palette)
+- [Profile](/docs/profile#preferences)

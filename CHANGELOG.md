@@ -1,6 +1,28 @@
 # Changelog
 
-## 1.35.2 (unreleased)
+## 1.36.0 (unreleased)
+
+### Features
+
+- **Subgroups and links in model groups.** A `ModelGroup`'s `models` can
+  now hold another `ModelGroup`, shown as a subgroup that opens to list its
+  models indented (in the icon rail, an icon whose menu lists them), and
+  `MainMenuLink` or `MainMenuButton` entries, which show in the group
+  instead of at the top of the menu. Groups nest one level deep. The menu
+  remembers which groups an editor opened, in the browser. System check
+  `content_studio.E073` reports groups nested deeper, entries of another
+  kind and group names used twice.
+- **Favorites in the main menu.** A star next to a model in the menu and
+  on list and edit page titles adds the model or the object to the
+  editor's favorites, a group at the top of the menu that the editor
+  reorders by dragging or from each favorite's menu. With
+  `content_studio.preferences` installed they are kept on the account (run
+  `migrate` for its new table); without it, in the browser.
+  `MAIN_MENU_FAVORITES = False` turns them off.
+- **Recent pages.** The main menu lists the edit pages the editor opened
+  last, without their favorites, and the command palette offers them before
+  anything is typed. They are kept in the browser. `MAIN_MENU_RECENT` sets
+  how many show (5); `0` turns the list off.
 
 ### Fixes
 

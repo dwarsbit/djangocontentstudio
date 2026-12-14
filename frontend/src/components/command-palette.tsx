@@ -25,7 +25,9 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { useDiscover } from "@/hooks/use-discover";
+import { favoritePath } from "@/hooks/use-favorites";
 import { useHttp } from "@/hooks/use-http";
+import { useRecentItems } from "@/hooks/use-recent-items";
 import { cn } from "@/lib/utils";
 import type { SearchResultGroup } from "@/types";
 
@@ -122,6 +124,9 @@ export function CommandPalette({
       ),
   );
 
+  const recent = useRecentItems();
+  const recentItems = recent.items.slice(0, recent.limit);
+
   const hasStaticEntries =
     navigableModels.length > 0 ||
     createModels.length > 0 ||
@@ -166,6 +171,37 @@ export function CommandPalette({
                 </CommandItem>
               )),
             )}
+          </CommandGroup>
+        )}
+
+        {R.isEmpty(needle) && recentItems.length > 0 && (
+          <CommandGroup heading={t("main_menu.recent")}>
+            {recentItems.map((item) => {
+              const model = models.find(R.whereEq({ label: item.model }));
+              const path = favoritePath({
+                model: item.model,
+                object_id: item.id,
+              });
+
+              return (
+                <CommandItem
+                  key={`recent:${item.model}:${item.id ?? ""}`}
+                  onSelect={() => go(path)}
+                >
+                  {model?.admin.icon ? (
+                    <span className={cn(model.admin.icon)} />
+                  ) : (
+                    <PiFileTextBold />
+                  )}
+                  <span className="truncate">{item.title}</span>
+                  {item.id !== null && model && (
+                    <span className="ml-auto text-muted-foreground text-sm first-letter:uppercase">
+                      {model.verbose_name}
+                    </span>
+                  )}
+                </CommandItem>
+              );
+            })}
           </CommandGroup>
         )}
 

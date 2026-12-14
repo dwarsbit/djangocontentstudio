@@ -92,7 +92,18 @@
     "status": "Estado del sistema",
     "language": "Idioma",
     "language_failed": "No se pudo cambiar el idioma.",
-    "audit_log": "Registro de auditoría"
+    "audit_log": "Registro de auditoría",
+    "recent": "Recientes",
+    "empty_group": "Sin modelos"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Añadir a favoritos",
+    "remove": "Quitar de favoritos",
+    "add_named": "Añadir {{name}} a favoritos",
+    "remove_named": "Quitar {{name}} de favoritos",
+    "options": "Opciones de {{name}}",
+    "failed": "No se pudieron guardar tus favoritos."
   },
   "editor": {
     "title_create": "Crear {{modelName}}",

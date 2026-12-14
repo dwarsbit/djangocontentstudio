@@ -3,11 +3,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuMonitorCog, LuMoon, LuSun } from "react-icons/lu";
 import {
-  PiCaretDownBold,
-  PiCaretRightBold,
   PiCaretUpDownBold,
   PiClockCounterClockwiseBold,
-  PiFileTextBold,
   PiHouseSimpleBold,
   PiImageBold,
   PiMagnifyingGlassBold,
@@ -17,13 +14,7 @@ import {
   PiUserCircleBold,
 } from "react-icons/pi";
 import { TbCommand } from "react-icons/tb";
-import {
-  Link,
-  type Path,
-  useLocation,
-  useMatch,
-  useNavigate,
-} from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { useAuth } from "@/auth";
@@ -47,7 +38,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
@@ -73,29 +63,31 @@ import {
   ExtensionType,
   type MainMenuButtonExtension,
   type MainMenuLinkExtension,
-  type ModelGroup,
   type UserMenuButtonExtension,
   type UserMenuLinkExtension,
 } from "@/types";
 
-type MenuExtension =
+type AnyMenuExtension =
   | MainMenuLinkExtension
   | MainMenuButtonExtension
   | UserMenuLinkExtension
   | UserMenuButtonExtension;
 
-import { TenantSelector } from "./tenant-selector";
+import { groupedExtensionIds, isExternalUrl } from "@/lib/main-menu";
 
-/** Whether a link's url leaves the admin: those open in a new tab. */
-function isExternalUrl(url: Partial<Path> | string | undefined) {
-  return typeof url === "string" && /^https?:\/\//i.test(url);
-}
+import { MenuExtension, MenuItem } from "./menu-item";
+import {
+  FavoritesSection,
+  ModelGroupSection,
+  RecentSection,
+} from "./menu-sections";
+import { TenantSelector } from "./tenant-selector";
 
 /**
  * Links and buttons of the given types, ordered by weight (lower
  * first); equal weights keep the order of the site's extensions.
  */
-function useMenuExtensions<T extends MenuExtension["extension_type"]>(
+function useMenuExtensions<T extends AnyMenuExtension["extension_type"]>(
   types: T[],
 ) {
   const { data: discover } = useDiscover();
@@ -103,7 +95,9 @@ function useMenuExtensions<T extends MenuExtension["extension_type"]>(
   return R.sortBy(
     (extension) => extension.config.weight ?? 0,
     discover?.extensions.filter(
-      (extension): extension is Extract<MenuExtension, { extension_type: T }> =>
+      (
+        extension,
+      ): extension is Extract<AnyMenuExtension, { extension_type: T }> =>
         (types as string[]).includes(extension.extension_type),
     ) ?? [],
   );
@@ -120,7 +114,6 @@ export function MainMenu({ onOpenPalette }: { onOpenPalette(): void }) {
   const { data: adminInfo } = useAdminInfo();
   const { data: discover } = useDiscover();
   const { enabled: tenant } = useTenant();
-  const location = useLocation();
   const narrow = useMediaQuery(NARROW_QUERY);
   const [collapsedByUser, setCollapsedByUser] = useState(
     () => safeStorage.get("main-menu-collapsed") === "true",
@@ -135,15 +128,7 @@ export function MainMenu({ onOpenPalette }: { onOpenPalette(): void }) {
     ExtensionType.MainMenuLink,
     ExtensionType.MainMenuButton,
   ]);
-
-  // The group holding the current model: /content/<model>. It is open
-  // whatever its configuration, until the user closes it by hand.
-  const activeModel = /^\/content\/([^/]+)/.exec(location.pathname)?.[1];
-  const activeGroup =
-    (activeModel &&
-      discover?.model_groups.find((group) => group.models.includes(activeModel))
-        ?.name) ||
-    null;
+  const grouped = groupedExtensionIds(discover?.model_groups ?? []);
 
   return (
     <nav
@@ -211,49 +196,26 @@ export function MainMenu({ onOpenPalette }: { onOpenPalette(): void }) {
             label={t("main_menu.media_library")}
           />
         )}
-        {menuExtensions.map((extension) =>
-          extension.extension_type === ExtensionType.MainMenuLink ? (
-            <MenuItem
+        {menuExtensions
+          // Those placed in a group show there instead.
+          .filter((extension) => !grouped.has(extension.extension_id))
+          .map((extension) => (
+            <MenuExtension
               key={extension.extension_id}
-              collapsed={collapsed}
-              to={extension.config.url}
-              icon={<span className={extension.config.icon ?? undefined} />}
-              label={extension.config.label}
-            />
-          ) : (
-            <MenuButton
-              key={extension.extension_id}
-              collapsed={collapsed}
               extension={extension}
+              collapsed={collapsed}
             />
-          ),
-        )}
+          ))}
+
+        <FavoritesSection collapsed={collapsed} />
+        <RecentSection collapsed={collapsed} />
 
         {discover?.model_groups.map((group) => (
-          <MenuSection
+          <ModelGroupSection
             key={group.name}
             group={group}
             collapsed={collapsed}
-            active={group.name === activeGroup}
-          >
-            {group.models
-              .map((label) => {
-                const model = discover.models.find(R.whereEq({ label }));
-
-                return model ? (
-                  <MenuItem
-                    key={label}
-                    collapsed={collapsed}
-                    to={`/content/${model.label}`}
-                    // Stays active on the model's edit and trash pages.
-                    matchNested
-                    label={model.verbose_name_plural}
-                    icon={model.admin.icon ?? <PiFileTextBold />}
-                  />
-                ) : null;
-              })
-              .filter((el) => !R.isNil(el))}
-          </MenuSection>
+          />
         ))}
       </div>
 
@@ -372,191 +334,6 @@ function SearchTrigger({
         )}
       </kbd>
     </button>
-  );
-}
-
-/**
- * A model group: a heading with the models under it. It starts open
- * unless configured collapsed, and the group of the current model opens
- * whenever that model changes; a click on the heading toggles it.
- */
-function MenuSection({
-  group,
-  collapsed,
-  active,
-  children,
-}: {
-  group: ModelGroup;
-  collapsed: boolean;
-  active: boolean;
-  children: React.ReactElement[];
-}) {
-  const [expandedByUser, setExpandedByUser] = useState<boolean | null>(null);
-  // Becoming the active group reopens it, also after a manual close:
-  // state adjusted during render, as React advises for derived resets.
-  const [wasActive, setWasActive] = useState(active);
-
-  if (active !== wasActive) {
-    setWasActive(active);
-
-    if (active) {
-      setExpandedByUser(null);
-    }
-  }
-
-  const expanded = expandedByUser ?? (active || !group.collapsed);
-
-  if (collapsed) {
-    return (
-      <div className="pt-2 mt-2 border-t border-sidebar-border space-y-0.5">
-        {children}
-      </div>
-    );
-  }
-
-  return (
-    <div className="pt-3">
-      <button
-        type="button"
-        className="group/heading w-full h-7 px-2 flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring cursor-pointer"
-        aria-expanded={expanded}
-        onClick={() => setExpandedByUser(!expanded)}
-      >
-        <span className="flex-1 text-left truncate first-letter:uppercase">
-          {group.label}
-        </span>
-        {expanded ? (
-          <PiCaretDownBold className="size-3 opacity-0 group-hover/heading:opacity-100 group-focus-visible/heading:opacity-100 transition-opacity" />
-        ) : (
-          <PiCaretRightBold className="size-3" />
-        )}
-      </button>
-      {expanded && <div className="space-y-0.5">{children}</div>}
-    </div>
-  );
-}
-
-/**
- * A MainMenuButton extension: runs the button's handle() on the server,
- * confirming first when it asks to, and shows its result.
- */
-function MenuButton({
-  extension,
-  collapsed,
-}: {
-  extension: MainMenuButtonExtension;
-  collapsed: boolean;
-}) {
-  const http = useHttp();
-  const { extension_id, config } = extension;
-  const run = useCallback(async () => {
-    const { data } = await http.post<ButtonResult>(
-      `/extensions/${extension_id}/run`,
-    );
-
-    return data;
-  }, [http, extension_id]);
-  const { trigger, isPending } = useRunButton({ confirm: config.confirm, run });
-
-  return (
-    <MenuItem
-      collapsed={collapsed}
-      icon={
-        isPending ? (
-          <Spinner className="size-3" />
-        ) : (
-          <span className={config.icon ?? undefined} />
-        )
-      }
-      label={config.label}
-      disabled={isPending}
-      onClick={trigger}
-    />
-  );
-}
-
-function MenuItem({
-  label,
-  icon,
-  to,
-  collapsed,
-  disabled,
-  title,
-  matchNested = false,
-  onClick,
-}: {
-  label: string;
-  icon?: React.ReactNode | string;
-  to?: Partial<Path> | string;
-  collapsed: boolean;
-  disabled?: boolean;
-  title?: string;
-  /** Also active on the pages below `to`, such as a model's edit page. */
-  matchNested?: boolean;
-  onClick?(): void;
-}) {
-  const external = isExternalUrl(to);
-  const Comp = external ? "a" : to ? Link : "button";
-  const match = useMatch({
-    path: external ? "" : `${to ?? ""}`,
-    end: !matchNested,
-  });
-  const active = !R.isNil(to) && !external && !!match;
-
-  const item = (
-    <Comp
-      // @ts-expect-error due to mixed component
-      to={to && !external ? to : undefined}
-      href={external ? (to as string) : undefined}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      type={to ? undefined : "button"}
-      title={title}
-      // The collapsed rail shows only the icon: the label names the item.
-      aria-label={collapsed ? label : undefined}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "relative flex items-center h-8 rounded-md text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring cursor-pointer disabled:opacity-50",
-        active
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
-        collapsed ? "w-9 mx-auto justify-center" : "w-full px-2 gap-2.5",
-      )}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {icon && (
-        // Decorative: an icon font glyph would otherwise end up in the
-        // item's accessible name.
-        <span
-          aria-hidden="true"
-          className={cn(
-            "shrink-0 flex items-center justify-center size-4 [&_svg]:size-4 text-base leading-none",
-            active ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {typeof icon === "string" ? <span className={cn(icon)} /> : icon}
-        </span>
-      )}
-      {!collapsed && (
-        <span className="flex-1 truncate text-left first-letter:uppercase">
-          {label}
-        </span>
-      )}
-    </Comp>
-  );
-
-  if (!collapsed) {
-    return item;
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{item}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={8}>
-        <span className="first-letter:uppercase">{label}</span>
-      </TooltipContent>
-    </Tooltip>
   );
 }
 

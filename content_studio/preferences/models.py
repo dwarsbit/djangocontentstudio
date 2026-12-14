@@ -38,3 +38,44 @@ class UserPreferences(models.Model):
 
     def __str__(self):
         return str(self.user)
+
+
+class MenuFavorite(models.Model):
+    """
+    A model or an object an editor starred: listed in the Favorites
+    section of the main menu, in the editor's order.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="content_studio_menu_favorites",
+        verbose_name=_("User"),
+    )
+    # The model's label ("blog.article").
+    model = models.CharField(max_length=100, verbose_name=_("Model"))
+    # The object's primary key; empty for the model itself.
+    object_id = models.CharField(
+        max_length=255, blank=True, default="", verbose_name=_("Object")
+    )
+    # The tenant the object belongs to, for tenant-scoped models: each
+    # tenant has its own favorites. Empty otherwise.
+    tenant = models.CharField(
+        max_length=255, blank=True, default="", verbose_name=_("Tenant")
+    )
+    position = models.PositiveIntegerField(default=0, verbose_name=_("Position"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+
+    class Meta:
+        verbose_name = _("menu favorite")
+        verbose_name_plural = _("menu favorites")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "model", "object_id", "tenant"],
+                name="content_studio_menu_favorite_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.model} {self.object_id}".strip()
