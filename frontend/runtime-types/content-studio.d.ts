@@ -133,6 +133,25 @@ declare module "@content-studio/ui" {
     disabled?: boolean;
   }>;
   export const Spinner: Element;
+  export const Illustration: Element<{
+    name:
+      | "content"
+      | "results"
+      | "media"
+      | "notifications"
+      | "backups"
+      | "activity"
+      | "email"
+      | "unavailable"
+      | "invite"
+      | "password"
+      | "two-factor"
+      | "new-login"
+      | "email-changed"
+      | "test"
+      | "digest";
+    className?: string;
+  }>;
 
   export const Select: Element<{
     value?: string;

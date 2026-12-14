@@ -114,7 +114,10 @@ with the same permission checks as the list.
 
 To change how the email looks, override the templates
 `content_studio/notifications/digest.txt` and `digest.html` in your
-project's templates. They get `user`, `name` (the editor's name), `site_name`,
+project's templates. `digest.html` extends
+`content_studio/email/base.html`, the layout every email of the admin
+shares, and fills its `heading`, `content` and `footer` blocks. They get
+`user`, `name` (the editor's name), `site_name`, `site_title` (the same),
 `count`, `items` (each with `text`, `detail` and `url`, which is empty for
 deleted objects), `rest` (how many more than the 20 shown), `admin_url`,
 `notifications_url` and `settings_url`.

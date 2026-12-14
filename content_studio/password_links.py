@@ -21,10 +21,8 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
 from django.db import transaction
 from django.http import HttpRequest
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import translation
 from django.utils.encoding import force_bytes, force_str
@@ -41,6 +39,7 @@ from rest_framework.views import APIView
 
 from .contrib.email_activity import kinds
 from .contrib.email_activity.kinds import email_kind
+from .emails import send_email
 from .settings import cs_settings
 from .throttling import ClientIPMixin
 
@@ -198,18 +197,19 @@ def _send_link_mail(pk, kind, link, sender):
 
     if kind == INVITE:
         subject = _("You are invited to %(site)s") % {"site": site_title}
-        template = "content_studio/users/invite.txt"
+        template = "content_studio/users/invite"
     else:
         subject = _("Set a new password for %(site)s") % {"site": site_title}
-        template = "content_studio/users/password_link.txt"
+        template = "content_studio/users/password_link"
 
     try:
         with email_kind(kinds.INVITE if kind == INVITE else kinds.PASSWORD_LINK):
-            send_mail(
-                from_email=None,
+            send_email(
                 subject=subject,
-                message=render_to_string(template, context),
-                recipient_list=[get_email(user)],
+                to=[get_email(user)],
+                template=template,
+                context=context,
+                picture="invite" if kind == INVITE else "password",
             )
     except Exception:
         logger.exception("Could not send the %s email to user %s", kind, pk)

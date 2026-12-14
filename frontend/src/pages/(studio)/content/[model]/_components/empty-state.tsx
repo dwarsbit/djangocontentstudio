@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { PiFileTextBold, PiFunnelBold } from "react-icons/pi";
 import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -26,15 +25,7 @@ export function ListEmptyState({
 
   return (
     <EmptyState
-      icon={
-        filtered ? (
-          <PiFunnelBold />
-        ) : model.admin.icon ? (
-          <span className={model.admin.icon} />
-        ) : (
-          <PiFileTextBold />
-        )
-      }
+      illustration={filtered ? "results" : "content"}
       description={
         filtered ? t("list_view.no_results") : t("list_view.empty_state")
       }

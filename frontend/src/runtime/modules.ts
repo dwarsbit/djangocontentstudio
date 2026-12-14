@@ -35,6 +35,7 @@ export const UI_EXPORTS = [
   "DialogHeader",
   "DialogTitle",
   "DialogTrigger",
+  "Illustration",
   "Input",
   "Popover",
   "PopoverAnchor",

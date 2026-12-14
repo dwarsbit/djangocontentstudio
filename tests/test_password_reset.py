@@ -404,7 +404,7 @@ def test_a_failing_mail_deletes_the_code(user, monkeypatch):
     def fail(**kwargs):
         raise ConnectionError("SMTP down")
 
-    monkeypatch.setattr(tasks, "send_mail", fail)
+    monkeypatch.setattr(tasks, "send_email", fail)
     reset = PasswordResetCode.objects.create(email="a@example.com")
 
     tasks.send_reset_code.call(reset.pk)

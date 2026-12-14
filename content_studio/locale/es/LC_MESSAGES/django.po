@@ -3195,3 +3195,20 @@ msgstr "Introduce las etiquetas como una lista de nombres."
 #: third_party.py
 msgid "Add at least one tag."
 msgstr "Añade al menos una etiqueta."
+
+#: templates/content_studio/email/base.html
+#, python-format
+msgid "Sent by %(site_title)s"
+msgstr "Enviado por %(site_title)s"
+
+#: templates/content_studio/users/invite.html
+msgid "Set your password"
+msgstr "Establecer tu contraseña"
+
+#: templates/content_studio/users/password_link.html
+msgid "Set a new password"
+msgstr "Establecer una contraseña nueva"
+
+#: templates/content_studio/sessions/new_login.html
+msgid "Review your sessions"
+msgstr "Revisar tus sesiones"

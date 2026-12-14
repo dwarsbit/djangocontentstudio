@@ -148,8 +148,7 @@ class EmailActivityViewSet(ViewSet):
     @action(methods=["post"], detail=False, url_path="test")
     def test(self, request):
         """Send a short email through the configured backend, now."""
-        from django.core.mail import EmailMessage
-        from django.template.loader import render_to_string
+        from ...emails import build_email
 
         to = str((request.data or {}).get("to") or "").strip()
 
@@ -168,10 +167,12 @@ class EmailActivityViewSet(ViewSet):
             "site_title": site_title,
             "sender": request.user.get_username(),
         }
-        message = EmailMessage(
+        message = build_email(
             subject=_("Test email from %(site)s") % {"site": site_title},
-            body=render_to_string("content_studio/email_activity/test.txt", context),
             to=[to],
+            template="content_studio/email_activity/test",
+            context=context,
+            picture="test",
         )
 
         try:

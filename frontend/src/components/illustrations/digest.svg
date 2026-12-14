@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="62" y="34" width="76" height="26" rx="8" class="f-soft s-ink" stroke-width="2.5"/>
+  <rect x="52" y="50" width="96" height="30" rx="8" class="f-paper s-ink" stroke-width="2.5"/>
+  <circle cx="66" cy="65" r="7" class="f-soft s-ink" stroke-width="2.5"/>
+  <path d="M80 65h50" class="f-none s-muted" stroke-width="3.5"/>
+  <rect x="42" y="72" width="116" height="40" rx="8" class="f-paper s-ink" stroke-width="2.5"/>
+  <circle cx="60" cy="92" r="9" class="f-tint s-accent" stroke-width="2.5"/>
+  <path d="M76 86h60" class="f-none s-muted" stroke-width="3.5"/>
+  <path d="M76 98h38" class="f-none s-muted" stroke-width="3.5"/>
+  <circle cx="152" cy="72" r="13" class="f-accent s-accent" stroke-width="2.5"/>
+  <text font-family="Inter, system-ui, sans-serif" x="152" y="77" text-anchor="middle" font-size="14" font-weight="700" class="f-on-accent">3</text>
+</svg>

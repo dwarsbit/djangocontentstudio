@@ -3160,3 +3160,20 @@ msgstr "Vul tags in als een lijst van namen."
 #: third_party.py
 msgid "Add at least one tag."
 msgstr "Voeg minstens één tag toe."
+
+#: templates/content_studio/email/base.html
+#, python-format
+msgid "Sent by %(site_title)s"
+msgstr "Verstuurd door %(site_title)s"
+
+#: templates/content_studio/users/invite.html
+msgid "Set your password"
+msgstr "Stel je wachtwoord in"
+
+#: templates/content_studio/users/password_link.html
+msgid "Set a new password"
+msgstr "Stel een nieuw wachtwoord in"
+
+#: templates/content_studio/sessions/new_login.html
+msgid "Review your sessions"
+msgstr "Bekijk je sessies"

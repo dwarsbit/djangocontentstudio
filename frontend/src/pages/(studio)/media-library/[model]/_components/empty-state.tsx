@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { PiFunnelBold, PiUploadSimpleBold } from "react-icons/pi";
+import { PiUploadSimpleBold } from "react-icons/pi";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -26,7 +26,7 @@ export function MediaEmptyState({
   return (
     <EmptyState
       className="rounded-lg border-2 border-dashed"
-      icon={filtered ? <PiFunnelBold /> : <PiUploadSimpleBold />}
+      illustration={filtered ? "results" : "media"}
       title={
         filtered ? t("list_view.no_results") : t("media_library.empty_title")
       }

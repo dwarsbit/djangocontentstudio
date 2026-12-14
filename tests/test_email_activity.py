@@ -501,10 +501,15 @@ def test_send_a_test_email(superuser):
     assert response.json() == {"detail": "Test email sent to kim@example.com."}
     assert mail.outbox[0].to == ["kim@example.com"]
     assert "root" in mail.outbox[0].body
+    assert "cid:illustration-test@content-studio" in (
+        mail.outbox[0].alternatives[0].content
+    )
 
     email = SentEmail.objects.get()
     assert email.kind == kinds.TEST
     assert email.sent_by == superuser
+    # The inline picture is not listed as an attachment.
+    assert email.attachments == []
 
 
 @pytest.mark.django_db

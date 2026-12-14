@@ -82,6 +82,7 @@ export {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+export { Illustration } from "@/components/ui/illustration";
 export { Input } from "@/components/ui/input";
 export {
   InputGroup,

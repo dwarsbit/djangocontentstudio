@@ -214,13 +214,26 @@ so leave them out of your script and don't load another copy of React.
 | ------ | ----------- |
 | `react`, `react/jsx-runtime`, `react-dom` | The admin's React. |
 | `@content-studio/admin` | `registerWidget(name, component)`, `registerFormat(name, component)`, and `useLanguage()`, the editor's language in the admin (such as `"en"` or `"pt-BR"`). |
-| `@content-studio/ui` | `Input`, `Textarea`, `Button`, `Select` (with `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel` and `SelectSeparator`), `Checkbox`, `Switch`, `Badge`, `Tooltip` (with `TooltipTrigger` and `TooltipContent`), `Popover` (with `PopoverTrigger`, `PopoverContent` and `PopoverAnchor`), `Dialog` (with `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription` and `DialogClose`), `Spinner` and `toast`. |
+| `@content-studio/ui` | `Input`, `Textarea`, `Button`, `Select` (with `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel` and `SelectSeparator`), `Checkbox`, `Switch`, `Badge`, `Tooltip` (with `TooltipTrigger` and `TooltipContent`), `Popover` (with `PopoverTrigger`, `PopoverContent` and `PopoverAnchor`), `Dialog` (with `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription` and `DialogClose`), `Illustration`, `Spinner` and `toast`. |
 
 The admin's own class names may change between versions, so don't rely on
 them. Style your component with the parts above, inline styles or a
 stylesheet of your own. The theme's colors are CSS variables that follow
 light and dark mode, such as `var(--foreground)`, `var(--muted-foreground)`,
 `var(--border)`, `var(--primary)` and `var(--muted)`.
+
+`Illustration` draws one of the admin's empty-state pictures, 160 by 120
+pixels unless your `className` sizes it. It follows light and dark mode and
+the site's accent color. Pass its `name`: `content`, `results`, `media`,
+`notifications`, `backups`, `activity`, `email` or `unavailable` (the
+emails' pictures `invite`, `password`, `two-factor`, `new-login`,
+`email-changed`, `test` and `digest` work too).
+
+```jsx
+import { Illustration } from "@content-studio/ui";
+
+<Illustration name="results" />
+```
 
 ## JSX and TypeScript
 

@@ -68,6 +68,7 @@ const COMPONENTS = {
   Toaster: "sonner",
   PageHeader: "page-header",
   EmptyState: "empty-state",
+  Illustration: "illustration",
   BulkBar: "bulk-bar",
 };
 // Folders in design-system/components that are cards, not components.

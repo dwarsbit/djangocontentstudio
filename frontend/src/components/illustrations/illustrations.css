@@ -1,0 +1,53 @@
+/*
+ * The colors of the illustrations (the .svg files beside this one),
+ * taken from the theme tokens, so dark mode and a site's accent color
+ * follow. scripts/email-illustrations.mjs draws the emails' PNG files
+ * with these same rules and the light theme's tokens.
+ */
+.dcs-illustration {
+  --il-ink: var(--foreground);
+  --il-paper: var(--card);
+  --il-soft: color-mix(in oklab, var(--foreground) 5%, var(--card));
+  --il-muted: color-mix(in oklab, var(--muted-foreground) 60%, var(--card));
+  --il-accent: var(--primary);
+  --il-on-accent: var(--primary-foreground);
+  --il-tint: color-mix(in oklab, var(--primary) 14%, var(--card));
+}
+.dcs-illustration svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dcs-illustration .f-none {
+  fill: none;
+}
+.dcs-illustration .f-paper {
+  fill: var(--il-paper);
+}
+.dcs-illustration .f-soft {
+  fill: var(--il-soft);
+}
+.dcs-illustration .f-ink {
+  fill: var(--il-ink);
+}
+.dcs-illustration .f-accent {
+  fill: var(--il-accent);
+}
+.dcs-illustration .f-tint {
+  fill: var(--il-tint);
+}
+.dcs-illustration .f-on-accent {
+  fill: var(--il-on-accent);
+}
+.dcs-illustration .s-ink {
+  stroke: var(--il-ink);
+}
+.dcs-illustration .s-muted {
+  stroke: var(--il-muted);
+}
+.dcs-illustration .s-accent {
+  stroke: var(--il-accent);
+}
+.dcs-illustration .s-on-accent {
+  stroke: var(--il-on-accent);
+}

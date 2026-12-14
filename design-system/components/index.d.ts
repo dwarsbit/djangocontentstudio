@@ -277,8 +277,13 @@ export declare function Toolbar(props: Div): React.ReactElement;
 export declare function PageBody(props: Div): React.ReactElement;
 
 /** An icon, a title, a line of explanation and one action, for an empty list or grid. */
+export type IllustrationName = "content" | "results" | "media" | "notifications" | "backups" | "activity" | "email" | "unavailable" | "invite" | "password" | "two-factor" | "new-login" | "email-changed" | "test" | "digest";
+
+/** One picture of the illustration set (160x120 unless className sizes it), colored by the theme tokens; decorative. */
+export declare function Illustration(props: { name: IllustrationName; className?: string }): React.ReactElement;
+
 export declare function EmptyState(props: {
-  icon?: React.ReactNode; title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string;
+  illustration?: IllustrationName; icon?: React.ReactNode; title?: React.ReactNode; description?: React.ReactNode; action?: React.ReactNode; className?: string;
 }): React.ReactElement;
 
 /** The pill floating at the foot of the page while rows are selected: the count, the actions (children) and a clear button. */

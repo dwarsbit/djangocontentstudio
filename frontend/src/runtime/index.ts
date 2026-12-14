@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Illustration } from "@/components/ui/illustration";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -75,6 +76,7 @@ export const uiModule: Record<(typeof UI_EXPORTS)[number], unknown> = {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Illustration,
   Input,
   Popover,
   PopoverAnchor,

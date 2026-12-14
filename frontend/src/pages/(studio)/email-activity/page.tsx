@@ -109,7 +109,7 @@ export function EmailActivityPage() {
       <PageBody className="space-y-5">
         {isError || !enabled ? (
           <EmptyState
-            icon={<PiEnvelopeSimpleBold />}
+            illustration="unavailable"
             title={t("email_activity.unavailable_title")}
             description={t("email_activity.unavailable_description")}
           />
@@ -233,7 +233,7 @@ function NotSetUp({ page }: { page: Page }) {
     <section className="rounded-lg border bg-card shadow-xs">
       <EmptyState
         className="py-12"
-        icon={<PiEnvelopeSimpleBold />}
+        illustration="unavailable"
         title={t("email_activity.not_set_up_title")}
         description={
           <span className="block max-w-xl">
@@ -393,7 +393,7 @@ function EmailList({
       ) : emails.length === 0 ? (
         <EmptyState
           className="border-t py-10"
-          icon={<PiEnvelopeSimpleBold />}
+          illustration={filtered ? "results" : "email"}
           title={
             filtered
               ? t("email_activity.list.no_matches_title")

@@ -13,10 +13,10 @@ when installed, and otherwise the mail is sent synchronously.
 
 import logging
 
-from django.core.mail import send_mail
 from django.utils import translation
 from django.utils.translation import gettext as _
 
+from ...emails import send_email
 from ..email_activity.kinds import PASSWORD_RESET, email_kind
 
 try:
@@ -47,6 +47,12 @@ def _as_task(func):
     return task(func) if task is not None else _SynchronousTask(func)
 
 
+def _site_title() -> str:
+    from ...settings import cs_settings
+
+    return str(getattr(cs_settings.ADMIN_SITE, "site_title", "") or "")
+
+
 def send_reset_code(reset_id, language=None):
     with translation.override(language):
         _send_reset_code_mail(reset_id)
@@ -63,11 +69,13 @@ def _send_reset_code_mail(reset_id):
 
     try:
         with email_kind(PASSWORD_RESET):
-            send_mail(
-                from_email=None,
+            send_email(
                 subject=_("Your password reset code"),
-                message=_("Your password reset code is: ") + reset.code,
-                recipient_list=[reset.email],
+                to=[reset.email],
+                template="content_studio/password_reset/code",
+                context={"code": reset.code, "site_title": _site_title()},
+                body=_("Your password reset code is: ") + reset.code,
+                picture="password",
             )
     except Exception:
         logger.exception("Could not send password reset email to %s", reset.email)
@@ -83,13 +91,15 @@ def send_reset_confirmation(email, language=None):
 def _send_reset_confirmation_mail(email):
     try:
         with email_kind(PASSWORD_RESET):
-            send_mail(
-                from_email=None,
+            send_email(
                 subject=_("Your password has been reset"),
-                message=_(
+                to=[email],
+                template="content_studio/password_reset/confirmation",
+                context={"site_title": _site_title()},
+                body=_(
                     "Your password has been reset. If you did not do this, please contact your administrator."
                 ),
-                recipient_list=[email],
+                picture="password",
             )
     except Exception:
         logger.exception("Could not send password reset confirmation to %s", email)

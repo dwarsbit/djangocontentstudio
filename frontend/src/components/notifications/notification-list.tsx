@@ -289,7 +289,9 @@ export function NotificationList({
     body = (
       <div role="alert">
         <EmptyState
-          icon={<PiWarningCircleBold />}
+          {...(variant === "page"
+            ? { illustration: "unavailable" as const }
+            : { icon: <PiWarningCircleBold /> })}
           title={t("notifications.error_title")}
           description={t("notifications.error_description")}
           action={
@@ -311,7 +313,9 @@ export function NotificationList({
   } else if (notifications.length === 0 && filtered) {
     body = (
       <EmptyState
-        icon={<PiMagnifyingGlassBold />}
+        {...(variant === "page"
+          ? { illustration: "results" as const }
+          : { icon: <PiMagnifyingGlassBold /> })}
         title={t("notifications.empty_filtered_title")}
         description={t("notifications.empty_filtered_description")}
         action={
@@ -327,7 +331,9 @@ export function NotificationList({
   } else if (notifications.length === 0) {
     body = (
       <EmptyState
-        icon={filter === "unread" ? <PiCheckBold /> : <PiBellBold />}
+        {...(variant === "page"
+          ? { illustration: "notifications" as const }
+          : { icon: filter === "unread" ? <PiCheckBold /> : <PiBellBold /> })}
         title={t(
           filter === "unread"
             ? "notifications.empty_unread_title"

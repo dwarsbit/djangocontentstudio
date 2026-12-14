@@ -174,7 +174,7 @@ export function AuditLogPage() {
       <PageBody className="space-y-5">
         {isError || !enabled ? (
           <EmptyState
-            icon={<PiClockCounterClockwiseBold />}
+            illustration="unavailable"
             title={t("audit_log.unavailable_title")}
             description={t("audit_log.unavailable_description")}
           />
@@ -209,7 +209,7 @@ export function AuditLogPage() {
             ) : entries.length === 0 && !hasNextPage ? (
               <EmptyState
                 className="border-t py-10"
-                icon={<PiClockCounterClockwiseBold />}
+                illustration={filtered ? "results" : "activity"}
                 title={
                   filtered
                     ? t("audit_log.no_matches_title")
