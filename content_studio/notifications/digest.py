@@ -19,12 +19,11 @@ from typing import Optional
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
-from django.core.mail import EmailMultiAlternatives
-from django.template.loader import render_to_string
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _, ngettext
 
 from ..contrib.email_activity.kinds import NOTIFICATION_DIGEST, email_kind
+from ..emails import StudioEmail, build_email
 from ..settings import cs_settings
 from .models import Notification, NotificationSubscription
 from .permissions import get_studio, load_objects, recipient_request
@@ -277,7 +276,7 @@ def describe(notifications) -> list[Item]:
     return items
 
 
-def build_message(user, notifications) -> EmailMultiAlternatives:
+def build_message(user, notifications) -> StudioEmail:
     count = len(notifications)
     items = describe(notifications[:MAX_ITEMS])
     site = cs_settings.ADMIN_SITE
@@ -285,6 +284,7 @@ def build_message(user, notifications) -> EmailMultiAlternatives:
         "user": user,
         "name": actor_name(user),
         "site_name": str(site.site_header or ""),
+        "site_title": str(site.site_header or ""),
         "count": count,
         "items": items,
         "rest": max(count - len(items), 0),
@@ -297,16 +297,13 @@ def build_message(user, notifications) -> EmailMultiAlternatives:
         "You have %(count)s unread notifications",
         count,
     ) % {"count": count}
-    message = EmailMultiAlternatives(
+    return build_email(
         subject=subject,
-        body=render_to_string("content_studio/notifications/digest.txt", context),
         to=[get_email(user)],
+        template="content_studio/notifications/digest",
+        context=context,
+        picture="digest",
     )
-    message.attach_alternative(
-        render_to_string("content_studio/notifications/digest.html", context),
-        "text/html",
-    )
-    return message
 
 
 def recipients(cutoff):

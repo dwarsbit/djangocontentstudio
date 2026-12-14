@@ -64,6 +64,17 @@
   already saved in the field while typing, the most used first. It is the
   default for django-taggit's tags; for a `TagField` it is off unless you
   set it.
+- **Illustrations for empty states and emails.** Page-sized empty states
+  (an empty list, table or gallery, no search results, the media library,
+  notifications, backups, the audit log, email activity and pages whose
+  app is unavailable) show a line illustration in place of the icon tile.
+  The pictures follow dark mode and the branding accent. Custom widgets
+  and formats can show them too, with `Illustration` from
+  `@content-studio/ui`. Every email the admin sends to a person (invites,
+  password links, password reset codes and confirmations, two-factor
+  resets, email address changes, new logins, the test email and the
+  notification digest) now also has an HTML version with an illustration
+  inside the email; the plain-text body is unchanged.
 
 ### Fixes
 

@@ -145,7 +145,7 @@ export function BackupsPage() {
       <PageBody className="space-y-5">
         {isError || !enabled ? (
           <EmptyState
-            icon={<PiArchiveBold />}
+            illustration="unavailable"
             title={t("backups.unavailable_title")}
             description={t("backups.unavailable_description")}
           />
@@ -328,7 +328,7 @@ function BackupList({
       ) : data.backups.length === 0 ? (
         <EmptyState
           className="border-t py-10"
-          icon={<PiArchiveBold />}
+          illustration="backups"
           title={t("backups.list.empty_title")}
           description={t("backups.list.empty_description")}
         />

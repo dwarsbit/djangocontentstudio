@@ -3178,3 +3178,20 @@ msgstr "Geben Sie Tags als Liste von Namen ein."
 #: third_party.py
 msgid "Add at least one tag."
 msgstr "Fügen Sie mindestens einen Tag hinzu."
+
+#: templates/content_studio/email/base.html
+#, python-format
+msgid "Sent by %(site_title)s"
+msgstr "Gesendet von %(site_title)s"
+
+#: templates/content_studio/users/invite.html
+msgid "Set your password"
+msgstr "Passwort festlegen"
+
+#: templates/content_studio/users/password_link.html
+msgid "Set a new password"
+msgstr "Neues Passwort festlegen"
+
+#: templates/content_studio/sessions/new_login.html
+msgid "Review your sessions"
+msgstr "Sitzungen ansehen"

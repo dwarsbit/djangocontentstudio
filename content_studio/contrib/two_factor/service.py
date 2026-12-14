@@ -169,11 +169,10 @@ def send_reset_mail(pk, sender, language=None):
     import logging
 
     from django.contrib.auth import get_user_model
-    from django.core.mail import send_mail
-    from django.template.loader import render_to_string
     from django.utils import translation
     from django.utils.translation import gettext as _
 
+    from ...emails import send_email
     from ...password_links import _display_name, get_email
     from ..email_activity.kinds import TWO_FACTOR_RESET, email_kind
 
@@ -192,14 +191,13 @@ def send_reset_mail(pk, sender, language=None):
 
         try:
             with email_kind(TWO_FACTOR_RESET):
-                send_mail(
-                    from_email=None,
+                send_email(
                     subject=_("Your two-factor login for %(site)s was reset")
                     % {"site": site_title},
-                    message=render_to_string(
-                        "content_studio/users/two_factor_reset.txt", context
-                    ),
-                    recipient_list=[get_email(user)],
+                    to=[get_email(user)],
+                    template="content_studio/users/two_factor_reset",
+                    context=context,
+                    picture="two-factor",
                 )
         except Exception:
             logging.getLogger("content_studio.users").exception(

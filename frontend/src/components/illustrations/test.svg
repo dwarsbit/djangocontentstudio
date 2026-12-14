@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 110c12 8 30 8 46-2" class="f-none s-muted" stroke-width="2.5" stroke-dasharray="2 7"/>
+  <path d="M40 82L160 36L98 94Z" class="f-paper s-ink" stroke-width="2.5"/>
+  <path d="M98 94L160 36L124 120Z" class="f-tint s-accent" stroke-width="2.5"/>
+  <path d="M98 94l-6 24 18-12" class="f-none s-ink" stroke-width="2.5"/>
+</svg>

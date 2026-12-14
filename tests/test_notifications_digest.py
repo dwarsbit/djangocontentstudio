@@ -244,6 +244,11 @@ class DigestCommandTests(DigestTestCase):
         self.run_digest()
 
         self.assertIn("And 3 more.", mail.outbox[0].body)
+        html = mail.outbox[0].alternatives[0].content
+        self.assertIn("And 3 more.", html)
+        self.assertIn("cid:illustration-digest@content-studio", html)
+        related = mail.outbox[0].message().get_payload()[1]
+        self.assertEqual(related.get_content_type(), "multipart/related")
         self.assertEqual(Notification.objects.filter(emailed_at=None).count(), 0)
 
     def test_failed_send_is_retried_next_run(self):

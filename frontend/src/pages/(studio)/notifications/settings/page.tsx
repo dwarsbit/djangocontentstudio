@@ -1,12 +1,7 @@
 import * as R from "ramda";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  PiBellBold,
-  PiCaretRightBold,
-  PiCheckBold,
-  PiWarningCircleBold,
-} from "react-icons/pi";
+import { PiBellBold, PiCaretRightBold, PiCheckBold } from "react-icons/pi";
 import { Link } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
@@ -262,7 +257,7 @@ export function NotificationSettingsPage() {
   if (isError) {
     body = (
       <EmptyState
-        icon={<PiWarningCircleBold />}
+        illustration="unavailable"
         title={t("notifications.settings.error")}
         action={
           <Button variant="outline" size="sm" onClick={() => refetch()}>

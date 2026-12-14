@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Illustration } from "@/components/ui/illustration";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,6 +76,7 @@ export const uiModule: Record<(typeof UI_EXPORTS)[number], unknown> = {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Illustration,
   Input,
   Popover,
   PopoverAnchor,

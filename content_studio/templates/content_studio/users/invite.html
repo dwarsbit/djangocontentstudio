@@ -1,0 +1,8 @@
+{% extends "content_studio/email/base.html" %}{% load i18n %}
+{% block content %}{% blocktranslate asvar intro %}Hi {{ name }},
+
+{{ sender }} invited you to {{ site_title }}. Set your password to log in:{% endblocktranslate %}{% blocktranslate asvar note %}Your username is {{ username }}. The link works once and expires in {{ expires }}. If it has expired, ask {{ sender }} for a new one.{% endblocktranslate %}
+<tr><td align="center" style="padding:0 24px 8px;font-size:14px;line-height:22px;text-align:center;">{{ intro|linebreaks }}</td></tr>
+{% translate "Set your password" as label %}{% include "content_studio/email/button.html" with url=link label=label %}
+<tr><td align="center" style="padding:8px 24px 24px;font-size:13px;line-height:20px;color:#71717a;text-align:center;">{{ note|linebreaks }}<p style="margin:0;font-size:12px;word-break:break-all;"><a href="{{ link }}" style="color:#71717a;">{{ link }}</a></p></td></tr>
+{% endblock %}

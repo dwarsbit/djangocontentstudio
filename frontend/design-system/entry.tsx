@@ -73,6 +73,7 @@ export {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 export { EmptyState } from "@/components/ui/empty-state";
+export { Illustration } from "@/components/ui/illustration";
 export {
   Form,
   FormControl,

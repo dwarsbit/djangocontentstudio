@@ -55,12 +55,11 @@ def notify_new_login(user, request, *, user_agent: str, ip_address: str | None):
 
 
 def send_new_login_mail(email, name, user_agent, ip_address, time, url, language=None):
-    from django.core.mail import send_mail
-    from django.template.loader import render_to_string
     from django.utils.dateparse import parse_datetime
     from django.utils.translation import gettext
 
     from ...user_agents import describe_user_agent
+    from ...emails import send_email
     from ..email_activity.kinds import NEW_LOGIN, email_kind
 
     with translation.override(language):
@@ -78,13 +77,12 @@ def send_new_login_mail(email, name, user_agent, ip_address, time, url, language
 
         try:
             with email_kind(NEW_LOGIN):
-                send_mail(
-                    from_email=None,
+                send_email(
                     subject=gettext("New login to %(site)s") % {"site": site_title},
-                    message=render_to_string(
-                        "content_studio/sessions/new_login.txt", context
-                    ),
-                    recipient_list=[email],
+                    to=[email],
+                    template="content_studio/sessions/new_login",
+                    context=context,
+                    picture="new-login",
                 )
         except Exception:
             logger.exception("Could not send the new-login email.")

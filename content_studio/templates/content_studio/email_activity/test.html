@@ -1,0 +1,4 @@
+{% extends "content_studio/email/base.html" %}{% load i18n %}
+{% block content %}<tr><td align="center" style="padding:0 24px 8px;font-size:14px;line-height:22px;text-align:center;"><p>{% blocktranslate %}This is a test email from {{ site_title }}, sent by {{ sender }} from the Email activity page.{% endblocktranslate %}</p></td></tr>
+<tr><td align="center" style="padding:8px 24px 24px;font-size:13px;line-height:20px;color:#71717a;text-align:center;"><p style="margin:0;">{% translate "If you can read this, email from the site is delivered." %}</p></td></tr>
+{% endblock %}

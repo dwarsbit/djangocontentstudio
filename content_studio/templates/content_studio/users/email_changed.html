@@ -1,0 +1,7 @@
+{% extends "content_studio/email/base.html" %}{% load i18n %}
+{% block content %}{% blocktranslate asvar intro %}Hi {{ name }},
+
+The email address of your account for {{ site_title }} was changed from {{ email }} to another address. Password links and notifications now go to the new address.{% endblocktranslate %}
+<tr><td align="center" style="padding:0 24px 8px;font-size:14px;line-height:22px;text-align:center;">{{ intro|linebreaks }}</td></tr>
+<tr><td align="center" style="padding:8px 24px 24px;font-size:13px;line-height:20px;color:#71717a;text-align:center;"><p style="margin:0;">{% blocktranslate %}If you did not change it, contact your administrator right away.{% endblocktranslate %}</p></td></tr>
+{% endblock %}

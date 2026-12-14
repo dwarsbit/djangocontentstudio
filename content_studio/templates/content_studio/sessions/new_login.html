@@ -1,0 +1,15 @@
+{% extends "content_studio/email/base.html" %}{% load i18n %}
+{% block content %}{% blocktranslate asvar intro %}Hi {{ name }},
+
+Someone just logged in to {{ site_title }} with your account, from a browser that has not been used for it in the last 30 days.{% endblocktranslate %}
+<tr><td align="center" style="padding:0 24px 8px;font-size:14px;line-height:22px;text-align:center;">{{ intro|linebreaks }}</td></tr>
+<tr><td style="padding:0 24px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;border-radius:8px;font-size:14px;line-height:20px;">
+<tr><td style="padding:10px 14px 4px;color:#71717a;width:35%;">{% translate "Browser" %}</td><td style="padding:10px 14px 4px;">{{ browser }}</td></tr>
+<tr><td style="padding:4px 14px;color:#71717a;">{% translate "IP address" %}</td><td style="padding:4px 14px;">{{ ip_address }}</td></tr>
+<tr><td style="padding:4px 14px 10px;color:#71717a;">{% translate "Time" %}</td><td style="padding:4px 14px 10px;">{{ time }}</td></tr>
+</table></td></tr>
+<tr><td align="center" style="padding:0 24px 8px;font-size:14px;line-height:22px;text-align:center;"><p>{% translate "Was this you? Then there is nothing to do." %}</p>{% blocktranslate asvar not_you %}Not you? Log out that session and change your password:
+{{ url }}{% endblocktranslate %}{{ not_you|urlize|linebreaks }}</td></tr>
+{% translate "Review your sessions" as label %}{% include "content_studio/email/button.html" with url=url label=label %}
+<tr><td style="padding:0 0 16px;"></td></tr>
+{% endblock %}

@@ -1,20 +1,27 @@
 import type { ReactNode } from "react";
 
+import {
+  Illustration,
+  type IllustrationName,
+} from "@/components/ui/illustration";
 import { cn } from "@/lib/utils";
 
 /**
- * The empty state of a list or a grid: an icon in a mist tile, a
- * title, a line of explanation and, usually, one action: the
- * invitation to create or upload, or to clear the filters that hide
- * everything.
+ * The empty state of a list or a grid: an illustration (page-sized
+ * empty states) or an icon in a mist tile (compact ones), a title, a
+ * line of explanation and, usually, one action: the invitation to
+ * create or upload, or to clear the filters that hide everything.
  */
 export function EmptyState({
+  illustration,
   icon,
   title,
   description,
   action,
   className,
 }: {
+  // An illustration from the set; it takes the icon's place.
+  illustration?: IllustrationName;
   icon?: ReactNode;
   title?: ReactNode;
   description?: ReactNode;
@@ -29,10 +36,14 @@ export function EmptyState({
         className,
       )}
     >
-      {icon && (
-        <div className="size-10 rounded-full bg-muted border flex items-center justify-center text-muted-foreground [&_svg]:size-5 [&_span]:text-xl mb-3">
-          {icon}
-        </div>
+      {illustration ? (
+        <Illustration name={illustration} className="mb-4" />
+      ) : (
+        icon && (
+          <div className="size-10 rounded-full bg-muted border flex items-center justify-center text-muted-foreground [&_svg]:size-5 [&_span]:text-xl mb-3">
+            {icon}
+          </div>
+        )
       )}
       {title && <div className="font-medium">{title}</div>}
       {description && (

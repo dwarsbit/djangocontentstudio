@@ -160,7 +160,7 @@ export function StatusPage() {
       <PageBody className="space-y-5">
         {isError || !enabled ? (
           <EmptyState
-            icon={<PiPulseBold />}
+            illustration="unavailable"
             title={t("status.unavailable_title")}
             description={t("status.unavailable_description")}
           />

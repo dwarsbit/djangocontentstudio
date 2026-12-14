@@ -48,6 +48,11 @@ your `TASKS` setting decides whether a worker sends them. Without a task
 backend they are sent during the request. A failure to send is logged to
 the `content_studio.users` logger.
 
+Every email the admin sends to a person, these included, has a plain-text
+body and an HTML version with a small illustration. The picture travels
+inside the email, so mail clients show it without loading anything from
+your site.
+
 The [password reset](/docs/authentication#password-reset) app is
 separate: it lets editors who forgot their password request a code
 themselves, and works with or without invites.

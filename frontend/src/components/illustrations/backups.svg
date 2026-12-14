@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 46v62c0 7 15 13 34 13s34-6 34-13V46z" class="f-paper s-ink" stroke-width="2.5"/>
+  <ellipse cx="96" cy="46" rx="34" ry="11" class="f-soft s-ink" stroke-width="2.5"/>
+  <path d="M62 77c0 7 15 13 34 13s34-6 34-13" class="f-none s-ink" stroke-width="2.5"/>
+  <circle cx="134" cy="106" r="15" class="f-accent s-accent" stroke-width="2.5"/>
+  <path d="M134 99v8l5 3" class="f-none s-on-accent" stroke-width="3"/>
+</svg>
