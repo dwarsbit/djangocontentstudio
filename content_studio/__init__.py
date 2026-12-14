@@ -1,7 +1,7 @@
 from typing import TYPE_CHECKING
 
 __title__ = "Django Content Studio"
-__version__ = "1.36.0"
+__version__ = "1.37.0"
 __author__ = "Leon van der Grient"
 __license__ = "MIT"
 
