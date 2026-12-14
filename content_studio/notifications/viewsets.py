@@ -3,7 +3,9 @@ The admin's notification endpoints: the list, the unread count it polls,
 mark as read, the notification settings and following an object. Every
 endpoint is about the request user's own notifications, so signing in as
 staff is the only gate; what a user may see is decided per notification
-by visible_notifications, the same filter the count uses.
+by visible_notifications, the same filter the count uses. The settings
+endpoints also take ?user=<pk>: superusers change another user's
+settings from the user page (settings_subject).
 
 Internal: the admin is the only client.
 """
@@ -36,7 +38,7 @@ from .defaults import get_defaults
 from .digest import digest_available, digest_enabled, get_email, set_digest_enabled
 from .events import CONTENT_EVENTS, get_event, get_events
 from .models import Follow, Notification, NotificationSubscription
-from .permissions import load_objects, notifications_enabled
+from .permissions import load_objects, notifications_enabled, recipient_request
 from .reading import request_tenant, unread_count, visible_notifications
 
 # The actions on the settings grid: reorders only notify followers.
@@ -75,6 +77,35 @@ def subscribable_models(request) -> list:
         for model, studio in cs_settings.ADMIN_SITE._registry.items()
         if notifications_enabled(model) and studio.has_view_permission(request)
     ]
+
+
+def settings_subject(request):
+    """
+    The request the settings endpoints answer for: the request itself,
+    or with ?user=<pk> one for that user, which only superusers may ask
+    for (the Notifications tab of the user page). It carries the user
+    and the tenant header, as for a notification's recipient; the
+    choices are about what that user may see.
+    """
+    pk = request.query_params.get("user")
+
+    if pk in (None, ""):
+        return request
+
+    User = get_user_model()
+
+    try:
+        user = User._default_manager.get(pk=User._meta.pk.to_python(pk))
+    except (User.DoesNotExist, DjangoValidationError, ValueError, TypeError):
+        raise NotFound("Unknown user.")
+
+    if user.pk == request.user.pk:
+        return request
+
+    if not (request.user.is_active and request.user.is_superuser):
+        raise PermissionDenied()
+
+    return recipient_request(user, request.headers.get("x-dcs-tenant", "") or "")
 
 
 def model_tenant(request, model) -> str:
@@ -363,22 +394,24 @@ class NotificationViewSet(ViewSet):
         may view, with its stored or default choices), the registered
         events and the followed objects.
         """
-        models = subscribable_models(request)
+        subject = settings_subject(request)
+
+        models = subscribable_models(subject)
         content_types = ContentType.objects.get_for_models(*[m for m, _ in models])
         content_type_ids = {ct.pk for ct in content_types.values()}
         rows = {}
 
         for row in NotificationSubscription.objects.filter(
-            user=request.user, content_type_id__in=content_type_ids
+            user=subject.user, content_type_id__in=content_type_ids
         ):
             rows[(row.content_type_id, row.event, row.tenant)] = row
 
         grid = []
-        defaults = get_defaults(request.user)
+        defaults = get_defaults(subject.user)
 
         for model, studio in models:
             content_type = content_types[model]
-            tenant = model_tenant(request, model)
+            tenant = model_tenant(subject, model)
             actions = SINGLETON_ACTIONS if is_singleton(studio) else GRID_ACTIONS
             stored = {
                 action: rows.get((content_type.pk, CONTENT_EVENTS[action], tenant))
@@ -405,11 +438,11 @@ class NotificationViewSet(ViewSet):
                 }
             )
 
-        tenant = request_tenant(request)
+        tenant = request_tenant(subject)
         event_rows = {
             row.event: row
             for row in NotificationSubscription.objects.filter(
-                user=request.user, content_type=None, tenant=tenant
+                user=subject.user, content_type=None, tenant=tenant
             )
         }
         events = []
@@ -439,11 +472,11 @@ class NotificationViewSet(ViewSet):
             {
                 "models": grid,
                 "events": events,
-                "follows": self._follows(request),
+                "follows": self._follows(subject),
                 "digest": (
                     {
-                        "enabled": digest_enabled(request.user),
-                        "email": get_email(request.user),
+                        "enabled": digest_enabled(subject.user),
+                        "email": get_email(subject.user),
                     }
                     if digest_available()
                     else None
@@ -451,14 +484,14 @@ class NotificationViewSet(ViewSet):
             }
         )
 
-    def _follows(self, request) -> list[dict]:
+    def _follows(self, subject) -> list[dict]:
         viewable = {
             ContentType.objects.get_for_model(model).pk: (model, studio)
-            for model, studio in subscribable_models(request)
+            for model, studio in subscribable_models(subject)
         }
-        tenant = request_tenant(request)
+        tenant = request_tenant(subject)
         follows = Follow.objects.filter(
-            user=request.user, content_type_id__in=viewable
+            user=subject.user, content_type_id__in=viewable
         ).order_by("-created_at", "-pk")
         follows = [f for f in follows if f.tenant in ("", tenant)]
         objects = {}
@@ -478,7 +511,7 @@ class NotificationViewSet(ViewSet):
 
             # Gone objects are left out (the prune command drops their
             # follows), and so are objects the user may no longer view.
-            if obj is None or not studio.has_view_permission(request, obj):
+            if obj is None or not studio.has_view_permission(subject, obj):
                 continue
 
             results.append(
@@ -503,9 +536,11 @@ class NotificationViewSet(ViewSet):
         "events": {"updated": true, ...}}. Every action of the row is
         stored, so the row stops following the default.
         """
+        subject = settings_subject(request)
+
         model, studio = get_studio_for_label(label)
 
-        if not notifications_enabled(model) or not studio.has_view_permission(request):
+        if not notifications_enabled(model) or not studio.has_view_permission(subject):
             raise NotFound("Unknown model.")
 
         scope = request.data.get("scope")
@@ -526,13 +561,13 @@ class NotificationViewSet(ViewSet):
             raise ValidationError(f"Unknown actions: {', '.join(sorted(unknown))}.")
 
         content_type = ContentType.objects.get_for_model(model)
-        tenant = model_tenant(request, model)
-        default = get_defaults(request.user).for_model(model._meta.concrete_model)
+        tenant = model_tenant(subject, model)
+        default = get_defaults(subject.user).for_model(model._meta.concrete_model)
 
         with transaction.atomic():
             for action_name in actions:
                 NotificationSubscription.objects.update_or_create(
-                    user=request.user,
+                    user=subject.user,
                     content_type=content_type,
                     event=CONTENT_EVENTS[action_name],
                     tenant=tenant,
@@ -553,6 +588,8 @@ class NotificationViewSet(ViewSet):
     )
     def event_settings(self, request, key):
         """Subscribe to a registered event or opt out: {"enabled": bool}."""
+        subject = settings_subject(request)
+
         try:
             event = get_event(key)
         except ValueError:
@@ -567,10 +604,10 @@ class NotificationViewSet(ViewSet):
             raise PermissionDenied("This event is required.")
 
         NotificationSubscription.objects.update_or_create(
-            user=request.user,
+            user=subject.user,
             content_type=None,
             event=event.key,
-            tenant=request_tenant(request),
+            tenant=request_tenant(subject),
             defaults={"enabled": enabled},
         )
 
@@ -579,6 +616,8 @@ class NotificationViewSet(ViewSet):
     @action(methods=["put"], detail=False, url_path="settings/digest")
     def digest_settings(self, request):
         """Turn the email digest on or off: {"enabled": bool}."""
+        subject = settings_subject(request)
+
         if not digest_available():
             raise NotFound("The email digest is off.")
 
@@ -587,7 +626,7 @@ class NotificationViewSet(ViewSet):
         if not isinstance(enabled, bool):
             raise ValidationError("enabled must be true or false.")
 
-        set_digest_enabled(request.user, enabled)
+        set_digest_enabled(subject.user, enabled)
 
         return Response(status=204)
 
@@ -599,6 +638,8 @@ class NotificationViewSet(ViewSet):
         default), POST {"model", "id"} follows it, DELETE ?model=&id=
         stops following it.
         """
+        subject = settings_subject(request)
+
         source = request.data if request.method == "POST" else request.query_params
         model, studio = get_studio_for_label(str(source.get("model", "")))
 
@@ -611,25 +652,25 @@ class NotificationViewSet(ViewSet):
             raise NotFound()
 
         obj = (
-            get_tenant_scoped_queryset(request, model, model._base_manager.all())
+            get_tenant_scoped_queryset(subject, model, model._base_manager.all())
             .filter(pk=pk)
             .first()
         )
 
-        if obj is None or not studio.has_view_permission(request, obj):
+        if obj is None or not studio.has_view_permission(subject, obj):
             raise NotFound()
 
         content_type = ContentType.objects.get_for_model(model)
         object_id = str(obj.pk)
         follows = Follow.objects.filter(
-            user=request.user, content_type=content_type, object_id=object_id
+            user=subject.user, content_type=content_type, object_id=object_id
         )
 
         if request.method == "POST":
             field_name = get_tenant_field_name(model)
             tenant_id = getattr(obj, f"{field_name}_id") if field_name else None
             Follow.objects.get_or_create(
-                user=request.user,
+                user=subject.user,
                 content_type=content_type,
                 object_id=object_id,
                 defaults={"tenant": "" if tenant_id is None else str(tenant_id)},
@@ -641,7 +682,7 @@ class NotificationViewSet(ViewSet):
             action_flag=ADDITION,
             content_type=content_type,
             object_id=object_id,
-            user=request.user,
+            user=subject.user,
         ).exists()
 
         return Response({"following": follows.exists(), "creator": creator})

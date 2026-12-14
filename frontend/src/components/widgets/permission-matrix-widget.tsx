@@ -1,14 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { type Control, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { PiMagnifyingGlassBold } from "react-icons/pi";
+import { PiCheckBold, PiMagnifyingGlassBold } from "react-icons/pi";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useHttp } from "@/hooks/use-http";
 import { cn } from "@/lib/utils";
-import type { Model, Resource, WidgetProps } from "@/types";
+import type { Id, Model, Resource, WidgetProps } from "@/types";
 
 export interface PermissionOption {
   id: number;
@@ -20,6 +26,9 @@ export interface PermissionOption {
   // Whether the editor may grant (or revoke) it: what they have
   // themselves, unless they are a superuser.
   grantable: boolean;
+  // A user's permissions (a model with groups): the ids of the groups
+  // that give it.
+  groups?: Id[];
 }
 
 export interface PermissionModelOption {
@@ -61,25 +70,102 @@ function matches(text: string, search: string) {
   return text.toLowerCase().includes(search);
 }
 
+type MatrixProps = {
+  name: string;
+  model: Model;
+  readOnly?: boolean;
+} & WidgetProps<Resource[]>;
+
 /**
  * The permissions of a many-to-many field to auth.Permission as a matrix:
  * a row per model, grouped by app, with add, change, view and delete
  * columns and the model's own permissions after them. Rows, columns and
  * apps toggle as a whole. Permissions the editor does not have are shown
  * but cannot be changed (the server refuses them too).
+ *
+ * On a user's permissions (the field names its groups field), the
+ * permissions the user's groups give are marked too: a light blue tick
+ * where only a group gives it, a dot on a direct tick that a group also
+ * gives. The groups are the ones picked in the form, so the marks follow
+ * the groups field before the user is saved.
  */
-export function PermissionMatrixWidget({
+export function PermissionMatrixWidget(props: MatrixProps) {
+  const form = useFormContext();
+  const groupsField = props.model.fields[props.name]?.groups_field;
+
+  return groupsField && form ? (
+    <MatrixWithGroups
+      {...props}
+      control={form.control}
+      groupsField={groupsField}
+    />
+  ) : (
+    <PermissionMatrix {...props} groups={null} />
+  );
+}
+
+function MatrixWithGroups({
+  control,
+  groupsField,
+  ...props
+}: MatrixProps & { control: Control; groupsField: string }) {
+  const groups = useWatch({ control, name: groupsField }) as
+    Resource[] | null | undefined;
+
+  return <PermissionMatrix {...props} groups={groups ?? []} />;
+}
+
+/**
+ * The tick of a permission only the user's groups give: not a checkbox
+ * (the field does not hold it), but a click grants it directly too.
+ */
+function InheritedTick({
+  label,
+  tip,
+  onClick,
+}: {
+  label: string;
+  tip: string;
+  onClick?: () => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="false"
+          aria-label={label}
+          aria-description={tip}
+          aria-disabled={!onClick}
+          data-inherited=""
+          onClick={onClick}
+          className={cn(
+            "size-4 shrink-0 rounded-[4px] border inline-flex items-center justify-center outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+            "bg-blue-100 text-blue-800 border-blue-800/30 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-300/30",
+            onClick ? "cursor-pointer" : "cursor-default",
+          )}
+        >
+          <PiCheckBold className="size-3" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-64">{tip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function PermissionMatrix({
   name,
   model,
   value = [],
   onChange,
   readOnly = false,
-}: {
-  name: string;
-  model: Model;
-  readOnly?: boolean;
-} & WidgetProps<Resource[]>) {
-  const { t } = useTranslation();
+  groups,
+}: MatrixProps & {
+  // The groups picked in the form's groups field; null without one.
+  groups: Resource[] | null;
+}) {
+  const { t, i18n } = useTranslation();
   const http = useHttp();
   const [search, setSearch] = useState("");
   const [selectedOnly, setSelectedOnly] = useState(false);
@@ -98,6 +184,40 @@ export function PermissionMatrixWidget({
     () => new Set(value.map((item) => String(item.id))),
     [value],
   );
+  // The picked groups' names by id.
+  const groupNames = useMemo(
+    () =>
+      new Map((groups ?? []).map((group) => [String(group.id), group.__str__])),
+    [groups],
+  );
+  // The names of the picked groups that give a permission.
+  const via = (permission: PermissionOption) =>
+    (permission.groups ?? [])
+      .map((id) => groupNames.get(String(id)))
+      .filter((name): name is string => !!name);
+  // Granted: held directly, or through a picked group.
+  const granted = (permission: PermissionOption) =>
+    selected.has(String(permission.id)) || via(permission).length > 0;
+  const inheritedCount = useMemo(
+    () =>
+      apps.reduce(
+        (sum, app) =>
+          sum +
+          app.models.reduce(
+            (count, m) =>
+              count +
+              m.permissions.filter(
+                (p) =>
+                  !selected.has(String(p.id)) &&
+                  (p.groups ?? []).some((id) => groupNames.has(String(id))),
+              ).length,
+            0,
+          ),
+        0,
+      ),
+    [apps, selected, groupNames],
+  );
+  const showsGroups = groups !== null;
 
   const total = useMemo(
     () =>
@@ -127,10 +247,7 @@ export function PermissionMatrixWidget({
       .map((app) => ({
         ...app,
         models: app.models.filter((m) => {
-          if (
-            selectedOnly &&
-            !m.permissions.some((p) => selected.has(String(p.id)))
-          ) {
+          if (selectedOnly && !m.permissions.some(granted)) {
             return false;
           }
 
@@ -146,7 +263,9 @@ export function PermissionMatrixWidget({
         }),
       }))
       .filter((app) => app.models.length > 0);
-  }, [apps, search, selectedOnly, selected]);
+    // granted reads selected and groupNames, listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apps, search, selectedOnly, selected, groupNames]);
 
   const visiblePermissions = (
     filter: (permission: PermissionOption) => boolean = () => true,
@@ -183,19 +302,70 @@ export function PermissionMatrixWidget({
     };
   };
 
-  const permissionCheckbox = (permission: PermissionOption, label: string) => (
-    <Checkbox
-      checked={selected.has(String(permission.id))}
-      disabled={readOnly || !permission.grantable}
-      aria-label={label}
-      title={
-        permission.grantable
-          ? undefined
-          : t("widgets.permission_matrix.not_grantable")
-      }
-      onCheckedChange={(checked) => setPermissions([permission], !!checked)}
-    />
-  );
+  const permissionCheckbox = (permission: PermissionOption, label: string) => {
+    const direct = selected.has(String(permission.id));
+    const groupNamesOf = via(permission);
+    const list = new Intl.ListFormat(i18n.language, {
+      type: "conjunction",
+    }).format(groupNamesOf);
+
+    if (!direct && groupNamesOf.length > 0) {
+      // Only a group gives it: a click grants it directly too.
+      const changeable = !readOnly && permission.grantable;
+
+      return (
+        <InheritedTick
+          label={label}
+          tip={
+            changeable
+              ? t("widgets.permission_matrix.via_groups_grant", {
+                  groups: list,
+                })
+              : t("widgets.permission_matrix.via_groups", { groups: list })
+          }
+          onClick={
+            changeable ? () => setPermissions([permission], true) : undefined
+          }
+        />
+      );
+    }
+
+    const checkbox = (
+      <Checkbox
+        checked={direct}
+        disabled={readOnly || !permission.grantable}
+        aria-label={label}
+        title={
+          permission.grantable || groupNamesOf.length > 0
+            ? undefined
+            : t("widgets.permission_matrix.not_grantable")
+        }
+        onCheckedChange={(checked) => setPermissions([permission], !!checked)}
+      />
+    );
+
+    if (groupNamesOf.length === 0) {
+      return checkbox;
+    }
+
+    // Held directly and through a group: a dot says so.
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="relative inline-flex">
+            {checkbox}
+            <span
+              aria-hidden
+              className="absolute -top-1 -right-1.5 size-1.5 rounded-full bg-blue-600 dark:bg-blue-400"
+            />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-64">
+          {t("widgets.permission_matrix.also_via_groups", { groups: list })}
+        </TooltipContent>
+      </Tooltip>
+    );
+  };
 
   // Whether some permissions are shown that the editor cannot change.
   const hasLocked = useMemo(
@@ -229,13 +399,43 @@ export function PermissionMatrixWidget({
             checked={selectedOnly}
             onCheckedChange={(checked) => setSelectedOnly(!!checked)}
           />
-          {t("widgets.permission_matrix.selected_only")}
+          {showsGroups
+            ? t("widgets.permission_matrix.granted_only")
+            : t("widgets.permission_matrix.selected_only")}
         </label>
+        {showsGroups && inheritedCount > 0 && (
+          // What the two kinds of tick mean.
+          <span className="inline-flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="size-3.5 rounded-[4px] bg-primary text-primary-foreground inline-flex items-center justify-center"
+              >
+                <PiCheckBold className="size-2.5" />
+              </span>
+              {t("widgets.permission_matrix.direct")}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="size-3.5 rounded-[4px] border bg-blue-100 text-blue-800 border-blue-800/30 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-300/30 inline-flex items-center justify-center"
+              >
+                <PiCheckBold className="size-2.5" />
+              </span>
+              {t("widgets.permission_matrix.via_group")}
+            </span>
+          </span>
+        )}
         <span className="text-sm text-muted-foreground tabular-nums">
-          {t("widgets.permission_matrix.count", {
-            count: selected.size,
-            total,
-          })}
+          {showsGroups && inheritedCount > 0
+            ? t("widgets.permission_matrix.count_with_groups", {
+                count: selected.size,
+                inherited: inheritedCount,
+              })
+            : t("widgets.permission_matrix.count", {
+                count: selected.size,
+                total,
+              })}
         </span>
       </div>
       {isLoading ? (

@@ -12,12 +12,21 @@ from their layout:
 
 __all__ = ["GroupStudio", "UserStudio"]
 
+from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from .admin import ModelStudio
-from .form import ActivityLog, Callout, Field, FieldLayout, FormSet, FormSetGroup
+from .form import (
+    ActivityLog,
+    Callout,
+    Component,
+    Field,
+    FieldLayout,
+    FormSet,
+    FormSetGroup,
+)
 
 
 def _editable_fields(model) -> list[str]:
@@ -123,12 +132,33 @@ class TwoFactorRequiredStatus(Callout):
         )
 
 
+class NotificationSettings(Component):
+    """
+    The user's notification settings (content_studio.notifications), on
+    the default user page's Notifications tab: the same choices as the
+    user's own settings page, saved as they are made.
+    """
+
+    component_type = "NotificationSettings"
+
+
+class SuperuserTab(FormSetGroup):
+    """A tab only superusers see: the serialized layout leaves it out
+    for everyone else (is_shown)."""
+
+    def is_shown(self, request) -> bool:
+        user = getattr(request, "user", None)
+
+        return bool(user and user.is_active and user.is_superuser)
+
+
 class UserStudio(ModelStudio):
     """
     The user model's studio: the account and personal details on a
-    Profile tab, groups and permissions on a Permissions tab, and the
-    status (active, staff, superuser), the login dates and the activity
-    log in the sidebar. Callouts tell what a status means for the user,
+    Profile tab, groups and permissions on a Permissions tab, for
+    superusers the user's notification settings on a Notifications tab
+    (with content_studio.notifications), and the status (active, staff,
+    superuser), the login dates and the activity log in the sidebar. Callouts tell what a status means for the user,
     and the permission matrix makes room for one while the user is a
     superuser. Fields a custom user model lacks are left out, and fields
     the layout does not know get a Details card on the first tab.
@@ -263,6 +293,14 @@ class UserStudio(ModelStudio):
 
         if permissions_tab:
             main.append(FormSetGroup(_("Permissions"), permissions_tab))
+
+        if apps.is_installed("content_studio.notifications"):
+            main.append(
+                SuperuserTab(
+                    _("Notifications"),
+                    [FormSet(fields=[NotificationSettings()])],
+                )
+            )
 
         sidebar = []
 

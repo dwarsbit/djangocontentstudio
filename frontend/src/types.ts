@@ -453,6 +453,9 @@ export interface ModelField {
   widget?: WidgetConfig;
   format?: FormatConfig;
   related_model?: string;
+  // A many-to-many field to permissions on a model with groups (the user
+  // model): the groups field, whose groups' permissions the matrix marks.
+  groups_field?: string;
   json_schema?: Record<string, unknown>;
   multiple?: boolean;
   // ColorField, or a field with a ColorValidator: the notation colors are
@@ -1114,7 +1117,8 @@ export interface FormField {
     | "Callout"
     | "Analytics"
     | "SEOPreview"
-    | "TranslationStatus";
+    | "TranslationStatus"
+    | "NotificationSettings";
   copy: boolean;
   icon: string;
   title?: string | null;

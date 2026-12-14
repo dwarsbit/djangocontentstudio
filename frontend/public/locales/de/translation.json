@@ -440,7 +440,14 @@
       "toggle_model": "Alles von {{model}}",
       "toggle_app": "Alles von {{app}}",
       "not_grantable": "Sie können nur Berechtigungen vergeben, die Sie selbst haben",
-      "locked_hint": "Abgeblendete Berechtigungen haben Sie selbst nicht, daher können Sie sie weder vergeben noch entziehen."
+      "locked_hint": "Abgeblendete Berechtigungen haben Sie selbst nicht, daher können Sie sie weder vergeben noch entziehen.",
+      "granted_only": "Nur erteilte",
+      "count_with_groups": "{{count}} direkt · {{inherited}} über Gruppen",
+      "direct": "Direkt",
+      "via_group": "Über Gruppe",
+      "via_groups": "Über {{groups}}",
+      "via_groups_grant": "Über {{groups}}. Klicken, um sie auch direkt zu erteilen.",
+      "also_via_groups": "Auch über {{groups}}"
     },
     "date_picker": {
       "placeholder": "Datum auswählen"
@@ -832,7 +839,9 @@
       "digest_description": "Benachrichtigungen, die eine Weile ungelesen bleiben, werden an {{email}} gesendet, jede einmal.",
       "digest_no_email": "Ihr Konto hat keine E-Mail-Adresse, daher kann keine E-Mail gesendet werden.",
       "toasts_title": "Neue Benachrichtigungen auf diesem Gerät anzeigen, sobald sie eintreffen",
-      "toasts_description": "Eine kurze Meldung in der Ecke der Administration, nur in diesem Browser. Benachrichtigungen erscheinen immer in der Liste."
+      "toasts_description": "Eine kurze Meldung in der Ecke der Administration, nur in diesem Browser. Benachrichtigungen erscheinen immer in der Liste.",
+      "user_intro": "Die Benachrichtigungseinstellungen dieses Benutzers. Änderungen werden sofort gespeichert.",
+      "user_unsaved": "Speichern Sie den Benutzer zuerst, um seine Benachrichtigungen einzustellen."
     },
     "widget_unread_one": "{{count}} ungelesene Benachrichtigung",
     "widget_unread_other": "{{count}} ungelesene Benachrichtigungen",

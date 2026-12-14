@@ -1,6 +1,18 @@
 # Changelog
 
-## 1.37.1 (unreleased)
+## 1.38.0 (unreleased)
+
+### Features
+
+- **See which permissions a user gets from groups.** On a user's
+  Permissions tab, a permission that only a group gives shows a light blue
+  tick, with the groups in a tooltip; clicking it grants the permission
+  directly as well. A direct permission that a group also gives gets a
+  small blue dot. The marks follow the groups picked in the form, and the
+  count shows direct and group permissions apart.
+- **Change another user's notification settings.** The default user
+  studio's edit page has a **Notifications** tab for superusers, with that
+  user's notification settings. Changes are saved right away.
 
 ### Fixes
 

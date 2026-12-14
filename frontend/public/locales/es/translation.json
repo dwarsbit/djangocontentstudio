@@ -449,7 +449,14 @@
       "toggle_model": "Todo {{model}}",
       "toggle_app": "Todo {{app}}",
       "not_grantable": "Solo puede conceder permisos que usted mismo tenga",
-      "locked_hint": "Los permisos atenuados son los que usted no tiene, así que no puede concederlos ni retirarlos."
+      "locked_hint": "Los permisos atenuados son los que usted no tiene, así que no puede concederlos ni retirarlos.",
+      "granted_only": "Solo concedidos",
+      "count_with_groups": "{{count}} directos · {{inherited}} por grupos",
+      "direct": "Directo",
+      "via_group": "Por grupo",
+      "via_groups": "Por {{groups}}",
+      "via_groups_grant": "Por {{groups}}. Haga clic para concederlo también directamente.",
+      "also_via_groups": "También por {{groups}}"
     },
     "date_picker": {
       "placeholder": "Seleccione una fecha"
@@ -858,7 +865,9 @@
       "digest_description": "Las notificaciones que deja sin leer un tiempo se envían a {{email}}, cada una una sola vez.",
       "digest_no_email": "Su cuenta no tiene dirección de correo, así que no se puede enviar ningún correo.",
       "toasts_title": "Mostrar las notificaciones nuevas en cuanto lleguen a este dispositivo",
-      "toasts_description": "Un mensaje breve en una esquina de la administración, solo en este navegador. Las notificaciones siempre aparecen en la lista."
+      "toasts_description": "Un mensaje breve en una esquina de la administración, solo en este navegador. Las notificaciones siempre aparecen en la lista.",
+      "user_intro": "La configuración de notificaciones de este usuario. Los cambios se guardan al instante.",
+      "user_unsaved": "Guarde primero el usuario para configurar sus notificaciones."
     },
     "widget_unread_one": "{{count}} notificación sin leer",
     "widget_unread_other": "{{count}} notificaciones sin leer",

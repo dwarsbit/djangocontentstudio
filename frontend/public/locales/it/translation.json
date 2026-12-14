@@ -449,7 +449,14 @@
       "toggle_model": "Tutto di {{model}}",
       "toggle_app": "Tutto di {{app}}",
       "not_grantable": "Puoi concedere solo i permessi che hai tu stesso",
-      "locked_hint": "I permessi attenuati sono quelli che non hai, quindi non puoi concederli né revocarli."
+      "locked_hint": "I permessi attenuati sono quelli che non hai, quindi non puoi concederli né revocarli.",
+      "granted_only": "Solo concessi",
+      "count_with_groups": "{{count}} diretti · {{inherited}} tramite gruppi",
+      "direct": "Diretto",
+      "via_group": "Tramite gruppo",
+      "via_groups": "Tramite {{groups}}",
+      "via_groups_grant": "Tramite {{groups}}. Fai clic per concederlo anche direttamente.",
+      "also_via_groups": "Anche tramite {{groups}}"
     },
     "date_picker": {
       "placeholder": "Seleziona una data"
@@ -858,7 +865,9 @@
       "digest_description": "Le notifiche che lasci non lette per un po’ vengono inviate a {{email}}, ognuna una volta sola.",
       "digest_no_email": "Il tuo account non ha un indirizzo email, quindi non è possibile inviare email.",
       "toasts_title": "Mostra le nuove notifiche appena arrivano su questo dispositivo",
-      "toasts_description": "Un breve messaggio in un angolo dell’amministrazione, solo in questo browser. Le notifiche compaiono sempre nell’elenco."
+      "toasts_description": "Un breve messaggio in un angolo dell’amministrazione, solo in questo browser. Le notifiche compaiono sempre nell’elenco.",
+      "user_intro": "Le impostazioni di notifica di questo utente. Le modifiche vengono salvate subito.",
+      "user_unsaved": "Salva prima l’utente per impostarne le notifiche."
     },
     "widget_unread_one": "{{count}} notifica non letta",
     "widget_unread_other": "{{count}} notifiche non lette",
