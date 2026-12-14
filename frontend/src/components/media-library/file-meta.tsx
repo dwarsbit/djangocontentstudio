@@ -150,7 +150,7 @@ export function Thumb({
   className?: string;
 }) {
   return item.thumbnail ? (
-    <span className={cn("relative shrink-0", className)}>
+    <span className={cn("relative block shrink-0", className)}>
       <img
         src={item.thumbnail}
         alt=""
