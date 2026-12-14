@@ -1006,6 +1006,15 @@ class ModelSerializer:
             # Permissions are picked in a matrix of models and actions.
             data["widget_class"] = "PermissionMatrixWidget"
 
+        if is_permission_field(field):
+            # The matrix marks what the groups picked in this field give.
+            from .permission_matrix import group_field_name
+
+            groups_field = group_field_name(self.model)
+
+            if groups_field:
+                data["groups_field"] = groups_field
+
         if hasattr(field, "format_class"):
             data["format_class"] = field.format_class.__name__
 

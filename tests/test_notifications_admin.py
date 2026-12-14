@@ -335,6 +335,113 @@ class SettingsTests(AdminTestCase):
         )
 
 
+class OtherUserSettingsTests(AdminTestCase):
+    """Superusers change another user's settings with ?user=<pk>."""
+
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser(
+            username="admin", password="x", email="admin@example.com"
+        )
+        # Bob may only view articles.
+        self.bob.user_permissions.set(
+            Permission.objects.filter(codename="view_article")
+        )
+
+    def test_reads_the_users_grid(self):
+        response = self.client_for(self.admin).get(
+            f"{API}/settings", {"user": self.bob.pk}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        models = [row["model"] for row in response.json()["models"]]
+        # What Bob may view, not what the superuser may view.
+        self.assertIn("testapp.article", models)
+        self.assertNotIn("testapp.page", models)
+
+    def test_stores_for_the_user(self):
+        client = self.client_for(self.admin)
+        response = client.put(
+            f"{API}/settings/models/testapp.article?user={self.bob.pk}",
+            {"scope": "all", "events": {"created": True}},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            NotificationSubscription.objects.filter(user=self.bob).count(), 4
+        )
+        self.assertFalse(NotificationSubscription.objects.filter(user=self.admin))
+
+        # A model Bob may not view stays out of reach.
+        response = client.put(
+            f"{API}/settings/models/testapp.page?user={self.bob.pk}",
+            {"scope": "all", "events": {}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_events_digest_and_unfollow(self):
+        register_event("blog.review", "Review")
+
+        try:
+            client = self.client_for(self.admin)
+            response = client.put(
+                f"{API}/settings/events/blog.review?user={self.bob.pk}",
+                {"enabled": False},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 204)
+            row = NotificationSubscription.objects.get(user=self.bob)
+            self.assertFalse(row.enabled)
+        finally:
+            events._registry.pop("blog.review", None)
+
+        Follow.objects.create(
+            user=self.bob,
+            content_type=ContentType.objects.get_for_model(Article),
+            object_id=str(self.article.pk),
+        )
+        follows = client.get(f"{API}/settings", {"user": self.bob.pk}).json()["follows"]
+        self.assertEqual([f["id"] for f in follows], [str(self.article.pk)])
+
+        response = client.delete(
+            f"{API}/follow?model=testapp.article&id={self.article.pk}"
+            f"&user={self.bob.pk}"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Follow.objects.filter(user=self.bob).exists())
+
+    def test_only_superusers(self):
+        response = self.client_for(self.anna).get(
+            f"{API}/settings", {"user": self.bob.pk}
+        )
+        self.assertEqual(response.status_code, 403)
+
+        response = self.client_for(self.anna).put(
+            f"{API}/settings/models/testapp.article?user={self.bob.pk}",
+            {"scope": "all", "events": {}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(NotificationSubscription.objects.exists())
+
+    def test_own_pk_is_the_own_settings(self):
+        response = self.client_for(self.bob).get(
+            f"{API}/settings", {"user": self.bob.pk}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_unknown_user(self):
+        client = self.client_for(self.admin)
+
+        self.assertEqual(client.get(f"{API}/settings", {"user": 999}).status_code, 404)
+        self.assertEqual(
+            client.get(f"{API}/settings", {"user": "nope"}).status_code, 404
+        )
+
+
 class FollowTests(AdminTestCase):
     def url(self, obj=None):
         obj = obj or self.article

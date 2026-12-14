@@ -6,9 +6,11 @@ import {
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type React from "react";
+import { FormProvider, useForm } from "react-hook-form";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { NotificationSettingsComponent } from "@/components/form-components/notification-settings";
 import { NotificationsMenuItem } from "@/components/notifications/menu-item";
 import { NotificationToasts } from "@/components/notifications/toasts";
 import { setToastsEnabled } from "@/hooks/use-notifications";
@@ -401,6 +403,8 @@ describe("the settings page", () => {
         scope: "all",
         events: { created: true, updated: true, deleted: true, restored: true },
       },
+      // No user: the own settings.
+      undefined,
     );
     expect(
       await screen.findByText("notifications.settings.saved"),
@@ -432,6 +436,64 @@ describe("the settings page", () => {
       params: { model: "blog.article", id: "7" },
     });
     await waitFor(() => expect(screen.queryByText("Spring menu")).toBeNull());
+  });
+
+  function UserForm({ id }: { id: number | null }) {
+    const form = useForm({ defaultValues: { id } });
+
+    return (
+      <FormProvider {...form}>
+        <NotificationSettingsComponent />
+      </FormProvider>
+    );
+  }
+
+  it("shows and saves another user's settings on the user page", async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<UserForm id={5} />);
+
+    await user.click(
+      await screen.findByRole("checkbox", {
+        name: "notifications.settings.cell_label",
+        checked: false,
+      }),
+    );
+
+    expect(httpMock.get).toHaveBeenCalledWith("/notifications/settings", {
+      params: { user: 5 },
+    });
+    expect(httpMock.put).toHaveBeenCalledWith(
+      "/notifications/settings/models/blog.article",
+      expect.anything(),
+      { params: { user: 5 } },
+    );
+    expect(screen.getByText("notifications.settings.user_intro")).toBeVisible();
+    // Toasts are the browser's own, not the user's.
+    expect(
+      screen.queryByText("notifications.settings.toasts_title"),
+    ).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "notifications.settings.unfollow_label",
+      }),
+    );
+
+    expect(httpMock.delete).toHaveBeenCalledWith("/notifications/follow", {
+      params: { user: 5, model: "blog.article", id: "7" },
+    });
+  });
+
+  it("asks to save a new user first", async () => {
+    renderWithRouter(<UserForm id={null} />);
+
+    expect(
+      screen.getByText("notifications.settings.user_unsaved"),
+    ).toBeInTheDocument();
+    expect(httpMock.get).not.toHaveBeenCalledWith(
+      "/notifications/settings",
+      expect.anything(),
+    );
   });
 });
 
@@ -559,6 +621,7 @@ describe("the digest switch", () => {
     expect(httpMock.put).toHaveBeenCalledWith(
       "/notifications/settings/digest",
       { enabled: false },
+      undefined,
     );
   });
 

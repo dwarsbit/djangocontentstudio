@@ -449,7 +449,14 @@
       "toggle_model": "Tout {{model}}",
       "toggle_app": "Tout {{app}}",
       "not_grantable": "Vous ne pouvez accorder que les permissions que vous avez vous-même",
-      "locked_hint": "Les permissions grisées sont celles que vous n’avez pas vous-même : vous ne pouvez ni les accorder ni les retirer."
+      "locked_hint": "Les permissions grisées sont celles que vous n’avez pas vous-même : vous ne pouvez ni les accorder ni les retirer.",
+      "granted_only": "Accordées uniquement",
+      "count_with_groups": "{{count}} directes · {{inherited}} via des groupes",
+      "direct": "Directe",
+      "via_group": "Via un groupe",
+      "via_groups": "Via {{groups}}",
+      "via_groups_grant": "Via {{groups}}. Cliquez pour l’accorder aussi directement.",
+      "also_via_groups": "Aussi via {{groups}}"
     },
     "date_picker": {
       "placeholder": "Choisir une date"
@@ -858,7 +865,9 @@
       "digest_description": "Les notifications que vous laissez non lues un moment sont envoyées à {{email}}, chacune une seule fois.",
       "digest_no_email": "Votre compte n’a pas d’adresse e-mail : aucun e-mail ne peut être envoyé.",
       "toasts_title": "Afficher les nouvelles notifications dès leur arrivée sur cet appareil",
-      "toasts_description": "Un court message dans un coin de l’administration, dans ce navigateur uniquement. Les notifications apparaissent toujours dans la liste."
+      "toasts_description": "Un court message dans un coin de l’administration, dans ce navigateur uniquement. Les notifications apparaissent toujours dans la liste.",
+      "user_intro": "Les paramètres de notification de cet utilisateur. Les modifications sont enregistrées immédiatement.",
+      "user_unsaved": "Enregistrez d’abord l’utilisateur pour régler ses notifications."
     },
     "widget_unread_one": "{{count}} notification non lue",
     "widget_unread_other": "{{count}} notifications non lues",

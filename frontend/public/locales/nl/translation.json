@@ -440,7 +440,14 @@
       "toggle_model": "Alles van {{model}}",
       "toggle_app": "Alles van {{app}}",
       "not_grantable": "Je kunt alleen rechten geven die je zelf hebt",
-      "locked_hint": "Gedimde rechten heb je zelf niet, dus die kun je niet geven of afnemen."
+      "locked_hint": "Gedimde rechten heb je zelf niet, dus die kun je niet geven of afnemen.",
+      "granted_only": "Alleen toegekend",
+      "count_with_groups": "{{count}} direct · {{inherited}} via groepen",
+      "direct": "Direct",
+      "via_group": "Via groep",
+      "via_groups": "Via {{groups}}",
+      "via_groups_grant": "Via {{groups}}. Klik om het ook direct te geven.",
+      "also_via_groups": "Ook via {{groups}}"
     },
     "date_picker": {
       "placeholder": "Selecteer een datum"
@@ -832,7 +839,9 @@
       "digest_description": "Meldingen die je een tijdje ongelezen laat, worden naar {{email}} gestuurd, elk één keer.",
       "digest_no_email": "Je account heeft geen e-mailadres, dus er kan geen e-mail worden verstuurd.",
       "toasts_title": "Nieuwe meldingen tonen zodra ze binnenkomen op dit apparaat",
-      "toasts_description": "Een kort bericht in de hoek van de admin, alleen in deze browser. Meldingen staan altijd in de lijst."
+      "toasts_description": "Een kort bericht in de hoek van de admin, alleen in deze browser. Meldingen staan altijd in de lijst.",
+      "user_intro": "De meldingsinstellingen van deze gebruiker. Wijzigingen worden direct opgeslagen.",
+      "user_unsaved": "Sla de gebruiker eerst op om de meldingen in te stellen."
     },
     "widget_unread_one": "{{count}} ongelezen melding",
     "widget_unread_other": "{{count}} ongelezen meldingen",

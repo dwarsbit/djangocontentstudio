@@ -81,14 +81,46 @@ def get_action(permission) -> Optional[str]:
     return None
 
 
-def get_permission_options(user) -> list[dict]:
+def group_field_name(model) -> Optional[str]:
+    """
+    The model's many-to-many field to auth.Group (a user's groups), or
+    None. The matrix of the model's permission field shows the
+    permissions those groups give.
+    """
+    if model is None:
+        return None
+
+    for field in model._meta.many_to_many:
+        if is_group_field(field):
+            return field.name
+
+    return None
+
+
+def _group_ids_by_permission() -> dict[int, list]:
+    """Per permission, the groups that give it."""
+    from django.contrib.auth.models import Group
+
+    result: dict[int, list] = {}
+    rows = Group.permissions.through.objects.values_list("permission_id", "group_id")
+
+    for permission_id, group_id in rows.order_by("group_id"):
+        result.setdefault(permission_id, []).append(group_id)
+
+    return result
+
+
+def get_permission_options(user, with_groups: bool = False) -> list[dict]:
     """
     All permissions, grouped by app and model, for the matrix: per
-    permission whether user may grant it.
+    permission whether user may grant it, and with with_groups the
+    groups that give it (the matrix of a user's permissions marks what
+    the user's groups give).
     """
     from django.contrib.auth.models import Permission
 
     held = held_permission_keys(user)
+    groups = _group_ids_by_permission() if with_groups else None
     apps_by_label: dict[str, dict] = {}
     permissions = Permission.objects.select_related("content_type").order_by(
         "content_type__app_label", "content_type__model", "id"
@@ -126,16 +158,19 @@ def get_permission_options(user) -> list[dict]:
                 "permissions": [],
             }
 
-        model_entry["permissions"].append(
-            {
-                "id": permission.pk,
-                "__str__": str(permission),
-                "codename": permission.codename,
-                "name": permission.name,
-                "action": get_action(permission),
-                "grantable": held is None or _perm_key(permission) in held,
-            }
-        )
+        option = {
+            "id": permission.pk,
+            "__str__": str(permission),
+            "codename": permission.codename,
+            "name": permission.name,
+            "action": get_action(permission),
+            "grantable": held is None or _perm_key(permission) in held,
+        }
+
+        if groups is not None:
+            option["groups"] = groups.get(permission.pk, [])
+
+        model_entry["permissions"].append(option)
 
     result = []
 

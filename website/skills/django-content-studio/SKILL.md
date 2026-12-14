@@ -707,8 +707,9 @@ Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.m
   admins send password links or set a password; staff who are not
   superusers cannot change `is_superuser`, nor a superuser's email or
   password; permissions are picked in a matrix and staff only grant what
-  they have; default `UserStudio` and `GroupStudio` in
-  `content_studio.user_studios` to subclass):
+  they have, and on a user the matrix marks what groups give; default
+  `UserStudio` and `GroupStudio` in `content_studio.user_studios` to
+  subclass, whose user page has a superuser-only Notifications tab):
   https://djangocontentstudio.org/docs/users.md
 - The system status page (`content_studio.contrib.status`: services,
   recent and recurring tasks, and maintenance commands superusers run

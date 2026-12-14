@@ -328,7 +328,25 @@ export function useMarkRead() {
   });
 }
 
-export function useNotificationSettings() {
+/**
+ * The query parameters that point the settings endpoints at another
+ * user (a superuser editing a user); none for the own settings.
+ */
+function settingsConfig(userId?: Id | null) {
+  return userId == null ? undefined : { params: { user: userId } };
+}
+
+function settingsKey(tenant: string, userId?: Id | null) {
+  return userId == null
+    ? ["notifications", tenant, "settings"]
+    : ["notifications", tenant, "settings", "user", String(userId)];
+}
+
+/**
+ * The notification settings of the current user, or with a user id
+ * those of that user (superusers only; the server refuses others).
+ */
+export function useNotificationSettings(userId?: Id | null) {
   const http = useHttp();
   const enabled = useNotificationsEnabled();
   const tenant = useTenantKey();
@@ -336,10 +354,11 @@ export function useNotificationSettings() {
   return useQuery({
     enabled,
     retry: false,
-    queryKey: ["notifications", tenant, "settings"],
+    queryKey: settingsKey(tenant, userId),
     async queryFn() {
       const { data } = await http.get<NotificationSettings>(
         "/notifications/settings",
+        settingsConfig(userId),
       );
 
       return data;
@@ -347,18 +366,25 @@ export function useNotificationSettings() {
   });
 }
 
+type SettingsSend<T> = (
+  http: ReturnType<typeof useHttp>,
+  value: T,
+  config: ReturnType<typeof settingsConfig>,
+) => Promise<unknown>;
+
 /** Store a change on the settings page: shown at once, saved behind. */
 function useSettingsMutation<T>(
-  send: (http: ReturnType<typeof useHttp>, value: T) => Promise<unknown>,
+  send: SettingsSend<T>,
   apply: (settings: NotificationSettings, value: T) => NotificationSettings,
+  userId?: Id | null,
 ) {
   const http = useHttp();
   const queryClient = useQueryClient();
   const tenant = useTenantKey();
-  const queryKey = ["notifications", tenant, "settings"];
+  const queryKey = settingsKey(tenant, userId);
 
   return useMutation({
-    mutationFn: (value: T) => send(http, value),
+    mutationFn: (value: T) => send(http, value, settingsConfig(userId)),
     async onMutate(value) {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<NotificationSettings>(queryKey);
@@ -375,48 +401,55 @@ function useSettingsMutation<T>(
       }
     },
     onSuccess() {
-      announceChange(tenant);
+      // Other tabs only show the own settings.
+      if (userId == null) {
+        announceChange(tenant);
+      }
     },
   });
 }
 
-export function useSaveModelSettings() {
+export function useSaveModelSettings(userId?: Id | null) {
   return useSettingsMutation<ModelSettings>(
-    (http, row) =>
-      http.put(`/notifications/settings/models/${row.model}`, {
-        scope: row.scope,
-        events: row.events,
-      }),
+    (http, row, config) =>
+      http.put(
+        `/notifications/settings/models/${row.model}`,
+        { scope: row.scope, events: row.events },
+        config,
+      ),
     (settings, row) => ({
       ...settings,
       models: settings.models.map((existing) =>
         existing.model === row.model ? { ...row, default: false } : existing,
       ),
     }),
+    userId,
   );
 }
 
-export function useSaveEventSettings() {
+export function useSaveEventSettings(userId?: Id | null) {
   return useSettingsMutation<{ key: string; enabled: boolean }>(
-    (http, { key, enabled }) =>
-      http.put(`/notifications/settings/events/${key}`, { enabled }),
+    (http, { key, enabled }, config) =>
+      http.put(`/notifications/settings/events/${key}`, { enabled }, config),
     (settings, { key, enabled }) => ({
       ...settings,
       events: settings.events.map((event) =>
         event.key === key ? { ...event, enabled } : event,
       ),
     }),
+    userId,
   );
 }
 
-export function useSaveDigestSettings() {
+export function useSaveDigestSettings(userId?: Id | null) {
   return useSettingsMutation<{ enabled: boolean }>(
-    (http, { enabled }) =>
-      http.put("/notifications/settings/digest", { enabled }),
+    (http, { enabled }, config) =>
+      http.put("/notifications/settings/digest", { enabled }, config),
     (settings, { enabled }) => ({
       ...settings,
       digest: settings.digest ? { ...settings.digest, enabled } : null,
     }),
+    userId,
   );
 }
 
@@ -463,15 +496,18 @@ export function useFollow(model: string, id: Id | null | undefined) {
 }
 
 /** Unfollow from the settings page, where only the list is at hand. */
-export function useUnfollow() {
+export function useUnfollow(userId?: Id | null) {
   return useSettingsMutation<{ model: string; id: string }>(
-    (http, { model, id }) =>
-      http.delete("/notifications/follow", { params: { model, id } }),
+    (http, { model, id }, config) =>
+      http.delete("/notifications/follow", {
+        params: { ...config?.params, model, id },
+      }),
     (settings, { model, id }) => ({
       ...settings,
       follows: settings.follows.filter(
         (follow) => !(follow.model === model && follow.id === id),
       ),
     }),
+    userId,
   );
 }

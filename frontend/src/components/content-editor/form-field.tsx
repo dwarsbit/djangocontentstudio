@@ -7,6 +7,7 @@ import { ComponentButton } from "@/components/form-components/button";
 import { Callout } from "@/components/form-components/callout";
 import { Link } from "@/components/form-components/link";
 import { LinkButton } from "@/components/form-components/link-button";
+import { NotificationSettingsComponent } from "@/components/form-components/notification-settings";
 import { SEOPreview } from "@/components/form-components/seo-preview";
 import { Subtitle } from "@/components/form-components/subtitle";
 import { Text } from "@/components/form-components/text";
@@ -73,6 +74,7 @@ const COMPONENTS: Partial<
   Callout,
   SEOPreview,
   TranslationStatus,
+  NotificationSettings: NotificationSettingsComponent,
 };
 
 export function FormField({
@@ -348,7 +350,8 @@ export function FormField({
 
 /**
  * Renders a component (Link, LinkButton, Button, ActivityLog, Title,
- * Subtitle, Text, Callout, SEOPreview, TranslationStatus) of the edit page, in a form set
+ * Subtitle, Text, Callout, SEOPreview, TranslationStatus,
+ * NotificationSettings) of the edit page, in a form set
  * or in the header.
  */
 export function ComponentRenderer({

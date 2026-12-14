@@ -137,6 +137,20 @@ the **Other** column. The checkboxes at the head of a row, a column or an
 app toggle all of its permissions, the search box filters by app, model or
 permission, and **Selected only** shows the rows that have any.
 
+On a user, the matrix also shows what the user's groups give them:
+
+- A permission that only a group gives shows a light blue tick. Hover it to
+  see which groups. Clicking it grants the permission directly as well.
+- A permission the user has directly and through a group gets a small blue
+  dot on its checkbox, with the groups in its tooltip.
+- The marks follow the groups you pick in the form, before you save.
+- The count above the matrix shows both: the direct permissions and the
+  ones that come through groups. **Granted only** takes the place of
+  **Selected only** and shows the rows with either.
+
+The matrix shows the groups of a user model whose permissions field sits
+next to a many-to-many field to `Group`, as on Django's own user model.
+
 Editors who are not superusers can only grant what they have themselves:
 
 - A permission they do not have is shown dimmed and cannot be checked or
@@ -187,6 +201,10 @@ The default user studio lays out its edit page with the same
 - A **Profile** tab with the account (username and email address) and the
   personal info (first and last name).
 - A **Permissions** tab with the groups and the permission matrix.
+- A **Notifications** tab, for superusers only, with the user's
+  [notification settings](/docs/notifications#what-notifies-whom). Changes
+  there are saved right away, not with the form. The tab is there when
+  `content_studio.notifications` is installed.
 - A sidebar, shown next to both tabs, with the **Status** (active, staff
   and superuser), the last login and date joined, read-only, and the
   user's activity log.

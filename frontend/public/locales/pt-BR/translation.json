@@ -449,7 +449,14 @@
       "toggle_model": "Tudo de {{model}}",
       "toggle_app": "Tudo de {{app}}",
       "not_grantable": "Você só pode conceder permissões que você mesmo tem",
-      "locked_hint": "As permissões esmaecidas são as que você não tem, então não pode concedê-las nem revogá-las."
+      "locked_hint": "As permissões esmaecidas são as que você não tem, então não pode concedê-las nem revogá-las.",
+      "granted_only": "Somente concedidas",
+      "count_with_groups": "{{count}} diretas · {{inherited}} por grupos",
+      "direct": "Direta",
+      "via_group": "Por grupo",
+      "via_groups": "Por {{groups}}",
+      "via_groups_grant": "Por {{groups}}. Clique para concedê-la também diretamente.",
+      "also_via_groups": "Também por {{groups}}"
     },
     "date_picker": {
       "placeholder": "Selecione uma data"
@@ -858,7 +865,9 @@
       "digest_description": "As notificações que você deixa sem ler por um tempo são enviadas para {{email}}, cada uma uma única vez.",
       "digest_no_email": "Sua conta não tem endereço de e-mail, então nenhum e-mail pode ser enviado.",
       "toasts_title": "Mostrar novas notificações assim que chegarem neste dispositivo",
-      "toasts_description": "Uma mensagem curta no canto da administração, apenas neste navegador. As notificações sempre aparecem na lista."
+      "toasts_description": "Uma mensagem curta no canto da administração, apenas neste navegador. As notificações sempre aparecem na lista.",
+      "user_intro": "As configurações de notificação deste usuário. As alterações são salvas na hora.",
+      "user_unsaved": "Salve o usuário primeiro para configurar as notificações dele."
     },
     "widget_unread_one": "{{count}} notificação não lida",
     "widget_unread_other": "{{count}} notificações não lidas",

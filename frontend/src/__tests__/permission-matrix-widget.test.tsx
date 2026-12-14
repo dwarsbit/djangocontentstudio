@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -23,6 +24,7 @@ vi.mock("react-i18next", () => ({
       options
         ? [key.split(".").pop(), ...Object.values(options)].join(" ")
         : key.split(".").pop(),
+    i18n: { language: "en" },
   }),
 }));
 
@@ -263,5 +265,143 @@ describe("PermissionMatrixWidget", () => {
     expect(
       screen.getByRole("checkbox", { name: "toggle add Articles" }),
     ).toHaveAttribute("data-state", "checked");
+  });
+
+  describe("with groups", () => {
+    const USER_MODEL = {
+      label: "auth.user",
+      fields: { user_permissions: { groups_field: "groups" } },
+    } as unknown as Model;
+    const WITH_GROUPS: PermissionAppOption[] = [
+      {
+        ...OPTIONS[0],
+        models: [
+          {
+            ...OPTIONS[0].models[0],
+            permissions: OPTIONS[0].models[0].permissions.map((p) => ({
+              ...p,
+              // Editors (10) give change and view, Reviewers (11) view.
+              groups: p.id === 2 ? ["10"] : p.id === 4 ? ["10", "11"] : [],
+            })),
+          },
+          OPTIONS[0].models[1],
+        ],
+      },
+    ];
+
+    function GroupsHarness({
+      initial,
+      groups,
+      onChange,
+    }: {
+      initial: Resource[];
+      groups: Resource[];
+      onChange: (value: Resource[]) => void;
+    }) {
+      const form = useForm({
+        defaultValues: { user_permissions: initial, groups },
+      });
+      const [queryClient] = useState(() => new QueryClient());
+      const value = useWatch({
+        control: form.control,
+        name: "user_permissions",
+      });
+
+      return (
+        <QueryClientProvider client={queryClient}>
+          <FormProvider {...form}>
+            <PermissionMatrixWidget
+              name="user_permissions"
+              model={USER_MODEL}
+              value={value}
+              onChange={(next) => {
+                form.setValue("user_permissions", next);
+                onChange(next);
+              }}
+            />
+            <button type="button" onClick={() => form.setValue("groups", [])}>
+              drop groups
+            </button>
+          </FormProvider>
+        </QueryClientProvider>
+      );
+    }
+
+    async function setupGroups(
+      initial: Resource[] = [],
+      groups: Resource[] = [
+        { id: "10", __str__: "Editors" },
+        { id: "11", __str__: "Reviewers" },
+      ],
+    ) {
+      httpMock.get.mockResolvedValue({ data: WITH_GROUPS });
+      const onChange = vi.fn();
+      render(
+        <GroupsHarness initial={initial} groups={groups} onChange={onChange} />,
+      );
+      await screen.findByText("Articles");
+
+      return { onChange, user: userEvent.setup() };
+    }
+
+    it("marks what the picked groups give", async () => {
+      await setupGroups();
+
+      const change = screen.getByRole("checkbox", {
+        name: "toggle change Articles",
+      });
+      expect(change).toHaveAttribute("data-inherited");
+      expect(change).toHaveAttribute(
+        "aria-description",
+        "via_groups_grant Editors",
+      );
+      expect(
+        screen.getByRole("checkbox", { name: "toggle view Articles" }),
+      ).toHaveAttribute(
+        "aria-description",
+        "via_groups_grant Editors and Reviewers",
+      );
+      expect(
+        screen.getByRole("checkbox", { name: "toggle add Articles" }),
+      ).not.toHaveAttribute("data-inherited");
+      expect(screen.getByText("count_with_groups 0 2")).toBeInTheDocument();
+      expect(screen.getByText("via_group")).toBeInTheDocument();
+    });
+
+    it("grants an inherited permission directly on a click", async () => {
+      const { onChange, user } = await setupGroups();
+
+      await user.click(
+        screen.getByRole("checkbox", { name: "toggle change Articles" }),
+      );
+
+      expect(ids(onChange.mock.lastCall![0])).toEqual(["2"]);
+      expect(
+        screen.getByRole("checkbox", { name: "toggle change Articles" }),
+      ).toHaveAttribute("data-state", "checked");
+    });
+
+    it("follows the groups field", async () => {
+      const { user } = await setupGroups();
+
+      await user.click(screen.getByText("drop groups"));
+
+      expect(
+        screen.getByRole("checkbox", { name: "toggle change Articles" }),
+      ).not.toHaveAttribute("data-inherited");
+      expect(screen.getByText("count 0 9")).toBeInTheDocument();
+    });
+
+    it("counts inherited rows as granted", async () => {
+      const { user } = await setupGroups(
+        [],
+        [{ id: "11", __str__: "Reviewers" }],
+      );
+
+      await user.click(screen.getByText("granted_only"));
+
+      expect(screen.getByText("Articles")).toBeInTheDocument();
+      expect(screen.queryByText("Categories")).toBeNull();
+    });
   });
 });

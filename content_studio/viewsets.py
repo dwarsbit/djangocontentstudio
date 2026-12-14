@@ -1610,10 +1610,15 @@ class BaseModelViewSet(ModelViewSet):
         The options of a many-to-many field to auth.Permission, grouped
         by app and model for the permission matrix; each says whether
         the editor may grant it (only what they have themselves, unless
-        they are a superuser). Seeing the model is enough: the list
-        only names the permissions.
+        they are a superuser), and on a model with groups (the user
+        model) which groups give it. Seeing the model is enough: the
+        list only names the permissions and the groups' ids.
         """
-        from .permission_matrix import get_permission_options, is_permission_field
+        from .permission_matrix import (
+            get_permission_options,
+            group_field_name,
+            is_permission_field,
+        )
 
         try:
             field = self._model._meta.get_field(field_name)
@@ -1623,7 +1628,11 @@ class BaseModelViewSet(ModelViewSet):
         if not is_permission_field(field):
             raise NotFound()
 
-        return Response(get_permission_options(request.user))
+        # A user's matrix also marks what their groups give: per
+        # permission, the groups that give it.
+        with_groups = group_field_name(self._model) is not None
+
+        return Response(get_permission_options(request.user, with_groups))
 
     @action(methods=["delete"], detail=True, url_path="destroy")
     def destroy_permanently(self, request, id):

@@ -165,6 +165,11 @@ Every change on the page is saved as it is made. Followed objects notify
 the editor about every change, whatever the settings say, and are listed on
 the same page with a button to stop following them.
 
+Superusers can change these settings for another user too, on the
+**Notifications** tab of that user's edit page. Only models the user can
+view are listed there. Whether this browser shows pop-up notifications is
+not on that tab, since that choice belongs to each browser.
+
 ## Change the defaults
 
 Override `get_default_subscriptions(user)` on your site to change what an

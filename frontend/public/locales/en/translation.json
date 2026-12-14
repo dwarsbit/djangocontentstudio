@@ -440,7 +440,14 @@
       "toggle_model": "All of {{model}}",
       "toggle_app": "All of {{app}}",
       "not_grantable": "You can only grant permissions you have yourself",
-      "locked_hint": "Dimmed permissions are ones you don't have yourself, so you can't grant or revoke them."
+      "locked_hint": "Dimmed permissions are ones you don't have yourself, so you can't grant or revoke them.",
+      "granted_only": "Granted only",
+      "count_with_groups": "{{count}} direct · {{inherited}} via groups",
+      "direct": "Direct",
+      "via_group": "Via group",
+      "via_groups": "Via {{groups}}",
+      "via_groups_grant": "Via {{groups}}. Click to also grant it directly.",
+      "also_via_groups": "Also via {{groups}}"
     },
     "date_picker": {
       "placeholder": "Select a date"
@@ -832,7 +839,9 @@
       "digest_description": "Notifications you leave unread for a while are sent to {{email}}, each once.",
       "digest_no_email": "Your account has no email address, so no email can be sent.",
       "toasts_title": "Show new notifications as they arrive on this device",
-      "toasts_description": "A short message in the corner of the admin, in this browser only. Notifications always appear in the list."
+      "toasts_description": "A short message in the corner of the admin, in this browser only. Notifications always appear in the list.",
+      "user_intro": "This user's notification settings. Changes are saved right away.",
+      "user_unsaved": "Save the user first to set their notifications."
     },
     "widget_unread_one": "{{count}} unread notification",
     "widget_unread_other": "{{count}} unread notifications",

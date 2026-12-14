@@ -2283,7 +2283,13 @@ class AdminSerializer:
         # their own a complete form.
         edit_main = admin_class.edit_main or admin_class.get_fields(request)
 
-        return [i.serialize() for i in self.get_edit_main(edit_main)]
+        # A tab may be for some users only (the default user page's
+        # Notifications tab is for superusers).
+        return [
+            group.serialize()
+            for group in self.get_edit_main(edit_main)
+            if getattr(group, "is_shown", lambda request: True)(request)
+        ]
 
     def serialize_edit_sidebar(self, request: HttpRequest) -> list[dict[str, Any]]:
         admin_class = self.admin_class

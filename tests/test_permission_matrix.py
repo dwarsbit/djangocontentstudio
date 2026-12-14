@@ -146,6 +146,34 @@ class OptionsTests(PermissionMatrixTestCase):
 
         self.assertEqual(response.status_code, 200)
 
+    def test_user_permissions_name_the_groups_that_give_them(self):
+        editors = Group.objects.create(name="Editors")
+        editors.permissions.add(perm("view_article", "testapp"))
+        publishers = Group.objects.create(name="Publishers")
+        publishers.permissions.add(
+            perm("view_article", "testapp"), perm("delete_article", "testapp")
+        )
+
+        data = self.options(self.admin).json()
+
+        self.assertEqual(
+            sorted(self.find(data, "view_article")[2]["groups"]),
+            sorted([editors.pk, publishers.pk]),
+        )
+        self.assertEqual(
+            self.find(data, "delete_article")[2]["groups"], [publishers.pk]
+        )
+        self.assertEqual(self.find(data, "add_article")[2]["groups"], [])
+
+    def test_group_permissions_field_names_no_groups(self):
+        Group.objects.create(name="Editors").permissions.add(perm("view_user"))
+
+        data = self.options(
+            self.admin, "/api/content/auth.group/permissions/permissions"
+        ).json()
+
+        self.assertNotIn("groups", self.find(data, "view_user")[2])
+
     def test_needs_view_permission(self):
         nobody = staff("nobody")
 
@@ -324,16 +352,23 @@ class DefaultStudioTests(TestCase):
             fields["user_permissions"]["widget_class"], "PermissionMatrixWidget"
         )
         self.assertNotIn("widget_class", fields["groups"])
+        # The user's matrix marks what the picked groups give.
+        self.assertEqual(fields["user_permissions"]["groups_field"], "groups")
+        group_fields = ModelSerializer(Group).get_fields()
         self.assertEqual(
-            ModelSerializer(Group).get_fields()["permissions"]["widget_class"],
+            group_fields["permissions"]["widget_class"],
             "PermissionMatrixWidget",
         )
+        self.assertNotIn("groups_field", group_fields["permissions"])
 
     def test_user_layout(self):
         studio = cs_settings.ADMIN_SITE._registry[User]
         tabs = studio.edit_main
 
-        self.assertEqual([str(tab.label) for tab in tabs], ["Profile", "Permissions"])
+        self.assertEqual(
+            [str(tab.label) for tab in tabs],
+            ["Profile", "Permissions", "Notifications"],
+        )
         self.assertTrue(all(isinstance(tab, FormSetGroup) for tab in tabs))
         self.assertEqual(
             [str(formset.title) for formset in tabs[0].formsets],
@@ -377,6 +412,26 @@ class DefaultStudioTests(TestCase):
         request.user = User.objects.create_superuser(username="admin", password="x")
         edit = AdminSerializer(studio).serialize(request)["edit"]
         self.assertEqual(edit["readonly_fields"], ["last_login", "date_joined"])
+
+    def test_notifications_tab_is_for_superusers(self):
+        studio = cs_settings.ADMIN_SITE._registry[User]
+        notifications = studio.edit_main[2]
+        self.assertEqual(
+            [field.component_type for field in notifications.get_fields()],
+            ["NotificationSettings"],
+        )
+
+        def tabs(user):
+            request = RequestFactory().get("/")
+            request.user = user
+            main = AdminSerializer(studio).serialize(request)["edit"]["main"]
+            return [str(tab["label"]) for tab in main]
+
+        admin = User.objects.create_superuser(username="admin", password="x")
+        editor = staff("editor", "view_user", "change_user")
+
+        self.assertEqual(tabs(admin), ["Profile", "Permissions", "Notifications"])
+        self.assertEqual(tabs(editor), ["Profile", "Permissions"])
 
     def test_user_layout_follows_the_status(self):
         studio = cs_settings.ADMIN_SITE._registry[User]
