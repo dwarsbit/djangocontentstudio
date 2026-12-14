@@ -24,6 +24,10 @@ vi.mock("@/hooks/use-discover", () => ({
   useDiscover: useDiscoverMock,
 }));
 
+vi.mock("@/hooks/use-me", () => ({
+  useMe: () => ({ data: { id: 1 } }),
+}));
+
 vi.mock("@/auth", () => ({
   useAuth: () => ({ logout: logoutMock }),
 }));
@@ -129,6 +133,7 @@ function renderPalette(open = true) {
 describe("CommandPalette", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     useDiscoverMock.mockReturnValue({
       data: makeDiscover([article, category, review]),
     });
@@ -247,5 +252,45 @@ describe("CommandPalette", () => {
 
     await user.click(await screen.findByText("palette.logout"));
     expect(logoutMock).toHaveBeenCalled();
+  });
+  it("lists the recently opened pages while the term is empty", async () => {
+    useDiscoverMock.mockReturnValue({
+      data: { ...makeDiscover([article, category]), recent: { limit: 1 } },
+    });
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([
+        { model: "testapp.article", id: "7", title: "Hello", at: 2 },
+        { model: "testapp.category", id: "3", title: "News", at: 1 },
+      ]),
+    );
+    const user = userEvent.setup();
+    renderPalette();
+
+    expect(screen.getByText("main_menu.recent")).toBeInTheDocument();
+    // As many as the limit, newest first.
+    expect(screen.queryByText("News")).not.toBeInTheDocument();
+
+    await user.click(screen.getByText("Hello"));
+
+    expect(navigateMock).toHaveBeenCalledWith("/content/testapp.article/7");
+  });
+
+  it("hides recent pages while searching", async () => {
+    useDiscoverMock.mockReturnValue({
+      data: { ...makeDiscover([article]), recent: { limit: 5 } },
+    });
+    localStorage.setItem(
+      "recent-items:1:",
+      JSON.stringify([
+        { model: "testapp.article", id: "7", title: "Hello", at: 2 },
+      ]),
+    );
+    const user = userEvent.setup();
+    renderPalette();
+
+    await user.type(screen.getByRole("combobox"), "a");
+
+    expect(screen.queryByText("main_menu.recent")).not.toBeInTheDocument();
   });
 });

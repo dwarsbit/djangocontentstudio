@@ -294,6 +294,7 @@ def preferences_data(user) -> Optional[dict]:
         "save_action": (
             preferences.save_action if preferences else UserPreferences.SaveAction.SAVE
         ),
+        "show_recent": preferences.show_recent if preferences else True,
     }
 
 
@@ -305,6 +306,7 @@ class PreferencesSerializer(serializers.Serializer):
             "save_action": serializers.ChoiceField(
                 choices=UserPreferences.SaveAction.choices, required=False
             ),
+            "show_recent": serializers.BooleanField(required=False),
         }
 
 

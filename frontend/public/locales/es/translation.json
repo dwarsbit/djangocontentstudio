@@ -92,7 +92,18 @@
     "status": "Estado del sistema",
     "language": "Idioma",
     "language_failed": "No se pudo cambiar el idioma.",
-    "audit_log": "Registro de auditoría"
+    "audit_log": "Registro de auditoría",
+    "recent": "Recientes",
+    "empty_group": "Sin modelos"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "add": "Añadir a favoritos",
+    "remove": "Quitar de favoritos",
+    "add_named": "Añadir {{name}} a favoritos",
+    "remove_named": "Quitar {{name}} de favoritos",
+    "options": "Opciones de {{name}}",
+    "failed": "No se pudieron guardar tus favoritos."
   },
   "editor": {
     "title_create": "Crear {{modelName}}",
@@ -979,6 +990,9 @@
       "save_action": "Acción de guardado predeterminada",
       "save_action_help": "Lo que hace el botón Guardar en las páginas de edición. Las demás opciones siguen en el menú de al lado, y {{shortcut}} siempre guarda y permanece en la página.",
       "saved": "Preferencias guardadas",
+      "show_recent": "Mostrar páginas recientes",
+      "show_recent_help": "Muestra las últimas páginas que abriste en el menú principal y en la paleta de comandos.",
+      "show_recent_help_browser": "Muestra las últimas páginas que abriste en el menú principal y en la paleta de comandos. Se guarda en este navegador.",
       "save_actions": {
         "save": "Guardar",
         "save_help": "Permanecer en el objeto.",

@@ -38,7 +38,9 @@ test("following an article lists it on the settings page", async ({ page }) => {
   ).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/admin/notifications/settings");
-  await expect(page.getByText("Hello, Content Studio")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hello, Content Studio"),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Unfollow Hello, Content Studio" })
     .click();

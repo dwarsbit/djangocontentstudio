@@ -92,7 +92,18 @@
     "status": "État du système",
     "language": "Langue",
     "language_failed": "La langue n’a pas pu être modifiée.",
-    "audit_log": "Journal d'audit"
+    "audit_log": "Journal d'audit",
+    "recent": "Récents",
+    "empty_group": "Aucun modèle"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "add_named": "Ajouter {{name}} aux favoris",
+    "remove_named": "Retirer {{name}} des favoris",
+    "options": "Options pour {{name}}",
+    "failed": "Vos favoris n’ont pas pu être enregistrés."
   },
   "editor": {
     "title_create": "Créer : {{modelName}}",
@@ -979,6 +990,9 @@
       "save_action": "Action d’enregistrement par défaut",
       "save_action_help": "Ce que fait le bouton Enregistrer sur les pages de modification. Les autres restent dans le menu à côté, et {{shortcut}} enregistre toujours sans quitter la page.",
       "saved": "Préférences enregistrées",
+      "show_recent": "Afficher les pages récentes",
+      "show_recent_help": "Lister les dernières pages ouvertes dans le menu principal et la palette de commandes.",
+      "show_recent_help_browser": "Lister les dernières pages ouvertes dans le menu principal et la palette de commandes. Enregistré dans ce navigateur.",
       "save_actions": {
         "save": "Enregistrer",
         "save_help": "Rester sur l’objet.",

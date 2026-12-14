@@ -92,7 +92,18 @@
     "status": "Stato del sistema",
     "language": "Lingua",
     "language_failed": "Non è stato possibile cambiare la lingua.",
-    "audit_log": "Registro attività"
+    "audit_log": "Registro attività",
+    "recent": "Recenti",
+    "empty_group": "Nessun modello"
+  },
+  "favorites": {
+    "title": "Preferiti",
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti",
+    "add_named": "Aggiungi {{name}} ai preferiti",
+    "remove_named": "Rimuovi {{name}} dai preferiti",
+    "options": "Opzioni per {{name}}",
+    "failed": "Non è stato possibile salvare i preferiti."
   },
   "editor": {
     "title_create": "Crea {{modelName}}",
@@ -979,6 +990,9 @@
       "save_action": "Azione di salvataggio predefinita",
       "save_action_help": "Cosa fa il pulsante Salva nelle pagine di modifica. Le altre azioni restano nel menu accanto, e {{shortcut}} salva sempre e resta sulla pagina.",
       "saved": "Preferenze salvate",
+      "show_recent": "Mostra pagine recenti",
+      "show_recent_help": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi.",
+      "show_recent_help_browser": "Elenca le ultime pagine aperte nel menu principale e nella palette dei comandi. Salvato in questo browser.",
       "save_actions": {
         "save": "Salva",
         "save_help": "Resta sull’oggetto.",

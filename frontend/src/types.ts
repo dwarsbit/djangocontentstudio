@@ -128,8 +128,18 @@ export interface SessionUser {
   username: string;
 }
 
+/** An entry of a model group, in the order the site wrote them. */
+export type ModelGroupItem =
+  | { type: "model"; model: string }
+  | { type: "group"; group: ModelGroup }
+  | { type: "extension"; extension_id: string };
+
 export interface ModelGroup {
+  // Every model in the group, its subgroups' included.
   models: string[];
+  // Models, subgroups and links/buttons in order; absent from older
+  // servers, where `models` is the group's content.
+  items?: ModelGroupItem[];
   name: string;
   icon: string | null;
   // Accepted for compatibility; the main menu no longer shows it.

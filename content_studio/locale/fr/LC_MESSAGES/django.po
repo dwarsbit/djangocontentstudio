@@ -3148,6 +3148,27 @@ msgstr "Statut de la réponse"
 msgid "Response"
 msgstr "Réponse"
 
+#: preferences/models.py:66
+msgid "Position"
+msgstr "Position"
+
+#: preferences/models.py:70
+msgid "menu favorite"
+msgstr "favori du menu"
+
+#: preferences/models.py:71
+msgid "menu favorites"
+msgstr "favoris du menu"
+
+#: favorites.py:205
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Vous pouvez garder jusqu’à %(count)s favoris."
+
+#: preferences/models.py:38
+msgid "Show recent pages"
+msgstr "Afficher les pages récentes"
+
 #: bulk_edit.py
 msgid "Pick a field to change."
 msgstr "Choisissez un champ à modifier."

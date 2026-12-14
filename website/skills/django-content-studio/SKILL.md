@@ -37,7 +37,7 @@ before using an option this skill does not show.
   (`content_studio.models`) are optional. Never import the `blueprint`
   package.
 - **Run `python manage.py check` after every change.** The system checks
-  (`content_studio.E001`–`E072`, `W001`–`W046`, all listed on
+  (`content_studio.E001`–`E074`, `W001`–`W046`, all listed on
   https://djangocontentstudio.org/docs/system-checks.md) report most configuration
   mistakes: unknown fields, required fields missing from the form, duplicate
   IDs, wrong widget types. Treat warnings as bugs.
@@ -222,7 +222,7 @@ setting fields on the selection, prefer `bulk_edit = ["status", "author"]`
 over a custom action: the bulk bar's built-in Edit sets them on every
 selected object through the edit page's save (hooks, validation, history),
 all or nothing, with Add/Remove/Replace for many-to-many fields (check
-E073). Docs: https://djangocontentstudio.org/docs/list-page.md.
+E074). Docs: https://djangocontentstudio.org/docs/list-page.md.
 
 ## Edit page
 
@@ -462,7 +462,7 @@ from content_studio.extensions import (
     UserMenuLink,
 )
 
-from blog.models import Article, Category, SiteSettings
+from blog.models import Article, Category, Redirect, SiteSettings
 
 
 class PublishedArticlesWidget(StatisticWidget):
@@ -490,7 +490,14 @@ class ClearCacheButton(MainMenuButton):
 class BlogStudioSite(ContentStudioSite):
     model_groups = [
         ModelGroup("content", icon="ph-bold ph-article", models=[Article, Category]),
-        ModelGroup("site", label="Site", models=[SiteSettings], collapsed=True),
+        # A group can hold one level of subgroups and MainMenuLink/MainMenuButton
+        # entries, which then show in the group instead of at the top (E073).
+        ModelGroup(
+            "site",
+            label="Site",
+            models=[SiteSettings, ModelGroup("seo", label="SEO", models=[Redirect])],
+            collapsed=True,
+        ),
     ]
     dashboard = Dashboard(widgets=[PublishedArticlesWidget(), ActivityLogWidget()])
     extensions = [
@@ -669,6 +676,9 @@ Task walkthroughs are under https://djangocontentstudio.org/docs/guides/set-up.m
 - Preferences on the profile page, such as the default save action of
   edit pages (`"content_studio.preferences"` app):
   https://djangocontentstudio.org/docs/profile.md
+- Main menu favorites and recent pages (`MAIN_MENU_FAVORITES`,
+  `MAIN_MENU_RECENT`; favorites follow the editor with the preferences app):
+  https://djangocontentstudio.org/docs/main-menu.md
 - Multi-tenancy (`TENANT_MODEL`, `ContentStudioSite.get_tenants`):
   https://djangocontentstudio.org/docs/multi-tenancy.md
 - Login backends, sessions and password reset:

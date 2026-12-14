@@ -3,7 +3,7 @@ Tests for bulk edit (ModelStudio.bulk_edit): the fields a request may
 set, the built-in "edit" bulk action and its serialization, the save
 through the bulk endpoint (permissions, validation, all or nothing,
 many-to-many modes, unchanged objects, the activity log, translated
-columns) and the checks (E073, E007).
+columns) and the checks (E074, E007).
 """
 
 from unittest import mock
@@ -383,7 +383,7 @@ def test_check_reports_bad_names():
     ):
         errors = bulk_edit_errors(studio())
 
-    assert {check for check, _ in errors} == {"content_studio.E073"}
+    assert {check for check, _ in errors} == {"content_studio.E074"}
     messages = [message for _, message in errors]
     assert any(
         "'views', which is not a field the edit page writes" in m for m in messages
@@ -397,7 +397,7 @@ def test_check_not_a_list():
     with mock.patch.object(ArticleAdmin, "bulk_edit", "status", create=True):
         assert bulk_edit_errors(studio()) == [
             (
-                "content_studio.E073",
+                "content_studio.E074",
                 "ArticleAdmin.bulk_edit must be a list of field names.",
             )
         ]

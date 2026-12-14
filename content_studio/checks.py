@@ -821,8 +821,10 @@ def duplicate_id_errors(site) -> list[tuple[str, str]]:
     """
     errors = []
 
+    from .admin import get_site_extensions
+
     seen = {}
-    for extension in getattr(site, "extensions", None) or []:
+    for extension in get_site_extensions(site):
         key = str(extension.extension_id)
         if key in seen:
             errors.append(
@@ -3309,7 +3311,7 @@ def table_edit_errors(studio) -> list[tuple[str, str]]:
 
 def bulk_edit_errors(studio) -> list[tuple[str, str]]:
     """
-    A misconfigured bulk_edit, as (check id, message) pairs (E073): each
+    A misconfigured bulk_edit, as (check id, message) pairs (E074): each
     name must be a model field that bulk edit can set (not the primary
     key, a unique, file or publishing field, or a reverse relation),
     written by the edit page and not read-only.
@@ -3323,7 +3325,7 @@ def bulk_edit_errors(studio) -> list[tuple[str, str]]:
         return []
 
     if not isinstance(names, (list, tuple)):
-        return [("content_studio.E073", f"{owner} must be a list of field names.")]
+        return [("content_studio.E074", f"{owner} must be a list of field names.")]
 
     errors = []
 
@@ -3339,7 +3341,7 @@ def bulk_edit_errors(studio) -> list[tuple[str, str]]:
         if not isinstance(name, str):
             errors.append(
                 (
-                    "content_studio.E073",
+                    "content_studio.E074",
                     f"{owner} entries must be field names; got {name!r}.",
                 )
             )
@@ -3347,7 +3349,7 @@ def bulk_edit_errors(studio) -> list[tuple[str, str]]:
 
         if name in seen:
             errors.append(
-                ("content_studio.E073", f"{owner} has {name!r} more than once.")
+                ("content_studio.E074", f"{owner} has {name!r} more than once.")
             )
             continue
 
@@ -3362,7 +3364,7 @@ def bulk_edit_errors(studio) -> list[tuple[str, str]]:
 
         if reason:
             errors.append(
-                ("content_studio.E073", f"{owner} has {name!r}, which {reason}.")
+                ("content_studio.E074", f"{owner} has {name!r}, which {reason}.")
             )
 
     return errors
@@ -3743,10 +3745,15 @@ def model_group_warnings(site) -> list[tuple[str, str]]:
     pairs. The model groups drive the menu; an unregistered model
     renders a dead entry.
     """
+    from .admin import ModelGroup
+
     warnings = []
 
     for group in getattr(site, "model_groups", None) or []:
-        for model in group.models:
+        if not isinstance(group, ModelGroup):
+            continue
+
+        for model in group.get_models():
             if not site.is_registered(model):
                 warnings.append(
                     (
@@ -3759,6 +3766,77 @@ def model_group_warnings(site) -> list[tuple[str, str]]:
                 )
 
     return warnings
+
+
+def model_group_errors(site) -> list[tuple[str, str]]:
+    """
+    Model groups the main menu cannot show, as (check id, message) pairs:
+    a group that is not a ModelGroup, a subgroup inside a subgroup, an
+    item that is neither a model, a ModelGroup nor a main menu link or
+    button, and two groups sharing a name (the menu remembers whether a
+    group is open by its name).
+    """
+    from .admin import ModelGroup, is_menu_item_extension
+
+    errors = []
+    names: dict[str, int] = {}
+
+    def describe(item) -> str:
+        return getattr(item, "__name__", None) or type(item).__name__
+
+    def walk(group, depth):
+        names[group.name] = names.get(group.name, 0) + 1
+
+        for item in group.models:
+            if isinstance(item, ModelGroup):
+                if depth >= 1:
+                    errors.append(
+                        (
+                            "content_studio.E073",
+                            f"The model group {item.name!r} is inside the "
+                            f"subgroup {group.name!r}; groups nest one level "
+                            "deep. Move it up a level.",
+                        )
+                    )
+
+                walk(item, depth + 1)
+            elif not (
+                is_menu_item_extension(item)
+                or (isinstance(item, type) and issubclass(item, models.Model))
+            ):
+                errors.append(
+                    (
+                        "content_studio.E073",
+                        f"The model group {group.name!r} lists "
+                        f"{describe(item)!r}, which is not a model, a "
+                        "ModelGroup, a MainMenuLink or a MainMenuButton.",
+                    )
+                )
+
+    for group in getattr(site, "model_groups", None) or []:
+        if not isinstance(group, ModelGroup):
+            errors.append(
+                (
+                    "content_studio.E073",
+                    f"model_groups lists {describe(group)!r}, which is not "
+                    "a ModelGroup.",
+                )
+            )
+            continue
+
+        walk(group, 0)
+
+    for name, count in names.items():
+        if count > 1:
+            errors.append(
+                (
+                    "content_studio.E073",
+                    f"{count} model groups are named {name!r}; give each "
+                    "group its own name.",
+                )
+            )
+
+    return errors
 
 
 def media_library_warnings() -> list[tuple[str, str]]:
@@ -5589,6 +5667,9 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )
+
+    for check_id, error in model_group_errors(site):
+        messages.append(checks.Error(error, obj=site.__class__.__name__, id=check_id))
 
     for check_id, warning in model_group_warnings(site):
         messages.append(
