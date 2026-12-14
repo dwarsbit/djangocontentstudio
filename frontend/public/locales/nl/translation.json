@@ -909,6 +909,7 @@
     "title": "Profiel",
     "overview": "Overzicht",
     "edit": "Profiel bewerken",
+    "security": "Beveiliging",
     "superuser": "Superuser",
     "member_since": "Lid sinds",
     "last_login": "Laatst ingelogd",
@@ -959,6 +960,28 @@
         "close": "Opslaan en sluiten",
         "close_help": "Ga terug naar de lijst."
       }
+    },
+    "sessions": {
+      "title": "Sessies",
+      "description": "Waar je bent ingelogd. Log een sessie die je niet herkent uit en wijzig je wachtwoord.",
+      "error": "Je sessies konden niet worden geladen.",
+      "only_here": "Je bent nergens anders ingelogd.",
+      "this_device": "Dit apparaat",
+      "logged_in": "Ingelogd {{date}}",
+      "active_now": "Nu actief",
+      "active": "Actief {{when}}",
+      "last_active": "Laatst actief {{date}}",
+      "log_out": "Uitloggen",
+      "log_out_label": "{{label}} uitloggen",
+      "log_out_others": "Overal anders uitloggen",
+      "confirm_title": "Overal anders uitloggen?",
+      "confirm_description_one": "Hiermee log je {{count}} andere sessie uit. Hier blijf je ingelogd.",
+      "confirm_description_other": "Hiermee log je {{count}} andere sessies uit. Hier blijf je ingelogd.",
+      "confirm_ok_one": "{{count}} sessie uitloggen",
+      "confirm_ok_other": "{{count}} sessies uitloggen",
+      "ended": "Sessie uitgelogd",
+      "ended_others_one": "{{count}} sessie uitgelogd",
+      "ended_others_other": "{{count}} sessies uitgelogd"
     }
   },
   "history": {

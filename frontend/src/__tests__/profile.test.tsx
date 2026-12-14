@@ -5,6 +5,7 @@ import { AxiosError, type AxiosResponse } from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ConfirmDialogProvider } from "@/components/confirm-dialog-provider";
 import { ProfilePage } from "@/pages/(studio)/profile/page";
 import { FieldType, FieldWidget, type FormField, type Model } from "@/types";
 
@@ -171,19 +172,22 @@ function renderPage(path = "/profile") {
     [
       { path: "/profile", element: <ProfilePage tab="overview" /> },
       { path: "/profile/edit", element: <ProfilePage tab="edit" /> },
+      { path: "/profile/security", element: <ProfilePage tab="security" /> },
       { path: "/content/:model/:id", element: <div>editor</div> },
     ],
     { initialEntries: [path] },
   );
 
   render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
+    <ConfirmDialogProvider>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </ConfirmDialogProvider>,
   );
 
   return router;
@@ -346,15 +350,15 @@ describe("Profile page", () => {
   it("changes the password in a dialog and continues the session", async () => {
     const user = userEvent.setup();
     httpMock.post.mockResolvedValue({ data: { access: "new-token" } });
-    renderPage("/profile/edit");
+    renderPage("/profile/security");
 
     // No password fields on the page itself.
-    await screen.findByDisplayValue("Alex");
+    const change = await screen.findByRole("button", {
+      name: "profile.password.change",
+    });
     expect(document.querySelector("input[type=password]")).toBeNull();
 
-    await user.click(
-      screen.getByRole("button", { name: "profile.password.change" }),
-    );
+    await user.click(change);
     const dialog = await screen.findByRole("dialog");
 
     await user.type(
@@ -395,7 +399,7 @@ describe("Profile page", () => {
         current_password: ["Your current password is not correct."],
       }),
     );
-    renderPage("/profile/edit");
+    renderPage("/profile/security");
 
     await user.click(
       await screen.findByRole("button", { name: "profile.password.change" }),
@@ -443,9 +447,22 @@ describe("Profile page", () => {
         ? { data: { ...profile, password: false } }
         : respond(url),
     );
+    const router = renderPage("/profile/security");
+
+    // Nothing else on the Security tab either: it goes to Edit profile.
+    await screen.findByDisplayValue("Alex");
+    expect(router.state.location.pathname).toBe("/profile/edit");
+    expect(screen.queryByText("profile.security")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.password.change" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the password off the Edit profile tab", async () => {
     renderPage("/profile/edit");
 
     await screen.findByDisplayValue("Alex");
+    expect(screen.getByText("profile.security")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "profile.password.change" }),
     ).not.toBeInTheDocument();
@@ -498,5 +515,168 @@ describe("Profile page", () => {
     expect(
       screen.queryByText("profile.preferences.title"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("Sessions on the Security tab", () => {
+  const now = new Date().toISOString();
+  const sessions = {
+    items: [
+      {
+        id: 1,
+        browser: "Firefox",
+        system: "macOS",
+        label: "Firefox on macOS",
+        device: "desktop",
+        ip_address: "203.0.113.5",
+        method: "usernamepassword",
+        two_factor: false,
+        created_at: "2026-12-02T09:00:00Z",
+        last_active_at: now,
+        current: true,
+      },
+      {
+        id: 2,
+        browser: "Safari",
+        system: "iOS",
+        label: "Safari on iOS",
+        device: "phone",
+        ip_address: "198.51.100.7",
+        method: "usernamepassword",
+        two_factor: false,
+        created_at: "2026-12-01T09:00:00Z",
+        last_active_at: "2026-12-01T10:00:00Z",
+        current: false,
+      },
+      {
+        id: 3,
+        browser: "Chrome",
+        system: "Windows",
+        label: "Chrome on Windows",
+        device: "desktop",
+        ip_address: null,
+        method: "usernamepassword",
+        two_factor: false,
+        created_at: "2026-11-30T09:00:00Z",
+        last_active_at: "2026-11-30T10:00:00Z",
+        current: false,
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    httpMock.get.mockImplementation(async (url: string) => {
+      if (url === "/profile") return { data: { ...profile, sessions: true } };
+      if (url === "/profile/sessions") return { data: sessions };
+      return respond(url);
+    });
+    useDiscoverMock.mockReturnValue({
+      data: { user_model: "auth.User", models: [userModel, articleModel] },
+    });
+  });
+
+  it("lists this session first and the others with a Log out button", async () => {
+    renderPage("/profile/security");
+
+    expect(await screen.findByText("Firefox on macOS")).toBeInTheDocument();
+    expect(
+      screen.getByText("profile.sessions.this_device"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Safari on iOS")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "profile.sessions.log_out_label" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "profile.password.change" }),
+    ).toBeInTheDocument();
+  });
+
+  it("logs out one other session", async () => {
+    const user = userEvent.setup();
+    httpMock.post.mockResolvedValue({ data: null });
+    renderPage("/profile/security");
+
+    await screen.findByText("Safari on iOS");
+    const [first] = screen.getAllByRole("button", {
+      name: "profile.sessions.log_out_label",
+    });
+    await user.click(first);
+
+    await waitFor(() =>
+      expect(httpMock.post).toHaveBeenCalledWith("/profile/sessions/end", {
+        id: 2,
+      }),
+    );
+    expect(toastMock.success).toHaveBeenCalledWith("profile.sessions.ended");
+    await waitFor(() =>
+      expect(screen.queryByText("Safari on iOS")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("Chrome on Windows")).toBeInTheDocument();
+  });
+
+  it("logs out everywhere else after confirming", async () => {
+    const user = userEvent.setup();
+    httpMock.post.mockResolvedValue({ data: { ended: 2 } });
+    renderPage("/profile/security");
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "profile.sessions.log_out_others",
+      }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      within(dialog).getByText("profile.sessions.confirm_title"),
+    ).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole("button", {
+        name: "profile.sessions.confirm_ok",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(httpMock.post).toHaveBeenCalledWith(
+        "/profile/sessions/end-others",
+      ),
+    );
+    expect(toastMock.success).toHaveBeenCalledWith(
+      "profile.sessions.ended_others",
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("Safari on iOS")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("Firefox on macOS")).toBeInTheDocument();
+    expect(screen.getByText("profile.sessions.only_here")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "profile.sessions.log_out_others" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does nothing when the confirmation is cancelled", async () => {
+    const user = userEvent.setup();
+    renderPage("/profile/security");
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "profile.sessions.log_out_others",
+      }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: /cancel/i }));
+
+    expect(httpMock.post).not.toHaveBeenCalled();
+    expect(screen.getByText("Safari on iOS")).toBeInTheDocument();
+  });
+
+  it("leaves the sessions out without the sessions app", async () => {
+    httpMock.get.mockImplementation(async (url: string) => respond(url));
+    renderPage("/profile/security");
+
+    await screen.findByRole("button", { name: "profile.password.change" });
+    expect(
+      screen.queryByText("profile.sessions.title"),
+    ).not.toBeInTheDocument();
+    expect(httpMock.get).not.toHaveBeenCalledWith("/profile/sessions");
   });
 });

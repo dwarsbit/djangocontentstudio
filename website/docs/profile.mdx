@@ -3,7 +3,9 @@
 Every editor has a profile page, opened with **Profile** at the top of the
 user menu. It shows what the editor changed in the admin and lets them keep
 their own name, email address and password up to date, without needing any
-permission on the user model.
+permission on the user model. The **Security** tab has the password,
+[two-factor login](#two-factor-login) and, with the sessions app, the
+places the editor is logged in.
 
 ## Overview
 
@@ -31,7 +33,7 @@ user model's studio to set them.
 
 ## Edit profile
 
-The edit tab has the editor's personal details and a password section.
+The edit tab has the editor's personal details.
 Editors save their details with **Save** in the header. The change is
 recorded in the activity log, like a change made on the user's edit page.
 
@@ -63,7 +65,7 @@ admin_site = BlogStudioSite()
 ```
 
 The fields use the same widgets as on the edit page. Set `profile_fields`
-to an empty list to leave only the password section.
+to an empty list to leave out the details card.
 
 Changing the email address asks for the current password in a dialog,
 because a password reset sent to the new address would hand the account
@@ -81,7 +83,7 @@ these fields without `readonly=True`, names the password, or has `when`.
 
 ## Password
 
-**Change password** opens a dialog that asks for the current password and
+The Security tab has a **Password** card. **Change password** opens a dialog that asks for the current password and
 the new one twice, so password managers do not fill in the page's fields.
 The new password must pass your
 [`AUTH_PASSWORD_VALIDATORS`](https://docs.djangoproject.com/en/stable/topics/auth/passwords/#enabling-password-validation).
@@ -92,12 +94,13 @@ at the rate of [`LOGIN_THROTTLE_RATE`](/docs/settings#login_throttle_rate),
 because a wrong current password is a guess like a failed login.
 
 Users without a usable password, such as users created with
-`set_unusable_password()`, have no password section.
+`set_unusable_password()`, have no password card. Without a password,
+two-factor login or sessions, there is no Security tab.
 
 ## Two-factor login
 
 With the [two-factor app](/docs/authentication#two-factor-login) installed,
-the edit tab has a **Two-factor login** card.
+the Security tab has a **Two-factor login** card.
 
 - **Turn on two-factor login** opens a dialog with a QR code (and the key
   to type in, for apps that cannot scan). The current password and the
@@ -111,6 +114,57 @@ the edit tab has a **Two-factor login** card.
 
 Turning it on or off logs the editor out on every other device; the
 browser they changed it in stays logged in.
+
+## Sessions
+
+With the sessions app installed, the Security tab has a **Sessions** card:
+every place the editor is logged in, with the browser, system and IP
+address, when they logged in and when the session was last active. The
+session they are looking from comes first, marked **This device**.
+
+- **Log out** next to another session ends it at once: that browser has to
+  log in again.
+- **Log out everywhere else** ends every session but this one, after a
+  confirmation.
+
+To end the current session, editors use **Log out** in the user menu.
+
+1. Add the sessions app to your project:
+
+   ```python
+   # mysite/settings.py
+   INSTALLED_APPS = [
+       # ...
+       "content_studio",
+       "content_studio.contrib.sessions",
+   ]
+   ```
+
+2. Run `manage.py migrate` to create its table.
+
+Sessions from before the app was installed show up the next time they
+renew, within [`TOKEN_LIFETIME`](/docs/settings#token_lifetime). A session
+ends by itself after
+[`MAX_SESSION_LIFETIME`](/docs/settings#max_session_lifetime), and a
+password or two-factor change ends every other session, as above. Ended
+and expired sessions are deleted after 30 days, at most once an hour after
+a login; `manage.py content_studio_prune_sessions` does the same, for a
+scheduled job. [Backups](/docs/backups) leave the table out.
+
+The list needs Content Studio's own
+[`TOKEN_BACKEND`](/docs/settings#token_backend), the default. With another
+backend, system check `content_studio.W048` reports the app and the card is
+not there.
+
+### New-login email
+
+Set [`SESSIONS_NEW_DEVICE_EMAIL`](/docs/settings#sessions_new_device_email)
+to `True` to email editors when someone logs in to their account from a
+browser it has not used in the last 30 days. The email names the browser,
+the IP address and the time, and links to the Security tab to log that
+session out. The editor's first login sends no email, and neither does a
+browser the app cannot recognise. The email is listed on the
+[email activity](/docs/email-activity) page as **New login**.
 
 ## Preferences
 
