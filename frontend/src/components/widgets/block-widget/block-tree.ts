@@ -32,7 +32,7 @@ export function useBlockTree(): BlockTree {
   const tree = useContext(BlockTreeContext);
 
   if (!tree) {
-    throw new Error("useBlockTree must be used inside a BlockWidget.");
+    throw new Error("useBlockTree must be used inside a BlockListWidget.");
   }
 
   return tree;

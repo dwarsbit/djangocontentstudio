@@ -5,7 +5,7 @@ import { useForm, type UseFormReturn } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Form, FormField } from "@/components/ui/form";
-import { BlockWidget } from "@/components/widgets/block-widget/block-widget";
+import { BlockListWidget } from "@/components/widgets/block-widget/block-widget";
 import {
   blockSummary,
   canMoveInto,
@@ -131,7 +131,7 @@ function Harness({
         control={instance.control}
         name="body"
         render={({ field: controller }) => (
-          <BlockWidget
+          <BlockListWidget
             name="body"
             model={{ ...MODEL, fields: { body: field } }}
             field={field}
@@ -160,7 +160,7 @@ beforeEach(() => {
   });
 });
 
-describe("BlockWidget", () => {
+describe("BlockListWidget", () => {
   it("renders each block with its fields and summary", () => {
     render(
       <Harness body={[text("a", "<p>Hello <b>world</b></p>", "Intro")]} />,

@@ -514,7 +514,21 @@ export interface BlockDefinition {
   layout?: "columns" | null;
   // Meta.title_field: a text field shown in the block's header.
   title_field?: string | null;
+  // Meta.preview: how the block editor shows the block.
+  preview?: BlockPreview | null;
 }
+
+// A built-in block preview, or a CustomBlockPreview's component.
+export type BlockPreview =
+  | "line"
+  | "image"
+  | "text"
+  | {
+      name: "CustomBlockPreview";
+      component: string;
+      script: string;
+      options?: Record<string, unknown>;
+    };
 
 export interface BlockValue {
   id: string;
@@ -1249,6 +1263,8 @@ export enum FieldFormat {
 
 export enum FieldWidget {
   BlockWidget = "BlockWidget",
+  BlockEditorWidget = "BlockEditorWidget",
+  BlockListWidget = "BlockListWidget",
   CheckboxWidget = "CheckboxWidget",
   CodeWidget = "CodeWidget",
   ColorPickerWidget = "ColorPickerWidget",

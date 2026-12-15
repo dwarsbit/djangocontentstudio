@@ -260,7 +260,7 @@ export function BlockPreview({
  * resolves for related object pickers. A block field in the block is a
  * list of blocks of its own, in the same drag and drop context.
  */
-function BlockFieldInput({
+export function BlockFieldInput({
   path,
   relationName,
   fieldName,

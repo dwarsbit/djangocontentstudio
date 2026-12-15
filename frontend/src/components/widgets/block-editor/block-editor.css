@@ -1,0 +1,54 @@
+/* The block editor: the rich text editor's text, with blocks in it. */
+
+.cs-block-editor {
+  min-height: 8rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* A block's lists, and a list's lines and blocks. */
+.cs-block-slots > [data-node-view-content-react] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Lists side by side (Meta.layout = "columns"). */
+.cs-layout-columns > [data-node-view-content-react] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.cs-layout-columns > [data-node-view-content-react] > .cs-block {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* A list that takes text: a line to type on, even when empty. */
+.cs-slot-text > [data-node-view-content-react] {
+  min-height: 1.5rem;
+}
+
+.cs-slot-content > [data-node-view-content-react] > :first-child {
+  margin-top: 0;
+}
+
+.cs-slot-content > [data-node-view-content-react] > :last-child {
+  margin-bottom: 0;
+}
+
+/* The "/" typed so far. */
+.cs-block-editor .suggestion {
+  border-radius: 0.25rem;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* The selected block or line, as dragged or deleted by the keyboard. */
+.cs-block-editor .ProseMirror-selectednode:not(.react-renderer) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}

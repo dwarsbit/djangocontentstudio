@@ -477,6 +477,19 @@
       "insert": "Add block here",
       "drag": "Drag {{block}} to reorder"
     },
+    "block_editor": {
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "title": "Title",
+      "settings": "Settings for {{block}}",
+      "add": "Add {{block}}",
+      "insert": "Add a block",
+      "drag": "Drag to move, click to select",
+      "group_blocks": "Blocks",
+      "group_text": "Text",
+      "errors_one": "{{count}} block has errors",
+      "errors_other": "{{count}} blocks have errors"
+    },
     "block_format": {
       "count_one": "{{count}} block",
       "count_other": "{{count}} blocks"

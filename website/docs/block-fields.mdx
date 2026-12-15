@@ -68,6 +68,10 @@ two blocks, and edit its fields with the same widgets as the fields of a
 model. They reorder blocks by dragging or with the keyboard, and collapse,
 duplicate and remove them. Tables show the number of blocks.
 
+A block field with a `text_block` shows a document editor instead, where
+editors type text between the blocks. See
+[Text between blocks](#text-between-blocks).
+
 Blocks are not models, so adding or changing a block needs no migration.
 
 ## Block options
@@ -81,6 +85,9 @@ Set these on the block's `Meta`:
 | `description` | `""` | A short description in the list of blocks. |
 | `icon` | A generic block icon | A [Phosphor](https://phosphoricons.com) icon class, such as `"ph-bold ph-image"`. |
 | `template_name` | `"<app_label>/blocks/<name>.html"` | The template that renders the block. See [Render blocks in templates](#render-blocks-in-templates). |
+| `preview` | `None` | How the block shows in the document editor: `"line"`, `"image"`, `"text"` or a `CustomBlockPreview`. See [Previews](#previews). |
+| `layout` | `None` | `"columns"` shows the block's block fields side by side in the document editor. See [Columns](#columns). |
+| `title_field` | `None` | The name of a `CharField` of the block that editors type in the block's header in the document editor, such as a collapsible block's title. |
 
 Blocks inherit the fields of their parent blocks, but not their `Meta`.
 
@@ -173,6 +180,135 @@ In the block's template, render a list with `render_blocks`:
 
 The related objects of the blocks inside blocks load together with those
 of the page, still with one query per related model.
+
+## Text between blocks
+
+Give a block field a `text_block`, and the edit page shows it as one
+document: editors type text as in a rich text field and add blocks between
+the lines. Typing `/` opens a menu of blocks and text styles, and the `+`
+beside a line adds a block there. Editors drag blocks and lines by the
+handle beside them, also into and out of blocks inside blocks.
+
+```python
+# blog/models.py (a fragment; TextBlock and ImageBlock as above)
+class Guide(models.Model):
+    title = models.CharField(max_length=200)
+    content = BlockField(
+        blocks=[TextBlock, ImageBlock],
+        text_block=TextBlock,
+        blank=True,
+    )
+```
+
+The text is stored as blocks of the `text_block`: each run of text between
+two other blocks is one block, so templates and the stored data are the
+same as without it. The `text_block` must be one of the field's blocks and
+have exactly one field, an `HTMLField`. Existing pages need no migration:
+their text blocks show as text.
+
+A block's fields show in a popover from the settings button on the block,
+and the block's `title_field`, if it has one, in the block's header.
+Blocks inside blocks take text where their block field has a
+`text_block`, and only blocks where it has none.
+
+### Columns
+
+`Meta.layout = "columns"` shows a block's block fields side by side, so
+editors see the page's columns as columns:
+
+```python
+class ColumnsBlock(Block):
+    left = BlockField(blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True)
+    right = BlockField(blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True)
+
+    class Meta:
+        icon = "ph-bold ph-columns"
+        layout = "columns"
+```
+
+### Previews
+
+In the document editor, a block shows as a card with its name. Set
+`Meta.preview` to show more of it:
+
+| Preview   | Shows                                                                |
+| --------- | -------------------------------------------------------------------- |
+| `"line"`  | A horizontal line, for a divider. The block's header shows on hover. |
+| `"image"` | The image of the block's first media field.                          |
+| `"text"`  | The block's first text, without markup.                              |
+
+```python
+class DividerBlock(Block):
+    class Meta:
+        icon = "ph-bold ph-minus"
+        preview = "line"
+```
+
+#### Custom previews
+
+For any other preview, write a React component, as for a
+[custom widget](/docs/custom-widgets). Subclass `CustomBlockPreview`, set
+`component` and `js`, and register the component with
+`registerBlockPreview`. It gets the block as `block` (with `id`, `type`
+and `data`, the block's stored values) and `get_options()` as `options`:
+
+```python
+# blog/models.py (a fragment)
+from content_studio.blocks import Block, CustomBlockPreview
+
+
+class QuotePreview(CustomBlockPreview):
+    component = "blog.QuotePreview"
+    js = "blog/studio/components.js"
+
+
+class QuoteBlock(Block):
+    quote = models.TextField()
+    author = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        preview = QuotePreview
+```
+
+```js
+// blog/static/blog/studio/components.js
+import { createElement as h } from "react";
+import { registerBlockPreview } from "@content-studio/admin";
+
+function QuotePreview({ block }) {
+  return h(
+    "blockquote",
+    { style: { borderLeft: "2px solid var(--border)", paddingLeft: 12 } },
+    block.data.quote,
+  );
+}
+
+registerBlockPreview("blog.QuotePreview", QuotePreview);
+```
+
+A preview that fails to load or render leaves the card without a preview.
+System check [`content_studio.E075`](/docs/system-checks) reports a
+preview that is not one of these, and a `js` file that no static files
+finder has.
+
+### Choose the widget
+
+A block field with a `text_block` uses the document editor, and one
+without it the list of cards: a list of separate items, such as a
+page's sections or a set of FAQ entries, reads better without text in
+between. To choose yourself, set the widget on the field in the studio's
+form:
+
+```python
+from content_studio import widgets
+from content_studio.form import Field
+
+edit_main = ["title", Field("content", widget=widgets.BlockListWidget)]
+```
+
+`widgets.BlockEditorWidget` is the document editor and
+`widgets.BlockListWidget` the list of cards. Without a `text_block`, the
+document editor takes no text.
 
 ## Limit the number of blocks
 

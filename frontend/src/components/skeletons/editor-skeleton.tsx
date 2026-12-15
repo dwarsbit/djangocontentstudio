@@ -33,6 +33,8 @@ const BOX: string[] = [
 const EDITOR: string[] = [
   FieldWidget.RichTextWidget,
   FieldWidget.BlockWidget,
+  FieldWidget.BlockEditorWidget,
+  FieldWidget.BlockListWidget,
   FieldWidget.MapWidget,
 ];
 const PICTURE: string[] = [

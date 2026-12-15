@@ -1,5 +1,6 @@
 /**
- * The modules the admin shares with custom widgets and formats, and
+ * The modules the admin shares with custom widgets, formats and block
+ * previews, and
  * the names each exports. The build writes a small module per entry
  * (runtime/<file>.js, see vite.config.ts) that re-exports these names
  * from the objects installRuntime() puts on the window, and the Django
@@ -20,6 +21,7 @@ export const PACKAGE_MODULES = {
 export const ADMIN_EXPORTS = [
   "registerWidget",
   "registerFormat",
+  "registerBlockPreview",
   "useLanguage",
 ] as const;
 

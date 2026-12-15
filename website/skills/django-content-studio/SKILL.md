@@ -635,6 +635,12 @@ https://djangocontentstudio.org/docs/analytics.md.
   declares plain model fields. Blocks are not models (no migrations). No
   `ManyToManyField`, `ManyMediaField` or `FileField` in a block: use a
   `MediaField`. Render with `{% load content_studio %}{% render_blocks page.sections %}`.
+  `text_block=TextBlock` (a block with one `HTMLField`) makes it a
+  document editor with text between blocks and a `/` menu; without it
+  the field is a list of cards. Block `Meta`: `layout = "columns"`,
+  `title_field = "title"`, `preview = "line" | "image" | "text"` or a
+  `CustomBlockPreview`. Nesting depth: `BLOCK_MAX_DEPTH` (default 3) or
+  `BlockField(max_depth=...)`.
   Docs: https://djangocontentstudio.org/docs/block-fields.md.
 
 ## Other features

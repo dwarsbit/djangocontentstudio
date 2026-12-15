@@ -69,11 +69,11 @@ const dataOf = (data: { current?: unknown } | undefined) =>
   data?.current as DragData | undefined;
 
 /**
- * The widget of a BlockField: its list of blocks, and the lists of the
- * block fields inside those blocks, which share one drag and drop
- * context so blocks can move between them.
+ * A BlockField as a list of cards (BlockListWidget): its list of
+ * blocks, and the lists of the block fields inside those blocks, which
+ * share one drag and drop context so blocks can move between them.
  */
-export function BlockWidget({
+export function BlockListWidget({
   value,
   onChange,
   field,

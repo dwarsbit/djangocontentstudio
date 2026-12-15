@@ -4,8 +4,10 @@ import json
 import re
 import uuid
 from types import SimpleNamespace
+from typing import Any
 
 from django.apps import apps
+from django.contrib.staticfiles import finders
 from django.core import checks
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
@@ -16,11 +18,13 @@ from django.utils.text import camel_case_to_spaces
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from . import custom_components
 from .settings import cs_settings
 
 __all__ = [
     "Block",
     "BlockField",
+    "CustomBlockPreview",
 ]
 
 ###
@@ -40,10 +44,91 @@ META_OPTIONS = {
     "limit_choices_to",
     "layout",
     "title_field",
+    "preview",
 }
 
 # Meta.layout values: how the editor lays out a block's block fields.
 LAYOUTS = (None, "columns")
+
+# Meta.preview's built-in values: how the editor shows a block.
+PREVIEWS = (None, "line", "image", "text")
+
+
+class CustomBlockPreview:
+    """
+    A block preview of your own for the block editor: a React component
+    in a static JavaScript file that shows the block in the editor. Set
+    it as a block's Meta.preview. Subclass it and set component, the name
+    the file registers the component under (registerBlockPreview from
+    "@content-studio/admin"), and js, the file's path in your static
+    files. The admin loads the file the first time a page shows the
+    block. Options from get_options() reach the component as its options
+    prop.
+    """
+
+    # The name the script registers the component under, such as
+    # "acme.CalloutPreview".
+    component: str | None = None
+    # The script's path in your static files.
+    js: str | None = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        custom_components.check_class(cls)
+
+    def get_options(self) -> dict[str, Any]:
+        """The preview's options for the admin, as JSON-safe values."""
+        return {}
+
+    def serialize(self) -> dict[str, Any]:
+        return custom_components.serialize(self, "CustomBlockPreview")
+
+
+def custom_preview(preview) -> type | None:
+    """The CustomBlockPreview class of a Meta.preview, or None."""
+    return custom_components.custom_kind(preview, CustomBlockPreview)
+
+
+def serialize_preview(preview):
+    """A block's Meta.preview, as the admin needs it."""
+    cls = custom_preview(preview)
+
+    if cls is None or cls is CustomBlockPreview or not cls.component or not cls.js:
+        # A bad preview is reported by E075; the block shows as a card.
+        return preview if preview in PREVIEWS else None
+
+    instance = preview if isinstance(preview, CustomBlockPreview) else cls()
+    return instance.serialize()
+
+
+def preview_errors(block) -> list[str]:
+    """Why a block's Meta.preview cannot work (E075)."""
+    preview = block._meta.preview
+    cls = custom_preview(preview)
+    owner = f"{block.__name__}.Meta.preview"
+
+    if cls is None:
+        if preview in PREVIEWS:
+            return []
+        return [
+            f"{owner} must be None, 'line', 'image', 'text' or a "
+            f"CustomBlockPreview subclass, not {preview!r}."
+        ]
+
+    if cls is CustomBlockPreview or not cls.component or not cls.js:
+        return [
+            f"{owner}: use a subclass of CustomBlockPreview that sets "
+            "component and js."
+        ]
+
+    if not finders.find(cls.js):
+        return [
+            f"{owner}: {cls.__name__}.js names the static file {cls.js!r}, "
+            "which no static files finder has."
+        ]
+
+    return []
+
 
 # While a BlockField serializes its blocks for the admin: the level of the
 # block list being serialized and the field's max_depth. Blocks may hold
@@ -94,6 +179,10 @@ class BlockOptions:
         # A short text field the editor shows in the block's header, such
         # as the title of a collapsible block.
         self.title_field = getattr(meta, "title_field", None)
+        # How the block editor shows the block: "line" (a divider), "image"
+        # (its first image), "text" (its first text), a CustomBlockPreview,
+        # or None for a card with a one-line summary.
+        self.preview = getattr(meta, "preview", None)
 
         from . import dependent_choices
 
@@ -291,6 +380,7 @@ class Block(metaclass=BlockMeta):
             },
             "layout": cls._meta.layout,
             "title_field": cls._meta.title_field,
+            "preview": serialize_preview(cls._meta.preview),
             "limit_choices_to": {
                 name: serialize_limit(limit)
                 for name, limit in cls._meta.limit_choices_to.items()
@@ -939,6 +1029,7 @@ class BlockField(models.JSONField):
                 f"block without choices, not {title!r}."
             )
 
+        messages.extend(preview_errors(block))
         return messages
 
     @staticmethod

@@ -13,7 +13,13 @@ from django.template.loader import render_to_string
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 
-from content_studio.blocks import Block, BlockErrors, BlockField, BlockList
+from content_studio.blocks import (
+    Block,
+    BlockErrors,
+    BlockField,
+    BlockList,
+    CustomBlockPreview,
+)
 from content_studio.fields import HTMLField
 from content_studio.serializers import ModelSerializer
 from tests.test_e2e_crud import AuthenticatedTestCase
@@ -879,6 +885,91 @@ def test_misconfigured_layout_and_title_field_fail_checks():
             "choices, not 'missing'.",
         ),
     ]
+
+
+class CalloutPreview(CustomBlockPreview):
+    component = "acme.CalloutPreview"
+    js = "acme/previews.js"
+
+    def get_options(self):
+        return {"tone": "info"}
+
+
+def test_previews_are_serialized(tmp_path):
+    (tmp_path / "acme").mkdir()
+    (tmp_path / "acme" / "previews.js").write_text("")
+
+    class DividerBlock(Block):
+        class Meta:
+            preview = "line"
+
+    class CalloutBlock(Block):
+        text = models.TextField()
+
+        class Meta:
+            preview = CalloutPreview
+
+    field = BlockField(blocks=[TextBlock, DividerBlock, CalloutBlock])
+
+    with override_settings(STATICFILES_DIRS=[str(tmp_path)]):
+        assert field.check() == []
+        text, divider, callout = field.cs_get_field_attributes()["blocks"]
+
+    assert (text["preview"], divider["preview"]) == (None, "line")
+    assert callout["preview"] == {
+        "name": "CustomBlockPreview",
+        "component": "acme.CalloutPreview",
+        "script": "/static/acme/previews.js",
+        "options": {"tone": "info"},
+    }
+
+
+def test_misconfigured_previews_fail_checks():
+    class WavyBlock(Block):
+        class Meta:
+            preview = "wave"
+
+    class BareBlock(Block):
+        class Meta:
+            preview = CustomBlockPreview
+
+    class MissingBlock(Block):
+        class Meta:
+            preview = CalloutPreview
+
+    errors = BlockField(blocks=[WavyBlock, BareBlock, MissingBlock]).check()
+
+    assert [(error.id, error.msg) for error in errors] == [
+        (
+            "content_studio.E075",
+            "WavyBlock.Meta.preview must be None, 'line', 'image', 'text' or a "
+            "CustomBlockPreview subclass, not 'wave'.",
+        ),
+        (
+            "content_studio.E075",
+            "BareBlock.Meta.preview: use a subclass of CustomBlockPreview that "
+            "sets component and js.",
+        ),
+        (
+            "content_studio.E075",
+            "MissingBlock.Meta.preview: CalloutPreview.js names the static file "
+            "'acme/previews.js', which no static files finder has.",
+        ),
+    ]
+    # The admin shows a bad preview as a card.
+    assert [
+        block["preview"]
+        for block in BlockField(
+            blocks=[WavyBlock, BareBlock]
+        ).cs_get_field_attributes()["blocks"]
+    ] == [None, None]
+
+
+def test_custom_preview_names_are_checked_when_defined():
+    with pytest.raises(ValueError, match="component must be a name"):
+
+        class BadPreview(CustomBlockPreview):
+            component = "not a name"
 
 
 def test_block_fields_in_blocks_are_checked():

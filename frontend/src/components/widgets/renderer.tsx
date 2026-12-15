@@ -9,7 +9,9 @@ import {
   type WidgetConfig,
 } from "@/types";
 
-import { BlockWidget } from "./block-widget/block-widget";
+import { BlockEditorWidget } from "./block-editor";
+import { BlockWidget } from "./block-field-widget";
+import { BlockListWidget } from "./block-widget/block-widget";
 import { CheckboxWidget } from "./checkbox-widget";
 import { CodeWidget, JSONWidget } from "./code-widget";
 import { ColorPickerWidget } from "./color-picker-widget";
@@ -77,6 +79,8 @@ type WidgetComponent = ComponentType<{
 // in every widget.
 const WIDGETS = {
   [FieldWidget.BlockWidget]: BlockWidget,
+  [FieldWidget.BlockEditorWidget]: BlockEditorWidget,
+  [FieldWidget.BlockListWidget]: BlockListWidget,
   [FieldWidget.CheckboxWidget]: CheckboxWidget,
   [FieldWidget.CodeWidget]: CodeWidget,
   [FieldWidget.ColorPickerWidget]: ColorPickerWidget,

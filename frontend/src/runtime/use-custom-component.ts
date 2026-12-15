@@ -6,6 +6,7 @@ import {
   type CustomKind,
   getCustomComponent,
   loadCustomComponent,
+  REGISTER_FUNCTIONS,
 } from "./registry";
 
 type State =
@@ -37,9 +38,7 @@ export function reportCustomFailure(
     level: "error",
     title: `${label(kind, name)} failed`,
     message,
-    hint: `Check the ${kind}'s script: it must call register${
-      kind === "widget" ? "Widget" : "Format"
-    }("${name}", ...) and import only the modules the admin provides.`,
+    hint: `Check the ${kind}'s script: it must call ${REGISTER_FUNCTIONS[kind]}("${name}", ...) and import only the modules the admin provides.`,
     stack: stack || (error instanceof Error ? (error.stack ?? "") : ""),
   });
 }

@@ -477,6 +477,19 @@
       "insert": "Block hier hinzufügen",
       "drag": "{{block}} zum Sortieren ziehen"
     },
+    "block_editor": {
+      "move_up": "Nach oben",
+      "move_down": "Nach unten",
+      "title": "Titel",
+      "settings": "Einstellungen für {{block}}",
+      "add": "{{block}} hinzufügen",
+      "insert": "Block hinzufügen",
+      "drag": "Zum Verschieben ziehen, zum Auswählen klicken",
+      "group_blocks": "Blöcke",
+      "group_text": "Text",
+      "errors_one": "{{count}} Block hat Fehler",
+      "errors_other": "{{count}} Blöcke haben Fehler"
+    },
     "block_format": {
       "count_one": "{{count}} Block",
       "count_other": "{{count}} Blöcke"

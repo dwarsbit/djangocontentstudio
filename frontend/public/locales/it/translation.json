@@ -486,6 +486,20 @@
       "insert": "Aggiungi blocco qui",
       "drag": "Trascina {{block}} per riordinare"
     },
+    "block_editor": {
+      "move_up": "Sposta su",
+      "move_down": "Sposta giù",
+      "title": "Titolo",
+      "settings": "Impostazioni di {{block}}",
+      "add": "Aggiungi {{block}}",
+      "insert": "Aggiungi un blocco",
+      "drag": "Trascina per spostare, fai clic per selezionare",
+      "group_blocks": "Blocchi",
+      "group_text": "Testo",
+      "errors_one": "{{count}} blocco contiene errori",
+      "errors_other": "{{count}} blocchi contengono errori",
+      "errors_many": "{{count}} blocchi contengono errori"
+    },
     "block_format": {
       "count_one": "{{count}} blocco",
       "count_other": "{{count}} blocchi",
