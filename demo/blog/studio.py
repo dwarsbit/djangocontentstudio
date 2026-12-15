@@ -41,7 +41,12 @@ class DemoStudioSite(ContentStudioSite):
         ModelGroup(
             "magazine",
             icon="ph-bold ph-newspaper",
-            models=[models.Article, models.Category, models.LandingPage],
+            models=[
+                models.Article,
+                models.Category,
+                models.LandingPage,
+                models.Guide,
+            ],
         ),
         ModelGroup(
             "media",

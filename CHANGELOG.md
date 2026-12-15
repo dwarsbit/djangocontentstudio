@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.41.0 (unreleased)
+
+### Features
+
+- **Blocks inside blocks go deeper.** Blocks inside blocks now go 3
+  levels deep instead of one, such as columns inside a section. Set the
+  limit with the new `BLOCK_MAX_DEPTH` setting or per field with
+  `BlockField(max_depth=...)`. A block may hold its own type. Check
+  `content_studio.E075` reports a nested block field below the limit
+  that is not `blank=True`, and a bad `max_depth`.
+- **A document editor for block fields.** A `BlockField` with a
+  `text_block` shows as one document: editors type text between blocks,
+  type `/` or click `+` to add a block, and drag blocks and lines by
+  their handle, also into and out of blocks inside blocks. Text is
+  stored as blocks of the `text_block`, so stored data and templates
+  stay the same and existing pages need no migration. Block fields edit
+  in a popover on the block, `Meta.title_field` in the block's header,
+  and `Meta.layout = "columns"` shows a block's block fields side by
+  side. Fields without a `text_block` keep the list of cards; force
+  either with `widgets.BlockEditorWidget` or `widgets.BlockListWidget`.
+- **Block previews.** `Meta.preview` shows a block in the document
+  editor as a line, its image or its text, or with a React component of
+  your own: a `CustomBlockPreview` registered with
+  `registerBlockPreview`. Check `content_studio.E075` reports a bad
+  preview.
+
 ## 1.40.0 (2026-12-14)
 
 ### Features

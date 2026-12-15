@@ -486,6 +486,20 @@
       "insert": "Añadir bloque aquí",
       "drag": "Arrastre {{block}} para reordenar"
     },
+    "block_editor": {
+      "move_up": "Subir",
+      "move_down": "Bajar",
+      "title": "Título",
+      "settings": "Ajustes de {{block}}",
+      "add": "Añadir {{block}}",
+      "insert": "Añadir un bloque",
+      "drag": "Arrastra para mover, haz clic para seleccionar",
+      "group_blocks": "Bloques",
+      "group_text": "Texto",
+      "errors_one": "{{count}} bloque tiene errores",
+      "errors_other": "{{count}} bloques tienen errores",
+      "errors_many": "{{count}} bloques tienen errores"
+    },
     "block_format": {
       "count_one": "{{count}} bloque",
       "count_other": "{{count}} bloques",

@@ -1,17 +1,22 @@
 import type { ComponentType } from "react";
 
 /**
- * The custom widgets and formats (CustomWidget, CustomFormat) the
- * project's scripts registered, by component name. A script registers
+ * The custom widgets, formats and block previews (CustomWidget,
+ * CustomFormat, CustomBlockPreview) the project's scripts registered,
+ * by component name. A script registers
  * its components when it loads: the admin imports it the first time a
  * page shows one of them.
  */
 
-export type CustomKind = "widget" | "format";
+export type CustomKind = "widget" | "format" | "preview";
 
 type Registry = Record<CustomKind, Map<string, ComponentType<never>>>;
 
-const registry: Registry = { widget: new Map(), format: new Map() };
+const registry: Registry = {
+  widget: new Map(),
+  format: new Map(),
+  preview: new Map(),
+};
 
 // The scripts imported so far, by URL: each loads once.
 const scripts = new Map<string, Promise<unknown>>();
@@ -25,10 +30,17 @@ export function setScriptImporter(importer: (url: string) => Promise<unknown>) {
   scripts.clear();
 }
 
+/** The register function of a kind, for messages. */
+export const REGISTER_FUNCTIONS: Record<CustomKind, string> = {
+  widget: "registerWidget",
+  format: "registerFormat",
+  preview: "registerBlockPreview",
+};
+
 function register(kind: CustomKind, name: unknown, component: unknown) {
   if (typeof name !== "string" || !name) {
     throw new TypeError(
-      `register${kind === "widget" ? "Widget" : "Format"}: the name must be the component name set on the Python class.`,
+      `${REGISTER_FUNCTIONS[kind]}: the name must be the component name set on the Python class.`,
     );
   }
 
@@ -50,6 +62,14 @@ export function registerWidget(name: string, component: ComponentType<never>) {
 /** Registers a CustomFormat's component under its name. */
 export function registerFormat(name: string, component: ComponentType<never>) {
   register("format", name, component);
+}
+
+/** Registers a CustomBlockPreview's component under its name. */
+export function registerBlockPreview(
+  name: string,
+  component: ComponentType<never>,
+) {
+  register("preview", name, component);
 }
 
 export function getCustomComponent(
@@ -94,7 +114,7 @@ export async function loadCustomComponent(
 
   if (!loaded) {
     throw new Error(
-      `${script} loaded, but did not call register${kind === "widget" ? "Widget" : "Format"}("${name}", ...).`,
+      `${script} loaded, but did not call ${REGISTER_FUNCTIONS[kind]}("${name}", ...).`,
     );
   }
 
@@ -105,5 +125,6 @@ export async function loadCustomComponent(
 export function resetCustomComponents() {
   registry.widget.clear();
   registry.format.clear();
+  registry.preview.clear();
   scripts.clear();
 }

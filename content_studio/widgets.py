@@ -1,5 +1,7 @@
 __all__ = [
     "BaseWidget",
+    "BlockEditorWidget",
+    "BlockListWidget",
     "BlockWidget",
     "CheckboxWidget",
     "CodeWidget",
@@ -1023,7 +1025,26 @@ class CountryWidget(BaseWidget):
 
 
 class BlockWidget(BaseWidget):
-    pass
+    """
+    A BlockField's default widget: the block editor (BlockEditorWidget)
+    when the field has a text_block, else the list of cards
+    (BlockListWidget).
+    """
+
+
+class BlockEditorWidget(BaseWidget):
+    """
+    A BlockField as one document: text between blocks, "/" to add a
+    block, blocks with block fields edited in place. Without a
+    text_block, its lists hold blocks only.
+    """
+
+
+class BlockListWidget(BaseWidget):
+    """
+    A BlockField as a list of cards, each opening to its fields: for a
+    list of items without text between them, such as slides.
+    """
 
 
 class CustomWidget(BaseWidget):

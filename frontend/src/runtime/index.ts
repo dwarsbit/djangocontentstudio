@@ -50,7 +50,11 @@ import {
   RUNTIME_GLOBAL,
   UI_EXPORTS,
 } from "./modules";
-import { registerFormat, registerWidget } from "./registry";
+import {
+  registerBlockPreview,
+  registerFormat,
+  registerWidget,
+} from "./registry";
 
 /** The editor's language in the admin, such as "en" or "pt-BR". */
 function useLanguage(): string {
@@ -61,6 +65,7 @@ function useLanguage(): string {
 export const adminModule: Record<(typeof ADMIN_EXPORTS)[number], unknown> = {
   registerWidget,
   registerFormat,
+  registerBlockPreview,
   useLanguage,
 };
 

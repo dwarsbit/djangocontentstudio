@@ -466,6 +466,14 @@ export interface ModelField {
   blocks?: BlockDefinition[];
   min_num?: number | null;
   max_num?: number | null;
+  // The block that text between blocks is saved as (BlockField's
+  // text_block), by name.
+  text_block?: string | null;
+  // How deep blocks may sit inside blocks: on the model's own field.
+  max_depth?: number;
+  // A block field inside a block deeper than max_depth: it takes no
+  // blocks, and the admin leaves it out.
+  too_deep?: boolean;
   // ArrayField: the type of its items and the most items it takes.
   base_field?: { type: string; max_length?: number };
   size?: number;
@@ -502,7 +510,25 @@ export interface BlockDefinition {
   // The options of the block's fields by its other values
   // (Meta.limit_choices_to), by field name.
   limit_choices_to?: Record<string, LimitChoicesTo>;
+  // Meta.layout: "columns" puts the block's lists side by side.
+  layout?: "columns" | null;
+  // Meta.title_field: a text field shown in the block's header.
+  title_field?: string | null;
+  // Meta.preview: how the block editor shows the block.
+  preview?: BlockPreview | null;
 }
+
+// A built-in block preview, or a CustomBlockPreview's component.
+export type BlockPreview =
+  | "line"
+  | "image"
+  | "text"
+  | {
+      name: "CustomBlockPreview";
+      component: string;
+      script: string;
+      options?: Record<string, unknown>;
+    };
 
 export interface BlockValue {
   id: string;
@@ -1237,6 +1263,8 @@ export enum FieldFormat {
 
 export enum FieldWidget {
   BlockWidget = "BlockWidget",
+  BlockEditorWidget = "BlockEditorWidget",
+  BlockListWidget = "BlockListWidget",
   CheckboxWidget = "CheckboxWidget",
   CodeWidget = "CodeWidget",
   ColorPickerWidget = "ColorPickerWidget",

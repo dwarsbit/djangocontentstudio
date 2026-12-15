@@ -26,6 +26,7 @@ export function BlockPicker({
   trigger,
   onSelect,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   blocks: BlockDefinition[];
   disabled?: boolean;
@@ -34,6 +35,8 @@ export function BlockPicker({
   trigger?: ReactNode;
   onSelect(definition: BlockDefinition): void;
   onOpenChange?(open: boolean): void;
+  // Where focus goes when the picker closes; by default its trigger.
+  onCloseAutoFocus?(event: Event): void;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -58,7 +61,11 @@ export function BlockPicker({
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="center">
+      <PopoverContent
+        className="w-80 p-0"
+        align="center"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <Command>
           <CommandInput placeholder={t("widgets.block_widget.search")} />
           <CommandList className="scrollbar">

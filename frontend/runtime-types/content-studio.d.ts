@@ -1,5 +1,6 @@
 /**
- * Types for custom widgets and formats in Django Content Studio.
+ * Types for custom widgets, formats and block previews in Django
+ * Content Studio.
  *
  * Copy this file into your project (it ships with the package at
  * content_studio/static/content_studio/runtime/content-studio.d.ts) and
@@ -83,6 +84,33 @@ declare module "@content-studio/admin" {
   >(
     name: string,
     component: ComponentType<CustomFormatProps<Value, Options>>,
+  ): void;
+
+  /** A block, as the block editor previews it. */
+  export interface CustomBlock<Data = Record<string, unknown>> {
+    id: string;
+    /** The block type's name. */
+    type: string;
+    /** The block's field values, by field name. */
+    data: Data;
+  }
+
+  export interface CustomBlockPreviewProps<
+    Data = Record<string, unknown>,
+    Options = Record<string, unknown>,
+  > {
+    block: CustomBlock<Data>;
+    /** What the Python class's get_options() returned. */
+    options: Options;
+  }
+
+  /** Registers a CustomBlockPreview's component under its component name. */
+  export function registerBlockPreview<
+    Data = Record<string, unknown>,
+    Options = Record<string, unknown>,
+  >(
+    name: string,
+    component: ComponentType<CustomBlockPreviewProps<Data, Options>>,
   ): void;
 
   /** The editor's language in the admin, such as "en" or "pt-BR". */

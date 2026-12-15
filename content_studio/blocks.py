@@ -1,10 +1,13 @@
+import contextvars
 import copy
 import json
 import re
 import uuid
 from types import SimpleNamespace
+from typing import Any
 
 from django.apps import apps
+from django.contrib.staticfiles import finders
 from django.core import checks
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
@@ -15,9 +18,13 @@ from django.utils.text import camel_case_to_spaces
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from . import custom_components
+from .settings import cs_settings
+
 __all__ = [
     "Block",
     "BlockField",
+    "CustomBlockPreview",
 ]
 
 ###
@@ -35,7 +42,100 @@ META_OPTIONS = {
     "icon",
     "template_name",
     "limit_choices_to",
+    "layout",
+    "title_field",
+    "preview",
 }
+
+# Meta.layout values: how the editor lays out a block's block fields.
+LAYOUTS = (None, "columns")
+
+# Meta.preview's built-in values: how the editor shows a block.
+PREVIEWS = (None, "line", "image", "text")
+
+
+class CustomBlockPreview:
+    """
+    A block preview of your own for the block editor: a React component
+    in a static JavaScript file that shows the block in the editor. Set
+    it as a block's Meta.preview. Subclass it and set component, the name
+    the file registers the component under (registerBlockPreview from
+    "@content-studio/admin"), and js, the file's path in your static
+    files. The admin loads the file the first time a page shows the
+    block. Options from get_options() reach the component as its options
+    prop.
+    """
+
+    # The name the script registers the component under, such as
+    # "acme.CalloutPreview".
+    component: str | None = None
+    # The script's path in your static files.
+    js: str | None = None
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        custom_components.check_class(cls)
+
+    def get_options(self) -> dict[str, Any]:
+        """The preview's options for the admin, as JSON-safe values."""
+        return {}
+
+    def serialize(self) -> dict[str, Any]:
+        return custom_components.serialize(self, "CustomBlockPreview")
+
+
+def custom_preview(preview) -> type | None:
+    """The CustomBlockPreview class of a Meta.preview, or None."""
+    return custom_components.custom_kind(preview, CustomBlockPreview)
+
+
+def serialize_preview(preview):
+    """A block's Meta.preview, as the admin needs it."""
+    cls = custom_preview(preview)
+
+    if cls is None or cls is CustomBlockPreview or not cls.component or not cls.js:
+        # A bad preview is reported by E075; the block shows as a card.
+        return preview if preview in PREVIEWS else None
+
+    instance = preview if isinstance(preview, CustomBlockPreview) else cls()
+    return instance.serialize()
+
+
+def preview_errors(block) -> list[str]:
+    """Why a block's Meta.preview cannot work (E075)."""
+    preview = block._meta.preview
+    cls = custom_preview(preview)
+    owner = f"{block.__name__}.Meta.preview"
+
+    if cls is None:
+        if preview in PREVIEWS:
+            return []
+        return [
+            f"{owner} must be None, 'line', 'image', 'text' or a "
+            f"CustomBlockPreview subclass, not {preview!r}."
+        ]
+
+    if cls is CustomBlockPreview or not cls.component or not cls.js:
+        return [
+            f"{owner}: use a subclass of CustomBlockPreview that sets "
+            "component and js."
+        ]
+
+    if not finders.find(cls.js):
+        return [
+            f"{owner}: {cls.__name__}.js names the static file {cls.js!r}, "
+            "which no static files finder has."
+        ]
+
+    return []
+
+
+# While a BlockField serializes its blocks for the admin: the level of the
+# block list being serialized and the field's max_depth. Blocks may hold
+# their own type, so serializing stops at the deepest level they can be.
+_serializing: contextvars.ContextVar[tuple[int, int] | None] = contextvars.ContextVar(
+    "content_studio_blocks_serializing", default=None
+)
 
 # Field kinds a block cannot store as a JSON value.
 UNSUPPORTED_FIELDS = (
@@ -73,6 +173,16 @@ class BlockOptions:
         # as Field(limit_choices_to=...) takes them: {"city":
         # Q(country=F("country"))}. F() names a field of the same block.
         self.limit_choices_to = dict(getattr(meta, "limit_choices_to", None) or {})
+        # "columns": the editor puts the block's lists, or the blocks of
+        # its one list, side by side.
+        self.layout = getattr(meta, "layout", None)
+        # A short text field the editor shows in the block's header, such
+        # as the title of a collapsible block.
+        self.title_field = getattr(meta, "title_field", None)
+        # How the block editor shows the block: "line" (a divider), "image"
+        # (its first image), "text" (its first text), a CustomBlockPreview,
+        # or None for a card with a one-line summary.
+        self.preview = getattr(meta, "preview", None)
 
         from . import dependent_choices
 
@@ -159,7 +269,9 @@ class Block(metaclass=BlockMeta):
         return {"block": block, "value": block.value}
 
     @classmethod
-    def clean(cls, data, get_queryset=None, request=None) -> dict:
+    def clean(
+        cls, data, get_queryset=None, request=None, *, level=0, max_depth=None
+    ) -> dict:
         """
         Validates the block's data and returns it as stored: declared
         fields only, relations as primary keys, JSON-serializable values.
@@ -168,6 +280,9 @@ class Block(metaclass=BlockMeta):
 
         With get_queryset (the admin's save), the values of fields in
         Meta.limit_choices_to must also fit the block's other values.
+        `level` is the level of the list the block is in (0 for the
+        model field's own list); block fields in the block below
+        max_depth take no blocks.
         """
         if not isinstance(data, dict):
             data = {}
@@ -179,9 +294,23 @@ class Block(metaclass=BlockMeta):
                 value = data.get(name)
                 value = field.get_default() if value is None else value
 
+                if max_depth is not None and level + 1 > max_depth:
+                    # Too deep for blocks: the list stays empty.
+                    if value:
+                        errors[name] = [too_deep_message(max_depth)]
+                    else:
+                        cleaned[name] = []
+                    continue
+
                 try:
                     field.validate(value, None)
-                    cleaned[name] = field.clean_blocks(value, get_queryset, request)
+                    cleaned[name] = field.clean_blocks(
+                        value,
+                        get_queryset,
+                        request,
+                        level=level + 1,
+                        max_depth=max_depth,
+                    )
                 except ValidationError as e:
                     errors[name] = e.messages
                 except BlockErrors as e:
@@ -249,11 +378,22 @@ class Block(metaclass=BlockMeta):
                 name: serializer.get_field(field)
                 for name, field in cls.get_fields().items()
             },
+            "layout": cls._meta.layout,
+            "title_field": cls._meta.title_field,
+            "preview": serialize_preview(cls._meta.preview),
             "limit_choices_to": {
                 name: serialize_limit(limit)
                 for name, limit in cls._meta.limit_choices_to.items()
             },
         }
+
+
+def too_deep_message(max_depth: int) -> str:
+    return ngettext(
+        "Blocks go at most %(depth)d level deep.",
+        "Blocks go at most %(depth)d levels deep.",
+        max_depth,
+    ) % {"depth": max_depth}
 
 
 def clean_relation(field, value, get_queryset=None):
@@ -502,10 +642,26 @@ class BlockField(models.JSONField):
     description = "An ordered list of content blocks."
     descriptor_class = BlockDescriptor
 
-    def __init__(self, *args, blocks=(), min_num=None, max_num=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        blocks=(),
+        min_num=None,
+        max_num=None,
+        text_block=None,
+        max_depth=None,
+        **kwargs,
+    ):
         self.blocks = list(blocks)
         self.min_num = min_num
         self.max_num = max_num
+        # The block that text between blocks is saved as: one of blocks,
+        # with one HTMLField. The editor then shows the field as a
+        # document of text and blocks.
+        self.text_block = text_block
+        # How deep blocks may sit inside blocks; None: BLOCK_MAX_DEPTH.
+        # Only the model field's own max_depth counts.
+        self.max_depth = max_depth
 
         kwargs.setdefault("default", list)
 
@@ -515,14 +671,50 @@ class BlockField(models.JSONField):
     def block_types(self) -> dict[str, type[Block]]:
         return {block._meta.name: block for block in self.blocks}
 
-    def clean_blocks(self, value, get_queryset=None, request=None) -> list[dict] | None:
+    @property
+    def text_block_name(self) -> str | None:
+        block = self.text_block
+
+        if isinstance(block, type) and issubclass(block, Block):
+            return block._meta.name
+
+        return None
+
+    def get_max_depth(self) -> int:
+        """max_depth, or else the BLOCK_MAX_DEPTH setting."""
+        depth = (
+            self.max_depth
+            if self.max_depth is not None
+            else cs_settings.BLOCK_MAX_DEPTH
+        )
+
+        # E075 reports a bad value; until then, blocks go one level deep.
+        if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
+            return 1
+
+        return depth
+
+    def clean_blocks(
+        self,
+        value,
+        get_queryset=None,
+        request=None,
+        *,
+        level=0,
+        max_depth=None,
+    ) -> list[dict] | None:
         """
         Validates a list of blocks and returns it as stored. Raises
         BlockErrors. `get_queryset(model)` limits which related objects
         blocks may refer to; request is the admin's, for ChoiceFilter.
+        `level` is the list's level below the model field's own list,
+        max_depth the model field's.
         """
         if value is None:
             return None
+
+        if max_depth is None:
+            max_depth = self.get_max_depth()
 
         if not isinstance(value, list):
             raise BlockErrors([_("Enter a list of blocks.")])
@@ -581,7 +773,13 @@ class BlockField(models.JSONField):
             block = block_types[item["type"]]
 
             try:
-                data = block.clean(item.get("data"), get_queryset, request)
+                data = block.clean(
+                    item.get("data"),
+                    get_queryset,
+                    request,
+                    level=level,
+                    max_depth=max_depth,
+                )
             except BlockErrors as e:
                 block_errors[index] = e.errors
                 continue
@@ -658,15 +856,50 @@ class BlockField(models.JSONField):
         return saved
 
     def check(self, **kwargs):
-        return [*super().check(**kwargs), *self._check_blocks()]
+        found = [*super().check(**kwargs), *self._check_max_depth()]
+        found += self._check_blocks(level=0, max_depth=self.get_max_depth())
+        unique = []
 
-    def _check_blocks(self, prefix="", nested=False, obj=None):
+        # A block used in several lists is checked once per list.
+        for message in found:
+            if not any(
+                message.id == other.id and message.msg == other.msg for other in unique
+            ):
+                unique.append(message)
+
+        return unique
+
+    def _check_max_depth(self):
+        if self.max_depth is not None:
+            depth, owner = self.max_depth, "max_depth"
+        else:
+            depth, owner = cs_settings.BLOCK_MAX_DEPTH, "The BLOCK_MAX_DEPTH setting"
+
+        if isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0:
+            return []
+
+        return [
+            checks.Error(
+                f"{owner} must be a non-negative integer.",
+                obj=self,
+                id="content_studio.E075",
+            )
+        ]
+
+    def _check_blocks(self, prefix="", level=0, max_depth=1, obj=None):
         errors = []
 
         def error(msg):
             errors.append(
                 checks.Error(
                     f"{prefix}{msg}", obj=obj or self, id="content_studio.E018"
+                )
+            )
+
+        def editor_error(msg):
+            errors.append(
+                checks.Error(
+                    f"{prefix}{msg}", obj=obj or self, id="content_studio.E075"
                 )
             )
 
@@ -686,16 +919,22 @@ class BlockField(models.JSONField):
 
             for name, field in block.base_fields.items():
                 if isinstance(field, BlockField):
-                    if nested:
-                        error(
-                            f"{block.__name__}.{name}: blocks inside blocks go one "
-                            "level deep, so this block cannot have a BlockField."
-                        )
+                    if level + 1 > max_depth:
+                        # Too deep for blocks: fine when the list may stay
+                        # empty, such as a block that holds its own type.
+                        if not field.blank:
+                            editor_error(
+                                f"{block.__name__}.{name}: blocks go at most "
+                                f"{max_depth} level(s) deep, so this block field "
+                                "can hold no blocks here. Give it blank=True or "
+                                "raise max_depth."
+                            )
                     else:
                         errors.extend(
                             field._check_blocks(
                                 prefix=f"{block.__name__}.{name}: ",
-                                nested=True,
+                                level=level + 1,
+                                max_depth=max_depth,
                                 obj=obj or self,
                             )
                         )
@@ -715,6 +954,9 @@ class BlockField(models.JSONField):
 
             errors.extend(self._check_block_limits(block, obj or self, prefix))
 
+            for message in self._check_block_editor_options(block):
+                editor_error(message)
+
         for option in ("min_num", "max_num"):
             num = getattr(self, option)
             if num is not None and (
@@ -729,7 +971,66 @@ class BlockField(models.JSONField):
         ):
             error("min_num cannot be greater than max_num.")
 
+        if self.text_block is not None:
+            for message in self._check_text_block():
+                editor_error(message)
+
         return errors
+
+    def _check_text_block(self):
+        from .fields import HTMLField
+
+        block = self.text_block
+
+        if not (isinstance(block, type) and issubclass(block, Block)):
+            return [f"text_block {block!r} is not a Block subclass."]
+
+        if block not in self.blocks:
+            return [f"text_block {block.__name__} is not one of the field's blocks."]
+
+        fields = list(block.base_fields.values())
+
+        if len(fields) != 1 or not isinstance(fields[0], HTMLField):
+            return [
+                f"text_block {block.__name__} must have exactly one field, an "
+                "HTMLField: text between blocks is saved as that field."
+            ]
+
+        return []
+
+    @staticmethod
+    def _check_block_editor_options(block):
+        """E075 for a block's Meta.layout and Meta.title_field."""
+        messages = []
+        meta = block._meta
+        fields = block.base_fields
+
+        if meta.layout not in LAYOUTS:
+            messages.append(
+                f"{block.__name__}.Meta.layout must be None or 'columns', "
+                f"not {meta.layout!r}."
+            )
+        elif meta.layout == "columns" and not any(
+            isinstance(field, BlockField) for field in fields.values()
+        ):
+            messages.append(
+                f"{block.__name__}.Meta.layout is 'columns', but the block has "
+                "no BlockField to lay out in columns."
+            )
+
+        title = meta.title_field
+
+        if title is not None and not (
+            isinstance(fields.get(title), models.CharField)
+            and not fields[title].choices
+        ):
+            messages.append(
+                f"{block.__name__}.Meta.title_field must name a CharField of the "
+                f"block without choices, not {title!r}."
+            )
+
+        messages.extend(preview_errors(block))
+        return messages
 
     @staticmethod
     def _check_block_limits(block, obj, prefix=""):
@@ -764,12 +1065,38 @@ class BlockField(models.JSONField):
         return messages
 
     def cs_get_field_attributes(self):
-        return {
-            "blocks": [
+        state = _serializing.get()
+        level, max_depth = state if state else (0, self.get_max_depth())
+
+        if level > max_depth:
+            # Deeper than blocks may go: the list takes none.
+            return {
+                "blocks": [],
+                "min_num": self.min_num,
+                "max_num": self.max_num,
+                "text_block": None,
+                "too_deep": True,
+            }
+
+        token = _serializing.set((level + 1, max_depth))
+
+        try:
+            blocks = [
                 block.serialize()
                 for block in self.blocks
                 if isinstance(block, type) and issubclass(block, Block)
-            ],
+            ]
+        finally:
+            _serializing.reset(token)
+
+        attributes = {
+            "blocks": blocks,
             "min_num": self.min_num,
             "max_num": self.max_num,
+            "text_block": self.text_block_name,
         }
+
+        if level == 0:
+            attributes["max_depth"] = max_depth
+
+        return attributes

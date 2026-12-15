@@ -213,7 +213,7 @@ so leave them out of your script and don't load another copy of React.
 | Module | What it has |
 | ------ | ----------- |
 | `react`, `react/jsx-runtime`, `react-dom` | The admin's React. |
-| `@content-studio/admin` | `registerWidget(name, component)`, `registerFormat(name, component)`, and `useLanguage()`, the editor's language in the admin (such as `"en"` or `"pt-BR"`). |
+| `@content-studio/admin` | `registerWidget(name, component)`, `registerFormat(name, component)`, `registerBlockPreview(name, component)` (see [Custom previews](/docs/block-fields#custom-previews)), and `useLanguage()`, the editor's language in the admin (such as `"en"` or `"pt-BR"`). |
 | `@content-studio/ui` | `Input`, `Textarea`, `Button`, `Select` (with `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel` and `SelectSeparator`), `Checkbox`, `Switch`, `Badge`, `Tooltip` (with `TooltipTrigger` and `TooltipContent`), `Popover` (with `PopoverTrigger`, `PopoverContent` and `PopoverAnchor`), `Dialog` (with `DialogTrigger`, `DialogContent`, `DialogHeader`, `DialogFooter`, `DialogTitle`, `DialogDescription` and `DialogClose`), `Illustration`, `Spinner` and `toast`. |
 
 The admin's own class names may change between versions, so don't rely on

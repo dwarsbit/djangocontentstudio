@@ -246,15 +246,40 @@ class ImageBlock(Block):
     class Meta:
         description = "An image from the media library"
         icon = "ph-bold ph-image"
+        preview = "image"
+
+
+class DividerBlock(Block):
+    class Meta:
+        description = "A line between two parts of the page"
+        icon = "ph-bold ph-minus"
+        preview = "line"
 
 
 class ColumnsBlock(Block):
-    left = BlockField(blocks=[TextBlock, ImageBlock], blank=True, max_num=4)
-    right = BlockField(blocks=[TextBlock, ImageBlock], blank=True, max_num=4)
+    left = BlockField(
+        blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True, max_num=4
+    )
+    right = BlockField(
+        blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True, max_num=4
+    )
 
     class Meta:
         description = "Two columns of blocks"
         icon = "ph-bold ph-columns"
+        layout = "columns"
+
+
+class CollapsibleBlock(Block):
+    title = models.CharField(max_length=200)
+    content = BlockField(
+        blocks=[TextBlock, ImageBlock, ColumnsBlock], text_block=TextBlock, blank=True
+    )
+
+    class Meta:
+        description = "A title that opens to more content"
+        icon = "ph-bold ph-caret-circle-down"
+        title_field = "title"
 
 
 class LandingPage(models.Model):
@@ -267,6 +292,20 @@ class LandingPage(models.Model):
     class Meta:
         verbose_name = "landing page"
         verbose_name_plural = "landing pages"
+
+    def __str__(self):
+        return self.title
+
+
+class Guide(models.Model):
+    """A page written in the block editor: text with blocks in between."""
+
+    title = models.CharField(max_length=200)
+    content = BlockField(
+        blocks=[TextBlock, ImageBlock, DividerBlock, ColumnsBlock, CollapsibleBlock],
+        text_block=TextBlock,
+        blank=True,
+    )
 
     def __str__(self):
         return self.title

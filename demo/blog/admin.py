@@ -364,6 +364,13 @@ class LandingPageStudio(ModelStudio):
     edit_main = ["title", "body", "sections"]
 
 
+@register(models.Guide)
+class GuideStudio(ModelStudio):
+    icon = "ph-bold ph-book-open-text"
+    table_display = ["title"]
+    edit_main = ["title", "content"]
+
+
 @register(models.Country)
 class CountryStudio(ModelStudio):
     icon = "ph-bold ph-globe-hemisphere-west"

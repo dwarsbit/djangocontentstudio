@@ -174,6 +174,14 @@ built-in sanitizer, which keeps a common set of tags, attributes and link
 types and removes everything else. A `sanitizer` passed to an `HTMLField`
 takes precedence over this setting.
 
+### BLOCK_MAX_DEPTH {#block_max_depth}
+
+How deep blocks may sit inside blocks in a block field: the number of
+block lists below the field's own list. Default: `3`, enough for a
+collapsible block that holds columns that hold blocks. A `BlockField`'s
+`max_depth` overrides it; see
+[Blocks inside blocks](/docs/block-fields#blocks-inside-blocks).
+
 ### UPLOAD_FOLDER {#upload_folder}
 
 Where files picked in a [`FileWidget`](/docs/widgets#files) wait until the

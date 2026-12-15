@@ -5,13 +5,14 @@ import { useForm, type UseFormReturn } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Form, FormField } from "@/components/ui/form";
-import { BlockWidget } from "@/components/widgets/block-widget/block-widget";
+import { BlockListWidget } from "@/components/widgets/block-widget/block-widget";
 import {
   blockSummary,
   canMoveInto,
   duplicateBlock,
   findBlock,
   getList,
+  listAncestors,
   moveBlock,
   moveBlockTo,
   ROOT_LIST,
@@ -130,7 +131,7 @@ function Harness({
         control={instance.control}
         name="body"
         render={({ field: controller }) => (
-          <BlockWidget
+          <BlockListWidget
             name="body"
             model={{ ...MODEL, fields: { body: field } }}
             field={field}
@@ -159,7 +160,7 @@ beforeEach(() => {
   });
 });
 
-describe("BlockWidget", () => {
+describe("BlockListWidget", () => {
   it("renders each block with its fields and summary", () => {
     render(
       <Harness body={[text("a", "<p>Hello <b>world</b></p>", "Intro")]} />,
@@ -530,6 +531,87 @@ describe("blocks inside blocks", () => {
     expect(
       within(right.parentElement!).getByText("Use at most 2 blocks."),
     ).toBeVisible();
+  });
+});
+
+// A section holds sections, as the server sends it: two levels down,
+// the third section's field is too deep to hold blocks.
+function sectionDefinition(blocks: ModelField): BlockDefinition {
+  return {
+    name: "section",
+    verbose_name: "Section",
+    description: "",
+    icon: null,
+    fields: { blocks },
+  };
+}
+
+function sectionBlocks(blocks: BlockDefinition[]): ModelField {
+  return { type: FieldType.BlockField, verbose_name: "blocks", blocks };
+}
+
+const SECTION = sectionDefinition(
+  sectionBlocks([
+    TEXT,
+    sectionDefinition(
+      sectionBlocks([
+        TEXT,
+        sectionDefinition({ ...sectionBlocks([]), too_deep: true }),
+      ]),
+    ),
+  ]),
+);
+
+function section(id: string, blocks: BlockValue[] = []): BlockValue {
+  return { id, type: "section", data: { blocks } };
+}
+
+describe("blocks more than one level deep", () => {
+  it("shows lists inside lists, and none past the depth limit", () => {
+    render(
+      <Harness
+        body={[section("s1", [section("s2", [section("s3")])])]}
+        field={bodyField({ blocks: [TEXT, SECTION] })}
+      />,
+    );
+
+    // s1 and s2 have a list; s3 is too deep for one.
+    expect(screen.getAllByTestId("nested-block-list")).toHaveLength(2);
+  });
+
+  it("edits a block two levels down", async () => {
+    render(
+      <Harness
+        body={[section("s1", [section("s2", [text("t", "Deep")])])]}
+        field={bodyField({ blocks: [TEXT, SECTION] })}
+      />,
+    );
+
+    const input = screen.getByDisplayValue("Deep");
+    await userEvent.type(input, "er");
+
+    const s2 = form.getValues("body")[0].data.blocks as BlockValue[];
+    expect((s2[0].data.blocks as BlockValue[])[0].data.body).toBe("Deeper");
+  });
+
+  it("finds, moves and nests blocks at any depth", () => {
+    const root = [section("s1", [section("s2", [text("t", "Deep")])])];
+
+    expect(findBlock(root, "t")).toEqual({ list: "s2:blocks", index: 0 });
+    expect(listAncestors(root, "s2:blocks")).toEqual(["s1", "s2"]);
+
+    const out = moveBlockTo(root, "t", ROOT_LIST, 0);
+    expect(out.map((block) => block.id)).toEqual(["t", "s1"]);
+    expect(getList(out, "s2:blocks")).toEqual([]);
+
+    // A block never goes into a list inside itself, however deep.
+    const options = {
+      definitions: [SECTION],
+      count: 0,
+      maxNum: null,
+      ancestors: listAncestors(root, "s2:blocks"),
+    };
+    expect(canMoveInto(root[0], "s2:blocks", options)).toBe(false);
   });
 });
 

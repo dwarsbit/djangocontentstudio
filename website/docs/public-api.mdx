@@ -247,6 +247,8 @@ Menu links, menu buttons, embedded pages and dashboard pages.
 The built-in editing widgets, to use in `Field(widget=...)` and `default_widget_mapping`, as classes or as instances with [options](/docs/widgets#widget-options). `BaseWidget` is their base type. `CustomWidget` is the base of [custom widgets](/docs/custom-widgets).
 
 - `BaseWidget`
+- `BlockEditorWidget`
+- `BlockListWidget`
 - `BlockWidget`
 - `CheckboxWidget`
 - `CodeWidget`
@@ -349,10 +351,11 @@ Optional content fields.
 
 ## `content_studio.blocks`
 
-The block field: an ordered list of content blocks. `Block` is the base type of the blocks you define.
+The block field: an ordered list of content blocks. `Block` is the base type of the blocks you define. `CustomBlockPreview` is the base of [custom block previews](/docs/block-fields#custom-previews).
 
 - `Block`
 - `BlockField`
+- `CustomBlockPreview`
 
 ## `content_studio.models`
 

@@ -13,7 +13,14 @@ from django.template.loader import render_to_string
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 
-from content_studio.blocks import Block, BlockErrors, BlockField, BlockList
+from content_studio.blocks import (
+    Block,
+    BlockErrors,
+    BlockField,
+    BlockList,
+    CustomBlockPreview,
+)
+from content_studio.fields import HTMLField
 from content_studio.serializers import ModelSerializer
 from tests.test_e2e_crud import AuthenticatedTestCase
 from tests.testapp.models import (
@@ -230,7 +237,7 @@ def test_field_metadata_describes_the_blocks():
 
 
 def check_ids(field):
-    return [error.id for error in field._check_blocks()]
+    return [error.id for error in field.check()]
 
 
 def test_valid_block_field_passes_checks():
@@ -687,17 +694,282 @@ def test_blocks_inside_blocks_render_with_render_blocks():
     assert html == ("<div><section>|L</section></div><div><section>H|R</section></div>")
 
 
-def test_blocks_inside_blocks_go_one_level_deep():
+def nesting_blocks(blank=False):
     class InnerBlock(Block):
-        items = BlockField(blocks=[TextBlock])
+        items = BlockField(blocks=[TextBlock], blank=blank)
 
     class OuterBlock(Block):
         inner = BlockField(blocks=[InnerBlock])
 
-    errors = BlockField(blocks=[OuterBlock])._check_blocks()
+    return OuterBlock
 
-    assert [error.id for error in errors] == ["content_studio.E018"]
-    assert "one level deep" in errors[0].msg
+
+def test_blocks_inside_blocks_go_as_deep_as_block_max_depth():
+    field = BlockField(blocks=[nesting_blocks()])
+
+    assert field.get_max_depth() == 3
+    assert field.check() == []
+
+
+def test_a_block_field_below_max_depth_must_be_blank():
+    errors = BlockField(blocks=[nesting_blocks()], max_depth=1).check()
+
+    assert [error.id for error in errors] == ["content_studio.E075"]
+    assert errors[0].msg == (
+        "OuterBlock.inner: InnerBlock.items: blocks go at most 1 level(s) deep, "
+        "so this block field can hold no blocks here. Give it blank=True or raise "
+        "max_depth."
+    )
+    assert BlockField(blocks=[nesting_blocks(blank=True)], max_depth=1).check() == []
+
+
+@pytest.mark.parametrize("max_depth", [-1, "2", True])
+def test_max_depth_must_be_a_non_negative_integer(max_depth):
+    errors = BlockField(blocks=[TextBlock], max_depth=max_depth).check()
+
+    assert [(error.id, error.msg) for error in errors] == [
+        ("content_studio.E075", "max_depth must be a non-negative integer.")
+    ]
+
+
+def test_block_max_depth_setting_is_checked():
+    with override_settings(CONTENT_STUDIO={"BLOCK_MAX_DEPTH": "deep"}):
+        errors = BlockField(blocks=[TextBlock]).check()
+
+    assert [error.msg for error in errors] == [
+        "The BLOCK_MAX_DEPTH setting must be a non-negative integer."
+    ]
+
+
+def inner(*items):
+    return {"type": "inner", "data": {"items": list(items)}}
+
+
+def test_blocks_deeper_than_max_depth_are_refused():
+    field = BlockField(blocks=[nesting_blocks()], max_depth=1)
+    value = [{"type": "outer", "data": {"inner": [inner(text())]}}]
+
+    with pytest.raises(BlockErrors) as e:
+        field.clean_blocks(value)
+
+    assert e.value.as_validation_error().messages == [
+        "Block 1, inner, block 1, items: Blocks go at most 1 level deep."
+    ]
+    assert BlockField(blocks=[nesting_blocks()], max_depth=2).clean_blocks(value)
+
+
+def section_block():
+    """A block that holds blocks of its own type."""
+
+    class SectionBlock(Block):
+        content = BlockField(blocks=[TextBlock], blank=True)
+
+    SectionBlock.base_fields["content"].blocks.append(SectionBlock)
+
+    return SectionBlock
+
+
+def section(*content):
+    return {"type": "section", "data": {"content": list(content)}}
+
+
+def test_blocks_that_hold_their_own_type_stop_at_max_depth():
+    field = BlockField(blocks=[section_block()], max_depth=2)
+
+    assert field.check() == []
+    assert field.clean_blocks([section(section(section()))])
+
+    with pytest.raises(BlockErrors):
+        field.clean_blocks([section(section(section(section())))])
+
+    data = field.cs_get_field_attributes()
+    level_1 = data["blocks"][0]["fields"]["content"]
+    level_2 = level_1["blocks"][1]["fields"]["content"]
+    level_3 = level_2["blocks"][1]["fields"]["content"]
+    assert data["max_depth"] == 2
+    assert [block["name"] for block in level_2["blocks"]] == ["text", "section"]
+    assert (level_3["blocks"], level_3["too_deep"]) == ([], True)
+
+
+class ParagraphBlock(Block):
+    body = HTMLField()
+
+
+def test_text_block_is_serialized():
+    field = BlockField(blocks=[ParagraphBlock, TextBlock], text_block=ParagraphBlock)
+
+    assert field.check() == []
+    assert field.cs_get_field_attributes()["text_block"] == "paragraph"
+
+
+@pytest.mark.parametrize(
+    "text_block, message",
+    [
+        (object, "text_block <class 'object'> is not a Block subclass."),
+        (
+            CategoryLinkBlock,
+            "text_block CategoryLinkBlock is not one of the field's blocks.",
+        ),
+        (
+            TextBlock,
+            "text_block TextBlock must have exactly one field, an HTMLField: text "
+            "between blocks is saved as that field.",
+        ),
+    ],
+)
+def test_misconfigured_text_blocks_fail_checks(text_block, message):
+    errors = BlockField(blocks=[TextBlock], text_block=text_block).check()
+
+    assert [(error.id, error.msg) for error in errors] == [
+        ("content_studio.E075", message)
+    ]
+
+
+def test_layout_and_title_field_are_serialized():
+    class CollapsibleBlock(Block):
+        title = models.CharField(max_length=100)
+        content = BlockField(blocks=[TextBlock])
+
+        class Meta:
+            title_field = "title"
+
+    class GridBlock(Block):
+        content = BlockField(blocks=[TextBlock])
+
+        class Meta:
+            layout = "columns"
+
+    field = BlockField(blocks=[CollapsibleBlock, GridBlock])
+    collapsible, grid = field.cs_get_field_attributes()["blocks"]
+
+    assert field.check() == []
+    assert (collapsible["layout"], collapsible["title_field"]) == (None, "title")
+    assert (grid["layout"], grid["title_field"]) == ("columns", None)
+
+
+def test_misconfigured_layout_and_title_field_fail_checks():
+    class RowBlock(Block):
+        kind = models.CharField(max_length=10, choices=[("a", "A")])
+
+        class Meta:
+            layout = "columns"
+            title_field = "kind"
+
+    class StackBlock(Block):
+        content = BlockField(blocks=[TextBlock])
+
+        class Meta:
+            layout = "rows"
+            title_field = "missing"
+
+    errors = BlockField(blocks=[RowBlock, StackBlock]).check()
+
+    assert [(error.id, error.msg) for error in errors] == [
+        (
+            "content_studio.E075",
+            "RowBlock.Meta.layout is 'columns', but the block has no BlockField to "
+            "lay out in columns.",
+        ),
+        (
+            "content_studio.E075",
+            "RowBlock.Meta.title_field must name a CharField of the block without "
+            "choices, not 'kind'.",
+        ),
+        (
+            "content_studio.E075",
+            "StackBlock.Meta.layout must be None or 'columns', not 'rows'.",
+        ),
+        (
+            "content_studio.E075",
+            "StackBlock.Meta.title_field must name a CharField of the block without "
+            "choices, not 'missing'.",
+        ),
+    ]
+
+
+class CalloutPreview(CustomBlockPreview):
+    component = "acme.CalloutPreview"
+    js = "acme/previews.js"
+
+    def get_options(self):
+        return {"tone": "info"}
+
+
+def test_previews_are_serialized(tmp_path):
+    (tmp_path / "acme").mkdir()
+    (tmp_path / "acme" / "previews.js").write_text("")
+
+    class DividerBlock(Block):
+        class Meta:
+            preview = "line"
+
+    class CalloutBlock(Block):
+        text = models.TextField()
+
+        class Meta:
+            preview = CalloutPreview
+
+    field = BlockField(blocks=[TextBlock, DividerBlock, CalloutBlock])
+
+    with override_settings(STATICFILES_DIRS=[str(tmp_path)]):
+        assert field.check() == []
+        text, divider, callout = field.cs_get_field_attributes()["blocks"]
+
+    assert (text["preview"], divider["preview"]) == (None, "line")
+    assert callout["preview"] == {
+        "name": "CustomBlockPreview",
+        "component": "acme.CalloutPreview",
+        "script": "/static/acme/previews.js",
+        "options": {"tone": "info"},
+    }
+
+
+def test_misconfigured_previews_fail_checks():
+    class WavyBlock(Block):
+        class Meta:
+            preview = "wave"
+
+    class BareBlock(Block):
+        class Meta:
+            preview = CustomBlockPreview
+
+    class MissingBlock(Block):
+        class Meta:
+            preview = CalloutPreview
+
+    errors = BlockField(blocks=[WavyBlock, BareBlock, MissingBlock]).check()
+
+    assert [(error.id, error.msg) for error in errors] == [
+        (
+            "content_studio.E075",
+            "WavyBlock.Meta.preview must be None, 'line', 'image', 'text' or a "
+            "CustomBlockPreview subclass, not 'wave'.",
+        ),
+        (
+            "content_studio.E075",
+            "BareBlock.Meta.preview: use a subclass of CustomBlockPreview that "
+            "sets component and js.",
+        ),
+        (
+            "content_studio.E075",
+            "MissingBlock.Meta.preview: CalloutPreview.js names the static file "
+            "'acme/previews.js', which no static files finder has.",
+        ),
+    ]
+    # The admin shows a bad preview as a card.
+    assert [
+        block["preview"]
+        for block in BlockField(
+            blocks=[WavyBlock, BareBlock]
+        ).cs_get_field_attributes()["blocks"]
+    ] == [None, None]
+
+
+def test_custom_preview_names_are_checked_when_defined():
+    with pytest.raises(ValueError, match="component must be a name"):
+
+        class BadPreview(CustomBlockPreview):
+            component = "not a name"
 
 
 def test_block_fields_in_blocks_are_checked():
