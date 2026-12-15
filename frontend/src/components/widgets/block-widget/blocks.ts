@@ -143,6 +143,34 @@ function asBlocks(value: unknown): BlockValue[] {
   return Array.isArray(value) ? (value as BlockValue[]) : [];
 }
 
+/** The lists inside a block: its data values that are lists of blocks. */
+function nestedLists(block: BlockValue): [string, BlockValue[]][] {
+  return Object.entries(block?.data ?? {}).flatMap(([field, value]) =>
+    Array.isArray(value) && value.every(isBlockValue)
+      ? [[field, value as BlockValue[]] as [string, BlockValue[]]]
+      : [],
+  );
+}
+
+/** A block anywhere in the field's value, blocks inside blocks included. */
+function findById(blocks: BlockValue[], id: string): BlockValue | undefined {
+  for (const block of blocks) {
+    if (block?.id === id) {
+      return block;
+    }
+
+    for (const [, nested] of nestedLists(block)) {
+      const found = findById(nested, id);
+
+      if (found) {
+        return found;
+      }
+    }
+  }
+
+  return undefined;
+}
+
 /** The blocks of a list, from the field's value. */
 export function getList(root: BlockValue[], list: ListId): BlockValue[] {
   const ref = parseListId(list);
@@ -151,8 +179,7 @@ export function getList(root: BlockValue[], list: ListId): BlockValue[] {
     return root;
   }
 
-  const parent = root.find((block) => block.id === ref.blockId);
-  return asBlocks(parent?.data?.[ref.field]);
+  return asBlocks(findById(root, ref.blockId)?.data?.[ref.field]);
 }
 
 /** The field's value with the blocks of a list replaced. */
@@ -167,38 +194,70 @@ export function setList(
     return blocks;
   }
 
-  return root.map((block) =>
-    block.id === ref.blockId
-      ? { ...block, data: { ...block.data, [ref.field]: blocks } }
-      : block,
-  );
+  const replace = (items: BlockValue[]): BlockValue[] =>
+    items.map((block) => {
+      if (block?.id === ref.blockId) {
+        return { ...block, data: { ...block.data, [ref.field]: blocks } };
+      }
+
+      const lists = nestedLists(block);
+
+      if (lists.length === 0) {
+        return block;
+      }
+
+      return {
+        ...block,
+        data: {
+          ...block.data,
+          ...Object.fromEntries(
+            lists.map(([field, nested]) => [field, replace(nested)]),
+          ),
+        },
+      };
+    });
+
+  return replace(root);
 }
 
 /** The list a block is in, and where, or null. */
 export function findBlock(
   root: BlockValue[],
   id: string,
+  list: ListId = ROOT_LIST,
 ): { list: ListId; index: number } | null {
-  const index = root.findIndex((block) => block.id === id);
+  const index = root.findIndex((block) => block?.id === id);
 
   if (index !== -1) {
-    return { list: ROOT_LIST, index };
+    return { list, index };
   }
 
   for (const parent of root) {
-    for (const [field, value] of Object.entries(parent.data ?? {})) {
-      const nested = asBlocks(value);
-      const at = nested.findIndex(
-        (block) => block && typeof block === "object" && block.id === id,
-      );
+    for (const [field, nested] of nestedLists(parent)) {
+      const found = findBlock(nested, id, nestedListId(parent.id, field));
 
-      if (at !== -1) {
-        return { list: nestedListId(parent.id, field), index: at };
+      if (found) {
+        return found;
       }
     }
   }
 
   return null;
+}
+
+/** The ids of the blocks a list sits in, outermost first. */
+export function listAncestors(root: BlockValue[], list: ListId): string[] {
+  const ref = parseListId(list);
+
+  if (!ref) {
+    return [];
+  }
+
+  const parent = findBlock(root, ref.blockId);
+
+  return parent
+    ? [...listAncestors(root, parent.list), ref.blockId]
+    : [ref.blockId];
 }
 
 /**
@@ -235,7 +294,8 @@ export function moveBlockTo(
 
 /**
  * Whether a block may move into a list: the list takes its type, has
- * room for it, and is not inside the block itself.
+ * room for it, and is not inside the block itself (`ancestors`: the
+ * blocks the list sits in).
  */
 export function canMoveInto(
   block: BlockValue,
@@ -244,14 +304,17 @@ export function canMoveInto(
     definitions,
     count,
     maxNum,
+    ancestors = [],
   }: {
     definitions: BlockDefinition[];
     count: number;
     maxNum: number | null;
+    ancestors?: string[];
   },
 ): boolean {
   return (
     parseListId(list)?.blockId !== block.id &&
+    !ancestors.includes(block.id) &&
     definitions.some((definition) => definition.name === block.type) &&
     (maxNum === null || count < maxNum)
   );

@@ -98,8 +98,8 @@ tenant only.
 
 These fields cannot be used in a block: `ManyToManyField` and
 `ManyMediaField`, `FileField` and `ImageField` (upload to the media library
-and use a `MediaField` instead), and auto fields. A `BlockField` can, one
-level deep: see [Blocks inside blocks](#blocks-inside-blocks). System check
+and use a `MediaField` instead), and auto fields. A `BlockField` can: see
+[Blocks inside blocks](#blocks-inside-blocks). System check
 [`content_studio.E018`](/docs/system-checks) reports the fields that cannot
 be used.
 
@@ -133,10 +133,32 @@ drag blocks within a list and between lists, such as from one column to
 the other or out to the page, as long as the list takes that kind of block
 and has room for it.
 
-Blocks inside blocks go one level deep: the blocks of `left` and `right`
-cannot have block fields themselves. Their options, such as `max_num` and
-`blank`, apply per list. Leave out `blank=True` to require at least one
-block in each list.
+The options of a nested block field, such as `max_num` and `blank`, apply
+per list. Leave out `blank=True` to require at least one block in each
+list.
+
+### How deep blocks go
+
+Blocks inside blocks go 3 levels deep by default: a page's section can
+hold columns, whose blocks can hold one more level of blocks. A block may
+even hold its own type, such as a section in a section. Below the limit, a
+block field takes no blocks and does not show on the edit page.
+
+Set the limit for every block field with the
+[`BLOCK_MAX_DEPTH`](/docs/settings#block_max_depth) setting, or for one
+field with `max_depth`:
+
+```python
+class LandingPage(models.Model):
+    # Columns, and nothing inside the columns' blocks.
+    sections = BlockField(blocks=[TextBlock, ColumnsBlock], max_depth=1)
+```
+
+`max_depth=0` allows no blocks inside blocks at all. Only the model's own
+field counts: a `max_depth` on a block field inside a block is ignored.
+A block field that falls below the limit needs `blank=True`, or system
+check [`content_studio.E075`](/docs/system-checks) reports it, because it
+could never be filled in.
 
 In the block's template, render a list with `render_blocks`:
 

@@ -42,8 +42,11 @@ export function useBlockTree(): BlockTree {
 export interface DragData {
   type: "block" | "list";
   list: ListId;
-  // 0 for the field's own list, 1 inside a block.
+  // 0 for the field's own list, 1 inside a block, 2 inside a block in a
+  // block, and so on.
   depth: number;
   // The block a nested list or its blocks belong to.
   parentId?: string;
+  // The ids of the blocks the list is nested in, outermost first.
+  ancestors: string[];
 }

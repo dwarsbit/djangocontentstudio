@@ -49,6 +49,7 @@ export function BlockCard({
   list,
   depth,
   parentId,
+  ancestors,
   path,
   relationPrefix,
   index,
@@ -68,6 +69,7 @@ export function BlockCard({
   list: ListId;
   depth: number;
   parentId?: string;
+  ancestors: string[];
   path: string;
   relationPrefix: string;
   index: number;
@@ -83,7 +85,13 @@ export function BlockCard({
   onDuplicate(): void;
   onRemove(): void;
 }) {
-  const data: DragData = { type: "block", list, depth, parentId };
+  const data: DragData = {
+    type: "block",
+    list,
+    depth,
+    parentId,
+    ancestors,
+  };
   const {
     attributes,
     listeners,
@@ -209,6 +217,8 @@ export function BlockCard({
               block={block}
               definition={definition}
               model={model}
+              depth={depth}
+              ancestors={ancestors}
             />
           ))}
         </div>
@@ -257,6 +267,8 @@ function BlockFieldInput({
   block,
   definition,
   model,
+  depth,
+  ancestors,
 }: {
   path: string;
   relationName: string;
@@ -264,12 +276,20 @@ function BlockFieldInput({
   block: BlockValue;
   definition: BlockDefinition;
   model: Model;
+  // Where the block itself is.
+  depth: number;
+  ancestors: string[];
 }) {
   const form = useFormContext();
   const { data: info } = useAdminInfo();
   const modelField = definition.fields[fieldName];
 
   if (modelField.type === FieldType.BlockField) {
+    // Deeper than the field's max_depth: the server takes no blocks here.
+    if (modelField.too_deep) {
+      return null;
+    }
+
     return (
       <FormField
         control={form.control}
@@ -282,8 +302,9 @@ function BlockFieldInput({
               path={path}
               relationPrefix={relationName}
               field={modelField}
-              depth={1}
+              depth={depth + 1}
               parentId={block.id}
+              ancestors={[...ancestors, block.id]}
             />
             {modelField.help_text && (
               <FormDescription>{modelField.help_text}</FormDescription>

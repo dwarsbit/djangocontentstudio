@@ -46,6 +46,7 @@ import {
   duplicateBlock,
   findBlock,
   getList,
+  listAncestors,
   type ListId,
   moveBlockTo,
   ROOT_LIST,
@@ -101,30 +102,42 @@ export function BlockWidget({
       return new Set();
     }
 
-    return new Set(
-      blocks.flatMap((block) => [
-        block.id,
-        ...Object.values(block.data ?? {}).flatMap((nested) =>
-          asBlocks(nested).map((inner) => inner?.id),
+    const ids = (items: BlockValue[]): string[] =>
+      items.flatMap((block) => [
+        block?.id,
+        ...Object.values(block?.data ?? {}).flatMap((nested) =>
+          ids(asBlocks(nested).filter((inner) => inner?.id)),
         ),
-      ]),
-    );
+      ]);
+
+    return new Set(ids(blocks));
   });
   const [drag, setDrag] = useState<{
     activeId: string;
     overList: ListId | null;
   } | null>(null);
 
-  function listInfo(list: ListId) {
+  function listInfo(list: ListId): {
+    definitions: BlockDefinition[];
+    maxNum: number | null;
+  } {
     if (list === ROOT_LIST) {
       return { definitions: field.blocks ?? [], maxNum: field.max_num ?? null };
     }
 
+    // A list inside a block: the block's definition comes from the list
+    // the block is in.
+    const root = getRoot();
     const at = list.lastIndexOf(":");
-    const parent = getRoot().find((block) => block.id === list.slice(0, at));
-    const nested = field.blocks?.find((d) => d.name === parent?.type)?.fields[
-      list.slice(at + 1)
-    ];
+    const parentId = list.slice(0, at);
+    const parentAt = findBlock(root, parentId);
+    const parent = parentAt
+      ? getList(root, parentAt.list)[parentAt.index]
+      : undefined;
+    const nested: ModelField | undefined = parentAt
+      ? listInfo(parentAt.list).definitions.find((d) => d.name === parent?.type)
+          ?.fields[list.slice(at + 1)]
+      : undefined;
 
     return {
       definitions: nested?.blocks ?? [],
@@ -144,6 +157,7 @@ export function BlockWidget({
     return canMoveInto(getList(root, from.list)[from.index], list, {
       ...listInfo(list),
       count: getList(root, list).length,
+      ancestors: listAncestors(root, list),
     });
   }
 
@@ -190,7 +204,8 @@ export function BlockWidget({
     const scoped = {
       ...args,
       droppableContainers: args.droppableContainers.filter(
-        (container) => dataOf(container.data)?.parentId !== args.active.id,
+        (container) =>
+          !dataOf(container.data)?.ancestors.includes(String(args.active.id)),
       ),
     };
     const within = pointerWithin(scoped);
@@ -322,6 +337,7 @@ export function BlockWidget({
           relationPrefix={name}
           field={field}
           depth={0}
+          ancestors={[]}
         />
         <DragOverlay>{drag && <DraggedBlock id={drag.activeId} />}</DragOverlay>
       </DndContext>
@@ -362,6 +378,7 @@ export function BlockList({
   field,
   depth,
   parentId,
+  ancestors,
 }: {
   list: ListId;
   path: string;
@@ -369,6 +386,7 @@ export function BlockList({
   field: ModelField;
   depth: number;
   parentId?: string;
+  ancestors: string[];
 }) {
   const { t } = useTranslation();
   const tree = useBlockTree();
@@ -377,7 +395,13 @@ export function BlockList({
   const definitions = field.blocks ?? [];
   const maxNum = field.max_num ?? null;
   const isFull = maxNum !== null && blocks.length >= maxNum;
-  const data: DragData = { type: "list", list, depth, parentId };
+  const data: DragData = {
+    type: "list",
+    list,
+    depth,
+    parentId,
+    ancestors,
+  };
   const { setNodeRef } = useDroppable({ id: `list:${list}`, data });
 
   // Blocks with errors stay open, so the errors are seen.
@@ -445,6 +469,7 @@ export function BlockList({
                 list={list}
                 depth={depth}
                 parentId={parentId}
+                ancestors={ancestors}
                 path={path}
                 relationPrefix={relationPrefix}
                 index={index}

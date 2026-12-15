@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.41.0 (unreleased)
+
+### Features
+
+- **Blocks inside blocks go deeper.** Blocks inside blocks now go 3
+  levels deep instead of one, such as columns inside a section. Set the
+  limit with the new `BLOCK_MAX_DEPTH` setting or per field with
+  `BlockField(max_depth=...)`. A block may hold its own type. Check
+  `content_studio.E075` reports a nested block field below the limit
+  that is not `blank=True`, and a bad `max_depth`.
+- **Groundwork for the block editor.** `BlockField(text_block=...)`,
+  `Meta.layout = "columns"` and `Meta.title_field` are checked and sent
+  to the frontend. They take effect with the block editor in a later
+  release.
+
 ## 1.40.0 (2026-12-14)
 
 ### Features
