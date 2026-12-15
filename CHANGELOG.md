@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.41.0 (unreleased)
+## 1.41.0 (2026-12-15)
 
 ### Features
 
