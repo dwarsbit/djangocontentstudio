@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.42.0 (unreleased)
+
+### Features
+
+- **Blocks feel like part of the page.** In the block editor, blocks have
+  no header any more and look like the page: a block with content of its
+  own is a quiet panel, and columns and titled sections show only what
+  they hold. A block's rich text (its `HTMLField`s) is typed in place, in
+  the same document as the text around it. Hovering a block shows a tab
+  with its icon and name, which drags the block, and its settings and
+  actions on the other corner. A block's `title_field` is typed above its
+  content, which folds away under a caret.
+- **Style blocks in the editor.** The new `BLOCK_EDITOR_CSS` setting adds
+  stylesheets to the block editor that style blocks by type
+  (`.cs-block[data-block-type="callout"]`), so it looks more like your
+  site. Check `content_studio.E076` reports a stylesheet that is missing.
+
 ## 1.41.0 (2026-12-15)
 
 ### Features

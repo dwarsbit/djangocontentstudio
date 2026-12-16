@@ -41,7 +41,7 @@ content_studio/
 ├── favorites.py         # Main menu favorites (MAIN_MENU_FAVORITES): the api/favorites endpoints over MenuFavorite in contrib preferences (list/create/delete/order, tenant-scoped, drops missing objects) and the discover info for favorites and recent (MAIN_MENU_RECENT); without the preferences app the frontend keeps favorites in local storage (hooks/use-favorites.ts), recent pages always (hooks/use-recent-items.ts)
 ├── conditions.py        # when= conditions: Q/Condition serialization and the evaluator mirrored by frontend/src/lib/conditions.ts (tests/conditions_cases.json keeps them in step)
 ├── fields.py            # Optional content fields (HTMLField, TagField, FlexField, ...)
-├── blocks.py            # BlockField and Block: an ordered list of content blocks; text_block (text between blocks, the document editor), max_depth/BLOCK_MAX_DEPTH (depth-limited cleaning and serialization, blocks may hold their own type), Meta.layout/title_field/preview, CustomBlockPreview, E018/E075
+├── blocks.py            # BlockField and Block: an ordered list of content blocks; text_block (text between blocks, the document editor), max_depth/BLOCK_MAX_DEPTH (depth-limited cleaning and serialization, blocks may hold their own type), Meta.layout/title_field/preview, CustomBlockPreview, BLOCK_EDITOR_CSS, E018/E075/E076
 ├── managers.py          # Managers for the base models (SingletonManager, SoftDeletableManager, PublishableQuerySet)
 ├── sanitizers.py        # HTML sanitizer (allowlist based on nh3)
 ├── file_types.py        # Upload types never accepted (HTML, SVG, XML, scripts), by every extension and the mimetypes table; used by the FileWidget uploads (uploads.py, UPLOAD_ALLOWED_EXTENSIONS) and the media library
@@ -385,7 +385,7 @@ Content Studio uses a widget system to render fields. Default mappings are defin
 - `JSONField` → `JSONWidget`
 - `HTMLField` → `RichTextWidget` (built into Content Studio)
 - `TagField` → `TagWidget` (built into Content Studio)
-- `BlockField` → `BlockWidget`, which picks `BlockEditorWidget` (Tiptap document editor in `frontend/src/components/widgets/block-editor/`, blocks ↔ ProseMirror doc in `convert.ts`) with a `text_block`, else `BlockListWidget` (card list in `block-widget/`). Blocks declare plain model fields and are not models
+- `BlockField` → `BlockWidget`, which picks `BlockEditorWidget` (Tiptap document editor in `frontend/src/components/widgets/block-editor/`, blocks ↔ ProseMirror doc in `convert.ts`; a block's HTMLFields are `csRich_*` nodes typed in place) with a `text_block`, else `BlockListWidget` (card list in `block-widget/`). Blocks declare plain model fields and are not models
 - `FlexField` → `JSONSchemaWidget`, `MultipleChoiceField` → `MultiSelectWidget`, `URLPathField` → `URLPathWidget`, `ColorField` → `ColorPickerWidget` (built into Content Studio)
 - `MediaField` / `ManyMediaField` → media picker widgets (built into the optional `content_studio.media_library` app)
 

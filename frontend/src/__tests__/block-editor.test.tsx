@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { getSchema } from "@tiptap/core";
+import { type Editor, getSchema } from "@tiptap/core";
 import { EditorState } from "@tiptap/pm/state";
 import { useEffect } from "react";
 import { useForm, type UseFormReturn } from "react-hook-form";
@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Form, FormField } from "@/components/ui/form";
 import { newBlockValue } from "@/components/widgets/block-editor/commands";
-import { placeAt } from "@/components/widgets/block-editor/context";
+import { inRichText, placeAt } from "@/components/widgets/block-editor/context";
 import {
   blocksToDoc,
   docToBlocks,
@@ -19,9 +19,13 @@ import {
   blockNodeName,
   buildSpec,
   getEditorExtensions,
+  richNodeName,
   slotNodeName,
 } from "@/components/widgets/block-editor/schema";
-import { filterItems } from "@/components/widgets/block-editor/slash-menu";
+import {
+  filterItems,
+  slashItems,
+} from "@/components/widgets/block-editor/slash-menu";
 import { BlockWidget } from "@/components/widgets/block-field-widget";
 import {
   type BlockDefinition,
@@ -350,6 +354,75 @@ describe("blocks and the document", () => {
   });
 });
 
+// A block with rich text of its own, typed in place, and a setting.
+const CALLOUT: BlockDefinition = {
+  name: "callout",
+  verbose_name: "Callout",
+  description: "",
+  icon: null,
+  fields: {
+    tone: { type: FieldType.CharField, verbose_name: "tone" },
+    text: { type: FieldType.HTMLField, verbose_name: "text" },
+  },
+};
+
+const RICH_FIELD = textList([TEXT, CALLOUT, COLUMNS, COLLAPSIBLE], {
+  verbose_name: "body",
+});
+
+describe("rich text in blocks", () => {
+  const callout = (html: string): BlockValue => ({
+    id: "n1",
+    type: "callout",
+    data: { tone: "yellow", text: html },
+  });
+
+  it("types a block's HTML fields in place, and saves them back", () => {
+    const { spec, schema } = setUp(RICH_FIELD);
+    const value = [callout("<p>Hi <strong>there</strong></p>")];
+    const doc = blocksToDoc(spec, schema, value);
+    const block = doc.child(0);
+
+    expect(block.type.name).toBe(blockNodeName("callout"));
+    expect(block.child(0).type.name).toBe(richNodeName("callout", "text"));
+    expect(block.child(0).textContent).toBe("Hi there");
+    // The rest stays on the node, for the settings.
+    expect(block.attrs.data).toEqual({ tone: "yellow" });
+    expect(docToBlocks(spec, doc)).toEqual(value);
+  });
+
+  it("saves rich text that is only empty lines as an empty string", () => {
+    const { spec, schema } = setUp(RICH_FIELD);
+    const doc = blocksToDoc(spec, schema, [callout("")]);
+
+    expect(doc.child(0).child(0).childCount).toBe(1);
+    expect(docToBlocks(spec, doc)).toEqual([callout("")]);
+  });
+
+  it("offers only text styles in a block's rich text", () => {
+    const { spec, schema } = setUp(RICH_FIELD);
+    const doc = blocksToDoc(spec, schema, [callout("<p>Hi</p>")]);
+    const editor = {
+      state: EditorState.create({ doc }),
+      schema,
+    } as unknown as Editor;
+    const context = { spec, name: "body" };
+    // Inside the paragraph inside the rich text inside the block.
+    const inside = 3;
+    const items = slashItems(context, editor, inside, (key) => key);
+
+    expect(inRichText(spec, doc, inside)).toBe(true);
+    expect(inRichText(spec, doc, 0)).toBe(false);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((item) => item.group === "text")).toBe(true);
+    expect(
+      slashItems(context, editor, doc.content.size, (key) => key).some(
+        (item) => item.group === "blocks",
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("errors on blocks", () => {
   it("finds a block's errors by id, also inside blocks", () => {
     const errors = {
@@ -442,12 +515,13 @@ describe("BlockEditorWidget", () => {
 
     expect(await screen.findByText("Welcome")).toBeInTheDocument();
     expect(screen.getByText("Second")).toBeInTheDocument();
-    expect(screen.getAllByText("Image")).toHaveLength(2);
+    // Each image: its tab and its summary.
+    expect(screen.getAllByText("Image")).toHaveLength(4);
     expect(screen.getByDisplayValue("More")).toBeInTheDocument();
     expect(screen.getByText("Left")).toBeInTheDocument();
     expect(
-      screen.getByText("widgets.block_widget.unknown_type"),
-    ).toBeInTheDocument();
+      screen.getAllByText("widgets.block_widget.unknown_type").length,
+    ).toBeGreaterThan(0);
   });
 
   it("edits a block's title in its header", async () => {

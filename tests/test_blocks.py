@@ -4,6 +4,7 @@ field metadata and the API round trip.
 """
 
 import datetime
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -11,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.db import connection, models
 from django.template.loader import render_to_string
 from django.test import override_settings
+from django.urls import reverse
 from django.test.utils import CaptureQueriesContext
 
 from content_studio.blocks import (
@@ -20,6 +22,7 @@ from content_studio.blocks import (
     BlockList,
     CustomBlockPreview,
 )
+from content_studio.checks import check_block_editor_css
 from content_studio.fields import HTMLField
 from content_studio.serializers import ModelSerializer
 from tests.test_e2e_crud import AuthenticatedTestCase
@@ -1064,3 +1067,46 @@ class NestedBlockApiTests(AuthenticatedTestCase):
                 f"{self.url}/relations/{name}", {"search": ""}, format="json"
             )
             assert response.status_code == 400, name
+
+
+def test_block_editor_css_is_linked_on_the_admin_page(client, tmp_path):
+    (tmp_path / "studio").mkdir()
+    (tmp_path / "studio" / "blocks.css").write_text(".cs-block {}")
+
+    with override_settings(
+        STATICFILES_DIRS=[str(tmp_path)],
+        CONTENT_STUDIO={"BLOCK_EDITOR_CSS": "studio/blocks.css"},
+    ):
+        response = client.get(reverse("content_studio_web"))
+
+    assert re.search(
+        r'<link rel="stylesheet" href="/static/studio/blocks\.css\?v=', response.text
+    )
+
+
+def test_block_editor_css_setting_is_checked(tmp_path):
+    (tmp_path / "blocks.css").write_text(".cs-block {}")
+
+    def messages(value):
+        with override_settings(
+            STATICFILES_DIRS=[str(tmp_path)],
+            CONTENT_STUDIO={"BLOCK_EDITOR_CSS": value},
+        ):
+            return [(m.id, m.msg) for m in check_block_editor_css()]
+
+    assert messages(["blocks.css"]) == []
+    assert messages([]) == []
+    assert messages(["missing.css"]) == [
+        (
+            "content_studio.E076",
+            "The BLOCK_EDITOR_CSS setting names the static file 'missing.css', "
+            "which no static files finder has.",
+        )
+    ]
+    assert messages({"a": 1}) == [
+        (
+            "content_studio.E076",
+            "The BLOCK_EDITOR_CSS setting must be a list of paths in your static "
+            "files, not {'a': 1}.",
+        )
+    ]

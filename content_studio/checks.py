@@ -4367,6 +4367,19 @@ def check_custom_components(app_configs=None, **kwargs) -> list[checks.CheckMess
 
 
 @checks.register()
+def check_block_editor_css(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
+    """A BLOCK_EDITOR_CSS setting that is not a list of static files (E076)."""
+    from .blocks import block_editor_css_errors
+
+    hint = "Put the stylesheet in an app's static folder or STATICFILES_DIRS."
+
+    return [
+        checks.Error(message, hint=hint, id="content_studio.E076")
+        for message in block_editor_css_errors()
+    ]
+
+
+@checks.register()
 def check_branding(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
     """
     The site's branding: an accent color that is not a color, or an

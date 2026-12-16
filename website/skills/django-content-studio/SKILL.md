@@ -640,7 +640,9 @@ https://djangocontentstudio.org/docs/analytics.md.
   the field is a list of cards. Block `Meta`: `layout = "columns"`,
   `title_field = "title"`, `preview = "line" | "image" | "text"` or a
   `CustomBlockPreview`. Nesting depth: `BLOCK_MAX_DEPTH` (default 3) or
-  `BlockField(max_depth=...)`.
+  `BlockField(max_depth=...)`. In the document editor a block's
+  `HTMLField`s are typed in place; style blocks by type with
+  `BLOCK_EDITOR_CSS` (`.cs-block[data-block-type="callout"]`).
   Docs: https://djangocontentstudio.org/docs/block-fields.md.
 
 ## Other features

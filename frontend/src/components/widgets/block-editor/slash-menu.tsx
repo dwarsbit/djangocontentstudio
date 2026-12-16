@@ -17,7 +17,12 @@ import { BlockIcon } from "@/components/widgets/block-widget/block-icon";
 import type { BlockDefinition } from "@/types";
 
 import { blocksFor, insertBlock, newBlockNode } from "./commands";
-import { type BlockEditorContextValue, definitionIn, placeAt } from "./context";
+import {
+  type BlockEditorContextValue,
+  definitionIn,
+  inRichText,
+  placeAt,
+} from "./context";
 import { textBlockOf } from "./schema";
 import {
   type SlashMenuHandle,
@@ -99,7 +104,10 @@ export function slashItems(
   translate: (key: string) => string,
 ): SlashItem[] {
   const place = placeAt(context, editor.state.doc, pos);
-  const text: SlashItem[] = textBlockOf(place.field)
+  const takesText =
+    !!textBlockOf(place.field) ||
+    inRichText(context.spec, editor.state.doc, pos);
+  const text: SlashItem[] = takesText
     ? TEXT_STYLES.map((style) => ({
         key: style.key,
         group: "text",

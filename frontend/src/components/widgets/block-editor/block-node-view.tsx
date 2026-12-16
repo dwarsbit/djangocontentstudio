@@ -1,3 +1,4 @@
+import { NodeSelection } from "@tiptap/pm/state";
 import {
   NodeViewContent,
   type NodeViewProps,
@@ -7,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
+  PiCaretDownBold,
   PiDotsThreeBold,
   PiSlidersHorizontalBold,
   PiWarningBold,
@@ -35,13 +37,17 @@ import type { BlockDefinition, BlockValue, Model } from "@/types";
 import { BlockPreviewBody } from "./block-preview";
 import { duplicateNode, moveNode, removeNode } from "./commands";
 import { definitionIn, placeAt, useBlockEditor } from "./context";
+import { startDrag } from "./drag";
 import type { BlockErrors } from "./errors";
-import { blockFieldsOf, UNKNOWN_BLOCK } from "./schema";
+import { blockFieldsOf, partsOf, richFieldsOf, UNKNOWN_BLOCK } from "./schema";
 
 /**
- * A block in the editor: a header with its icon, name, title and
- * actions; its preview or summary; and, for a block with block fields,
- * the lists of those fields (its slots), edited in place.
+ * A block in the editor, drawn like the page: no header. Its rich text
+ * fields and lists (its parts) are edited in place; a block without
+ * parts shows its preview or summary. Hovering it shows a tab with its
+ * icon and name (also the drag handle) and, on the other corner, its
+ * settings and actions. A title field is typed in place above the parts,
+ * which then fold away under a caret.
  */
 export function BlockNodeView({
   node,
@@ -52,6 +58,9 @@ export function BlockNodeView({
 }: NodeViewProps) {
   const { t } = useTranslation();
   const context = useBlockEditor();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const pos = getPos();
   const isUnknown = node.type.name === UNKNOWN_BLOCK;
   const type = isUnknown
@@ -70,11 +79,12 @@ export function BlockNodeView({
     ? t("widgets.block_widget.unknown_type", { type })
     : (definition?.verbose_name ?? type);
   const isContainer = !isUnknown && node.childCount > 0;
+  const parts = definition && !isUnknown ? partsOf(definition) : [];
+  const richParts = definition ? richFieldsOf(definition) : [];
   const titleField = definition?.title_field ?? null;
   const settingsFields = definition
     ? Object.keys(definition.fields).filter(
-        (name) =>
-          !blockFieldsOf(definition).includes(name) && name !== titleField,
+        (name) => !parts.includes(name) && name !== titleField,
       )
     : [];
   const preview = definition?.preview ?? null;
@@ -87,9 +97,27 @@ export function BlockNodeView({
   const layout = definition?.layout ?? null;
   const setData = (next: Record<string, unknown>) =>
     updateAttributes({ data: next });
+  const isLine = preview === "line" && !!definition && !isContainer;
+  // A quiet panel for blocks that hold content of their own; layout
+  // blocks (columns, a titled section) draw only what they hold.
+  const look = isLine
+    ? "cs-block-line"
+    : titleField || (isContainer && richParts.length === 0)
+      ? "cs-block-plain"
+      : "cs-block-panel";
+
+  const fieldErrors = Object.entries(errors?.fields ?? {}).filter(
+    ([name]) => !definition || !blockFieldsOf(definition).includes(name),
+  );
+  const hasErrors = !!errors?.message || fieldErrors.length > 0;
+  // Errors of fields typed in place: under the block (the others show
+  // in the settings).
+  const inlineErrors = fieldErrors.filter(
+    ([name]) => richParts.includes(name) || name === titleField,
+  );
 
   const actions = editable && pos !== undefined && (
-    <DropdownMenu>
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
@@ -131,6 +159,8 @@ export function BlockNodeView({
 
   const settings = definition && settingsFields.length > 0 && place && (
     <BlockSettings
+      open={settingsOpen}
+      onOpenChange={setSettingsOpen}
       label={label}
       definition={definition}
       fields={settingsFields}
@@ -143,72 +173,104 @@ export function BlockNodeView({
     />
   );
 
-  const hasErrors =
-    !!errors &&
-    (!!errors.message ||
-      Object.keys(errors.fields).some(
-        (name) => !definition || !blockFieldsOf(definition).includes(name),
-      ));
+  const select = () => {
+    if (pos === undefined) {
+      return;
+    }
+    const { view } = editor;
 
-  // A line: no card, the header shows on hover and when selected.
-  if (preview === "line" && definition && !isContainer) {
-    return (
-      <NodeViewWrapper
+    view.dispatch(
+      view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)),
+    );
+    view.focus();
+  };
+
+  const chrome = (
+    <div
+      contentEditable={false}
+      className="cs-block-chrome"
+      data-open={settingsOpen || menuOpen ? "" : undefined}
+    >
+      <button
+        type="button"
+        draggable={editable}
         className={cn(
-          "cs-block group/block relative my-2 rounded-md py-2",
-          selected && "ring-2 ring-ring",
-          hasErrors && "ring-2 ring-destructive",
+          "cs-block-tab absolute left-2 -top-3 z-10 h-6 flex items-center gap-1.5 rounded-md border bg-card px-2 text-xs font-medium shadow-xs select-none outline-none",
+          editable && "cursor-grab active:cursor-grabbing",
+          "focus-visible:ring-2 focus-visible:ring-ring",
+          hasErrors && "border-destructive text-destructive",
         )}
-        data-block-id={id}
-        data-testid="editor-block"
+        aria-label={t("widgets.block_editor.drag_block", { block: label })}
+        onDragStart={(event) => {
+          const dom = pos === undefined ? null : editor.view.nodeDOM(pos);
+
+          if (pos !== undefined && dom instanceof HTMLElement) {
+            startDrag(editor.view, { pos, dom }, event);
+          }
+        }}
+        onClick={select}
       >
-        <div
-          contentEditable={false}
-          className="absolute right-1 -top-3 z-10 flex items-center gap-1 rounded-md border bg-card px-1.5 py-0.5 shadow-xs opacity-0 transition-opacity group-hover/block:opacity-100 group-focus-within/block:opacity-100 pointer-coarse:opacity-100"
-        >
-          <BlockIcon icon={definition.icon} className="text-xs size-3" />
-          <span className="text-xs font-medium">{label}</span>
+        {definition && !isUnknown ? (
+          <BlockIcon
+            icon={definition.icon}
+            className="text-xs size-3 text-muted-foreground"
+          />
+        ) : (
+          <PiWarningBold aria-hidden className="size-3" />
+        )}
+        {label}
+      </button>
+      {(settings || actions) && (
+        <div className="absolute right-2 -top-3.5 z-10 flex items-center rounded-md border bg-card p-px shadow-xs">
           {settings}
           {actions}
         </div>
-        <BlockPreviewBody
-          preview={preview}
-          definition={definition}
-          block={block}
-        />
-      </NodeViewWrapper>
-    );
-  }
+      )}
+    </div>
+  );
 
   return (
     <NodeViewWrapper
       className={cn(
-        "cs-block my-3 rounded-lg border bg-card shadow-xs",
-        selected && "ring-2 ring-ring",
-        hasErrors && "border-destructive",
+        "cs-block relative",
+        look,
+        selected && "cs-selected",
+        hasErrors && "cs-error",
       )}
       data-block-id={id}
+      data-block-type={type}
       data-testid="editor-block"
     >
-      <div
-        contentEditable={false}
-        className={cn(
-          "flex items-center gap-1.5 py-1.5 px-2 select-none",
-          isContainer && "border-b bg-muted rounded-t-lg",
-        )}
-      >
-        <span className="size-6 shrink-0 flex items-center justify-center rounded-md bg-accent text-accent-foreground">
-          {definition && !isUnknown ? (
-            <BlockIcon icon={definition.icon} className="text-sm size-3.5" />
-          ) : (
-            <PiWarningBold aria-hidden className="size-3.5" />
+      {chrome}
+      {titleField && definition && (
+        <div
+          contentEditable={false}
+          className="flex items-center gap-1 py-0.5 select-none"
+        >
+          {isContainer && (
+            <button
+              type="button"
+              className="size-6 shrink-0 flex items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/5 hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-expanded={!collapsed}
+              aria-label={t(
+                collapsed
+                  ? "widgets.block_widget.expand"
+                  : "widgets.block_widget.collapse",
+                { block: label },
+              )}
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              <PiCaretDownBold
+                className={cn(
+                  "size-3.5 transition-transform",
+                  collapsed && "-rotate-90",
+                )}
+              />
+            </button>
           )}
-        </span>
-        <span className="font-semibold text-sm shrink-0">{label}</span>
-        {titleField && definition ? (
           <input
             type="text"
-            className="flex-1 min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground border-b border-transparent focus:border-ring"
+            className="flex-1 min-w-0 bg-transparent text-base font-semibold outline-none placeholder:text-muted-foreground placeholder:font-normal"
             value={typeof data[titleField] === "string" ? data[titleField] : ""}
             placeholder={
               definition.fields[titleField]?.verbose_name ??
@@ -222,37 +284,63 @@ export function BlockNodeView({
               setData({ ...data, [titleField]: event.target.value })
             }
           />
-        ) : (
-          <span className="flex-1 min-w-0 truncate text-sm text-muted-foreground">
-            {preview ? "" : summary}
-          </span>
-        )}
-        {settings}
-        {actions}
-      </div>
-      {errors?.message && (
-        <p
-          contentEditable={false}
-          className="px-3 pt-2 text-sm text-destructive"
-        >
-          {errors.message}
-        </p>
+        </div>
       )}
-      {preview && definition && !isContainer && (
-        <BlockPreviewBody
-          preview={preview}
-          definition={definition}
-          block={block}
-          className="p-3 border-t"
-        />
+      {!isContainer && (
+        <div
+          contentEditable={false}
+          className="select-none"
+          onDoubleClick={() => settings && setSettingsOpen(true)}
+        >
+          {preview && definition ? (
+            <BlockPreviewBody
+              preview={preview}
+              definition={definition}
+              block={block}
+            />
+          ) : (
+            <div className="flex items-center gap-2 text-sm min-h-6">
+              {definition && !isUnknown ? (
+                <BlockIcon
+                  icon={definition.icon}
+                  className="text-sm size-3.5 text-muted-foreground"
+                />
+              ) : (
+                <PiWarningBold
+                  aria-hidden
+                  className="size-3.5 text-muted-foreground"
+                />
+              )}
+              <span className="font-medium shrink-0">{label}</span>
+              <span className="truncate text-muted-foreground">{summary}</span>
+            </div>
+          )}
+        </div>
       )}
       {isContainer && (
         <NodeViewContent
           className={cn(
-            "cs-block-slots p-3",
+            "cs-block-parts",
+            titleField && "cs-block-body",
+            collapsed && "hidden",
             layout === "columns" && node.childCount > 1 && "cs-layout-columns",
           )}
         />
+      )}
+      {(errors?.message || inlineErrors.length > 0) && (
+        <div
+          contentEditable={false}
+          className="mt-2 space-y-0.5 text-sm text-destructive"
+        >
+          {errors?.message && <p>{errors.message}</p>}
+          {inlineErrors.map(([name, message]) => (
+            <p key={name}>
+              {parts.length + (titleField ? 1 : 0) > 1 &&
+                `${definition?.fields[name]?.verbose_name ?? name}: `}
+              {message}
+            </p>
+          ))}
+        </div>
       )}
     </NodeViewWrapper>
   );
@@ -263,6 +351,8 @@ export function BlockNodeView({
  * a form of their own; each change goes into the block's node.
  */
 function BlockSettings({
+  open,
+  onOpenChange,
   label,
   definition,
   fields,
@@ -273,6 +363,8 @@ function BlockSettings({
   disabled,
   onChange,
 }: {
+  open: boolean;
+  onOpenChange(open: boolean): void;
   label: string;
   definition: BlockDefinition;
   fields: string[];
@@ -284,11 +376,10 @@ function BlockSettings({
   onChange(data: Record<string, unknown>): void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const fieldErrors = fields.filter((name) => errors?.fields[name]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
           type="button"

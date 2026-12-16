@@ -494,6 +494,7 @@
       "add": "Ajouter {{block}}",
       "insert": "Ajouter un bloc",
       "drag": "Glisser pour déplacer, cliquer pour sélectionner",
+      "drag_block": "Faites glisser {{block}} pour le déplacer, cliquez pour le sélectionner",
       "group_blocks": "Blocs",
       "group_text": "Texte",
       "errors_one": "{{count}} bloc contient des erreurs",

@@ -1,0 +1,10 @@
+/* The block editor's look of the demo's blocks (BLOCK_EDITOR_CSS). */
+.cs-block[data-block-type="callout"] {
+  background: #fdf1b8;
+  color: #3b3205;
+}
+
+.dark .cs-block[data-block-type="callout"] {
+  background: oklch(0.45 0.08 95 / 0.45);
+  color: inherit;
+}

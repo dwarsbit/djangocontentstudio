@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { blocksFor, insertBlock, newBlockNode } from "./commands";
 import { type BlockEditorContextValue, definitionIn, placeAt } from "./context";
 import { startDrag, type Unit, unitAt } from "./drag";
+import { isTextNode } from "./schema";
 
 /**
  * The handle beside the line or block under the pointer: "+" adds a
@@ -92,6 +93,12 @@ export function Gutter({
   // Inside a block there is little room: only the grip. Its lists add
   // blocks with "/" or their own button.
   const nested = place.depth > 0;
+  // A block drags by its own tab: the gutter only adds after it.
+  const isBlock = !isTextNode(node);
+
+  if (nested && isBlock) {
+    return null;
+  }
   const choices = nested ? [] : blocksFor(context, editor, after);
   // Lines of text: the handle sits by the first line.
   const lineHeight = node.isTextblock
@@ -146,29 +153,31 @@ export function Gutter({
       ) : (
         <span className="size-6" />
       )}
-      <button
-        type="button"
-        draggable
-        aria-label={t("widgets.block_editor.drag")}
-        className={cn(
-          "size-6 flex items-center justify-center rounded-md text-muted-foreground outline-none",
-          "cursor-grab active:cursor-grabbing hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-        )}
-        onDragStart={(event) => startDrag(editor.view, unit, event)}
-        onDragEnd={() => setUnit(null)}
-        onClick={() => {
-          const { view } = editor;
+      {!isBlock && (
+        <button
+          type="button"
+          draggable
+          aria-label={t("widgets.block_editor.drag")}
+          className={cn(
+            "size-6 flex items-center justify-center rounded-md text-muted-foreground outline-none",
+            "cursor-grab active:cursor-grabbing hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+          onDragStart={(event) => startDrag(editor.view, unit, event)}
+          onDragEnd={() => setUnit(null)}
+          onClick={() => {
+            const { view } = editor;
 
-          view.dispatch(
-            view.state.tr.setSelection(
-              NodeSelection.create(view.state.doc, unit.pos),
-            ),
-          );
-          view.focus();
-        }}
-      >
-        <PiDotsSixVerticalBold className="size-3.5" />
-      </button>
+            view.dispatch(
+              view.state.tr.setSelection(
+                NodeSelection.create(view.state.doc, unit.pos),
+              ),
+            );
+            view.focus();
+          }}
+        >
+          <PiDotsSixVerticalBold className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }

@@ -27,6 +27,7 @@ from .admin import (
     get_site_extensions,
     is_menu_item_extension,
 )
+from .blocks import block_editor_css_urls
 from .exceptions import NotConfigured
 from .favorites import favorites_info, recent_info
 from .extensions import MainMenuButton
@@ -81,6 +82,8 @@ class ContentStudioWebAppView(TemplateView):
         context["page_title"] = branding.get_page_title(site, self.request)
         context["favicon"] = branding.asset_url(site.site_favicon)
         context["accent_css"] = branding.accent_css(site)
+        # The project's stylesheets for blocks in the block editor.
+        context["block_editor_css"] = block_editor_css_urls()
         # The editor's language (content_studio.languages picked it) and
         # the ones the language picker offers.
         language = get_language()

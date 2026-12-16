@@ -485,6 +485,7 @@
       "add": "{{block}} toevoegen",
       "insert": "Blok toevoegen",
       "drag": "Sleep om te verplaatsen, klik om te selecteren",
+      "drag_block": "Sleep {{block}} om te verplaatsen, klik om te selecteren",
       "group_blocks": "Blokken",
       "group_text": "Tekst",
       "errors_one": "{{count}} blok heeft fouten",

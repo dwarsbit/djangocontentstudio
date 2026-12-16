@@ -17,7 +17,8 @@
     <link rel="stylesheet" crossorigin href="{% static 'content_studio/assets/index.css' %}?v={{ asset_token }}">
     <link rel="stylesheet" crossorigin href="{% static 'content_studio/fonts/inter/index.css' %}?v={{ asset_token }}">
     <link rel="stylesheet" crossorigin href="{% static 'content_studio/icons/pi/style.css' %}?v={{ asset_token }}">
-    {% if accent_css %}<style id="dcs-accent">{{ accent_css }}</style>{% endif %}
+    {% for href in block_editor_css %}<link rel="stylesheet" href="{{ href }}?v={{ asset_token }}">
+    {% endfor %}{% if accent_css %}<style id="dcs-accent">{{ accent_css }}</style>{% endif %}
     {{ languages|json_script:"dcs-languages" }}
 </head>
 <body>
