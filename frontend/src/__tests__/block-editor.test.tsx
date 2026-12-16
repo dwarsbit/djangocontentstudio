@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { type Editor, getSchema } from "@tiptap/core";
 import { EditorState } from "@tiptap/pm/state";
 import { useEffect } from "react";
@@ -21,6 +27,7 @@ import {
   getEditorExtensions,
   richNodeName,
   slotNodeName,
+  styleAttributesOf,
 } from "@/components/widgets/block-editor/schema";
 import {
   filterItems,
@@ -43,6 +50,7 @@ vi.mock("@/hooks/use-admin-info", () => ({
       widgets: {
         [FieldType.CharField]: { name: FieldWidget.InputWidget },
         [FieldType.TextField]: { name: FieldWidget.TextAreaWidget },
+        [FieldType.BooleanField]: { name: FieldWidget.CheckboxWidget },
       },
     },
   }),
@@ -466,6 +474,77 @@ describe("the / menu", () => {
   });
 });
 
+// A panel styled by its choice and boolean values.
+const PANEL: BlockDefinition = {
+  name: "panel",
+  verbose_name: "Panel",
+  description: "",
+  icon: null,
+  fields: {
+    text_color: {
+      type: FieldType.CharField,
+      verbose_name: "text color",
+      choices: [
+        ["yellow", "Yellow"],
+        ["gray", "Gray"],
+      ],
+      default: "yellow",
+    },
+    size: {
+      type: FieldType.IntegerField,
+      verbose_name: "size",
+      choices: [
+        [1, "Small"],
+        [2, "Large"],
+      ] as unknown as [string, string][],
+    },
+    wide: { type: FieldType.BooleanField, verbose_name: "wide" },
+    // Clash with the editor's own attributes: left out.
+    type: {
+      type: FieldType.CharField,
+      verbose_name: "type",
+      choices: [["a", "A"]],
+    },
+    caption: { type: FieldType.CharField, verbose_name: "caption" },
+    note: { type: FieldType.TextField, verbose_name: "note" },
+    body: { type: FieldType.HTMLField, verbose_name: "body" },
+    author: {
+      type: "ForeignKey" as FieldType,
+      verbose_name: "author",
+    },
+  },
+};
+
+describe("style attributes", () => {
+  it("puts choice and boolean values on the block", () => {
+    expect(
+      styleAttributesOf(PANEL, {
+        text_color: "gray",
+        size: 2,
+        wide: false,
+        type: "a",
+        caption: "Hello",
+        note: "Some text",
+        body: "<p>Hi</p>",
+        author: 3,
+      }),
+    ).toEqual({
+      "data-block-text-color": "gray",
+      "data-block-size": "2",
+      "data-block-wide": "false",
+    });
+  });
+
+  it("uses the default while a field has no value", () => {
+    expect(styleAttributesOf(PANEL, {})).toEqual({
+      "data-block-text-color": "yellow",
+    });
+    expect(styleAttributesOf(PANEL, { text_color: "", wide: null })).toEqual({
+      "data-block-text-color": "yellow",
+    });
+  });
+});
+
 let form: UseFormReturn<{ body: BlockValue[] }>;
 
 function Harness({
@@ -538,6 +617,45 @@ describe("BlockEditorWidget", () => {
     expect(form.getValues("body").map((block) => block.id)).toEqual(
       PAGE.map((block) => block.id),
     );
+  });
+
+  it("styles a block by its choice values, live", async () => {
+    render(
+      <Harness
+        body={[
+          { id: "p1", type: "panel", data: { text_color: "gray", wide: true } },
+          { id: "p2", type: "panel", data: { caption: "New" } },
+        ]}
+        field={textList([TEXT, PANEL])}
+      />,
+    );
+
+    const [first, second] = await screen.findAllByTestId("editor-block");
+
+    expect(first).toHaveAttribute("data-block-text-color", "gray");
+    expect(first).toHaveAttribute("data-block-wide", "true");
+    expect(first).toHaveAttribute("data-block-type", "panel");
+    expect(first).toHaveAttribute("data-block-id", "p1");
+    expect(first).not.toHaveAttribute("data-block-caption");
+    expect(first).not.toHaveAttribute("data-block-body");
+    expect(first).not.toHaveAttribute("data-block-author");
+    // A new block: the field's default.
+    expect(second).toHaveAttribute("data-block-text-color", "yellow");
+    expect(second).not.toHaveAttribute("data-block-wide");
+
+    // A change in the block's settings changes the attribute.
+    fireEvent.click(
+      within(first).getByRole("button", {
+        name: "widgets.block_editor.settings:Panel",
+      }),
+    );
+    const settings = await screen.findByTestId("block-settings");
+
+    fireEvent.click(within(settings).getByRole("checkbox"));
+    await waitFor(() =>
+      expect(first).toHaveAttribute("data-block-wide", "false"),
+    );
+    expect(form.getValues("body")[0].data.wide).toBe(false);
   });
 
   it("shows the list of cards for a field without a text block", () => {

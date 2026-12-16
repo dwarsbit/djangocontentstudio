@@ -21,6 +21,8 @@ from content_studio.blocks import (
     BlockField,
     BlockList,
     CustomBlockPreview,
+    style_attribute_name,
+    styled_by_value,
 )
 from content_studio.checks import check_block_editor_css
 from content_studio.fields import HTMLField
@@ -1109,4 +1111,54 @@ def test_block_editor_css_setting_is_checked(tmp_path):
             "The BLOCK_EDITOR_CSS setting must be a list of paths in your static "
             "files, not {'a': 1}.",
         )
+    ]
+
+
+class StyledBlock(Block):
+    # Clashes with the editor's own data-block-type.
+    type = models.CharField(max_length=10, choices=[("a", "A"), ("b", "B")])
+    ID = models.BooleanField(default=False)
+    text_color = models.CharField(max_length=10, choices=[("gray", "Gray")])
+    # Not styled by value, so no clash.
+    id = models.CharField(max_length=10, blank=True)
+
+    class Meta:
+        name = "styled"
+
+
+def test_style_attribute_names_match_the_editor():
+    assert style_attribute_name("text_color") == "text-color"
+    assert style_attribute_name("ID") == "id"
+    fields = StyledBlock.base_fields
+    assert styled_by_value(fields["type"])
+    assert styled_by_value(fields["ID"])
+    assert not styled_by_value(fields["id"])
+
+
+def test_fields_clashing_with_the_editors_attributes_warn_with_block_editor_css(
+    tmp_path,
+):
+    (tmp_path / "blocks.css").write_text(".cs-block {}")
+    field = BlockField(blocks=[StyledBlock])
+
+    # Without a stylesheet, nothing reads the attributes.
+    assert check_ids(field) == []
+
+    with override_settings(
+        STATICFILES_DIRS=[str(tmp_path)],
+        CONTENT_STUDIO={"BLOCK_EDITOR_CSS": ["blocks.css"]},
+    ):
+        messages = [(m.id, m.msg) for m in field.check()]
+
+    assert messages == [
+        (
+            "content_studio.W049",
+            "StyledBlock.type: the block editor sets data-block-type itself, so "
+            "this field's value is not on the block for BLOCK_EDITOR_CSS.",
+        ),
+        (
+            "content_studio.W049",
+            "StyledBlock.ID: the block editor sets data-block-id itself, so "
+            "this field's value is not on the block for BLOCK_EDITOR_CSS.",
+        ),
     ]

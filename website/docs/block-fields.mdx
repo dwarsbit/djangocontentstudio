@@ -224,7 +224,10 @@ shows only what it holds. To make blocks look more like your site, add a
 stylesheet for the editor with the
 [`BLOCK_EDITOR_CSS`](/docs/settings#block_editor_css) setting. Each block
 is a `.cs-block` element with its type in `data-block-type`, and dark mode
-adds a `dark` class to the page:
+adds a `dark` class to the page. The values of a block's fields with
+`choices` and its `BooleanField`s are on the block too, as
+`data-block-<field>` with underscores as dashes, so you can style blocks
+by what editors pick:
 
 ```python
 # settings.py
@@ -245,6 +248,40 @@ CONTENT_STUDIO = {
   color: inherit;
 }
 ```
+
+For a panel block with a `color` field and a divider with `weight` and
+`color` fields, each with choices:
+
+```html
+<div class="cs-block" data-block-type="panel" data-block-color="gray">
+<div class="cs-block" data-block-type="divider" data-block-weight="thick" data-block-color="yellow">
+```
+
+```css
+.cs-block[data-block-type="panel"][data-block-color="yellow"] {
+  background: #fff700;
+}
+
+.cs-block[data-block-type="panel"][data-block-color="gray"] {
+  background: #f0f0f0;
+}
+
+/* A block with preview = "line" draws an hr. */
+.cs-block[data-block-type="divider"][data-block-weight="thick"] hr {
+  border-top-width: 4px;
+}
+
+.cs-block[data-block-type="divider"][data-block-color="black"] hr {
+  border-color: #1d1d1c;
+}
+```
+
+The attribute changes as soon as an editor picks another value, and has
+the field's default while the field has no value, so a new block looks
+right at once. A `BooleanField` gives `"true"` or `"false"`. Other fields,
+such as text, rich text and relations, are not on the block. A field named
+`type` or `id` would clash with the editor's own attributes, so it is left
+out and system check `content_studio.W049` reports it.
 
 Keep to colors, borders and spacing on `.cs-block`: the admin's other
 class names may change between versions.

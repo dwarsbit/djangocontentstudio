@@ -427,6 +427,30 @@ def block_editor_css_errors() -> list[str]:
     ]
 
 
+# The data-block-* attributes the block editor sets itself.
+RESERVED_STYLE_NAMES = ("type", "id")
+
+
+def styled_by_value(field) -> bool:
+    """
+    Whether the block editor puts a field's value on its block as
+    data-block-<field>, for BLOCK_EDITOR_CSS: fields with choices and
+    BooleanFields, whose values are small and stable.
+    """
+    return isinstance(field, models.BooleanField) or bool(
+        getattr(field, "choices", None)
+    )
+
+
+def style_attribute_name(name: str) -> str:
+    """
+    A field's data-block-* name (without the prefix): lowercase, with
+    underscores as dashes. frontend block-editor/schema.ts
+    styleAttributeOf keeps the same rules.
+    """
+    return name.lower().replace("_", "-")
+
+
 def too_deep_message(max_depth: int) -> str:
     return ngettext(
         "Blocks go at most %(depth)d level deep.",
@@ -957,6 +981,22 @@ class BlockField(models.JSONField):
             names.add(block._meta.name)
 
             for name, field in block.base_fields.items():
+                if (
+                    styled_by_value(field)
+                    and style_attribute_name(name) in RESERVED_STYLE_NAMES
+                    and block_editor_css_paths()
+                ):
+                    attribute = style_attribute_name(name)
+                    errors.append(
+                        checks.Warning(
+                            f"{prefix}{block.__name__}.{name}: the block editor "
+                            f"sets data-block-{attribute} itself, so this field's "
+                            "value is not on the block for BLOCK_EDITOR_CSS.",
+                            hint="Rename the field to style blocks by its value.",
+                            obj=obj or self,
+                            id="content_studio.W049",
+                        )
+                    )
                 if isinstance(field, BlockField):
                     if level + 1 > max_depth:
                         # Too deep for blocks: fine when the list may stay

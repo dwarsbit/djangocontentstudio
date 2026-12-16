@@ -157,3 +157,4 @@ setting.
 | `content_studio.W046` | A field's [dependent choices](/docs/edit-page#dependent-choices) read a field that is not on the edit page, so editors can never change what the options depend on. |
 | `content_studio.W047` | [`FFMPEG_BINARY`](/docs/settings#ffmpeg_binary) set to a program that cannot be found or run, so videos get no thumbnails, size or duration. The default, `"ffmpeg"`, is not reported when FFmpeg is not installed. |
 | `content_studio.W048` | The [sessions app](/docs/profile#sessions) installed with another [`TOKEN_BACKEND`](/docs/settings#token_backend) than Content Studio's own, so the Security tab lists no sessions. |
+| `content_studio.W049` | A block field with `choices` or a `BooleanField` named `type` or `id` while [`BLOCK_EDITOR_CSS`](/docs/settings#block_editor_css) is set: it clashes with the block editor's own attributes, so its value is not on the block for [styling](/docs/block-fields#style-blocks). |

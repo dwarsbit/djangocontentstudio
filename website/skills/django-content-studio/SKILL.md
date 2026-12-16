@@ -642,7 +642,10 @@ https://djangocontentstudio.org/docs/analytics.md.
   `CustomBlockPreview`. Nesting depth: `BLOCK_MAX_DEPTH` (default 3) or
   `BlockField(max_depth=...)`. In the document editor a block's
   `HTMLField`s are typed in place; style blocks by type with
-  `BLOCK_EDITOR_CSS` (`.cs-block[data-block-type="callout"]`).
+  `BLOCK_EDITOR_CSS` (`.cs-block[data-block-type="callout"]`), and by
+  the values of choice and boolean fields as `data-block-<field>`
+  (`.cs-block[data-block-color="yellow"]`, W049 for a field named
+  `type` or `id`).
   Docs: https://djangocontentstudio.org/docs/block-fields.md.
 
 ## Other features

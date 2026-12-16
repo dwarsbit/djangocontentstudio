@@ -1,6 +1,18 @@
 # Changelog
 
-## 1.42.1 (unreleased)
+## 1.43.0 (unreleased)
+
+### Features
+
+- **Style blocks by their values.** In the block editor, a block's
+  fields with `choices` and its `BooleanField`s are on the block as
+  `data-block-<field>` (underscores as dashes, such as
+  `data-block-text-color`), so `BLOCK_EDITOR_CSS` can style a yellow
+  and a gray panel apart (`.cs-block[data-block-color="yellow"]`)
+  without a block type for each. The attribute changes as soon as the
+  editor picks another value, and shows the field's default while it
+  has none. Check `content_studio.W049` reports such a field named
+  `type` or `id`, which clashes with the editor's own attributes.
 
 ### Fixes
 
