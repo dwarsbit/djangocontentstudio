@@ -400,7 +400,8 @@ def run_command(*args):
 def test_command_makes_missing_thumbnails(media_root, monkeypatch):
     first = make_item(image_bytes(1000, 1000))
     second = make_item(image_bytes(800, 600))
-    make_item(b"%PDF-1.4", name="manual.pdf", type="file")
+    # Neither an image nor a PDF or video: not checked.
+    make_item(b"Read me", name="notes.txt", type="file")
     admin_site.get_thumbnail(first, "small")
 
     out, _ = run_command()
