@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.42.1 (unreleased)
+
+### Fixes
+
+- **Media files keep their extension.** The built-in media library
+  stored uploads under a bare UUID (`media/ec1eac6b-...`), so a download
+  from the site had no `.pdf` or `.docx`, and storages such as S3 served
+  it as `binary/octet-stream`, which a browser does not open inline.
+  New uploads are stored as `<uuid>.<extension>`, with the extension in
+  lowercase. Files stored earlier keep working under their old names.
+
 ## 1.42.0 (2026-12-16)
 
 ### Features

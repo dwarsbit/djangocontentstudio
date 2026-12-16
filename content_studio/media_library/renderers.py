@@ -67,8 +67,9 @@ def media_kind(name: str | None, type: str | None) -> str | None:
 
 def item_kind(item) -> str | None:
     """
-    media_kind of a media item. Its stored file name may have lost the
-    extension (the built-in media model names files by UUID), so a PDF
+    media_kind of a media item. Its stored file name may have no
+    extension (the built-in media model stored files under a bare UUID
+    before 1.42.1), so a PDF
     is also known by the item's name or its page count in metadata.
     """
     from .metadata import get_metadata_attr
