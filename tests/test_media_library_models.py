@@ -132,3 +132,58 @@ def test_an_item_without_a_file_deletes_quietly(media_root):
         media.delete()
 
     assert not Media.objects.exists()
+
+
+def test_stored_names_keep_the_extension_in_lowercase():
+    from content_studio.media_library.models import generate_uuid
+
+    name = generate_uuid(None, "Annual Report.PDF")
+    stem, extension = name.rsplit(".", 1)
+
+    assert extension == "pdf"
+    assert len(stem) == 36
+    assert generate_uuid(None, "Annual Report.PDF") != name
+    assert generate_uuid(None, "letter.final.docx").endswith(".docx")
+    assert generate_uuid(None, "../../photo.JPG").endswith(".jpg")
+    assert "/" not in generate_uuid(None, "../../photo.JPG")
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "README",  # no extension
+        "archive.",  # empty extension
+        "page.html",  # a type a browser runs
+        "drawing.svg",
+        "notes.verylongextension",  # longer than 10 characters
+        "photo.jp g",  # odd characters
+        "photo.jpé",
+        "",
+    ],
+)
+def test_stored_names_leave_off_unusable_extensions(filename):
+    from content_studio.media_library.models import generate_uuid
+
+    assert "." not in generate_uuid(None, filename)
+
+
+@pytest.mark.django_db
+def test_an_uploaded_file_is_stored_with_its_extension(media_root):
+    media = Media.objects.create(file=ContentFile(b"%PDF-1.4", name="Report.PDF"))
+
+    assert media.file.name.endswith(".pdf")
+    assert media.name == "Report"
+    assert stored(media)
+
+
+@pytest.mark.django_db
+def test_files_stored_without_an_extension_keep_working(media_root):
+    """Earlier versions stored files under a bare UUID."""
+    (media_root / "ec1eac6b-2d3c-4d0a-9d0e-4c1f0b8c7a11").write_bytes(b"file")
+    media = Media.objects.create(
+        file="ec1eac6b-2d3c-4d0a-9d0e-4c1f0b8c7a11", name="Report"
+    )
+    media.refresh_from_db()
+
+    assert media.file.name == "ec1eac6b-2d3c-4d0a-9d0e-4c1f0b8c7a11"
+    assert media.file.read() == b"file"

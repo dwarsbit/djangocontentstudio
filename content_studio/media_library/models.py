@@ -1,3 +1,4 @@
+import re
 import uuid
 
 from django.core.validators import MinLengthValidator
@@ -7,6 +8,7 @@ from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from ..fields import TagField
+from ..file_types import extension_of, is_active_file
 from ..models import ContentModel
 
 __all__ = [
@@ -15,8 +17,26 @@ __all__ = [
 ]
 
 
+# Extensions kept on stored names: short and plain, nothing to escape.
+SAFE_EXTENSION = re.compile(r"^[a-z0-9]{1,10}$")
+
+
 def generate_uuid(instance, filename):
-    return str(uuid.uuid4())
+    """
+    A random name for an uploaded file that keeps its extension in
+    lowercase ("<uuid>.pdf"): a download from the site gets a file name
+    with its extension, and storages such as S3 pick the Content-Type
+    from it. An extension that is long, has odd characters or is of a
+    type a browser runs is left off. Files stored under a bare UUID by
+    earlier versions keep working.
+    """
+    name = str(uuid.uuid4())
+    extension = extension_of(filename or "")
+
+    if SAFE_EXTENSION.match(extension) and not is_active_file(f"file.{extension}"):
+        return f"{name}.{extension}"
+
+    return name
 
 
 class Media(ContentModel):
