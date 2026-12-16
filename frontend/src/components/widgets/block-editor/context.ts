@@ -69,6 +69,28 @@ export function placeAt(
   return { field, depth, relationPrefix };
 }
 
+/** Whether a position is in a block's rich text (an HTML field). */
+export function inRichText(
+  spec: EditorSpec,
+  doc: PMNode,
+  pos: number,
+): boolean {
+  const $pos = doc.resolve(Math.max(0, Math.min(pos, doc.content.size)));
+
+  for (let level = $pos.depth; level > 0; level--) {
+    const name = $pos.node(level).type.name;
+
+    if (spec.riches.has(name)) {
+      return true;
+    }
+    if (spec.slots.has(name)) {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 /** A block type's definition as the list sends it, else the merged one. */
 export function definitionIn(
   spec: EditorSpec,

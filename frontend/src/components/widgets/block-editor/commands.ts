@@ -8,7 +8,7 @@ import {
 } from "@/components/widgets/block-widget/blocks";
 import type { BlockDefinition, BlockValue, ModelField } from "@/types";
 
-import { type BlockEditorContextValue, placeAt } from "./context";
+import { type BlockEditorContextValue, inRichText, placeAt } from "./context";
 import { listToNodes, nodesToList } from "./convert";
 import { blockFieldsOf, type EditorSpec, textBlockOf } from "./schema";
 
@@ -57,7 +57,8 @@ export function blocksFor(
   const $pos = editor.state.doc.resolve(pos);
   const list = listNodeAt($pos.depth, (depth) => $pos.node(depth), context);
 
-  if (place.field.too_deep) {
+  // A block's rich text takes text only.
+  if (place.field.too_deep || inRichText(context.spec, editor.state.doc, pos)) {
     return [];
   }
 

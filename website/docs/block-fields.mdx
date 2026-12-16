@@ -87,7 +87,7 @@ Set these on the block's `Meta`:
 | `template_name` | `"<app_label>/blocks/<name>.html"` | The template that renders the block. See [Render blocks in templates](#render-blocks-in-templates). |
 | `preview` | `None` | How the block shows in the document editor: `"line"`, `"image"`, `"text"` or a `CustomBlockPreview`. See [Previews](#previews). |
 | `layout` | `None` | `"columns"` shows the block's block fields side by side in the document editor. See [Columns](#columns). |
-| `title_field` | `None` | The name of a `CharField` of the block that editors type in the block's header in the document editor, such as a collapsible block's title. |
+| `title_field` | `None` | The name of a `CharField` of the block that editors type above the block's content in the document editor, such as a collapsible block's title. |
 
 Blocks inherit the fields of their parent blocks, but not their `Meta`.
 
@@ -206,10 +206,48 @@ same as without it. The `text_block` must be one of the field's blocks and
 have exactly one field, an `HTMLField`. Existing pages need no migration:
 their text blocks show as text.
 
-A block's fields show in a popover from the settings button on the block,
-and the block's `title_field`, if it has one, in the block's header.
-Blocks inside blocks take text where their block field has a
-`text_block`, and only blocks where it has none.
+Blocks look like the page, without a header. Editors type a block's rich
+text (its `HTMLField`s) in place, in the same document as the text around
+it, and the lists of blocks inside it too. Hovering a block shows a tab with
+its icon and name, which drags the block, and its settings and actions on
+the other corner. The block's other fields are in a popover from the
+settings button, and its `title_field`, if it has one, is typed in place
+above its content, which then folds away under a caret. Blocks inside
+blocks take text where their block field has a `text_block`, and only
+blocks where it has none.
+
+### Style blocks
+
+In the document editor, a block with content of its own, such as rich
+text or a preview, is a quiet panel, and a layout block, such as columns,
+shows only what it holds. To make blocks look more like your site, add a
+stylesheet for the editor with the
+[`BLOCK_EDITOR_CSS`](/docs/settings#block_editor_css) setting. Each block
+is a `.cs-block` element with its type in `data-block-type`, and dark mode
+adds a `dark` class to the page:
+
+```python
+# settings.py
+CONTENT_STUDIO = {
+    "BLOCK_EDITOR_CSS": ["blog/studio/blocks.css"],
+}
+```
+
+```css
+/* blog/static/blog/studio/blocks.css */
+.cs-block[data-block-type="callout"] {
+  background: #fdf1b8;
+  color: #3b3205;
+}
+
+.dark .cs-block[data-block-type="callout"] {
+  background: #4a4220;
+  color: inherit;
+}
+```
+
+Keep to colors, borders and spacing on `.cs-block`: the admin's other
+class names may change between versions.
 
 ### Columns
 
@@ -228,12 +266,12 @@ class ColumnsBlock(Block):
 
 ### Previews
 
-In the document editor, a block shows as a card with its name. Set
-`Meta.preview` to show more of it:
+In the document editor, a block without rich text or lists of its own
+shows its name and a summary. Set `Meta.preview` to show more of it:
 
 | Preview   | Shows                                                                |
 | --------- | -------------------------------------------------------------------- |
-| `"line"`  | A horizontal line, for a divider. The block's header shows on hover. |
+| `"line"`  | A horizontal line, for a divider.                                    |
 | `"image"` | The image of the block's first media field.                          |
 | `"text"`  | The block's first text, without markup.                              |
 

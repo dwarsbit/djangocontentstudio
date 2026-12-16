@@ -6,11 +6,113 @@
   padding-bottom: 0.75rem;
 }
 
-/* A block's lists, and a list's lines and blocks. */
-.cs-block-slots > [data-node-view-content-react] {
+/*
+ * Blocks look like the page: no header. Projects style them by type
+ * with an editor stylesheet (BLOCK_EDITOR_CSS), for example
+ * .cs-block[data-block-type="callout"] { background: #fdf1b8; }.
+ */
+.cs-block {
+  margin: 1rem 0;
+  border-radius: var(--radius-lg);
+}
+
+/* A block with content of its own: a quiet panel. */
+.cs-block-panel {
+  padding: 0.75rem 1rem;
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
+}
+
+/*
+ * A layout block (columns, a titled section): only what it holds. Its
+ * padding reaches into the margins, so the hover outline and the tab
+ * have room without moving the text.
+ */
+.cs-block-plain {
+  margin-left: -0.75rem;
+  margin-right: -0.75rem;
+  padding: 0.75rem;
+}
+
+.cs-block-line {
+  padding: 0.5rem 0;
+}
+
+/* The hovered block (innermost), the selected one, and errors. */
+.cs-block.cs-hover {
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ring) 70%, transparent);
+}
+
+.cs-block.cs-selected {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.cs-block.cs-error {
+  box-shadow: 0 0 0 2px var(--destructive);
+}
+
+/* The tab (icon, name, drag) and the actions: on hover only. */
+.cs-block-chrome {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+.cs-block.cs-hover > .cs-block-chrome,
+.cs-block.cs-selected > .cs-block-chrome,
+.cs-block.cs-error > .cs-block-chrome,
+.cs-block-chrome:focus-within,
+.cs-block-chrome[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .cs-block-chrome {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* A block's parts (rich text and lists), and a list's lines and blocks. */
+.cs-block-parts > [data-node-view-content-react] {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.cs-block-parts > [data-node-view-content-react] > .react-renderer > .cs-block,
+.cs-slot-content > [data-node-view-content-react] > :first-child > .cs-block {
+  margin-top: 0;
+}
+
+/* The parts under a title: indented, folding away under the caret. */
+.cs-block-body {
+  margin: 0.25rem 0 0.25rem 0.6875rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}
+
+/* A block's rich text: typed in place, its name while it is empty. */
+.cs-rich {
+  position: relative;
+  min-height: 1.5rem;
+}
+
+.cs-rich > :first-child {
+  margin-top: 0;
+}
+
+.cs-rich > :last-child {
+  margin-bottom: 0;
+}
+
+.cs-rich:has(> p:only-child > br:only-child)::before {
+  content: attr(data-label);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--muted-foreground);
+  pointer-events: none;
 }
 
 /* Lists side by side (Meta.layout = "columns"). */
@@ -21,9 +123,40 @@
   gap: 0.75rem;
 }
 
-.cs-layout-columns > [data-node-view-content-react] > .cs-block {
+.cs-layout-columns > [data-node-view-content-react] > *,
+.cs-layout-columns > [data-node-view-content-react] > * > .cs-block {
   margin-top: 0;
   margin-bottom: 0;
+  min-width: 0;
+}
+
+/* Column guides: while the pointer is over the columns. */
+.cs-layout-columns > [data-node-view-content-react] > * {
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.cs-block:hover .cs-layout-columns > [data-node-view-content-react] > * {
+  outline-color: var(--border);
+}
+
+/* The button that adds a block to a list of blocks: on hover. */
+.cs-list-add {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.cs-block:hover .cs-list-add,
+.cs-list-add:focus-within,
+.cs-slot-empty .cs-list-add {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .cs-list-add {
+    opacity: 1;
+  }
 }
 
 /* A list that takes text: a line to type on, even when empty. */

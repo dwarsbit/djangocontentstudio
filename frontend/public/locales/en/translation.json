@@ -485,6 +485,7 @@
       "add": "Add {{block}}",
       "insert": "Add a block",
       "drag": "Drag to move, click to select",
+      "drag_block": "Drag {{block}} to move, click to select",
       "group_blocks": "Blocks",
       "group_text": "Text",
       "errors_one": "{{count}} block has errors",

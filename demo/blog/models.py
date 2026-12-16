@@ -256,12 +256,28 @@ class DividerBlock(Block):
         preview = "line"
 
 
+class CalloutBlock(Block):
+    """Text in a colored panel; demo/blog/static/blog/studio/blocks.css colors it."""
+
+    text = HTMLField()
+
+    class Meta:
+        description = "Highlighted text in a colored panel"
+        icon = "ph-bold ph-square"
+
+
 class ColumnsBlock(Block):
     left = BlockField(
-        blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True, max_num=4
+        blocks=[TextBlock, ImageBlock, CalloutBlock],
+        text_block=TextBlock,
+        blank=True,
+        max_num=4,
     )
     right = BlockField(
-        blocks=[TextBlock, ImageBlock], text_block=TextBlock, blank=True, max_num=4
+        blocks=[TextBlock, ImageBlock, CalloutBlock],
+        text_block=TextBlock,
+        blank=True,
+        max_num=4,
     )
 
     class Meta:
@@ -302,7 +318,14 @@ class Guide(models.Model):
 
     title = models.CharField(max_length=200)
     content = BlockField(
-        blocks=[TextBlock, ImageBlock, DividerBlock, ColumnsBlock, CollapsibleBlock],
+        blocks=[
+            TextBlock,
+            ImageBlock,
+            DividerBlock,
+            CalloutBlock,
+            ColumnsBlock,
+            CollapsibleBlock,
+        ],
         text_block=TextBlock,
         blank=True,
     )

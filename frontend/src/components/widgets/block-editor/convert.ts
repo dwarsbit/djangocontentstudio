@@ -10,12 +10,13 @@ import { newBlockId } from "@/components/widgets/block-widget/blocks";
 import type { BlockValue, ModelField } from "@/types";
 
 import {
-  blockFieldsOf,
   blockNodeName,
   type EditorSpec,
   htmlFieldOf,
+  isBlockField,
   isTextNode,
-  slotNodeName,
+  partNodeName,
+  partsOf,
   TEXT_RUN,
   textBlockOf,
   UNKNOWN_BLOCK,
@@ -24,9 +25,9 @@ import {
 /**
  * The field's value (a list of blocks) and the editor's document, each
  * from the other. Text blocks become lines of text that remember the
- * block's id; every other block becomes its node, and the lists inside
- * a block become its slots. Saving gives back the same value, ids
- * included.
+ * block's id; every other block becomes its node, the lists inside a
+ * block become its slots and its HTML fields its rich text nodes.
+ * Saving gives back the same value, ids included.
  */
 
 const asBlocks = (value: unknown): BlockValue[] =>
@@ -100,9 +101,9 @@ export function listToNodes(
       continue;
     }
 
-    const slots = blockFieldsOf(definition);
+    const parts = partsOf(definition);
     const own = Object.fromEntries(
-      Object.entries(data).filter(([name]) => !slots.includes(name)),
+      Object.entries(data).filter(([name]) => !parts.includes(name)),
     );
     // The definition of the block here, for its lists' own options.
     const here =
@@ -111,12 +112,30 @@ export function listToNodes(
     nodes.push(
       type.create(
         { id: block.id, data: own },
-        slots.map((name) => {
+        parts.map((name) => {
+          const partType = schema.nodes[partNodeName(definition, name)];
+
+          if (!isBlockField(definition.fields[name])) {
+            const html = typeof data[name] === "string" ? data[name] : "";
+            // A line the field's features leave out keeps its text.
+            const lines = parseText(schema, html).map((line) =>
+              partType.validContent(Fragment.from(line))
+                ? line
+                : schema.nodes.paragraph.create(
+                    null,
+                    line.textContent ? schema.text(line.textContent) : null,
+                  ),
+            );
+
+            return (
+              partType.createAndFill(null, lines) ?? partType.createAndFill()!
+            );
+          }
+
           const slotField = here.fields[name] ?? definition.fields[name];
-          const slotType = schema.nodes[slotNodeName(definition.name, name)];
           const content = listToNodes(spec, schema, data[name], slotField);
 
-          return slotType.createAndFill(null, content) ?? slotType.create();
+          return partType.createAndFill(null, content) ?? partType.create();
         }),
       ),
     );
@@ -167,6 +186,16 @@ function withoutIds(node: PMNode): PMNode {
 
 const isEmptyLine = (node: PMNode) =>
   node.type.name === "paragraph" && node.childCount === 0;
+
+/** The HTML of a rich text node: "" when it is only empty lines. */
+export function richToHTML(schema: Schema, node: PMNode): string {
+  const lines: PMNode[] = [];
+
+  node.forEach((line) => lines.push(withoutIds(line)));
+  while (lines.length && isEmptyLine(lines[lines.length - 1])) lines.pop();
+
+  return lines.length ? getHTMLFromFragment(Fragment.from(lines), schema) : "";
+}
 
 /**
  * The blocks of a list node's content: each run of text between blocks
@@ -282,8 +311,11 @@ export function nodesToList(
 
     node.forEach((slot, slotOffset) => {
       const slotSpec = spec.slots.get(slot.type.name);
+      const richSpec = spec.riches.get(slot.type.name);
 
-      if (slotSpec) {
+      if (richSpec) {
+        data[richSpec.field] = richToHTML(schema, slot);
+      } else if (slotSpec) {
         data[slotSpec.field] = nodesToList(
           spec,
           schema,

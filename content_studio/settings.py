@@ -108,6 +108,10 @@ DEFAULTS = {
     # of block lists below the field's own list. A BlockField's
     # max_depth overrides it.
     "BLOCK_MAX_DEPTH": 3,
+    # Stylesheets for the block editor, as paths in your static files:
+    # they style blocks by type, such as
+    # .cs-block[data-block-type="callout"] { background: #fdf1b8; }.
+    "BLOCK_EDITOR_CSS": [],
     # Folder, in the default storage, that files picked in a FileWidget
     # wait in until the object is saved. Unsaved uploads are removed by
     # the content_studio_clear_uploads command.

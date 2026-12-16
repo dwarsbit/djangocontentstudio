@@ -388,6 +388,45 @@ class Block(metaclass=BlockMeta):
         }
 
 
+def block_editor_css_paths() -> list[str]:
+    """The BLOCK_EDITOR_CSS setting as a list of paths (one may be a string)."""
+    value = cs_settings.BLOCK_EDITOR_CSS
+
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [path for path in value if isinstance(path, str) and path]
+
+
+def block_editor_css_urls() -> list[str]:
+    """The URLs of the block editor's stylesheets, for the admin's page."""
+    from django.templatetags.static import static
+
+    return [static(path) for path in block_editor_css_paths()]
+
+
+def block_editor_css_errors() -> list[str]:
+    """Why the BLOCK_EDITOR_CSS setting cannot work (E076)."""
+    value = cs_settings.BLOCK_EDITOR_CSS
+
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, (list, tuple)) or not all(
+        isinstance(path, str) and path for path in value
+    ):
+        return [
+            "The BLOCK_EDITOR_CSS setting must be a list of paths in your "
+            f"static files, not {cs_settings.BLOCK_EDITOR_CSS!r}."
+        ]
+    return [
+        f"The BLOCK_EDITOR_CSS setting names the static file {path!r}, which "
+        "no static files finder has."
+        for path in value
+        if not finders.find(path)
+    ]
+
+
 def too_deep_message(max_depth: int) -> str:
     return ngettext(
         "Blocks go at most %(depth)d level deep.",

@@ -63,8 +63,7 @@ export function SlotNodeView({ node, editor, getPos }: NodeViewProps) {
     <NodeViewWrapper
       className={cn(
         "cs-slot min-w-0",
-        !blocksSideBySide && "rounded-md",
-        isColumns && !blocksSideBySide && "border border-dashed p-2",
+        node.childCount === 0 && "cs-slot-empty",
       )}
       data-slot-field={slot.field}
     >
@@ -89,7 +88,7 @@ export function SlotNodeView({ node, editor, getPos }: NodeViewProps) {
         </p>
       )}
       {!takesText && choices.length > 0 && (
-        <div contentEditable={false} className="mt-2">
+        <div contentEditable={false} className="cs-list-add mt-2">
           <BlockPicker
             blocks={choices}
             // The editor keeps the focus, in the new block.

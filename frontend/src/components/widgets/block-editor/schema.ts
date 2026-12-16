@@ -15,9 +15,10 @@ import { SlotNodeView } from "./slot-node-view";
  * The editor's schema, generated from the block definitions the field
  * sends. Text between blocks is the rich text editor's own nodes (the
  * "block" group). Each block type is a node: an atom when it has no
- * block fields, else a container with one slot node per block field,
- * whose content is the blocks that field takes (and text, when it has a
- * text block).
+ * block fields or rich text fields, else a container of its parts. A
+ * block field is a slot node, whose content is the blocks that field
+ * takes (and text, when it has a text block); an HTMLField is a rich
+ * text node, typed in place like the text around the block.
  */
 
 // The node of the editor that holds text runs while they are parsed.
@@ -46,6 +47,9 @@ export const blockNodeName = (block: string) => `csBlock_${safe(block)}`;
 export const slotNodeName = (block: string, field: string) =>
   `csSlot_${safe(block)}__${safe(field)}`;
 
+export const richNodeName = (block: string, field: string) =>
+  `csRich_${safe(block)}__${safe(field)}`;
+
 export interface SlotSpec {
   block: string;
   field: string;
@@ -63,6 +67,8 @@ export interface EditorSpec {
   blockOfNode: Map<string, string>;
   // A slot node's block and field, by node name.
   slots: Map<string, SlotSpec>;
+  // A rich text node's block and field, by node name.
+  riches: Map<string, SlotSpec>;
 }
 
 export const isBlockField = (field: ModelField | undefined) =>
@@ -73,6 +79,35 @@ export function blockFieldsOf(definition: BlockDefinition): string[] {
   return Object.keys(definition.fields).filter((name) =>
     isBlockField(definition.fields[name]),
   );
+}
+
+export const isRichTextField = (field: ModelField | undefined) =>
+  field?.type === FieldType.HTMLField;
+
+/** The HTML fields of a block, in order: typed in place. */
+export function richFieldsOf(definition: BlockDefinition): string[] {
+  return Object.keys(definition.fields).filter((name) =>
+    isRichTextField(definition.fields[name]),
+  );
+}
+
+/**
+ * The fields of a block that are its node's content, in order: block
+ * fields (slots) and HTML fields (rich text).
+ */
+export function partsOf(definition: BlockDefinition): string[] {
+  return Object.keys(definition.fields).filter(
+    (name) =>
+      isBlockField(definition.fields[name]) ||
+      isRichTextField(definition.fields[name]),
+  );
+}
+
+/** The node name of a part of a block. */
+export function partNodeName(definition: BlockDefinition, field: string) {
+  return isBlockField(definition.fields[field])
+    ? slotNodeName(definition.name, field)
+    : richNodeName(definition.name, field);
 }
 
 /** The one HTML field of a text block. */
@@ -143,6 +178,7 @@ export function buildSpec(field: ModelField): EditorSpec {
 
   const blockOfNode = new Map<string, string>();
   const slots = new Map<string, SlotSpec>();
+  const riches = new Map<string, SlotSpec>();
 
   for (const definition of definitions.values()) {
     blockOfNode.set(blockNodeName(definition.name), definition.name);
@@ -151,9 +187,14 @@ export function buildSpec(field: ModelField): EditorSpec {
       const nodeName = slotNodeName(definition.name, name);
       slots.set(nodeName, { block: definition.name, field: name, nodeName });
     }
+
+    for (const name of richFieldsOf(definition)) {
+      const nodeName = richNodeName(definition.name, name);
+      riches.set(nodeName, { block: definition.name, field: name, nodeName });
+    }
   }
 
-  return { field, definitions, blockOfNode, slots };
+  return { field, definitions, blockOfNode, slots, riches };
 }
 
 /**
@@ -202,7 +243,8 @@ export function getEditorExtensions(spec: EditorSpec) {
   for (const definition of spec.definitions.values()) {
     const name = blockNodeName(definition.name);
     const slots = blockFieldsOf(definition);
-    const isContainer = slots.length > 0;
+    const parts = partsOf(definition);
+    const isContainer = parts.length > 0;
 
     nodes.push(
       Node.create({
@@ -210,7 +252,7 @@ export function getEditorExtensions(spec: EditorSpec) {
         group: "csBlock",
         atom: !isContainer,
         content: isContainer
-          ? slots.map((field) => slotNodeName(definition.name, field)).join(" ")
+          ? parts.map((field) => partNodeName(definition, field)).join(" ")
           : undefined,
         draggable: true,
         selectable: true,
@@ -250,6 +292,33 @@ export function getEditorExtensions(spec: EditorSpec) {
           parseHTML: () => [{ tag: `div[data-cs-slot="${slotName}"]` }],
           renderHTML: () => ["div", { "data-cs-slot": slotName }, 0],
           addNodeView: () => ReactNodeViewRenderer(SlotNodeView),
+        }),
+      );
+    }
+
+    for (const field of richFieldsOf(definition)) {
+      const richName = richNodeName(definition.name, field);
+      const label = definition.fields[field].verbose_name ?? field;
+
+      nodes.push(
+        Node.create({
+          name: richName,
+          // Like the rich text widget of a block field: every feature.
+          content: "block+",
+          isolating: true,
+          defining: true,
+          selectable: false,
+          parseHTML: () => [{ tag: `div[data-cs-rich="${richName}"]` }],
+          renderHTML: () => [
+            "div",
+            {
+              "data-cs-rich": richName,
+              "data-field": field,
+              "data-label": label,
+              class: "cs-rich",
+            },
+            0,
+          ],
         }),
       );
     }
