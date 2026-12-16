@@ -39,7 +39,13 @@ import { duplicateNode, moveNode, removeNode } from "./commands";
 import { definitionIn, placeAt, useBlockEditor } from "./context";
 import { startDrag } from "./drag";
 import type { BlockErrors } from "./errors";
-import { blockFieldsOf, partsOf, richFieldsOf, UNKNOWN_BLOCK } from "./schema";
+import {
+  blockFieldsOf,
+  partsOf,
+  richFieldsOf,
+  styleAttributesOf,
+  UNKNOWN_BLOCK,
+} from "./schema";
 
 /**
  * A block in the editor, drawn like the page: no header. Its rich text
@@ -237,6 +243,8 @@ export function BlockNodeView({
         selected && "cs-selected",
         hasErrors && "cs-error",
       )}
+      // Choice and boolean values first: the editor's own come last.
+      {...(isUnknown ? {} : styleAttributesOf(definition, data))}
       data-block-id={id}
       data-block-type={type}
       data-testid="editor-block"

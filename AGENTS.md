@@ -41,7 +41,7 @@ content_studio/
 ├── favorites.py         # Main menu favorites (MAIN_MENU_FAVORITES): the api/favorites endpoints over MenuFavorite in contrib preferences (list/create/delete/order, tenant-scoped, drops missing objects) and the discover info for favorites and recent (MAIN_MENU_RECENT); without the preferences app the frontend keeps favorites in local storage (hooks/use-favorites.ts), recent pages always (hooks/use-recent-items.ts)
 ├── conditions.py        # when= conditions: Q/Condition serialization and the evaluator mirrored by frontend/src/lib/conditions.ts (tests/conditions_cases.json keeps them in step)
 ├── fields.py            # Optional content fields (HTMLField, TagField, FlexField, ...)
-├── blocks.py            # BlockField and Block: an ordered list of content blocks; text_block (text between blocks, the document editor), max_depth/BLOCK_MAX_DEPTH (depth-limited cleaning and serialization, blocks may hold their own type), Meta.layout/title_field/preview, CustomBlockPreview, BLOCK_EDITOR_CSS, E018/E075/E076
+├── blocks.py            # BlockField and Block: an ordered list of content blocks; text_block (text between blocks, the document editor), max_depth/BLOCK_MAX_DEPTH (depth-limited cleaning and serialization, blocks may hold their own type), Meta.layout/title_field/preview, CustomBlockPreview, BLOCK_EDITOR_CSS (data-block-<field> for choice/boolean fields: styled_by_value/style_attribute_name, mirrored by block-editor/schema.ts styleAttributeOf), E018/E075/E076/W049
 ├── managers.py          # Managers for the base models (SingletonManager, SoftDeletableManager, PublishableQuerySet)
 ├── sanitizers.py        # HTML sanitizer (allowlist based on nh3)
 ├── file_types.py        # Upload types never accepted (HTML, SVG, XML, scripts), by every extension and the mimetypes table; used by the FileWidget uploads (uploads.py, UPLOAD_ALLOWED_EXTENSIONS) and the media library
@@ -53,7 +53,7 @@ content_studio/
 ├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
 ├── postgres.py          # django.contrib.postgres fields (ArrayField, HStoreField, ranges), imported lazily: the range helpers (inclusive upper end for integer/date ranges, stored [)) used by RangeSerializerField, exports and imports
-├── checks.py            # System checks (content_studio.E001-E064, E068-E075, W001-W039, W044-W048; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
+├── checks.py            # System checks (content_studio.E001-E064, E068-E075, W001-W039, W044-W049; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions
 ├── action_forms.py      # Action input forms: fields= on @bulk_action/Button, serialized for the dialog and validated (model fields through the serializer, form fields through form_field.clean)

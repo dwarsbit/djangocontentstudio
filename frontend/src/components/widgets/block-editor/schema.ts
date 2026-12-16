@@ -103,6 +103,68 @@ export function partsOf(definition: BlockDefinition): string[] {
   );
 }
 
+// The data-block-* attributes the editor sets itself: a field with one of
+// these names gets no attribute (W049 on the server).
+const RESERVED_STYLE_NAMES = new Set(["type", "id"]);
+
+/**
+ * The data-block-<field> attribute a field's value goes in, for site
+ * stylesheets (BLOCK_EDITOR_CSS), or null: only fields with choices and
+ * BooleanFields, whose values are small and stable. Underscores become
+ * dashes (text_color: data-block-text-color). blocks.py's
+ * style_attribute_name keeps the same rules.
+ */
+export function styleAttributeOf(
+  name: string,
+  field: ModelField | undefined,
+): string | null {
+  if (
+    !field ||
+    !(field.type === FieldType.BooleanField || field.choices?.length)
+  ) {
+    return null;
+  }
+
+  const attribute = name.toLowerCase().replace(/_/g, "-");
+
+  if (!/^[a-z0-9-]+$/.test(attribute) || RESERVED_STYLE_NAMES.has(attribute)) {
+    return null;
+  }
+  return `data-block-${attribute}`;
+}
+
+/**
+ * A block's data-block-<field> attributes with their values: the field's
+ * default while it has no value, so a new block is styled at once.
+ */
+export function styleAttributesOf(
+  definition: BlockDefinition | undefined,
+  data: Record<string, unknown>,
+): Record<string, string> {
+  const attributes: Record<string, string> = {};
+
+  for (const [name, field] of Object.entries(definition?.fields ?? {})) {
+    const attribute = styleAttributeOf(name, field);
+
+    if (!attribute) {
+      continue;
+    }
+
+    const empty = (value: unknown) =>
+      value === undefined || value === null || value === "";
+    const value = empty(data[name]) ? field.default : data[name];
+
+    if (
+      typeof value === "string"
+        ? value !== ""
+        : typeof value === "number" || typeof value === "boolean"
+    ) {
+      attributes[attribute] = String(value);
+    }
+  }
+  return attributes;
+}
+
 /** The node name of a part of a block. */
 export function partNodeName(definition: BlockDefinition, field: string) {
   return isBlockField(definition.fields[field])
