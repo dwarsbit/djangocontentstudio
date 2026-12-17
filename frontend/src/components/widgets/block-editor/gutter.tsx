@@ -126,7 +126,12 @@ export function Gutter({
     <div
       data-block-gutter=""
       contentEditable={false}
-      className="absolute z-20 flex items-center gap-0.5"
+      className={cn(
+        // No margin to hover on a phone: "/" and the lists' buttons add.
+        "absolute z-20 flex items-center gap-0.5 rounded-md max-sm:hidden",
+        // Inside a block it may sit on a border or a column guide.
+        place.depth > 0 && "bg-background",
+      )}
       style={{
         top: rect.top - box.top + (lineHeight - 24) / 2,
         left: rect.left - box.left - GUTTER_WIDTH,

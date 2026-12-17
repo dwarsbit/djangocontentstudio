@@ -22,6 +22,16 @@
   the block editor, so blocks could only be added there with `/`. They
   now get the same + as the rest of the page, and the handle stays put
   while the pointer crosses the block's padding to reach it.
+- **Block editor layout.** The handle of a column's lines and blocks
+  no longer covers the column before it (the gap between columns now
+  fits it), and it keeps its place on a block's border. Columns go one
+  under the other when they are too narrow, such as on a phone. A
+  block's tab shortens its name instead of running under its buttons,
+  layout blocks and dividers have room under their tab, and an empty
+  column keeps its outline. On phones the editor drops the empty margin
+  for the + (add blocks with `/`), and on touch screens only the tapped
+  block shows its tab and buttons. In focus mode, hovering a block shows
+  its tab and buttons again.
 
 ## 1.43.0 (2026-12-16)
 

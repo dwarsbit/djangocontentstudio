@@ -201,7 +201,8 @@ export function BlockNodeView({
         type="button"
         draggable={editable}
         className={cn(
-          "cs-block-tab absolute left-2 -top-3 z-10 h-6 flex items-center gap-1.5 rounded-md border bg-card px-2 text-xs font-medium shadow-xs select-none outline-none",
+          // Never under the actions on the right, however narrow the block.
+          "cs-block-tab absolute left-2 -top-3 z-10 h-6 max-w-[calc(100%-5.5rem)] flex items-center gap-1.5 rounded-md border bg-card px-2 text-xs font-medium shadow-xs select-none outline-none",
           editable && "cursor-grab active:cursor-grabbing",
           "focus-visible:ring-2 focus-visible:ring-ring",
           hasErrors && "border-destructive text-destructive",
@@ -219,12 +220,12 @@ export function BlockNodeView({
         {definition && !isUnknown ? (
           <BlockIcon
             icon={definition.icon}
-            className="text-xs size-3 text-muted-foreground"
+            className="text-xs size-3 shrink-0 text-muted-foreground"
           />
         ) : (
-          <PiWarningBold aria-hidden className="size-3" />
+          <PiWarningBold aria-hidden className="size-3 shrink-0" />
         )}
-        {label}
+        <span className="truncate">{label}</span>
       </button>
       {(settings || actions) && (
         <div className="absolute right-2 -top-3.5 z-10 flex items-center rounded-md border bg-card p-px shadow-xs">
