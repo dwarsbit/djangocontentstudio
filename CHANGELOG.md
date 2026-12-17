@@ -15,6 +15,14 @@
   form. The block editor's `/` menu now also works in an editor inside a
   dialog.
 
+### Fixes
+
+- **The margin + inside blocks.** Lines and blocks inside a block (a
+  collapsible block's content, a column) showed only the drag grip in
+  the block editor, so blocks could only be added there with `/`. They
+  now get the same + as the rest of the page, and the handle stays put
+  while the pointer crosses the block's padding to reach it.
+
 ## 1.43.0 (2026-12-16)
 
 ### Features

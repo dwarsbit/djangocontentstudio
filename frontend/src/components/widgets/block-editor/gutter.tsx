@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/core";
 import { NodeSelection } from "@tiptap/pm/state";
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PiDotsSixVerticalBold, PiPlusBold } from "react-icons/pi";
 
@@ -15,8 +15,13 @@ import { isTextNode } from "./schema";
 /**
  * The handle beside the line or block under the pointer: "+" adds a
  * block after it, and the grip drags it anywhere a list takes it (a
- * click selects it, for the keyboard: Delete, copy and paste).
+ * click selects it, for the keyboard: Delete, copy and paste). Lines
+ * and blocks inside a block get the same handle, in the margin beside
+ * them.
  */
+/** The room the handle takes left of its line, in pixels. */
+const GUTTER_WIDTH = 50;
+
 export function Gutter({
   editor,
   context,
@@ -29,6 +34,11 @@ export function Gutter({
   const { t } = useTranslation();
   const [unit, setUnit] = useState<Unit | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const current = useRef<Unit | null>(null);
+
+  useEffect(() => {
+    current.current = unit;
+  }, [unit]);
 
   useEffect(() => {
     const element = container.current;
@@ -44,6 +54,20 @@ export function Gutter({
       // Over the handle itself: keep the line it belongs to.
       if ((event.target as HTMLElement).closest("[data-block-gutter]")) {
         return;
+      }
+      // On the way from a line to its handle: the pointer crosses the
+      // padding of the block around it, keep the line.
+      if (current.current?.dom.isConnected) {
+        const rect = current.current.dom.getBoundingClientRect();
+
+        if (
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom &&
+          event.clientX < rect.left &&
+          event.clientX >= rect.left - GUTTER_WIDTH
+        ) {
+          return;
+        }
       }
 
       const content = editor.view.dom.getBoundingClientRect();
@@ -90,16 +114,9 @@ export function Gutter({
 
   const after = unit.pos + node.nodeSize;
   const place = placeAt(context, editor.state.doc, unit.pos);
-  // Inside a block there is little room: only the grip. Its lists add
-  // blocks with "/" or their own button.
-  const nested = place.depth > 0;
   // A block drags by its own tab: the gutter only adds after it.
   const isBlock = !isTextNode(node);
-
-  if (nested && isBlock) {
-    return null;
-  }
-  const choices = nested ? [] : blocksFor(context, editor, after);
+  const choices = blocksFor(context, editor, after);
   // Lines of text: the handle sits by the first line.
   const lineHeight = node.isTextblock
     ? Math.min(rect.height, 28)
@@ -112,10 +129,10 @@ export function Gutter({
       className="absolute z-20 flex items-center gap-0.5"
       style={{
         top: rect.top - box.top + (lineHeight - 24) / 2,
-        left: rect.left - box.left - (nested ? 24 : 50),
+        left: rect.left - box.left - GUTTER_WIDTH,
       }}
     >
-      {nested ? null : choices.length > 0 ? (
+      {choices.length > 0 ? (
         <BlockPicker
           blocks={choices}
           onOpenChange={setMenuOpen}
