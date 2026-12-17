@@ -58,6 +58,7 @@ import { fieldLabel, useSaverName } from "./conflict-names";
 import { ContentLanguageProvider } from "./content-language";
 import { getMainColumnWidth } from "./edit-width";
 import { EditorReadOnlyContext } from "./editor-read-only";
+import { type EditorSave, EditorSaveContext } from "./editor-save";
 import { Header } from "./header";
 import { Main } from "./main";
 import { NewerSaveBanner } from "./newer-save-banner";
@@ -808,16 +809,27 @@ function EditorForm({
 
   // Ctrl+S (⌘S) saves from anywhere in the form, like a click on Save.
   const rootRef = useRef<HTMLDivElement>(null);
-  useSaveShortcut(
-    rootRef,
+  const keyboardSave =
     initialized && !isReadOnly && !isPending
       ? () => {
           saveFromKeyboard(() => saveWith()).catch(() => {
             // Errors are already surfaced by the save flow.
           });
         }
-      : null,
-  );
+      : null;
+  useSaveShortcut(rootRef, keyboardSave);
+
+  // For fields in focus mode: their top bar saves and says where they are.
+  const editorSave: EditorSave | null = model
+    ? {
+        save: keyboardSave,
+        dirty: isDirty,
+        trail: [
+          model.verbose_name_plural,
+          ...(!isSingleton && resource?.__str__ ? [resource.__str__] : []),
+        ],
+      }
+    : null;
 
   // The skeleton waits a moment before it shows, then stays a moment.
   const showSkeleton = useSkeleton(!initialized);
@@ -826,157 +838,163 @@ function EditorForm({
     <Form {...form}>
       <ContentLanguageProvider model={model} value={contentLanguage}>
         <ResourcePathContext value={resourcePath}>
-          <EditorReadOnlyContext value={isReadOnly}>
-            <PublishingProvider
-              model={model}
-              // Inline rows are published with their parent.
-              resource={inlineOf ? undefined : resource}
-              resourcePath={resourcePath}
-              isDirty={isDirty}
-              readOnly={isReadOnly}
-              save={async () => !!(await saveAndReport())}
-              onChanged={refreshPublishing}
-            >
-              {/* A duplicate's slugs are copied with a free suffix, not
-              made from the copied sources again. */}
-              <Prepopulate
+          <EditorSaveContext value={editorSave}>
+            <EditorReadOnlyContext value={isReadOnly}>
+              <PublishingProvider
                 model={model}
-                fields={
-                  isDuplicate
-                    ? {}
-                    : (prepopulatedFields ??
-                      model.admin?.edit.prepopulated_fields ??
-                      {})
-                }
-              />
-              <div
-                ref={rootRef}
-                className="flex-1 flex flex-col overflow-hidden w-full"
+                // Inline rows are published with their parent.
+                resource={inlineOf ? undefined : resource}
+                resourcePath={resourcePath}
+                isDirty={isDirty}
+                readOnly={isReadOnly}
+                save={async () => !!(await saveAndReport())}
+                onChanged={refreshPublishing}
               >
-                <TenantInfo label={model.label} />
-                <Header
+                {/* A duplicate's slugs are copied with a free suffix, not
+              made from the copied sources again. */}
+                <Prepopulate
                   model={model}
-                  resource={resource}
-                  resourcePath={resourcePath}
-                  isSaving={isPending}
-                  dialog={dialog}
-                  components={headerComponents}
-                  readOnly={isReadOnly}
-                  canDelete={mayDelete}
-                  presence={presence}
-                  keptAt={recovery.keptAt}
-                  onDuplicate={
-                    canDuplicate && resource?.id != null
-                      ? () => onDuplicate?.(String(resource.id))
-                      : undefined
+                  fields={
+                    isDuplicate
+                      ? {}
+                      : (prepopulatedFields ??
+                        model.admin?.edit.prepopulated_fields ??
+                        {})
                   }
-                  saveOptions={saveOptions}
-                  onSave={saveWith}
-                  onDelete={() => {
-                    // The changes died with the object; leaving must not
-                    // trigger the navigation guard.
-                    form.reset();
-                    recovery.clear();
-                    allowNextNavigation.current = true;
-                    onDelete?.();
-                  }}
-                  onClose={onClose}
                 />
-                <div className="@container flex flex-col items-center overflow-y-auto scrollbar">
-                  {/* The sidebar sits next to the main column, and under it
+                <div
+                  ref={rootRef}
+                  className="flex-1 flex flex-col overflow-hidden w-full"
+                >
+                  <TenantInfo label={model.label} />
+                  <Header
+                    model={model}
+                    resource={resource}
+                    resourcePath={resourcePath}
+                    isSaving={isPending}
+                    dialog={dialog}
+                    components={headerComponents}
+                    readOnly={isReadOnly}
+                    canDelete={mayDelete}
+                    presence={presence}
+                    keptAt={recovery.keptAt}
+                    onDuplicate={
+                      canDuplicate && resource?.id != null
+                        ? () => onDuplicate?.(String(resource.id))
+                        : undefined
+                    }
+                    saveOptions={saveOptions}
+                    onSave={saveWith}
+                    onDelete={() => {
+                      // The changes died with the object; leaving must not
+                      // trigger the navigation guard.
+                      form.reset();
+                      recovery.clear();
+                      allowNextNavigation.current = true;
+                      onDelete?.();
+                    }}
+                    onClose={onClose}
+                  />
+                  <div className="@container flex flex-col items-center overflow-y-auto scrollbar">
+                    {/* The sidebar sits next to the main column, and under it
                   where the editor is too narrow for both (a phone). */}
-                  <div className="flex flex-col @3xl:flex-row p-6 w-full max-w-[1280px] gap-6 justify-center">
-                    <div
-                      className={cn(
-                        "w-full @3xl:flex-1 min-w-0",
-                        getMainColumnWidth(width ?? model.admin.edit.width),
-                      )}
-                    >
-                      {newerSave && !conflict && (
-                        <NewerSaveBanner
+                    <div className="flex flex-col @3xl:flex-row p-6 w-full max-w-[1280px] gap-6 justify-center">
+                      <div
+                        className={cn(
+                          "w-full @3xl:flex-1 min-w-0",
+                          getMainColumnWidth(width ?? model.admin.edit.width),
+                        )}
+                      >
+                        {newerSave && !conflict && (
+                          <NewerSaveBanner
+                            model={model}
+                            saved={newerSave}
+                            dirty={isDirty}
+                            loading={loadingNewer}
+                            onGet={getNewerSave}
+                            onDismiss={() => setDismissedSave(newerSave.token)}
+                          />
+                        )}
+                        {conflict && (
+                          <ConflictDialog
+                            open
+                            model={model}
+                            fields={conflict.fields}
+                            theirs={conflict.theirs}
+                            saved={conflict.saved}
+                            confirmLabel={
+                              conflict.mode === null
+                                ? t("conflicts.apply")
+                                : t("conflicts.save")
+                            }
+                            onResolve={resolveConflict}
+                            onCancel={() => setConflict(null)}
+                          />
+                        )}
+                        {recovery.offer && (
+                          <RecoveryBanner
+                            model={model}
+                            resourcePath={resourcePath}
+                            objectId={
+                              resource?.id != null ? String(resource.id) : null
+                            }
+                            offer={recovery.offer}
+                            onRestore={recovery.restore}
+                            onDiscard={recovery.discard}
+                          />
+                        )}
+                        {nonFieldErrors.length > 0 && (
+                          <Alert
+                            ref={nonFieldErrorsRef}
+                            variant="destructive"
+                            className="mb-6 scroll-mt-6"
+                            data-testid="non-field-errors"
+                          >
+                            <AlertDescription>
+                              {nonFieldErrors.length === 1 ? (
+                                nonFieldErrors[0]
+                              ) : (
+                                <ul className="list-disc pl-4 space-y-1">
+                                  {nonFieldErrors.map((message, index) => (
+                                    <li key={index}>{message}</li>
+                                  ))}
+                                </ul>
+                              )}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                        {isDuplicate && duplicate && !form.getValues("id") && (
+                          <Alert className="mb-6">
+                            <AlertDescription>
+                              {t("editor.duplicate_notice", {
+                                object: duplicate.source.__str__,
+                              })}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+                        <Main
                           model={model}
-                          saved={newerSave}
-                          dirty={isDirty}
-                          loading={loadingNewer}
-                          onGet={getNewerSave}
-                          onDismiss={() => setDismissedSave(newerSave.token)}
+                          id={id}
+                          hiddenFields={hiddenFields}
                         />
-                      )}
-                      {conflict && (
-                        <ConflictDialog
-                          open
+                      </div>
+                      <div className="shrink-0 w-full @3xl:w-[320px] empty:hidden">
+                        <Aside
                           model={model}
-                          fields={conflict.fields}
-                          theirs={conflict.theirs}
-                          saved={conflict.saved}
-                          confirmLabel={
-                            conflict.mode === null
-                              ? t("conflicts.apply")
-                              : t("conflicts.save")
+                          hiddenFields={hiddenFields}
+                          commentsOn={
+                            isPage && resource?.id != null
+                              ? String(resource.id)
+                              : null
                           }
-                          onResolve={resolveConflict}
-                          onCancel={() => setConflict(null)}
                         />
-                      )}
-                      {recovery.offer && (
-                        <RecoveryBanner
-                          model={model}
-                          resourcePath={resourcePath}
-                          objectId={
-                            resource?.id != null ? String(resource.id) : null
-                          }
-                          offer={recovery.offer}
-                          onRestore={recovery.restore}
-                          onDiscard={recovery.discard}
-                        />
-                      )}
-                      {nonFieldErrors.length > 0 && (
-                        <Alert
-                          ref={nonFieldErrorsRef}
-                          variant="destructive"
-                          className="mb-6 scroll-mt-6"
-                          data-testid="non-field-errors"
-                        >
-                          <AlertDescription>
-                            {nonFieldErrors.length === 1 ? (
-                              nonFieldErrors[0]
-                            ) : (
-                              <ul className="list-disc pl-4 space-y-1">
-                                {nonFieldErrors.map((message, index) => (
-                                  <li key={index}>{message}</li>
-                                ))}
-                              </ul>
-                            )}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                      {isDuplicate && duplicate && !form.getValues("id") && (
-                        <Alert className="mb-6">
-                          <AlertDescription>
-                            {t("editor.duplicate_notice", {
-                              object: duplicate.source.__str__,
-                            })}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                      <Main model={model} id={id} hiddenFields={hiddenFields} />
-                    </div>
-                    <div className="shrink-0 w-full @3xl:w-[320px] empty:hidden">
-                      <Aside
-                        model={model}
-                        hiddenFields={hiddenFields}
-                        commentsOn={
-                          isPage && resource?.id != null
-                            ? String(resource.id)
-                            : null
-                        }
-                      />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </PublishingProvider>
-          </EditorReadOnlyContext>
+              </PublishingProvider>
+            </EditorReadOnlyContext>
+          </EditorSaveContext>
         </ResourcePathContext>
       </ContentLanguageProvider>
     </Form>

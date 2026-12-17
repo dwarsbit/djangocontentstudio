@@ -1,18 +1,28 @@
 import "./rich-text.css";
 
 import type { Editor } from "@tiptap/core";
+import { Placeholder } from "@tiptap/extensions";
 import { Tiptap, useEditor } from "@tiptap/react";
 import * as R from "ramda";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
+import {
+  FocusButton,
+  FocusMode,
+  FocusPlaceholder,
+} from "@/components/widgets/focus-mode/focus-mode";
+import { useFocusMode } from "@/components/widgets/focus-mode/use-focus-mode";
 import { useDiscover } from "@/hooks/use-discover";
 import { useUpload } from "@/hooks/use-upload";
-import type { MediaItem, RichTextWidgetOptions } from "@/types";
+import type { MediaItem, ModelField, RichTextWidgetOptions } from "@/types";
 
+import { FocusBubbleMenu } from "./components/focus-bubble-menu";
 import { FormattingMenu } from "./components/formatting-menu";
+import { ImageButton } from "./components/image-button";
 import { LinkMenu } from "./components/link-button";
 import { LinkDialog } from "./components/link-dialog";
-import { TableMenu } from "./components/table-menu";
+import { TableButton, TableMenu } from "./components/table-menu";
 import { ALL_FEATURES, ALL_HEADING_LEVELS, getExtensions } from "./extensions";
 import {
   imageAttributes,
@@ -33,8 +43,12 @@ export function RichTextWidget({
   onChange,
   disabled,
   options = {},
+  field,
+  name,
 }: RichtTextProps) {
+  const { t } = useTranslation();
   const { data: discover } = useDiscover();
+  const focus = useFocusMode();
   const features = options.features ?? ALL_FEATURES;
   const headingLevels = options.heading_levels ?? ALL_HEADING_LEVELS;
   const mediaLibrary = discover?.media_library;
@@ -106,9 +120,13 @@ export function RichTextWidget({
 
   // The editor is created once; its extensions follow the options it
   // was created with.
-  const [extensions] = useState(() =>
-    getExtensions(options.features, headingLevels),
-  );
+  const [extensions] = useState(() => [
+    ...getExtensions(options.features, headingLevels),
+    // Shown in focus mode only (focus-mode.css).
+    Placeholder.configure({
+      placeholder: t("widgets.focus_mode.placeholder"),
+    }),
+  ]);
   const editor = useEditor({
     extensions,
     content: value ?? "",
@@ -158,27 +176,48 @@ export function RichTextWidget({
     }
   }, [value, editor]);
 
+  const toolbarFeatures = features.filter(
+    (feature) => feature !== "image" || canPickImages,
+  );
+  // The table and link menus go with the text: in the form, or in focus
+  // mode.
+  const menus = (
+    <>
+      {features.includes("table") && <TableMenu editor={editor} />}
+      {features.includes("link") && (
+        <LinkMenu
+          editor={editor}
+          models={models}
+          onEdit={() => setLinkDialog(true)}
+        />
+      )}
+    </>
+  );
+
   return (
     <Tiptap editor={editor}>
       <ImageOptionsContext.Provider value={imageOptions}>
-        <div className="border border-solid rounded-md bg-background focus-within:border-ring">
+        <div
+          {...focus.wrapperProps}
+          className="border border-solid rounded-md bg-background focus-within:border-ring"
+        >
           <FormattingMenu
-            features={features.filter(
-              (feature) => feature !== "image" || canPickImages,
-            )}
+            features={toolbarFeatures}
             headingLevels={headingLevels}
             onLink={() => setLinkDialog(true)}
+            end={<FocusButton onClick={() => focus.setOpen(true)} />}
           />
-          <div className="max-h-[600px] overflow-y-auto scrollbar">
-            <Tiptap.Content />
-          </div>
-          {features.includes("table") && <TableMenu editor={editor} />}
-          {features.includes("link") && (
-            <LinkMenu
-              editor={editor}
-              models={models}
-              onEdit={() => setLinkDialog(true)}
-            />
+          {focus.open ? (
+            <div className="p-4">
+              <FocusPlaceholder onClick={() => focus.setOpen(false)} />
+            </div>
+          ) : (
+            <>
+              <div className="max-h-[600px] overflow-y-auto scrollbar">
+                <Tiptap.Content />
+              </div>
+              {menus}
+            </>
           )}
           {linkDialog && (
             <LinkDialog
@@ -188,6 +227,28 @@ export function RichTextWidget({
             />
           )}
         </div>
+        {focus.open && (
+          <FocusMode
+            editor={editor}
+            label={field?.verbose_name || name || ""}
+            onClose={() => focus.setOpen(false)}
+            actions={
+              <>
+                {toolbarFeatures.includes("image") && <ImageButton />}
+                {toolbarFeatures.includes("table") && <TableButton />}
+              </>
+            }
+          >
+            <Tiptap.Content />
+            {menus}
+            <FocusBubbleMenu
+              editor={editor}
+              features={toolbarFeatures}
+              headingLevels={headingLevels}
+              onLink={() => setLinkDialog(true)}
+            />
+          </FocusMode>
+        )}
       </ImageOptionsContext.Provider>
     </Tiptap>
   );
@@ -198,4 +259,6 @@ interface RichtTextProps {
   onChange?(value: string): void;
   disabled?: boolean;
   options?: RichTextWidgetOptions;
+  field?: ModelField;
+  name?: string;
 }

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.44.0 (unreleased)
+
+### Features
+
+- **Focus mode for rich text and block fields.** A button at the end of
+  the toolbar of every rich text field and block editor, or Ctrl+Shift+F
+  (⌘⇧F on macOS) in the field, opens it on a page of its own over the
+  whole admin: a plain 1040px column without the field's frame, the
+  formatting floating above the selected text, and an empty line hinting
+  at `/` in the block editor. The top bar has undo and redo, image and
+  table, Save (also Ctrl+S) and Done. It is the same editor, so the
+  history and the form's value carry over; Done or Esc goes back to the
+  form. The block editor's `/` menu now also works in an editor inside a
+  dialog.
+
 ## 1.43.0 (2026-12-16)
 
 ### Features

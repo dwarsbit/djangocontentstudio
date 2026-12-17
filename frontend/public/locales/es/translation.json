@@ -501,6 +501,18 @@
       "errors_other": "{{count}} bloques tienen errores",
       "errors_many": "{{count}} bloques tienen errores"
     },
+    "focus_mode": {
+      "open": "Modo concentración",
+      "close": "Cerrar el modo concentración",
+      "editing": "Este campo está abierto en modo concentración.",
+      "back": "Volver al formulario",
+      "formatting": "Formato",
+      "unsaved": "Cambios sin guardar",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "placeholder": "Empieza a escribir",
+      "placeholder_blocks": "Escribe / para un bloque, o empieza a escribir"
+    },
     "block_format": {
       "count_one": "{{count}} bloque",
       "count_other": "{{count}} bloques",

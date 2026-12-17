@@ -491,6 +491,18 @@
       "errors_one": "{{count}} block has errors",
       "errors_other": "{{count}} blocks have errors"
     },
+    "focus_mode": {
+      "open": "Focus mode",
+      "close": "Close focus mode",
+      "editing": "This field is open in focus mode.",
+      "back": "Back to the form",
+      "formatting": "Formatting",
+      "unsaved": "Unsaved changes",
+      "undo": "Undo",
+      "redo": "Redo",
+      "placeholder": "Start writing",
+      "placeholder_blocks": "Type / for a block, or start writing"
+    },
     "block_format": {
       "count_one": "{{count}} block",
       "count_other": "{{count}} blocks"

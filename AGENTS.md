@@ -385,7 +385,7 @@ Content Studio uses a widget system to render fields. Default mappings are defin
 - `JSONField` → `JSONWidget`
 - `HTMLField` → `RichTextWidget` (built into Content Studio)
 - `TagField` → `TagWidget` (built into Content Studio)
-- `BlockField` → `BlockWidget`, which picks `BlockEditorWidget` (Tiptap document editor in `frontend/src/components/widgets/block-editor/`, blocks ↔ ProseMirror doc in `convert.ts`; a block's HTMLFields are `csRich_*` nodes typed in place) with a `text_block`, else `BlockListWidget` (card list in `block-widget/`). Blocks declare plain model fields and are not models
+- `BlockField` → `BlockWidget`, which picks `BlockEditorWidget` (Tiptap document editor in `frontend/src/components/widgets/block-editor/`, blocks ↔ ProseMirror doc in `convert.ts`; a block's HTMLFields are `csRich_*` nodes typed in place) with a `text_block`, else `BlockListWidget` (card list in `block-widget/`). Focus mode (full-screen editing of a block or rich text field, same Tiptap editor moved into a Radix dialog) is in `widgets/focus-mode/`. Blocks declare plain model fields and are not models
 - `FlexField` → `JSONSchemaWidget`, `MultipleChoiceField` → `MultiSelectWidget`, `URLPathField` → `URLPathWidget`, `ColorField` → `ColorPickerWidget` (built into Content Studio)
 - `MediaField` / `ManyMediaField` → media picker widgets (built into the optional `content_studio.media_library` app)
 

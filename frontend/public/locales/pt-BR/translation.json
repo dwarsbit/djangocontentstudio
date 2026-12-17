@@ -501,6 +501,18 @@
       "errors_other": "{{count}} blocos têm erros",
       "errors_many": "{{count}} blocos têm erros"
     },
+    "focus_mode": {
+      "open": "Modo foco",
+      "close": "Fechar o modo foco",
+      "editing": "Este campo está aberto no modo foco.",
+      "back": "Voltar ao formulário",
+      "formatting": "Formatação",
+      "unsaved": "Alterações não salvas",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "placeholder": "Comece a escrever",
+      "placeholder_blocks": "Digite / para um bloco, ou comece a escrever"
+    },
     "block_format": {
       "count_one": "{{count}} bloco",
       "count_other": "{{count}} blocos",

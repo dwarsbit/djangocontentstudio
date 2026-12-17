@@ -1,0 +1,20 @@
+/* Focus mode: the field as a plain page, without the field's frame. */
+
+.cs-focus-mode .rich-text-field {
+  min-height: 60vh;
+  padding: 0;
+}
+
+/* The block editor keeps its margin for the + and the grip. */
+.cs-focus-mode .cs-block-editor {
+  padding-top: 0;
+}
+
+/* The hint on the empty line the cursor is on. */
+.cs-focus-mode .rich-text-field p.is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}

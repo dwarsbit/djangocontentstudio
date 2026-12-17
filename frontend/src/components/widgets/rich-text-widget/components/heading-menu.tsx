@@ -7,6 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { HeadingLevel, RichTextFeature } from "@/types";
 
 import { getNodeType } from "../utils";
@@ -14,9 +15,11 @@ import { getNodeType } from "../utils";
 export function HeadingMenu({
   features,
   headingLevels,
+  triggerClassName,
 }: {
   features: RichTextFeature[];
   headingLevels: HeadingLevel[];
+  triggerClassName?: string;
 }) {
   const { t } = useTranslation();
   // The block types the editor has, in menu order.
@@ -58,7 +61,7 @@ export function HeadingMenu({
         }
       }}
     >
-      <SelectTrigger className="w-full">
+      <SelectTrigger className={cn("w-full", triggerClassName)}>
         {t(`widgets.rich_text_widget.${value}`)}
       </SelectTrigger>
       <SelectContent>

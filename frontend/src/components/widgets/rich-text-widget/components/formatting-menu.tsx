@@ -1,4 +1,5 @@
 import { useEditorState, useTiptap } from "@tiptap/react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   PiArrowArcLeftBold,
@@ -26,13 +27,21 @@ export function FormattingMenu({
   features,
   headingLevels,
   onLink,
+  variant = "toolbar",
+  end,
 }: {
   // The features the editor has; the others get no button.
   features: RichTextFeature[];
   headingLevels: HeadingLevel[];
   // Opens the link dialog.
   onLink: VoidFunction;
+  // The toolbar above the field, or the menu floating above a selection
+  // in focus mode: text styles, marks, link and lists only.
+  variant?: "toolbar" | "bubble";
+  // At the toolbar's end (the focus mode button).
+  end?: ReactNode;
 }) {
+  const bubble = variant === "bubble";
   const { t } = useTranslation();
   const { editor } = useTiptap();
   const has = (feature: RichTextFeature) => features.includes(feature);
@@ -54,25 +63,45 @@ export function FormattingMenu({
   });
 
   return (
-    <div className="border-b flex items-center gap-2 p-1 overflow-x-auto overflow-y-hidden">
-      <Button
-        size="sm"
-        variant="ghost"
-        onClick={() => editor?.chain().focus().undo().run()}
-      >
-        <PiArrowArcLeftBold />
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        onClick={() => editor?.chain().focus().redo().run()}
-      >
-        <PiArrowArcRightBold />
-      </Button>
+    <div
+      role={bubble ? "toolbar" : undefined}
+      aria-label={bubble ? t("widgets.focus_mode.formatting") : undefined}
+      className={
+        bubble
+          ? "cs-focus-bubble flex items-center gap-1 rounded-lg border bg-popover text-popover-foreground p-1 shadow-lg"
+          : "border-b flex items-center gap-2 p-1 overflow-x-auto overflow-y-hidden"
+      }
+    >
+      {!bubble && (
+        <>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => editor?.chain().focus().undo().run()}
+          >
+            <PiArrowArcLeftBold />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => editor?.chain().focus().redo().run()}
+          >
+            <PiArrowArcRightBold />
+          </Button>
+        </>
+      )}
 
       {hasBlockTypes && (
-        <div className="w-[140px]">
-          <HeadingMenu features={features} headingLevels={headingLevels} />
+        <div className={bubble ? "w-[132px]" : "w-[140px]"}>
+          <HeadingMenu
+            features={features}
+            headingLevels={headingLevels}
+            triggerClassName={
+              bubble
+                ? "h-8 border-0 shadow-none bg-transparent dark:bg-transparent"
+                : undefined
+            }
+          />
         </div>
       )}
 
@@ -119,16 +148,18 @@ export function FormattingMenu({
         <Separator orientation="vertical" className="h-auto! self-stretch" />
       )}
 
-      <Toggle
-        pressed={state.orderedList}
-        onClick={() =>
-          editor?.chain().focus().unsetAllMarks().setNode("paragraph").run()
-        }
-      >
-        <TbClearFormatting />
-      </Toggle>
+      {!bubble && (
+        <Toggle
+          pressed={state.orderedList}
+          onClick={() =>
+            editor?.chain().focus().unsetAllMarks().setNode("paragraph").run()
+          }
+        >
+          <TbClearFormatting />
+        </Toggle>
+      )}
 
-      {hasLists && (
+      {hasLists && !bubble && (
         <Separator orientation="vertical" className="h-auto! self-stretch" />
       )}
 
@@ -151,12 +182,32 @@ export function FormattingMenu({
         </Toggle>
       )}
 
-      {(has("link") || has("image") || has("table")) && (
-        <Separator orientation="vertical" className="h-auto! self-stretch" />
+      {bubble ? (
+        <>
+          {has("link") && (
+            <>
+              <Separator
+                orientation="vertical"
+                className="h-auto! self-stretch"
+              />
+              <LinkButton onClick={onLink} />
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          {(has("link") || has("image") || has("table")) && (
+            <Separator
+              orientation="vertical"
+              className="h-auto! self-stretch"
+            />
+          )}
+          {has("link") && <LinkButton onClick={onLink} />}
+          {has("image") && <ImageButton />}
+          {has("table") && <TableButton />}
+          {end}
+        </>
       )}
-      {has("link") && <LinkButton onClick={onLink} />}
-      {has("image") && <ImageButton />}
-      {has("table") && <TableButton />}
     </div>
   );
 }

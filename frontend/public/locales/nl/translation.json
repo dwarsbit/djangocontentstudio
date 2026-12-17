@@ -491,6 +491,18 @@
       "errors_one": "{{count}} blok heeft fouten",
       "errors_other": "{{count}} blokken hebben fouten"
     },
+    "focus_mode": {
+      "open": "Focusmodus",
+      "close": "Focusmodus sluiten",
+      "editing": "Dit veld is open in focusmodus.",
+      "back": "Terug naar het formulier",
+      "formatting": "Opmaak",
+      "unsaved": "Niet-opgeslagen wijzigingen",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "placeholder": "Begin met schrijven",
+      "placeholder_blocks": "Typ / voor een blok, of begin met schrijven"
+    },
     "block_format": {
       "count_one": "{{count}} blok",
       "count_other": "{{count}} blokken"
