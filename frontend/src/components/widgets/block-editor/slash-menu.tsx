@@ -220,7 +220,21 @@ export const SlashMenu = Extension.create<SlashMenuOptions>({
                 props,
                 editor: props.editor,
               });
-              unmount = props.mount(renderer.element);
+              // In a dialog (focus mode, an editor dialog) the menu goes
+              // in the dialog: outside it, a modal dialog takes the
+              // pointer from it.
+              const element = renderer.element;
+              const host =
+                props.editor.view.dom.closest('[role="dialog"]') ??
+                document.body;
+
+              host.appendChild(element);
+              const unmountMenu = props.mount(element);
+
+              unmount = () => {
+                unmountMenu();
+                element.remove();
+              };
             },
             onUpdate: (props) => renderer?.updateProps(props),
             onKeyDown: (props) => {

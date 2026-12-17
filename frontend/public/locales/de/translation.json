@@ -491,6 +491,18 @@
       "errors_one": "{{count}} Block hat Fehler",
       "errors_other": "{{count}} Blöcke haben Fehler"
     },
+    "focus_mode": {
+      "open": "Fokusmodus",
+      "close": "Fokusmodus schließen",
+      "editing": "Dieses Feld ist im Fokusmodus geöffnet.",
+      "back": "Zurück zum Formular",
+      "formatting": "Formatierung",
+      "unsaved": "Ungespeicherte Änderungen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "placeholder": "Schreiben Sie los",
+      "placeholder_blocks": "Tippen Sie / für einen Block, oder schreiben Sie los"
+    },
     "block_format": {
       "count_one": "{{count}} Block",
       "count_other": "{{count}} Blöcke"

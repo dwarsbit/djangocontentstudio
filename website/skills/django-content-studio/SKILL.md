@@ -645,7 +645,9 @@ https://djangocontentstudio.org/docs/analytics.md.
   `BLOCK_EDITOR_CSS` (`.cs-block[data-block-type="callout"]`), and by
   the values of choice and boolean fields as `data-block-<field>`
   (`.cs-block[data-block-color="yellow"]`, W049 for a field named
-  `type` or `id`).
+  `type` or `id`). Every block field and rich text field has a focus mode
+  button (Ctrl+Shift+F): the same editor full screen, without
+  configuration.
   Docs: https://djangocontentstudio.org/docs/block-fields.md.
 
 ## Other features

@@ -2,17 +2,30 @@ import "@/components/widgets/rich-text-widget/rich-text.css";
 import "./block-editor.css";
 
 import { getSchema } from "@tiptap/core";
+import { Placeholder } from "@tiptap/extensions";
 import { Tiptap, useEditor } from "@tiptap/react";
+import { exitSuggestion } from "@tiptap/suggestion";
 import * as R from "ramda";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { get, useFormState } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { PiWarningBold } from "react-icons/pi";
 
+import {
+  FocusButton,
+  FocusMode,
+  FocusPlaceholder,
+} from "@/components/widgets/focus-mode/focus-mode";
+import { useFocusMode } from "@/components/widgets/focus-mode/use-focus-mode";
+import { FocusBubbleMenu } from "@/components/widgets/rich-text-widget/components/focus-bubble-menu";
 import { FormattingMenu } from "@/components/widgets/rich-text-widget/components/formatting-menu";
+import { ImageButton } from "@/components/widgets/rich-text-widget/components/image-button";
 import { LinkMenu } from "@/components/widgets/rich-text-widget/components/link-button";
 import { LinkDialog } from "@/components/widgets/rich-text-widget/components/link-dialog";
-import { TableMenu } from "@/components/widgets/rich-text-widget/components/table-menu";
+import {
+  TableButton,
+  TableMenu,
+} from "@/components/widgets/rich-text-widget/components/table-menu";
 import {
   ALL_FEATURES,
   ALL_HEADING_LEVELS,
@@ -31,7 +44,7 @@ import { blocksToDoc, docToBlocks, type IdFix } from "./convert";
 import { errorsByBlock } from "./errors";
 import { Gutter } from "./gutter";
 import { buildSpec, getEditorExtensions, textBlockOf } from "./schema";
-import { SlashMenu } from "./slash-menu";
+import { SlashMenu, slashMenuKey } from "./slash-menu";
 
 const asBlocks = (value: unknown): BlockValue[] =>
   Array.isArray(value) ? (value as BlockValue[]) : [];
@@ -60,6 +73,7 @@ export function BlockEditorWidget({
   const { errors: formErrors } = useFormState({ name });
   const container = useRef<HTMLDivElement>(null);
   const [linkDialog, setLinkDialog] = useState(false);
+  const focus = useFocusMode();
 
   // The editor is made once, for the field as the page loaded it.
   const [setup] = useState(() => {
@@ -70,6 +84,14 @@ export function BlockEditorWidget({
         context: { spec, name },
         translate: (key: string) => t(key),
       }),
+      // Shown in focus mode only (focus-mode.css), on text lines.
+      ...(textBlockOf(field)
+        ? [
+            Placeholder.configure({
+              placeholder: t("widgets.focus_mode.placeholder_blocks"),
+            }),
+          ]
+        : []),
     ];
 
     return { spec, extensions, schema: getSchema(extensions) };
@@ -201,70 +223,91 @@ export function BlockEditorWidget({
       element.removeEventListener("mouseleave", onLeave);
       set(null);
     };
-  }, []);
+    // The document moves between the form and focus mode.
+  }, [focus.open]);
+
+  const toolbarFeatures = ALL_FEATURES.filter(
+    (feature) => feature !== "image" || canPickImages,
+  );
+  const errorList = errors.size > 0 && (
+    <div
+      role="alert"
+      className="mb-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+    >
+      <div className="flex items-center gap-2 font-medium">
+        <PiWarningBold aria-hidden />
+        {t("widgets.block_editor.errors", { count: errors.size })}
+      </div>
+      <ul className="mt-1 space-y-0.5">
+        {[...errors.entries()].map(([id, error]) => (
+          <li key={id}>
+            <button
+              type="button"
+              className="underline underline-offset-2 cursor-pointer text-left"
+              onClick={() => {
+                const pos = findBlockPos(editor, id);
+                const dom = pos === null ? null : editor.view.nodeDOM(pos);
+
+                if (dom instanceof HTMLElement) {
+                  dom.scrollIntoView({ block: "center" });
+                }
+              }}
+            >
+              {error.message ?? Object.values(error.fields)[0]}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  // The document with its margin (+ and grip) and menus: in the form, or
+  // in focus mode.
+  const editorArea = (className: string) => (
+    <>
+      <div ref={container} className={className}>
+        <Tiptap.Content />
+        {!disabled && (
+          <Gutter editor={editor} context={context} container={container} />
+        )}
+      </div>
+      <TableMenu editor={editor} />
+      <LinkMenu
+        editor={editor}
+        models={discover?.models ?? []}
+        onEdit={() => setLinkDialog(true)}
+      />
+    </>
+  );
+  const focusButton = <FocusButton onClick={() => focus.setOpen(true)} />;
 
   return (
     <BlockEditorContext.Provider value={context}>
       <Tiptap editor={editor}>
         <ImageOptionsContext.Provider value={imageOptions}>
-          {errors.size > 0 && (
-            <div
-              role="alert"
-              className="mb-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-            >
-              <div className="flex items-center gap-2 font-medium">
-                <PiWarningBold aria-hidden />
-                {t("widgets.block_editor.errors", { count: errors.size })}
-              </div>
-              <ul className="mt-1 space-y-0.5">
-                {[...errors.entries()].map(([id, error]) => (
-                  <li key={id}>
-                    <button
-                      type="button"
-                      className="underline underline-offset-2 cursor-pointer text-left"
-                      onClick={() => {
-                        const pos = findBlockPos(editor, id);
-                        const dom =
-                          pos === null ? null : editor.view.nodeDOM(pos);
-
-                        if (dom instanceof HTMLElement) {
-                          dom.scrollIntoView({ block: "center" });
-                        }
-                      }}
-                    >
-                      {error.message ?? Object.values(error.fields)[0]}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="border border-solid rounded-md bg-background focus-within:border-ring">
-            {takesText && (
+          {!focus.open && errorList}
+          <div
+            {...focus.wrapperProps}
+            className="border border-solid rounded-md bg-background focus-within:border-ring"
+          >
+            {takesText ? (
               <FormattingMenu
-                features={ALL_FEATURES.filter(
-                  (feature) => feature !== "image" || canPickImages,
-                )}
+                features={toolbarFeatures}
                 headingLevels={ALL_HEADING_LEVELS}
                 onLink={() => setLinkDialog(true)}
+                end={focusButton}
               />
+            ) : (
+              <div className="border-b flex items-center p-1">
+                {focusButton}
+              </div>
             )}
-            <div ref={container} className="relative pl-12 pr-3">
-              <Tiptap.Content />
-              {!disabled && (
-                <Gutter
-                  editor={editor}
-                  context={context}
-                  container={container}
-                />
-              )}
-            </div>
-            <TableMenu editor={editor} />
-            <LinkMenu
-              editor={editor}
-              models={discover?.models ?? []}
-              onEdit={() => setLinkDialog(true)}
-            />
+            {focus.open ? (
+              <div className="p-4">
+                <FocusPlaceholder onClick={() => focus.setOpen(false)} />
+              </div>
+            ) : (
+              editorArea("relative pl-12 pr-3")
+            )}
             {linkDialog && (
               <LinkDialog
                 editor={editor}
@@ -273,6 +316,42 @@ export function BlockEditorWidget({
               />
             )}
           </div>
+          {focus.open && (
+            <FocusMode
+              editor={editor}
+              label={field.verbose_name || name}
+              onClose={() => focus.setOpen(false)}
+              onEscape={() => {
+                // The page's Esc reaches the editor too late: the / menu
+                // closes here.
+                if (!slashMenuKey.getState(editor.state)?.active) {
+                  return false;
+                }
+                exitSuggestion(editor.view, slashMenuKey);
+                return true;
+              }}
+              actions={
+                takesText && (
+                  <>
+                    {canPickImages && <ImageButton />}
+                    <TableButton />
+                  </>
+                )
+              }
+            >
+              {errorList}
+              {/* The margin for + and the grip sits left of the text. */}
+              {editorArea("relative pl-12 sm:-ml-12")}
+              {takesText && (
+                <FocusBubbleMenu
+                  editor={editor}
+                  features={toolbarFeatures}
+                  headingLevels={ALL_HEADING_LEVELS}
+                  onLink={() => setLinkDialog(true)}
+                />
+              )}
+            </FocusMode>
+          )}
         </ImageOptionsContext.Provider>
       </Tiptap>
     </BlockEditorContext.Provider>
