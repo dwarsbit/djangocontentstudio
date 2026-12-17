@@ -30,11 +30,13 @@
 .cs-block-plain {
   margin-left: -0.75rem;
   margin-right: -0.75rem;
-  padding: 0.75rem;
+  /* Room under the tab, which hangs 0.75rem into the block. */
+  padding: 1.25rem 0.75rem 0.75rem;
 }
 
 .cs-block-line {
-  padding: 0.5rem 0;
+  /* The tab must not sit on the line. */
+  padding: 1rem 0 0.5rem;
 }
 
 /* The hovered block (innermost), the selected one, and errors. */
@@ -64,13 +66,6 @@
 .cs-block-chrome[data-open] {
   opacity: 1;
   pointer-events: auto;
-}
-
-@media (pointer: coarse) {
-  .cs-block-chrome {
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 /* A block's parts (rich text and lists), and a list's lines and blocks. */
@@ -116,11 +111,26 @@
 }
 
 /* Lists side by side (Meta.layout = "columns"). */
+.cs-layout-columns {
+  container-type: inline-size;
+}
+
+/*
+ * The gap fits a column's handle (+ and grip, beside its lines), so it
+ * never covers the column before it.
+ */
 .cs-layout-columns > [data-node-view-content-react] {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 1rem 3.5rem;
+}
+
+/* Narrow (a phone, a column in a column): one under the other. */
+@container (max-width: 30rem) {
+  .cs-layout-columns > [data-node-view-content-react] {
+    grid-auto-flow: row;
+  }
 }
 
 .cs-layout-columns > [data-node-view-content-react] > *,
@@ -138,6 +148,19 @@
 }
 
 .cs-block:hover .cs-layout-columns > [data-node-view-content-react] > * {
+  outline-color: var(--border);
+}
+
+/* An empty column: its guide stays, with room to click into. */
+.cs-layout-columns
+  > [data-node-view-content-react]
+  > *:has(
+    .cs-slot-content
+      > [data-node-view-content-react]
+      > p:only-child
+      > br:only-child
+  ) {
+  min-height: 2.5rem;
   outline-color: var(--border);
 }
 

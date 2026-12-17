@@ -43,6 +43,7 @@ import { BlockEditorContext, type BlockEditorContextValue } from "./context";
 import { blocksToDoc, docToBlocks, type IdFix } from "./convert";
 import { errorsByBlock } from "./errors";
 import { Gutter } from "./gutter";
+import { BlockHover } from "./hover";
 import { buildSpec, getEditorExtensions, textBlockOf } from "./schema";
 import { SlashMenu, slashMenuKey } from "./slash-menu";
 
@@ -195,37 +196,6 @@ export function BlockEditorWidget({
   // Text between blocks, or in blocks' rich text fields.
   const takesText = !!textBlockOf(field) || spec.riches.size > 0;
 
-  // The block under the pointer, innermost only, shows its tab and
-  // actions (CSS hover would show every block around it too).
-  useEffect(() => {
-    const element = container.current;
-    let hovered: Element | null = null;
-
-    if (!element) {
-      return;
-    }
-
-    const set = (next: Element | null) => {
-      if (next !== hovered) {
-        hovered?.classList.remove("cs-hover");
-        next?.classList.add("cs-hover");
-        hovered = next;
-      }
-    };
-    const onOver = (event: MouseEvent) =>
-      set((event.target as Element).closest?.(".cs-block") ?? null);
-    const onLeave = () => set(null);
-
-    element.addEventListener("mouseover", onOver);
-    element.addEventListener("mouseleave", onLeave);
-    return () => {
-      element.removeEventListener("mouseover", onOver);
-      element.removeEventListener("mouseleave", onLeave);
-      set(null);
-    };
-    // The document moves between the form and focus mode.
-  }, [focus.open]);
-
   const toolbarFeatures = ALL_FEATURES.filter(
     (feature) => feature !== "image" || canPickImages,
   );
@@ -266,6 +236,7 @@ export function BlockEditorWidget({
     <>
       <div ref={container} className={className}>
         <Tiptap.Content />
+        <BlockHover container={container} />
         {!disabled && (
           <Gutter editor={editor} context={context} container={container} />
         )}
@@ -306,7 +277,7 @@ export function BlockEditorWidget({
                 <FocusPlaceholder onClick={() => focus.setOpen(false)} />
               </div>
             ) : (
-              editorArea("relative pl-12 pr-3")
+              editorArea("relative pl-3 pr-3 sm:pl-12")
             )}
             {linkDialog && (
               <LinkDialog
@@ -341,7 +312,7 @@ export function BlockEditorWidget({
             >
               {errorList}
               {/* The margin for + and the grip sits left of the text. */}
-              {editorArea("relative pl-12 sm:-ml-12")}
+              {editorArea("relative sm:pl-12 sm:-ml-12")}
               {takesText && (
                 <FocusBubbleMenu
                   editor={editor}
