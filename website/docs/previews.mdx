@@ -5,7 +5,8 @@ The edit page's **View on site** button becomes **Preview** while an object is
 not live. It opens the object's page on your site with a preview token, so the
 page shows the draft to the editor. Editors with the **Can share** permission
 can also share a draft link with someone outside the admin, such as a client
-or a reviewer. That link works until it expires or is revoked.
+or a reviewer. That link works until it expires or is revoked, or its creator can no
+longer share the object.
 
 Live content never gets a token. Its links are the plain public URL.
 
@@ -161,7 +162,10 @@ If a cache in front of your site ignores `Cache-Control`, exclude URLs with
 the `preview` parameter from it. System check `content_studio.W031` warns
 when the app is installed without the middleware.
 
-Revoking a link, its expiry and deleting the object end it at once. Delete
+Revoking a link, its expiry and deleting the object end it at once. So does
+deactivating or deleting the editor who made it, or taking away their
+permission to share the object: the link is checked against
+`has_share_permission` for its creator each time it is opened. Delete
 expired links now and then:
 
 ```bash

@@ -12,7 +12,9 @@ parameter (PREVIEW_PARAM, "preview"). There are two kinds of token:
   view permission is checked again when it is opened.
 - a shared draft link, made in the Share draft link dialog: a random key,
   stored hashed in a PreviewLink row of the optional content_studio.previews
-  app, with an expiry date (or none), until it is revoked.
+  app, with an expiry date (or none), until it is revoked. It also stops
+  when the editor who made it is deactivated or may no longer share the
+  object.
 
 The site honours a token with get_preview(request), or previewable() in a
 view: the live objects of a queryset plus the previewed one.
@@ -324,7 +326,33 @@ def _staff_expiry(token: str) -> Optional[datetime]:
     )
 
 
-def _load_shared(token) -> Optional[Preview]:
+def _creator_may_share(request, link, model) -> bool:
+    """
+    Whether the link's creator may still share the object: an active user
+    whom the studio's has_share_permission lets share it. A link stops
+    when its creator is deleted, deactivated or loses that permission,
+    as a staff preview stops with its editor's view permission.
+    """
+    user = link.created_by
+    studio = get_studio(model)
+
+    if user is None or not user.is_active or studio is None:
+        return False
+
+    has_share = getattr(studio, "has_share_permission", None)
+
+    if has_share is None:
+        return False
+
+    obj = model._default_manager.filter(pk=link.object_id).first()
+
+    try:
+        return bool(has_share(_AsUser(request, user), obj))
+    except Exception:
+        return False
+
+
+def _load_shared(request, token) -> Optional[Preview]:
     if not links_installed():
         return None
 
@@ -343,7 +371,7 @@ def _load_shared(token) -> Optional[Preview]:
 
     model = link.content_type.model_class()
 
-    if model is None:
+    if model is None or not _creator_may_share(request, link, model):
         return None
 
     now = timezone.now()
@@ -378,7 +406,11 @@ def get_preview(request) -> Optional[Preview]:
     preview = None
 
     if 0 < len(token) <= 2048:
-        preview = _load_staff(request, token) if ":" in token else _load_shared(token)
+        preview = (
+            _load_staff(request, token)
+            if ":" in token
+            else _load_shared(request, token)
+        )
 
     try:
         request._content_studio_preview = preview

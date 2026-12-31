@@ -17,6 +17,11 @@
   ended up in logs. The values of `token`, `uid`, `code`, `key`,
   `password`, `secret`, `signature` and `PREVIEW_PARAM` are now written
   as `***` (`content_studio.logs.redact_url()`).
+- **Shared draft links outlived their creator.** A shared draft link
+  kept showing the draft after the editor who made it was deactivated,
+  deleted or lost the **Can share** permission, also when it had no
+  expiry. It now stops then: each opening checks `has_share_permission`
+  for the creator, as staff previews already did with view permission.
 
 ## 1.44.0 (2026-12-17)
 
