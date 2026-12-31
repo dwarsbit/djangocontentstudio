@@ -45,6 +45,17 @@ class TablesError(Exception):
     pass
 
 
+def quote_name(connection, name) -> str:
+    """
+    A table, schema or column name quoted for SQL, with the quote
+    character doubled inside it. Django's quote_name leaves a name that
+    already starts and ends with a quote as it is and escapes nothing,
+    which is not enough for names read from a file.
+    """
+    char = "`" if connection.vendor == "mysql" else '"'
+    return char + str(name).replace(char, char * 2) + char
+
+
 @dataclass(frozen=True)
 class Table:
     name: str
@@ -56,10 +67,12 @@ class Table:
         return f"{self.schema}.{self.name}" if self.schema else self.name
 
     def quoted(self, connection) -> str:
-        quote = connection.ops.quote_name
         if self.schema:
-            return f"{quote(self.schema)}.{quote(self.name)}"
-        return quote(self.name)
+            return (
+                f"{quote_name(connection, self.schema)}."
+                f"{quote_name(connection, self.name)}"
+            )
+        return quote_name(connection, self.name)
 
 
 def get_patterns(alias: str) -> list[str]:
@@ -332,7 +345,9 @@ def copy_out(cursor, sql: str, file: IO[bytes]) -> int:
 
 
 def dump_table(connection, table: Table, columns: list[str], file) -> dict:
-    quote = connection.ops.quote_name
+    def quote(name):
+        return quote_name(connection, name)
+
     names = ", ".join(quote(column) for column in columns)
     fmt = COPY if is_postgres(connection) else JSON
     header = {"table": table.label, "schema": table.schema, "name": table.name}
@@ -512,7 +527,9 @@ def copy_in(cursor, sql: str, lines: Iterator[bytes]) -> int:
 
 
 def insert_rows(cursor, connection, table: Table, columns, lines) -> int:
-    quote = connection.ops.quote_name
+    def quote(name):
+        return quote_name(connection, name)
+
     sql = (
         f"INSERT INTO {table.quoted(connection)} "
         f"({', '.join(quote(c) for c in columns)}) "
@@ -540,7 +557,9 @@ def reset_sequences(cursor, connection, table: Table) -> None:
     Move the table's sequences to the rows loaded: PostgreSQL's serial
     and identity columns, SQLite's AUTOINCREMENT.
     """
-    quote = connection.ops.quote_name
+
+    def quote(name):
+        return quote_name(connection, name)
 
     if connection.vendor == "sqlite":
         cursor.execute("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence'")
@@ -586,22 +605,25 @@ def load(alias: str, path: str, entries: list[dict]) -> int:
 
     connection = connections[alias]
     tables = [Table(entry["name"], entry.get("schema")) for entry in entries]
-    labels = {table.label for table in tables}
-    quote = connection.ops.quote_name
+    # The checked entries decide what is loaded, never the file's headers:
+    # a header must match its entry, and every column must be one the
+    # table has now.
+    by_label = {table.label: (table, entry) for table, entry in zip(tables, entries)}
     total = 0
 
     with gzip.open(path, "rb") as file, connection.cursor() as cursor:
         empty(cursor, connection, tables)
 
         for header, lines in read_sections(file):
-            if header["table"] not in labels:
+            if header.get("table") not in by_label:
                 continue
 
-            table = Table(header["name"], header.get("schema"))
-            columns = header["columns"]
+            table, entry = by_label[header["table"]]
+            columns = list(entry.get("columns") or [])
+            check_header(connection, table, entry, header, columns)
 
-            if header.get("format") == COPY:
-                names = ", ".join(quote(column) for column in columns)
+            if entry.get("format") == COPY:
+                names = ", ".join(quote_name(connection, c) for c in columns)
                 total += copy_in(
                     cursor,
                     f"COPY {table.quoted(connection)} ({names}) FROM STDIN",
@@ -614,6 +636,27 @@ def load(alias: str, path: str, entries: list[dict]) -> int:
             reset_sequences(cursor, connection, table)
 
     return total
+
+
+def check_header(connection, table: Table, entry: dict, header: dict, columns):
+    """Refuse a section whose header does not match its manifest entry, or
+    that names columns the table does not have."""
+    if (
+        header.get("name") != table.name
+        or (header.get("schema") or None) != table.schema
+        or list(header.get("columns") or []) != columns
+        or header.get("format") != entry.get("format")
+    ):
+        raise TablesError(
+            f"The extra tables file does not match the manifest for {table.label}."
+        )
+
+    known = get_columns(connection, table)
+
+    if known is None or not columns or any(c not in known for c in columns):
+        raise TablesError(
+            f"The backup of {table.label} has columns the table does not have."
+        )
 
 
 def empty(cursor, connection, tables: list[Table]) -> None:

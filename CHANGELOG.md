@@ -22,6 +22,13 @@
   deleted or lost the **Can share** permission, also when it had no
   expiry. It now stops then: each opening checks `has_share_permission`
   for the creator, as staff previews already did with view permission.
+- **Restoring extra tables trusted names from the file.** A restore took
+  the table and column names of `BACKUP_TABLES` sections from the extra
+  tables file's own headers, and Django's `quote_name` does not escape
+  quotes, so a tampered file in the backup storage could run SQL during
+  a restore. It now loads only the checked manifest's tables and
+  columns, refuses a file whose headers differ or name columns the table
+  does not have, and quotes names with their quote characters doubled.
 
 ## 1.44.0 (2026-12-17)
 
