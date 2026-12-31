@@ -91,18 +91,25 @@ def request_tenant(request, model) -> str:
 
 
 def find_object(request, model, studio, object_id: str):
-    """The object as the editor's list would show it, or None."""
+    """The object as the editor's list would show it, or None (also when
+    the studio's has_view_permission refuses it)."""
     queryset = get_tenant_scoped_queryset(request, model, studio.get_queryset(request))
 
     if getattr(studio, "soft_delete", ""):
         queryset = queryset.filter(**{f"{studio.soft_delete}__isnull": True})
 
     try:
-        return queryset.filter(pk=object_id).first()
+        obj = queryset.filter(pk=object_id).first()
     except (ValueError, TypeError, DjangoValidationError):
         # A primary key the field cannot take (a word for an integer
         # key, a malformed UUID) matches nothing.
         return None
+
+    # A studio may decide per object too.
+    if obj is not None and not studio.has_view_permission(request, obj):
+        return None
+
+    return obj
 
 
 def object_exists(model, object_id: str) -> bool:

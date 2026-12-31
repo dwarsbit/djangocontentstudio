@@ -380,3 +380,62 @@ class ApiTests(CommentTestCase):
         assert received == [("Checked by the link checker.", self.article, None)]
         assert self.notified(self.bob) == ["comments.mention"]
         assert self.threads(self.bob)["threads"][0]["author"] is None
+
+
+class StudioQuerysetTests(CommentTestCase):
+    """A studio whose get_queryset narrows the objects (here: each editor
+    sees the articles they are named in) hides the others' comments."""
+
+    def setUp(self):
+        super().setUp()
+        self.hidden = Article.objects.create(title="Secret plans")
+        add_comment(self.hidden, self.anna, "Launch on 3 March.")
+        studio = admin_site._registry[Article]
+
+        def get_queryset(request):
+            if request.user.username == "anna":
+                return Article.objects.all()
+            return Article.objects.filter(title="Slow trains")
+
+        patcher = mock.patch.object(studio, "get_queryset", get_queryset)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_hidden_objects_have_no_comments_to_read(self):
+        response = self.client_for(self.bob).get(URL, self.target(self.hidden))
+
+        assert response.status_code == 404
+
+    def test_hidden_objects_take_no_comments(self):
+        response = self.comment(self.bob, "Hello?", obj=self.hidden)
+
+        assert response.status_code == 404
+        assert get_comments(self.hidden).count() == 1
+
+    def test_comments_of_a_hidden_comment_cannot_be_changed(self):
+        comment = get_comments(self.hidden).get()
+        client = self.client_for(self.bob)
+
+        assert client.delete(f"{URL}/{comment.pk}").status_code == 404
+        assert (
+            client.post(f"{URL}/{comment.pk}/resolve", {}, format="json").status_code
+            == 404
+        )
+
+    def test_visible_objects_still_work(self):
+        assert self.threads(self.bob)["threads"] == []
+
+    def test_people_who_cannot_see_the_object_are_not_offered(self):
+        response = self.client_for(self.anna).get(
+            f"{URL}/people", self.target(self.hidden)
+        )
+
+        assert response.json()["results"] == []
+
+    def test_mentions_of_people_who_cannot_see_the_object_are_dropped(self):
+        data = self.comment(
+            self.anna, "@Bob", obj=self.hidden, mentions=[self.bob.pk]
+        ).json()
+
+        assert data["threads"][-1]["mentions"] == []
+        assert not Notification.objects.filter(recipient=self.bob).exists()

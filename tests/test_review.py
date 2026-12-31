@@ -510,3 +510,35 @@ class ComparableTests(TestCase):
             changed_fields(before, {"tags": [{"id": 2, "__str__": "Other"}]}),
             ["tags"],
         )
+
+
+class ReviewQueueTests(ReviewTestCase):
+    def queue(self, user):
+        from django.test import RequestFactory
+
+        from content_studio.review.dashboard import ReviewQueue
+
+        request = RequestFactory().get("/api/dashboard")
+        request.user = user
+        return ReviewQueue().get_data(request)
+
+    def test_waiting_requests_are_listed(self):
+        self.review_post(self.sam, "submit")
+
+        data = self.queue(self.priya)
+
+        assert data["total"] == 1
+        assert [item["title"] for item in data["results"]] == ["Northern lights"]
+
+    def test_objects_the_reviewer_cannot_see_are_left_out(self):
+        self.review_post(self.sam, "submit")
+        studio = admin_site._registry[Feature]
+
+        def get_queryset(request):
+            return Feature.objects.exclude(pk=self.draft.pk)
+
+        with mock.patch.object(studio, "get_queryset", get_queryset):
+            data = self.queue(self.priya)
+
+        assert data["total"] == 0
+        assert data["results"] == []

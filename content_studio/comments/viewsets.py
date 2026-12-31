@@ -41,11 +41,31 @@ def get_studio_for_label(label: str):
     return None, None
 
 
+def in_studio_queryset(studio, request, obj) -> bool:
+    """Whether obj is among the objects the studio's get_queryset gives
+    the request: a studio that narrows it (such as to the editor's own
+    objects) hides the others' comments too."""
+    from ..admin import BaseStudio
+
+    if getattr(studio.get_queryset, "__func__", None) is BaseStudio.get_queryset:
+        return True
+
+    try:
+        return studio.get_queryset(request).filter(pk=obj.pk).exists()
+    except Exception:
+        return False
+
+
 def may_view(user, studio, obj, tenant: str) -> bool:
     """Whether a user other than the request's may see obj's comments:
-    the check notifications use for their recipients."""
+    the check notifications use for their recipients, plus the studio's
+    get_queryset, asked with a request that carries the user (and the
+    tenant)."""
     from ..admin import ModelStudio
     from ..notifications.permissions import may_receive, recipient_request
+
+    if not in_studio_queryset(studio, recipient_request(user, tenant), obj):
+        return False
 
     if type(studio).has_comment_permission is not ModelStudio.has_comment_permission:
         # A studio deciding per object is asked with a request that
@@ -86,8 +106,12 @@ class CommentViewSet(ViewSet):
         except (DjangoValidationError, ValueError, TypeError):
             raise NotFound()
 
+        # The objects the studio gives the request, as on the edit page:
+        # a get_queryset that narrows them hides the others' comments.
         obj = (
-            get_tenant_scoped_queryset(self.request, model, model._base_manager.all())
+            get_tenant_scoped_queryset(
+                self.request, model, studio.get_queryset(self.request)
+            )
             .filter(pk=pk)
             .first()
         )

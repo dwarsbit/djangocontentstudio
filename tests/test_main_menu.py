@@ -242,6 +242,23 @@ class FavoritesTests(TestCase):
             404,
         )
 
+    def test_objects_the_studio_refuses_are_hidden(self):
+        from unittest import mock
+
+        self.star("testapp.article", self.article.pk)
+        studio = admin_site._registry[Article]
+
+        def has_view_permission(request, obj=None):
+            return obj is None or obj.title != "Hello"
+
+        with mock.patch.object(studio, "has_view_permission", has_view_permission):
+            self.assertEqual(self.client.get("/api/favorites").json(), [])
+            # Starred again: not found, like an unknown object.
+            MenuFavorite.objects.all().delete()
+            self.assertEqual(
+                self.star("testapp.article", self.article.pk).status_code, 404
+            )
+
     def test_trashed_objects_are_hidden_and_deleted_ones_dropped(self):
         note = Note.objects.create(title="Draft")
         self.star("testapp.note", note.pk)

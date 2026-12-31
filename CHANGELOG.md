@@ -10,6 +10,42 @@
   extras resolve to their newest releases. Nothing changes in how it looks
   or works.
 
+### Security
+
+- **Comments on objects hidden by `get_queryset`.** The comment
+  endpoints looked the object up among all of the model's objects, so an
+  editor whose studio narrows `get_queryset` (such as to their own
+  articles) could read and add comments on objects they cannot open.
+  They now start from the studio's `get_queryset`, like the edit page,
+  and the @-mention list and mentions leave out people whose
+  `get_queryset` does not hold the object.
+- **Tokens in the access log and Sentry.** The access log line and
+  Sentry events kept the whole query string, so the `uid` and `token`
+  of invite and set-password links, and preview tokens (`?preview=`),
+  ended up in logs. The values of `token`, `uid`, `code`, `key`,
+  `password`, `secret`, `signature` and `PREVIEW_PARAM` are now written
+  as `***` (`content_studio.logs.redact_url()`).
+- **Shared draft links outlived their creator.** A shared draft link
+  kept showing the draft after the editor who made it was deactivated,
+  deleted or lost the **Can share** permission, also when it had no
+  expiry. It now stops then: each opening checks `has_share_permission`
+  for the creator, as staff previews already did with view permission.
+- **Restoring extra tables trusted names from the file.** A restore took
+  the table and column names of `BACKUP_TABLES` sections from the extra
+  tables file's own headers, and Django's `quote_name` does not escape
+  quotes, so a tampered file in the backup storage could run SQL during
+  a restore. It now loads only the checked manifest's tables and
+  columns, refuses a file whose headers differ or name columns the table
+  does not have, and quotes names with their quote characters doubled.
+- **Per-object checks in favorites, staff previews and the review
+  queue.** Main menu favorites showed the title of a starred object that
+  the studio's `has_view_permission(request, obj)` refuses; a staff
+  preview token kept working for an hour after the studio's
+  `get_queryset` or per-object view permission stopped giving the editor
+  the object; and the `ReviewQueue` dashboard widget listed review
+  requests for objects the editor cannot open. All three now check the
+  object.
+
 ## 1.44.0 (2026-12-17)
 
 ### Features

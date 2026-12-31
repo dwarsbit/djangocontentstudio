@@ -191,6 +191,22 @@ class StaffPreviewTests(PreviewTestCase):
         editor = auth_models.User.objects.get(pk=editor.pk)  # drop the perm cache
         self.assertIsNone(get_preview(self.site_request(token)))
 
+    def test_object_the_editor_can_no_longer_see(self):
+        token = make_staff_token(self.superuser, self.draft)
+        self.assertIsNotNone(get_preview(self.site_request(token)))
+
+        def get_queryset(request):
+            return Bulletin.objects.exclude(pk=self.draft.pk)
+
+        with mock.patch.object(self.studio, "get_queryset", get_queryset):
+            self.assertIsNone(get_preview(self.site_request(token)))
+
+        def has_view_permission(request, obj=None):
+            return obj is None
+
+        with mock.patch.object(self.studio, "has_view_permission", has_view_permission):
+            self.assertIsNone(get_preview(self.site_request(token)))
+
     def test_inactive_editor(self):
         token = make_staff_token(self.superuser, self.draft)
         auth_models.User.objects.filter(pk=self.superuser.pk).update(is_active=False)
@@ -386,6 +402,36 @@ class SharedLinkTests(PreviewTestCase):
             403,
         )
         self.assertEqual(self.share(client=self.client_for(sharer)).status_code, 201)
+
+    def test_link_stops_when_its_creator_is_deactivated(self):
+        key = self.share().json()["created"]["url"].split("preview=")[1]
+        self.assertIsNotNone(get_preview(self.site_request(key)))
+
+        auth_models.User.objects.filter(pk=self.superuser.pk).update(is_active=False)
+
+        self.assertIsNone(get_preview(self.site_request(key)))
+        self.assertNotIn(
+            self.draft, previewable(self.site_request(key), Bulletin.objects.all())
+        )
+
+    def test_link_stops_when_its_creator_is_deleted(self):
+        key = self.share().json()["created"]["url"].split("preview=")[1]
+        self.superuser.delete()
+
+        self.assertIsNone(get_preview(self.site_request(key)))
+
+    def test_link_stops_when_its_creator_may_no_longer_share(self):
+        sharer = self.staff("view_bulletin", "share_bulletin", username="sharer")
+        response = self.share(client=self.client_for(sharer))
+        key = response.json()["created"]["url"].split("preview=")[1]
+        self.assertIsNotNone(get_preview(self.site_request(key)))
+
+        sharer.user_permissions.remove(
+            auth_models.Permission.objects.get(codename="share_bulletin")
+        )
+        sharer = auth_models.User.objects.get(pk=sharer.pk)  # no perm cache
+
+        self.assertIsNone(get_preview(self.site_request(key)))
 
     def test_sharing_and_revoking_are_logged(self):
         self.share()

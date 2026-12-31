@@ -474,6 +474,22 @@ def test_before_send_tags_the_request_id_and_drops_private_data():
     assert event["request"] == {"headers": {"Accept": "*/*"}}
 
 
+def test_before_send_redacts_tokens_in_the_query():
+    event = {
+        "request": {
+            "url": "https://example.com/admin/set-password?uid=MQ&token=t",
+            "query_string": "uid=MQ&token=t&lang=nl",
+        }
+    }
+
+    event = sentry.before_send(event, {})
+
+    assert event["request"] == {
+        "url": "https://example.com/admin/set-password?uid=***&token=***",
+        "query_string": "uid=***&token=***&lang=nl",
+    }
+
+
 # Status page ------------------------------------------------------------
 
 

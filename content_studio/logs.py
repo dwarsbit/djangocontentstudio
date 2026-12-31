@@ -70,6 +70,61 @@ _RECORD_ATTRS = frozenset(vars(logging.LogRecord("", 0, "", 0, "", None, None)))
 }
 
 
+# Query parameters whose values are secrets: the set-password link's uid
+# and token, and other one-time keys. The preview parameter
+# (PREVIEW_PARAM) is added to these.
+SECRET_PARAMS = frozenset(
+    {"token", "uid", "code", "key", "password", "secret", "signature"}
+)
+REDACTED = "***"
+
+
+def _secret_params() -> frozenset[str]:
+    try:
+        from .previews import get_param
+
+        return SECRET_PARAMS | {get_param()}
+    except Exception:  # settings not ready
+        return SECRET_PARAMS | {"preview"}
+
+
+def redact_query(query: str) -> str:
+    """
+    A query string with the values of secret parameters (SECRET_PARAMS
+    and PREVIEW_PARAM) replaced by ***, so tokens in links stay out of
+    logs and error reports. Other parameters are kept as they were.
+    """
+    from urllib.parse import parse_qsl, urlencode
+
+    if not query:
+        return query
+
+    secret = _secret_params()
+    pairs = parse_qsl(query, keep_blank_values=True)
+
+    if not any(name.lower() in secret for name, _value in pairs):
+        return query
+
+    return urlencode(
+        [
+            (name, REDACTED if name.lower() in secret else value)
+            for name, value in pairs
+        ],
+        safe="*",
+    )
+
+
+def redact_url(url: str) -> str:
+    """A URL or path with its query string's secrets redacted."""
+    if not isinstance(url, str) or "?" not in url:
+        return url
+
+    base, _mark, rest = url.partition("?")
+    query, hash_mark, fragment = rest.partition("#")
+
+    return f"{base}?{redact_query(query)}{hash_mark}{fragment}"
+
+
 def get_request_id() -> str | None:
     """The ID of the request being handled, or None outside a request
     (or without RequestIdMiddleware)."""
@@ -186,7 +241,7 @@ def log_access(request, response, started: float) -> None:
     access_logger.info(
         "%s %s %s",
         request.method,
-        request.get_full_path(),
+        redact_url(request.get_full_path()),
         response.status_code,
         extra={
             "method": request.method,

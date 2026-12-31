@@ -220,6 +220,68 @@ def test_restore_brings_the_tables_back(superuser):
     assert execute("SELECT id FROM website WHERE name = 'New'") == [(3,)]
 
 
+def tamper_tables_file(name, change):
+    """Rewrite the headers of a backup's extra tables file with change()."""
+    import gzip
+    import io
+    import json
+
+    storage = storages["backups"]
+    sidecar = backups.tables_name(name)
+
+    with storage.open(sidecar, "rb") as file:
+        lines = gzip.decompress(file.read()).split(b"\n")
+
+    out = []
+    for line in lines:
+        try:
+            header = json.loads(line)
+        except ValueError:
+            header = None
+        if isinstance(header, dict) and "table" in header:
+            change(header)
+            line = json.dumps(header).encode("utf-8")
+        out.append(line)
+
+    storage.delete(sidecar)
+    storage.save(sidecar, io.BytesIO(gzip.compress(b"\n".join(out))))
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(
+    "change",
+    [
+        # A name that is not the manifest's (here an injection attempt).
+        lambda h: h.update(name='website" (id) VALUES (1); DROP TABLE website; --'),
+        # A column the manifest does not list.
+        lambda h: h.update(columns=[*h["columns"], 'x") SELECT 1; --']),
+    ],
+)
+def test_a_tampered_tables_file_stops_the_restore(superuser, change):
+    create_tables()
+
+    with with_tables(["website*"]):
+        backup = backups.make_backup()
+
+    execute("UPDATE website SET name = 'Changed' WHERE id = 1")
+    tamper_tables_file(backup.file, change)
+
+    with pytest.raises(backups.RestoreError, match="does not match the manifest"):
+        backups.restore(backup.file)
+
+    # Nothing was restored, nothing was dropped.
+    assert website_rows()[0][1] == "Changed"
+
+
+def test_quote_name_doubles_quotes():
+    pg = mock.Mock(vendor="postgresql")
+    mysql = mock.Mock(vendor="mysql")
+
+    assert tables.quote_name(pg, 'a"b') == '"a""b"'
+    assert tables.quote_name(pg, '"already"') == '"""already"""'
+    assert tables.quote_name(mysql, "a`b") == "`a``b`"
+
+
 @pytest.mark.django_db(transaction=True)
 def test_restore_can_leave_the_tables_as_they_are(superuser):
     create_tables()

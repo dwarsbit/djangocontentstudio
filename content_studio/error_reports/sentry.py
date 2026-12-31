@@ -21,7 +21,8 @@ PRIVATE_HEADERS = {"cookie", "authorization", "x-csrftoken"}
 
 def before_send(event, hint):
     """Tags the event with the request ID and drops cookies and
-    credentials from its request."""
+    credentials from its request, and redacts tokens in its query
+    string."""
     request_id = logs.get_request_id()
 
     if not request_id:
@@ -36,6 +37,13 @@ def before_send(event, hint):
     if isinstance(request, dict):
         request.pop("cookies", None)
         request.pop("data", None)
+
+        # Tokens in links (set-password, previews) stay out of Sentry.
+        if isinstance(request.get("query_string"), str):
+            request["query_string"] = logs.redact_query(request["query_string"])
+
+        if isinstance(request.get("url"), str):
+            request["url"] = logs.redact_url(request["url"])
         headers = request.get("headers")
 
         if isinstance(headers, dict):
