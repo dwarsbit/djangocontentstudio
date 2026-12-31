@@ -11,6 +11,12 @@
   They now start from the studio's `get_queryset`, like the edit page,
   and the @-mention list and mentions leave out people whose
   `get_queryset` does not hold the object.
+- **Tokens in the access log and Sentry.** The access log line and
+  Sentry events kept the whole query string, so the `uid` and `token`
+  of invite and set-password links, and preview tokens (`?preview=`),
+  ended up in logs. The values of `token`, `uid`, `code`, `key`,
+  `password`, `secret`, `signature` and `PREVIEW_PARAM` are now written
+  as `***` (`content_studio.logs.redact_url()`).
 
 ## 1.44.0 (2026-12-17)
 

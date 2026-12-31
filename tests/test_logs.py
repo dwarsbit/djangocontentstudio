@@ -47,6 +47,33 @@ def test_new_request_id_and_header(caplog):
     assert record.duration_ms >= 0
 
 
+def test_tokens_in_the_query_are_redacted(caplog):
+    request = RequestFactory().get(
+        "/admin/set-password?uid=MQ&token=abc-123&next=%2Fadmin%2F"
+    )
+
+    with caplog.at_level(logging.INFO, logger="content_studio.access"):
+        make_middleware()(request)
+
+    [record] = caplog.records
+    assert record.getMessage() == (
+        "GET /admin/set-password?uid=***&token=***&next=%2Fadmin%2F 200"
+    )
+
+
+@pytest.mark.parametrize(
+    "url, expected",
+    [
+        ("/news/draft/?preview=abc:def:ghi", "/news/draft/?preview=***"),
+        ("/news/?page=2", "/news/?page=2"),
+        ("/news/", "/news/"),
+        ("https://x.test/a?Token=1&b=2#top", "https://x.test/a?Token=***&b=2#top"),
+    ],
+)
+def test_redact_url(url, expected):
+    assert logs.redact_url(url) == expected
+
+
 def test_forwarded_request_id_is_kept_when_plain():
     request = RequestFactory().get("/", HTTP_X_REQUEST_ID="abc-123.def:4")
     assert make_middleware()(request)[logs.HEADER] == "abc-123.def:4"
