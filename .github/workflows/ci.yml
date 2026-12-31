@@ -97,11 +97,15 @@ jobs:
       - name: Install Poetry
         run: pipx install poetry
 
+      # CVE-2026-137940: Pillow 13.0.0 has no fixed release yet. Pillow is
+      # only the dev pin here (the `images` extra asks for pillow>=10 and
+      # the wheel ships none). Remove the ignore and bump the pin once
+      # Pillow publishes a fix.
       - name: Audit the locked Python dependencies
         run: |
           poetry install
           poetry run pip install pip-audit
-          poetry run pip-audit --skip-editable
+          poetry run pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
       # Runtime dependencies end up in the shipped bundle; build tooling
       # (devDependencies) never reaches users.
