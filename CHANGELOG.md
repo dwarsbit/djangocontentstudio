@@ -2,6 +2,14 @@
 
 ## 1.44.1 (unreleased)
 
+### Changes
+
+- **Updated dependencies.** The admin's frontend is built with the latest
+  libraries (among them Vite 8.4.6, TipTap 3.35.3, Radix UI 1.10 and
+  react-image-crop 12), and the optional `huey`, `pdf`, `server` and `s3`
+  extras resolve to their newest releases. Nothing changes in how it looks
+  or works.
+
 ### Security
 
 - **Comments on objects hidden by `get_queryset`.** The comment

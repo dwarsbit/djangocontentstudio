@@ -147,12 +147,12 @@ frontend/
 | API | Django REST Framework | >=3.16,<4 |
 | Auth | JWT (PyJWT, own backend; refresh token in httpOnly cookie) | >=2,<3 |
 | Frontend | React | 19.3.1 |
-| Build | Vite | 8.4.2 |
+| Build | Vite | 8.4.6 |
 | Styling | Tailwind CSS | 4.3.5 |
-| State | TanStack Query | 5.108.7 |
-| Forms | React Hook Form + Zod | 7.93.0 + 4.6.7 |
+| State | TanStack Query | 5.109.0 |
+| Forms | React Hook Form + Zod | 7.94.0 + 4.6.7 |
 | UI | Radix UI + ShadCN | various |
-| Editor | TipTap | 3.35.2 |
+| Editor | TipTap | 3.35.3 |
 
 ---
 
