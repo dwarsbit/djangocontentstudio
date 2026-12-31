@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.44.1 (unreleased)
+
+### Security
+
+- **Comments on objects hidden by `get_queryset`.** The comment
+  endpoints looked the object up among all of the model's objects, so an
+  editor whose studio narrows `get_queryset` (such as to their own
+  articles) could read and add comments on objects they cannot open.
+  They now start from the studio's `get_queryset`, like the edit page,
+  and the @-mention list and mentions leave out people whose
+  `get_queryset` does not hold the object.
+
 ## 1.44.0 (2026-12-17)
 
 ### Features
