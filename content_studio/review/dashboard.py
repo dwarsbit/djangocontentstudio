@@ -14,6 +14,48 @@ from ..dashboard import DashboardWidget
 __all__ = ["ReviewQueue"]
 
 
+def visible_reviews(request, reviews, models) -> list:
+    """The review requests whose objects the request may view."""
+    from ..settings import cs_settings
+    from ..utils import get_tenant_scoped_queryset
+
+    wanted: dict[int, set] = {}
+
+    for review in reviews:
+        wanted.setdefault(review.content_type_id, set()).add(review.object_id)
+
+    allowed: set[tuple[int, str]] = set()
+
+    for content_type_id, object_ids in wanted.items():
+        model = models[content_type_id]
+        studio = cs_settings.ADMIN_SITE._registry.get(model)
+
+        if studio is None:
+            continue
+
+        pks = []
+
+        for object_id in object_ids:
+            try:
+                pks.append(model._meta.pk.to_python(object_id))
+            except Exception:
+                continue
+
+        queryset = get_tenant_scoped_queryset(
+            request, model, studio.get_queryset(request)
+        )
+
+        for obj in queryset.filter(pk__in=pks):
+            if studio.has_view_permission(request, obj):
+                allowed.add((content_type_id, str(obj.pk)))
+
+    return [
+        review
+        for review in reviews
+        if (review.content_type_id, str(review.object_id)) in allowed
+    ]
+
+
 class ReviewQueue(DashboardWidget):
     """
     For someone who may approve: the requests waiting for their review
@@ -92,10 +134,13 @@ class ReviewQueue(DashboardWidget):
             title = _("Your review requests")
             description = _("In review or with changes requested")
 
-        total = queryset.count()
+        # Only requests for objects the editor may open: their studio's
+        # get_queryset holds them and has_view_permission allows them.
+        reviews = visible_reviews(request, list(queryset), models)
+        total = len(reviews)
         results = []
 
-        for review in queryset[: self.limit]:
+        for review in reviews[: self.limit]:
             model = models[review.content_type_id]
             results.append(
                 {

@@ -191,6 +191,22 @@ class StaffPreviewTests(PreviewTestCase):
         editor = auth_models.User.objects.get(pk=editor.pk)  # drop the perm cache
         self.assertIsNone(get_preview(self.site_request(token)))
 
+    def test_object_the_editor_can_no_longer_see(self):
+        token = make_staff_token(self.superuser, self.draft)
+        self.assertIsNotNone(get_preview(self.site_request(token)))
+
+        def get_queryset(request):
+            return Bulletin.objects.exclude(pk=self.draft.pk)
+
+        with mock.patch.object(self.studio, "get_queryset", get_queryset):
+            self.assertIsNone(get_preview(self.site_request(token)))
+
+        def has_view_permission(request, obj=None):
+            return obj is None
+
+        with mock.patch.object(self.studio, "has_view_permission", has_view_permission):
+            self.assertIsNone(get_preview(self.site_request(token)))
+
     def test_inactive_editor(self):
         token = make_staff_token(self.superuser, self.draft)
         auth_models.User.objects.filter(pk=self.superuser.pk).update(is_active=False)

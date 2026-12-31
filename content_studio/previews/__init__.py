@@ -294,13 +294,23 @@ def _load_staff(request, token) -> Optional[Preview]:
     )
     studio = get_studio(model)
 
-    # The editor may still see the model: a removed editor's links stop.
-    if (
-        user is None
-        or not user.is_active
-        or studio is None
-        or not studio.has_view_permission(_AsUser(request, user))
-    ):
+    # The editor may still see the object: a removed editor's links stop,
+    # and so do they when the studio's get_queryset or has_view_permission
+    # no longer gives them the object.
+    if user is None or not user.is_active or studio is None:
+        return None
+
+    as_user = _AsUser(request, user)
+
+    if not studio.has_view_permission(as_user):
+        return None
+
+    try:
+        obj = studio.get_queryset(as_user).filter(pk=data["p"]).first()
+    except (KeyError, ValueError, TypeError, ValidationError):
+        return None
+
+    if obj is None or not studio.has_view_permission(as_user, obj):
         return None
 
     return Preview(
