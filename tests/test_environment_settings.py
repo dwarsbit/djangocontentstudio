@@ -27,6 +27,7 @@ from content_studio.contrib.settings.huey import (
     ReconnectingPsycopg3Database,
     SqlHuey,
 )
+from content_studio.contrib.settings.sections import CONNECTION_DEFAULTS
 
 STRONG_KEY = "k3Y-9vQ!r2#Lm7@pX4$wZ8^tN1&bH6*sD0(fJ5)gU" + "a" * 10
 BASE_ENV = {"DJANGO_SECRET_KEY": STRONG_KEY}
@@ -40,6 +41,7 @@ def assert_huey_postgres(database, name="app", **params):
         "user": "app",
         "password": "pw",
         "host": "db",
+        **CONNECTION_DEFAULTS,
         **params,
     }
 
@@ -286,7 +288,7 @@ def test_database_urls():
     database = s["DATABASES"]["default"]
     assert database["ENGINE"] == "django.db.backends.postgresql"
     assert database["PASSWORD"] == "p@ss"
-    assert database["OPTIONS"] == {"sslmode": "require"}
+    assert database["OPTIONS"] == {**CONNECTION_DEFAULTS, "sslmode": "require"}
     # Under ASGI a kept connection is never reused and they pile up.
     assert database["CONN_MAX_AGE"] == 0
 
@@ -300,9 +302,17 @@ def test_database_pool(monkeypatch):
         }
     )["DATABASES"]["default"]
     assert database["CONN_MAX_AGE"] == 0
+    from psycopg_pool import ConnectionPool
+
     assert database["OPTIONS"] == {
+        **CONNECTION_DEFAULTS,
         "sslmode": "require",
-        "pool": {"min_size": 1, "max_size": 4},
+        "pool": {
+            "min_size": 1,
+            "max_size": 4,
+            "timeout": 10,
+            "check": ConnectionPool.check_connection,
+        },
     }
     sized = run(
         {
@@ -313,7 +323,7 @@ def test_database_pool(monkeypatch):
     )
     assert sized["DATABASES"]["default"]["OPTIONS"]["pool"]["max_size"] == 8
     no_pool = run({"DATABASE_URL": "postgres://app:pw@db/app"})
-    assert "OPTIONS" not in no_pool["DATABASES"]["default"]
+    assert "pool" not in no_pool["DATABASES"]["default"]["OPTIONS"]
     # SQLite has no pool; the setting is ignored.
     assert "OPTIONS" not in run({"DATABASE_POOL": "1"})["DATABASES"]["default"]
 
@@ -331,6 +341,41 @@ def test_database_pool_needs_psycopg_pool(monkeypatch):
                 "DATABASE_POOL_SIZE": "0",
             }
         )
+
+
+def test_postgres_connection_defaults():
+    database = run({"DATABASE_URL": "postgres://app:pw@db/app"})["DATABASES"]["default"]
+    assert database["OPTIONS"] == {
+        "keepalives": 1,
+        "keepalives_idle": 30,
+        "keepalives_interval": 10,
+        "keepalives_count": 3,
+        "tcp_user_timeout": 5000,
+        "connect_timeout": 10,
+    }
+    overridden = run(
+        {"DATABASE_URL": "postgres://app:pw@db/app?keepalives_idle=60&keepalives=0"}
+    )["DATABASES"]["default"]["OPTIONS"]
+    assert overridden["keepalives_idle"] == "60"
+    assert overridden["keepalives"] == "0"
+    assert overridden["tcp_user_timeout"] == 5000
+    # SQLite has none of them.
+    assert "OPTIONS" not in run({})["DATABASES"]["default"]
+
+
+def test_database_pool_timeout(monkeypatch):
+    monkeypatch.setattr(sections, "_installed", lambda module: True)
+    env = {
+        "DATABASE_URL": "postgres://app:pw@db/app",
+        "DATABASE_POOL": "1",
+        "DATABASE_POOL_TIMEOUT": "2.5",
+    }
+    pool = run(env)["DATABASES"]["default"]["OPTIONS"]["pool"]
+    assert pool["timeout"] == 2.5
+
+    for value in ("soon", "0", "-1"):
+        with pytest.raises(ImproperlyConfigured, match="DATABASE_POOL_TIMEOUT"):
+            run({**env, "DATABASE_POOL_TIMEOUT": value})
 
 
 # Tasks
@@ -379,7 +424,9 @@ def test_huey_postgres_database_reads_the_whole_url():
         "password": "p@ss",
         "host": "db.example.com",
         "port": 6432,
+        **CONNECTION_DEFAULTS,
         "sslmode": "verify-full",
+        # The URL's value wins.
         "connect_timeout": "10",
     }
 
