@@ -7,7 +7,9 @@ so a broken write cannot break a login or a refresh.
 - started(): a login, or a new session that replaces the request's own
   after a password or two-factor change.
 - refresh_allowed() and refreshed(): a refresh of an ended session is
-  refused; otherwise the row follows the new refresh token. Sessions from
+  refused; otherwise the row follows the new refresh token.
+- session_ended(): every request's access token is refused once its
+  session ended, whatever the cache still holds. Sessions from
   before the app was installed get their row on their first refresh.
 - touch(): the last activity, written at most every TOUCH_INTERVAL.
 - logged_out(): the user logged out in that browser.
@@ -174,6 +176,19 @@ def refresh_allowed(sid: str | None) -> bool:
     except Exception:
         logger.exception("Could not read session %s.", sid)
         return True
+
+
+def session_ended(sid: str | None) -> bool:
+    """
+    Whether the session's row says it ended (logged out, ended from the
+    Security tab, replaced). The cache's record of a revocation can be
+    culled, evicted or flushed; the row can't. One query on the unique
+    sid. A session without a row (from before the app) has not ended.
+    """
+    if not sid:
+        return False
+
+    return _model().objects.filter(sid=sid, ended_at__isnull=False).exists()
 
 
 def refreshed(

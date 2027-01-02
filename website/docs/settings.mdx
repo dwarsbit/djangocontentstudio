@@ -126,6 +126,13 @@ Default: `"default"`. With several worker processes or servers, use a shared
 cache, such as Redis, Memcached or the database cache; otherwise a session
 logged out in one worker continues in another.
 
+A database cache removes entries once it holds `MAX_ENTRIES` (300 unless you
+set it), in key order, so a busy media library could push out the records of
+logged-out sessions: give it `"OPTIONS": {"MAX_ENTRIES": 100_000}`, as
+`CACHE_URL=db://` does, or a cache table of its own. With the
+[sessions app](/docs/profile#sessions), an ended session is refused whatever
+the cache holds.
+
 ### TOKEN_SIGNING_KEY {#token_signing_key}
 
 The key that signs the sessions. Default: `None`, which uses Django's
