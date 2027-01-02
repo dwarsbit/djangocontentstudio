@@ -256,12 +256,25 @@ def run(viewset, request: HttpRequest, queryset, data) -> dict[str, Any]:
 
     studio = viewset._admin_model
     values, modes = parse(studio, request, data)
-    objects = list(queryset)
-    using = router.db_for_write(queryset.model)
+    model = queryset.model
+    using = router.db_for_write(model)
     count = 0
 
     try:
         with transaction.atomic(using=using):
+            # Lock the rows before reading them, as a save from the edit
+            # page does, in primary key order so two bulk edits never wait
+            # on each other's rows. A plain query: the studio's queryset
+            # may use DISTINCT or GROUP BY, which FOR UPDATE does not allow.
+            pks = list(queryset.values_list("pk", flat=True))
+            list(
+                model._base_manager.using(using)
+                .select_for_update()
+                .filter(pk__in=pks)
+                .order_by("pk")
+                .values_list("pk", flat=True)
+            )
+            objects = list(queryset.all())
             failures = []
 
             for instance in objects:
