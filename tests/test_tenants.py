@@ -2,7 +2,7 @@
 Tests for tenant scoping: AdminSite.get_tenants is the single
 authorization hook, and tenant-scoped models fail closed.
 
-Scratch models with app_label="content_studio" get their tables via
+Scratch models with app_label="testapp" get their tables via
 run_syncdb during test database setup.
 """
 
@@ -21,14 +21,14 @@ class TenantModel(models.Model):
     name = models.CharField(max_length=20)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class TenantItem(models.Model):
     tenant = models.ForeignKey(TenantModel, on_delete=models.CASCADE)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def make_request(tenant_id=None):

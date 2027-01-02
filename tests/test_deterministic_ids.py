@@ -37,7 +37,7 @@ class MyWidget(DashboardWidget):
 
 class ScratchModel(models.Model):
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def test_component_id_is_deterministic():

@@ -70,7 +70,7 @@ class ModelMixinTests(TestCase):
             # Create a test model class with the mixin
             class TestModel(ContentStudioModelMixin):
                 class Meta:
-                    app_label = "content_studio"
+                    app_label = "testapp"
 
             # Test that mixin methods exist
             self.assertTrue(hasattr(TestModel, "get_edit_url"))

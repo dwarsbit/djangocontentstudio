@@ -28,7 +28,7 @@ class FolderModel(models.Model):
     )
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class IntPkItem:
@@ -152,7 +152,7 @@ class ItemModel(models.Model):
     size = models.IntegerField(default=0)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
     def __str__(self):
         return self.name
@@ -331,7 +331,7 @@ def test_bulk_requires_permissions(media_settings):
     viewer.user_permissions.set(
         [
             auth_models.Permission.objects.get(
-                content_type__app_label="content_studio", codename="view_itemmodel"
+                content_type__app_label="testapp", codename="view_itemmodel"
             )
         ]
     )
@@ -522,7 +522,7 @@ def test_crop_requires_change_permission(media_settings):
         viewer.user_permissions.set(
             [
                 auth_models.Permission.objects.get(
-                    content_type__app_label="content_studio",
+                    content_type__app_label="testapp",
                     codename="view_itemmodel",
                 )
             ]
@@ -684,7 +684,7 @@ def staff_with_media_perms(*codenames):
     )
     user.user_permissions.set(
         auth_models.Permission.objects.filter(
-            content_type__app_label="content_studio", codename__in=codenames
+            content_type__app_label="testapp", codename__in=codenames
         )
     )
     return auth_models.User.objects.get(pk=user.pk)
@@ -1010,7 +1010,7 @@ class ItemUse(models.Model):
     item = models.ForeignKey(ItemModel, on_delete=models.PROTECT)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 @pytest.mark.django_db
@@ -1052,7 +1052,7 @@ class MediaUse(models.Model):
     )
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 @pytest.mark.django_db
