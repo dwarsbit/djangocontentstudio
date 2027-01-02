@@ -242,6 +242,26 @@ class EndpointTests(SessionsTestCase):
         phone.credentials()
         self.assertEqual(phone.post(REFRESH_URL).status_code, 401)
 
+    def test_an_ended_session_stays_ended_after_the_cache_is_cleared(self):
+        """The access token too, not only the refresh (the row decides)."""
+        phone = self.login(SAFARI_IPHONE)
+        client = self.login()
+        phone_session = UserSession.objects.get(user_agent=SAFARI_IPHONE)
+        client.post(END_URL, {"id": phone_session.pk}, format="json")
+
+        caches[cs_settings.TOKEN_CACHE].clear()
+
+        self.assertEqual(phone.get(PROFILE_URL).status_code, 401)
+        self.assertEqual(client.get(PROFILE_URL).status_code, 200)
+
+    def test_a_logged_out_session_stays_ended_after_the_cache_is_cleared(self):
+        client = self.login()
+        client.post(LOGOUT_URL)
+
+        caches[cs_settings.TOKEN_CACHE].clear()
+
+        self.assertEqual(client.get(PROFILE_URL).status_code, 401)
+
     def test_this_session_is_not_ended_from_the_list(self):
         client = self.login()
         session = UserSession.objects.get()
@@ -392,6 +412,54 @@ class ChecksAndBackupsTests(TestCase):
                 ["content_studio.W048"],
             )
 
+    def test_a_small_database_token_cache_is_reported(self):
+        from content_studio.checks import token_cache_warnings
+
+        def ids(caches_setting):
+            with override_settings(CACHES=caches_setting):
+                return [check_id for check_id, _ in token_cache_warnings()]
+
+        database = "django.core.cache.backends.db.DatabaseCache"
+        self.assertEqual(
+            ids({"default": {"BACKEND": database, "LOCATION": "t"}}),
+            ["content_studio.W050"],
+        )
+        self.assertEqual(
+            ids(
+                {
+                    "default": {
+                        "BACKEND": database,
+                        "LOCATION": "t",
+                        "OPTIONS": {"MAX_ENTRIES": 1000},
+                    }
+                }
+            ),
+            ["content_studio.W050"],
+        )
+        self.assertEqual(
+            ids(
+                {
+                    "default": {
+                        "BACKEND": database,
+                        "LOCATION": "t",
+                        "OPTIONS": {"MAX_ENTRIES": 100_000},
+                    }
+                }
+            ),
+            [],
+        )
+        self.assertEqual(
+            ids(
+                {
+                    "default": {
+                        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+                        "LOCATION": "redis://cache:6379/0",
+                    }
+                }
+            ),
+            [],
+        )
+
     def test_backups_leave_the_sessions_out(self):
         from content_studio.contrib.backups.backup import get_excludes
 
@@ -419,6 +487,43 @@ class UserAgentTests(TestCase):
             device_kind("Mozilla/5.0 (Linux; Android 14; SM-X710) Safari/537.36"),
             "tablet",
         )
+
+
+SMALL_DATABASE_CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "sessions_test_cache",
+        "OPTIONS": {"MAX_ENTRIES": 300},
+    }
+}
+
+
+@override_settings(CACHES=SMALL_DATABASE_CACHES)
+class CulledCacheTests(SessionsTestCase):
+    """
+    Django culls a database cache past MAX_ENTRIES in key order: the
+    revocations ("content_studio:jwt:revoked:*") go before thumbnail
+    states ("content_studio:thumbnail:*").
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        call_command("createcachetable", verbosity=0)
+
+    def test_an_ended_session_stays_ended_when_thumbnails_fill_the_cache(self):
+        cache = caches["default"]
+        cache.clear()
+        phone = self.login(SAFARI_IPHONE)
+        client = self.login()
+        phone_session = UserSession.objects.get(user_agent=SAFARI_IPHONE)
+        client.post(END_URL, {"id": phone_session.pk}, format="json")
+        self.assertEqual(phone.get(PROFILE_URL).status_code, 401)
+
+        for i in range(330):
+            cache.set(f"content_studio:thumbnail:{i:04d}", True, 3600)
+
+        self.assertEqual(phone.get(PROFILE_URL).status_code, 401)
 
 
 DATABASE_CACHES = {

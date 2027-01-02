@@ -11,7 +11,8 @@ is set or the user logs in, and after PASSWORD_RESET_TIMEOUT.
 The emails are sent as Django tasks, like the password reset emails:
 which backend runs them is the project's choice through Django's TASKS
 setting, and without a tasks framework (Django 5.2 without django-tasks)
-they are sent in place.
+they are sent in place. The task gets the admin's root URL and makes the
+link itself, so no token is stored with the task.
 """
 
 import logging
@@ -106,8 +107,18 @@ def admin_root_url(request: Optional[HttpRequest] = None) -> str:
     return request.build_absolute_uri(reverse("content_studio_web"))
 
 
-def make_link(user, request: Optional[HttpRequest] = None) -> str:
-    """The absolute URL of the page that sets the user's password."""
+def make_link(
+    user, request: Optional[HttpRequest] = None, root: Optional[str] = None
+) -> str:
+    """
+    The absolute URL of the page that sets the user's password, under
+    root (the admin's absolute URL) when given, else admin_root_url().
+    """
+    if root is None:
+        root = admin_root_url(request)
+    elif not root.endswith("/"):
+        root += "/"
+
     query = urlencode(
         {
             "uid": urlsafe_base64_encode(force_bytes(user.pk)),
@@ -115,7 +126,7 @@ def make_link(user, request: Optional[HttpRequest] = None) -> str:
         }
     )
 
-    return f"{admin_root_url(request)}{SET_PASSWORD_PATH}?{query}"
+    return f"{root}{SET_PASSWORD_PATH}?{query}"
 
 
 def get_link_user(uid: str, token: str):
@@ -145,13 +156,15 @@ def send_link(user, request: HttpRequest, kind: Optional[str] = None) -> str:
     the kind sent.
     """
     kind = kind or (INVITE if is_invite(user) else RESET)
-    link = make_link(user, request)
+    root = admin_root_url(request)
     sender = _display_name(request.user)
     language = get_language()
     pk = user.pk
 
+    # The task makes the link: a token in its arguments would stay in the
+    # task backend's storage.
     transaction.on_commit(
-        lambda: send_link_task.enqueue(pk, kind, link, sender, language)
+        lambda: send_link_task.enqueue(pk, kind, root, sender, language)
     )
 
     return kind
@@ -163,9 +176,13 @@ def _display_name(user) -> str:
     return (full_name or "").strip() or user.get_username()
 
 
-def send_link_mail(pk, kind, link, sender, language=None):
+def send_link_mail(pk, kind, root, sender, language=None):
+    """
+    Send the link. root is the admin's absolute URL; a complete link
+    (tasks enqueued by 1.44 and earlier) is sent as it is.
+    """
     with translation.override(language):
-        _send_link_mail(pk, kind, link, sender)
+        _send_link_mail(pk, kind, root, sender)
 
 
 def expiry_text(seconds: int) -> str:
@@ -178,12 +195,18 @@ def expiry_text(seconds: int) -> str:
     return ngettext("%(count)d hour", "%(count)d hours", hours) % {"count": hours}
 
 
-def _send_link_mail(pk, kind, link, sender):
+def _is_link(value: str) -> bool:
+    return f"/{SET_PASSWORD_PATH}?" in value
+
+
+def _send_link_mail(pk, kind, root, sender):
     user = get_user_model()._default_manager.filter(pk=pk).first()
 
     # Removed since it was enqueued: nothing to send.
     if user is None or not get_email(user):
         return
+
+    link = root if _is_link(root) else make_link(user, root=root)
 
     site_title = str(getattr(cs_settings.ADMIN_SITE, "site_title", "") or "")
     context = {

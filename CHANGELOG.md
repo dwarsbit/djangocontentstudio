@@ -2,6 +2,25 @@
 
 ## 1.45.0 (unreleased)
 
+### Security
+
+- **Ended sessions could become valid again.** On a database cache
+  (`CACHE_URL=db://`) with more than 300 entries, Django removed the
+  record of ended sessions, and their access token worked until it
+  expired. The cache now holds 100,000 entries, and with
+  `content_studio.contrib.sessions` installed an ended session is refused
+  whatever the cache holds. A new system check,
+  `content_studio.W050`, warns when `TOKEN_CACHE` is a database cache
+  with a small `MAX_ENTRIES`.
+- **Set-password links in the task queue.** The links in invites and
+  password resets were stored with the task, and stayed in the task
+  backend's storage after the mail was sent. The link is now made while
+  sending, and the email tasks get ids instead of addresses and names
+  where they can look them up. With Huey installed, finished task records
+  are removed after `TASK_RECORD_RETENTION` days (7 by default), and the
+  first run removes the records that still hold a link. Tasks enqueued
+  by an older version still send their mail.
+
 ### Changes
 
 - **Faster lists with images.** A list reads the state of its

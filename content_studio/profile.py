@@ -160,25 +160,38 @@ def notify_email_changed(user, old_email: str, request) -> None:
     from django.db import transaction
     from django.utils.translation import get_language
 
-    from .password_links import _display_name
-
     if not old_email:
         return
 
-    name, language = _display_name(user), get_language()
+    # The old address is gone after the save, so it goes with the task;
+    # the name is looked up when sending.
+    user_id, language = user.pk, get_language()
     transaction.on_commit(
-        lambda: send_email_changed_mail_task.enqueue(old_email, name, language)
+        lambda: send_email_changed_mail_task.enqueue(
+            old_email, language=language, user_id=user_id
+        )
     )
 
 
-def send_email_changed_mail(old_email, name, language=None):
+def send_email_changed_mail(old_email, name=None, language=None, user_id=None):
     import logging
 
+    from django.contrib.auth import get_user_model
     from django.utils import translation
     from django.utils.translation import gettext
 
     from .contrib.email_activity.kinds import EMAIL_CHANGED, email_kind
     from .emails import send_email
+    from .password_links import _display_name
+
+    if user_id is not None:
+        user = get_user_model()._default_manager.filter(pk=user_id).first()
+
+        # Removed since it was enqueued: nothing to send.
+        if user is None:
+            return
+
+        name = _display_name(user)
 
     with translation.override(language):
         site_title = str(getattr(cs_settings.ADMIN_SITE, "site_title", "") or "")
