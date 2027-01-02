@@ -345,7 +345,11 @@ POSTGRES = {
 def test_tasks_in_the_database():
     s = run({**POSTGRES, "CACHE_URL": "db://", "TASKS_URL": "db://"})
     assert s["CACHES"]["default"]["BACKEND"].endswith("DatabaseCache")
-    assert s["HUEY"]["huey_class"] == "content_studio.contrib.settings.huey.SqlHuey"
+    # Idle workers wait for a NOTIFY, and check every 10 seconds anyway.
+    assert s["HUEY"]["huey_class"] == (
+        "content_studio.contrib.settings.huey.PostgresHuey"
+    )
+    assert s["HUEY"]["listen_fallback"] == 10
     assert_huey_postgres(s["HUEY"]["database"], sslmode="require")
     assert_huey_postgres(s["HUEY_STATS"]["database"], sslmode="require")
     # Each has its own connections.
@@ -377,6 +381,24 @@ def test_huey_max_delay():
     for value in ("soon", "0", "-1"):
         with pytest.raises(ImproperlyConfigured, match="HUEY_MAX_DELAY"):
             run({**env, "HUEY_MAX_DELAY": value})
+
+
+def test_huey_listen():
+    env = {**POSTGRES, "TASKS_URL": "db://"}
+
+    off = run({**env, "HUEY_LISTEN": "false"})["HUEY"]
+    assert off["huey_class"] == sections.SQL_HUEY
+    assert "listen_fallback" not in off
+    assert run({**env, "HUEY_LISTEN_FALLBACK": "30"})["HUEY"]["listen_fallback"] == 30
+    # SQLite has no LISTEN: it polls.
+    assert run({"TASKS_URL": "db://"})["HUEY"]["huey_class"] == sections.SQL_HUEY
+
+    for value in ("soon", "0", "0.5"):
+        with pytest.raises(ImproperlyConfigured, match="HUEY_LISTEN_FALLBACK"):
+            run({**env, "HUEY_LISTEN_FALLBACK": value})
+
+    with pytest.raises(ImproperlyConfigured, match="HUEY_LISTEN"):
+        run({**env, "HUEY_LISTEN": "maybe"})
 
 
 @pytest.mark.parametrize("scheme", ["postgresql", "pgsql", "postgis"])

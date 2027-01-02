@@ -26,6 +26,15 @@
 - **Tasks start sooner.** With `TASKS_URL=db://`, a new task waits at
   most 2 seconds for an idle worker instead of Huey's 10.
   `HUEY_MAX_DELAY` changes this.
+- **Tasks start at once on PostgreSQL.** With `TASKS_URL=db://` on
+  PostgreSQL, an idle worker waits for a notification (`LISTEN`/`NOTIFY`)
+  instead of checking the queue, so a new task starts within a fraction
+  of a second and an idle worker makes one query every 10 seconds
+  (`HUEY_LISTEN_FALLBACK`) instead of every 2. Each worker process keeps
+  one more database connection open. `HUEY_LISTEN=false` goes back to
+  checking every `HUEY_MAX_DELAY` seconds; behind a pooler in
+  transaction mode, which drops notifications, tasks wait up to
+  `HUEY_LISTEN_FALLBACK` seconds.
 
 ### Fixes
 
