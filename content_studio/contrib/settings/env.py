@@ -134,6 +134,10 @@ def parse_database_url(url: str) -> dict:
     )
 
 
+# The entries a db:// cache holds before Django culls it.
+DATABASE_CACHE_MAX_ENTRIES = 100_000
+
+
 def parse_cache_url(url: str, *, key_prefix: str = "") -> dict:
     """Django's CACHES entry for redis://, rediss://, db://, locmem:// or dummy://."""
     scheme = urlsplit(url).scheme.lower()
@@ -148,11 +152,15 @@ def parse_cache_url(url: str, *, key_prefix: str = "") -> dict:
             "KEY_PREFIX": key_prefix,
         }
     if scheme == "db":
-        # A table in the project's database; `migrate` creates it.
+        # A table in the project's database; `migrate` creates it. Django
+        # culls a database cache past MAX_ENTRIES (300 by default) in key
+        # order, which would drop the records of ended sessions and login
+        # limits before thumbnail states.
         return {
             "BACKEND": "django.core.cache.backends.db.DatabaseCache",
             "LOCATION": "django_cache",
             "KEY_PREFIX": key_prefix,
+            "OPTIONS": {"MAX_ENTRIES": DATABASE_CACHE_MAX_ENTRIES},
         }
     if scheme == "locmem":
         return {

@@ -26,8 +26,19 @@ def security_url(request) -> str:
     return admin_root_url(django_request) + "profile/security"
 
 
-def notify_new_login(user, request, *, user_agent: str, ip_address: str | None):
-    """Email the user about a login from a new browser."""
+def notify_new_login(
+    user,
+    request,
+    *,
+    user_agent: str,
+    ip_address: str | None,
+    sid: str | None = None,
+):
+    """
+    Email the user about a login from a new browser. With the session's
+    sid, the task reads the address, browser and IP address from its row
+    instead of carrying them.
+    """
     from ...password_links import _display_name, get_email
 
     email = get_email(user)
@@ -42,25 +53,53 @@ def notify_new_login(user, request, *, user_agent: str, ip_address: str | None):
         return
 
     values = {
-        "email": email,
-        "name": _display_name(user),
-        "user_agent": user_agent,
-        "ip_address": ip_address or "",
         "time": timezone.now().isoformat(),
         "url": url,
         "language": get_language(),
     }
 
+    if sid:
+        values["sid"] = sid
+    else:
+        values.update(
+            email=email,
+            name=_display_name(user),
+            user_agent=user_agent,
+            ip_address=ip_address or "",
+        )
+
     transaction.on_commit(lambda: send_new_login_mail_task.enqueue(**values))
 
 
-def send_new_login_mail(email, name, user_agent, ip_address, time, url, language=None):
+def send_new_login_mail(
+    email=None,
+    name=None,
+    user_agent="",
+    ip_address="",
+    time=None,
+    url="",
+    language=None,
+    sid=None,
+):
     from django.utils.dateparse import parse_datetime
     from django.utils.translation import gettext
 
+    from ...password_links import _display_name, get_email
     from ...user_agents import describe_user_agent
     from ...emails import send_email
     from ..email_activity.kinds import NEW_LOGIN, email_kind
+
+    if sid:
+        from .models import UserSession
+
+        session = UserSession.objects.select_related("user").filter(sid=sid).first()
+
+        # Removed since it was enqueued: nothing to send.
+        if session is None or not get_email(session.user):
+            return
+
+        email, name = get_email(session.user), _display_name(session.user)
+        user_agent, ip_address = session.user_agent, session.ip_address
 
     with translation.override(language):
         site_title = str(getattr(cs_settings.ADMIN_SITE, "site_title", "") or "")

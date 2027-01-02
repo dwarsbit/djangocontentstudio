@@ -4108,6 +4108,43 @@ def sessions_warnings() -> list[tuple[str, str]]:
     ]
 
 
+# A database cache for TOKEN_CACHE holding fewer entries is culled too
+# soon: Django's default is 300.
+TOKEN_CACHE_MIN_ENTRIES = 10_000
+
+
+def token_cache_warnings() -> list[tuple[str, str]]:
+    """
+    TOKEN_CACHE a database cache with a small MAX_ENTRIES (W050): past
+    it, Django removes a third of the entries in key order, and the
+    records of logged-out sessions and login limits go before thumbnail
+    states.
+    """
+    alias = cs_settings.TOKEN_CACHE
+    config = (getattr(settings, "CACHES", None) or {}).get(alias) or {}
+
+    if config.get("BACKEND") != "django.core.cache.backends.db.DatabaseCache":
+        return []
+
+    try:
+        max_entries = int((config.get("OPTIONS") or {}).get("MAX_ENTRIES", 300))
+    except (TypeError, ValueError):
+        return []
+
+    if max_entries >= TOKEN_CACHE_MIN_ENTRIES:
+        return []
+
+    return [
+        (
+            "content_studio.W050",
+            f"TOKEN_CACHE {alias!r} is a database cache that holds "
+            f"{max_entries} entries: past that Django removes entries in key "
+            "order, among them the records of logged-out sessions and login "
+            "limits. Set OPTIONS MAX_ENTRIES to 100000 or more.",
+        )
+    ]
+
+
 def presence_warnings() -> list[tuple[str, str]]:
     """
     Presence stored in the dummy cache, as (check id, message) pairs:
@@ -5710,6 +5747,11 @@ def check_content_studio(app_configs=None, **kwargs) -> list[checks.CheckMessage
         )
 
     for check_id, warning in sessions_warnings():
+        messages.append(
+            checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
+        )
+
+    for check_id, warning in token_cache_warnings():
         messages.append(
             checks.Warning(warning, obj=site.__class__.__name__, id=check_id)
         )
