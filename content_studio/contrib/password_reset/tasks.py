@@ -83,7 +83,22 @@ def _send_reset_code_mail(reset_id):
         reset.delete()
 
 
-def send_reset_confirmation(email, language=None):
+def send_reset_confirmation(email=None, language=None, user_id=None):
+    """
+    Confirm a reset to the user with user_id, looked up when sending; an
+    address (tasks enqueued by 1.44 and earlier) is used as it is.
+    """
+    if user_id is not None:
+        from django.contrib.auth import get_user_model
+
+        from ...password_links import get_email
+
+        user = get_user_model()._default_manager.filter(pk=user_id).first()
+        email = get_email(user) if user is not None else ""
+
+    if not email:
+        return
+
     with translation.override(language):
         _send_reset_confirmation_mail(email)
 
