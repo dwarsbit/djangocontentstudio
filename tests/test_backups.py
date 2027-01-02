@@ -15,6 +15,7 @@ import pytest
 from django.contrib.auth import models as auth_models
 from django.core.files.storage import storages
 from django.core.management import CommandError, call_command
+from django.db import connection
 from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -32,6 +33,7 @@ from content_studio.contrib.status import ServiceStatus
 from content_studio.contrib.status import registry as status_registry
 from content_studio.settings import cs_settings
 from content_studio.token_backends.jwt import create_access_token
+from tests.databases import MIGRATED, needs_migrations
 from tests.testapp.models import Article
 
 UTC = datetime.timezone.utc
@@ -186,9 +188,10 @@ def test_backup_saves_a_fixture_and_its_manifest(fresh_storage):
 
     assert manifest == backup.manifest
     assert manifest["database"] == "default"
-    assert manifest["engine"] == "sqlite"
+    assert manifest["engine"] == connection.vendor
     assert manifest["counts"]["testapp.Article"] == 1
-    assert "0001_initial" in manifest["migrations"]["auth"]
+    if MIGRATED:
+        assert "0001_initial" in manifest["migrations"]["auth"]
 
 
 def test_backup_names_cannot_be_guessed_from_the_time():
@@ -501,6 +504,7 @@ def test_restore_from_a_file_on_disk(tmp_path):
     assert Article.objects.filter(title="On disk").exists()
 
 
+@needs_migrations
 @pytest.mark.django_db
 def test_restore_refuses_other_migrations(fresh_storage):
     backup = backups.make_backup()
@@ -1201,7 +1205,9 @@ def test_restore_command_without_the_safety_backup():
 # Huey
 
 
-@pytest.mark.django_db
+# The task closes the connection around its run, which ends a test's
+# transaction on PostgreSQL.
+@pytest.mark.django_db(transaction=True)
 def test_huey_runs_the_scheduled_backup():
     from huey import MemoryHuey
 
