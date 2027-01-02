@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.44.2 (unreleased)
+## 1.45.0 (unreleased)
 
 ### Security
 
@@ -18,7 +18,16 @@
   sending, and the email tasks get ids instead of addresses and names
   where they can look them up. With Huey installed, finished task records
   are removed after `TASK_RECORD_RETENTION` days (7 by default), and the
-  first run removes the records that still hold a link. Tasks enqueued by an older version still send their mail.
+  first run removes the records that still hold a link. Tasks enqueued
+  by an older version still send their mail.
+
+### Fixes
+
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
 
 ## 1.44.1 (2026-12-31)
 

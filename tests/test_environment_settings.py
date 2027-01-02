@@ -27,6 +27,7 @@ from content_studio.contrib.settings.huey import (
     ReconnectingPsycopg3Database,
     SqlHuey,
 )
+from tests.databases import needs_migrations
 
 STRONG_KEY = "k3Y-9vQ!r2#Lm7@pX4$wZ8^tN1&bH6*sD0(fJ5)gU" + "a" * 10
 BASE_ENV = {"DJANGO_SECRET_KEY": STRONG_KEY}
@@ -650,6 +651,7 @@ def test_sql_queue_prefixes_its_tables(tmp_path):
     assert result.get() == 3
 
 
+@needs_migrations
 @pytest.mark.django_db
 def test_migrate_creates_the_cache_table(settings):
     settings.CACHES = {
@@ -662,6 +664,7 @@ def test_migrate_creates_the_cache_table(settings):
     assert "django_cache" in connection.introspection.table_names()
 
 
+@needs_migrations
 @pytest.mark.django_db
 def test_migrate_creates_the_queue_tables(settings, tmp_path, monkeypatch):
     from huey.contrib import djhuey
