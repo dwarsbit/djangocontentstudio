@@ -15,10 +15,13 @@ An image's thumbnails are made when first asked for (the upload
 response asks for both). A PDF's or video's take longer: a Django task
 makes them after the item is saved, and until then the item has none.
 Either way they are remembered in the THUMBNAIL_CACHE cache, so
-listing a folder does not check the storage for every item.
+listing a folder does not check the storage for every item. A list
+reads the states of all its files at once (preloaded()), so it does
+not ask the cache for every row either.
 """
 
 import contextlib
+import contextvars
 import hashlib
 import io
 import logging
@@ -57,6 +60,164 @@ TASK_KINDS = ("pdf", "video")
 
 def get_cache():
     return caches[cs_settings.THUMBNAIL_CACHE]
+
+
+class _Batch:
+    """
+    The thumbnail states a list read at once, and those it found out
+    while serializing, written at once when it is done.
+    """
+
+    def __init__(self):
+        # Cache key -> state; None: asked, not in the cache.
+        self.states: dict = {}
+        # Timeout -> {cache key: state}
+        self.writes: dict = {}
+
+
+_batch: contextvars.ContextVar = contextvars.ContextVar(
+    "content_studio_thumbnails", default=None
+)
+
+
+def _read(cache, key: str):
+    batch = _batch.get()
+
+    if batch is not None and key in batch.states:
+        return batch.states[key]
+
+    return cache.get(key)
+
+
+def _write(cache, key: str, state, timeout: int) -> None:
+    batch = _batch.get()
+
+    if batch is None:
+        cache.set(key, state, timeout)
+        return
+
+    batch.states[key] = state
+
+    for pending in batch.writes.values():
+        pending.pop(key, None)
+
+    batch.writes.setdefault(timeout, {})[key] = state
+
+
+def _forget(cache, key: str) -> None:
+    batch = _batch.get()
+
+    if batch is not None:
+        batch.states.pop(key, None)
+
+        for pending in batch.writes.values():
+            pending.pop(key, None)
+
+    cache.delete(key)
+
+
+def _flush(batch: _Batch) -> None:
+    cache = get_cache()
+
+    for timeout, states in batch.writes.items():
+        if not states:
+            continue
+
+        try:
+            cache.set_many(states, timeout)
+        except Exception:
+            logger.warning("Could not remember thumbnail states.", exc_info=True)
+
+
+def files_of(instances) -> list:
+    """
+    The files a list of model instances may show thumbnails of: their
+    own file fields, and those of their loaded forward relations (such
+    as a media library item picked in a foreign key) and prefetched
+    objects. Nothing is read from the database.
+    """
+    from django.db import models
+
+    files = []
+
+    def add(obj):
+        for field in obj._meta.concrete_fields:
+            if isinstance(field, models.FileField):
+                files.append(getattr(obj, field.name))
+
+    for obj in instances:
+        if not isinstance(obj, models.Model):
+            continue
+
+        add(obj)
+
+        for field in obj._meta.concrete_fields:
+            if (
+                field.is_relation
+                and (field.many_to_one or field.one_to_one)
+                and field.is_cached(obj)
+            ):
+                related = field.get_cached_value(obj)
+
+                if related is not None:
+                    add(related)
+
+        for related_objects in getattr(obj, "_prefetched_objects_cache", {}).values():
+            for related in related_objects:
+                if isinstance(related, models.Model):
+                    add(related)
+
+    return files
+
+
+@contextlib.contextmanager
+def preloaded(files, sizes=("small",)):
+    """
+    Read the thumbnail states of the files in the given sizes with one
+    cache call, for get_thumbnail_url() in the block; states found out
+    meanwhile are written together at its end. A block inside another
+    adds to the outer one's states.
+    """
+    outer = _batch.get()
+    batch = outer if outer is not None else _Batch()
+    keys = []
+
+    for file in files:
+        if not file or not getattr(file, "name", None):
+            continue
+
+        for size in sizes:
+            name = thumbnail_name(file.name, size)
+
+            if name is None:
+                break
+
+            key = _cache_key(file.storage, name)
+
+            if key not in batch.states and key not in keys:
+                keys.append(key)
+
+    if keys:
+        try:
+            found = get_cache().get_many(keys)
+        except Exception:
+            # Asked one by one then, as without the batch.
+            logger.warning("Could not read thumbnail states.", exc_info=True)
+        else:
+            for key in keys:
+                batch.states[key] = found.get(key)
+
+    if outer is not None:
+        yield
+        return
+
+    token = _batch.set(batch)
+
+    try:
+        yield
+    finally:
+        _batch.reset(token)
+        _flush(batch)
 
 
 def pillow_available() -> bool:
@@ -296,7 +457,7 @@ def make_thumbnail(
         if saved != name:
             storage.delete(saved)
 
-    get_cache().set(_cache_key(storage, name), True, CACHE_TIMEOUT)
+    _write(get_cache(), _cache_key(storage, name), True, CACHE_TIMEOUT)
 
     return made
 
@@ -325,7 +486,7 @@ def make_thumbnails(file, kind: str = "image", force: bool = False) -> int:
             made += make_thumbnail(file, size, force=force, kind=kind, source=source)
         else:
             name = thumbnail_name(file.name, size)
-            get_cache().set(_cache_key(storage, name), True, CACHE_TIMEOUT)
+            _write(get_cache(), _cache_key(storage, name), True, CACHE_TIMEOUT)
 
     return made
 
@@ -336,8 +497,11 @@ def mark_failed(file) -> None:
         name = thumbnail_name(file.name, size)
 
         if name:
-            get_cache().set(
-                _cache_key(file.storage, name), FAILED, FAILED_CACHE_TIMEOUT
+            _write(
+                get_cache(),
+                _cache_key(file.storage, name),
+                FAILED,
+                FAILED_CACHE_TIMEOUT,
             )
 
 
@@ -351,7 +515,7 @@ def has_thumbnails(file) -> bool:
     for size in SIZES:
         name = thumbnail_name(file.name, size)
 
-        if not name or cache.get(_cache_key(file.storage, name)) is not True:
+        if not name or _read(cache, _cache_key(file.storage, name)) is not True:
             return False
 
     return True
@@ -378,7 +542,7 @@ def get_thumbnail_url(file, size: str = "small", kind: str = "image") -> str | N
     cache = get_cache()
 
     try:
-        state = cache.get(key)
+        state = _read(cache, key)
 
         if state in (FAILED, MISSING):
             return None
@@ -386,17 +550,17 @@ def get_thumbnail_url(file, size: str = "small", kind: str = "image") -> str | N
         if state is None:
             if kind in TASK_KINDS:
                 if not storage.exists(name):
-                    cache.set(key, MISSING, MISSING_CACHE_TIMEOUT)
+                    _write(cache, key, MISSING, MISSING_CACHE_TIMEOUT)
                     return None
 
-                cache.set(key, True, CACHE_TIMEOUT)
+                _write(cache, key, True, CACHE_TIMEOUT)
             else:
                 make_thumbnail(file, size)
 
         return storage.url(name)
     except Exception:
         logger.warning("Could not make a thumbnail of %s.", file.name, exc_info=True)
-        cache.set(key, FAILED, FAILED_CACHE_TIMEOUT)
+        _write(cache, key, FAILED, FAILED_CACHE_TIMEOUT)
         return None
 
 
@@ -414,7 +578,7 @@ def delete_thumbnails(file) -> None:
             return
 
         try:
-            get_cache().delete(_cache_key(storage, name))
+            _forget(get_cache(), _cache_key(storage, name))
             storage.delete(name)
         except Exception:
             logger.warning("Could not delete the thumbnail %s.", name, exc_info=True)

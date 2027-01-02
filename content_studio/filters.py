@@ -223,6 +223,30 @@ def is_protected_field(model, field, studio=None) -> bool:
     return name in exclude or getattr(field, "attname", None) in exclude
 
 
+def crosses_to_many(model, path: str) -> bool:
+    """
+    Whether a filter key such as "categories__name__icontains" passes a
+    to-many relation (many-to-many, reverse foreign key, generic
+    relation), so that the join can repeat rows. The first part that is
+    not a field, such as a lookup, ends the path.
+    """
+    for part in path.split("__"):
+        try:
+            field = model._meta.get_field(part)
+        except FieldDoesNotExist:
+            return False
+
+        if field.many_to_many or field.one_to_many:
+            return True
+
+        if not field.is_relation or field.related_model is None:
+            return False
+
+        model = field.related_model
+
+    return False
+
+
 def resolve_filter_path(model, path: str, studio=None) -> list:
     """
     The model fields of a list_filter path such as "author__country",
@@ -755,7 +779,20 @@ class LookupFilter(BaseFilterBackend):
                         queryset, bounds.get("gte"), bounds.get("lte")
                     )
 
-                return queryset.distinct()
+                # Only a join over a to-many relation repeats rows, and
+                # DISTINCT makes the database compare whole rows: leave it
+                # out otherwise. A custom filter's query is unknown.
+                model = view.queryset.model
+                paths = list(filter_kwargs) + [
+                    path
+                    for name in range_values
+                    for path in (range_filters[name].start, range_filters[name].end)
+                ]
+
+                if custom_values or any(crosses_to_many(model, path) for path in paths):
+                    queryset = queryset.distinct()
+
+                return queryset
             except ParseError:
                 raise
             except Exception as e:

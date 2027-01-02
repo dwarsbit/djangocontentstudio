@@ -642,3 +642,22 @@ class UUIDUser(AbstractBaseUser):
 
     def has_module_perms(self, app_label):
         return self.is_active and self.is_superuser
+
+
+class Photo(models.Model):
+    """An image field and a media library item: thumbnails in list rows."""
+
+    title = models.CharField(max_length=100)
+    image = models.ImageField(blank=True, upload_to="photos")
+    cover = models.ForeignKey(
+        "content_studio_media_library.Media",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self):
+        return self.title

@@ -21,8 +21,30 @@
   first run removes the records that still hold a link. Tasks enqueued
   by an older version still send their mail.
 
+### Changes
+
+- **Faster lists with images.** A list reads the state of its
+  thumbnails at once instead of asking the cache per row and size: its
+  rows' image fields, the media library items of their loaded foreign
+  keys and prefetched relations, and the media library's grid. With a
+  database cache, a list of 10 photos with a cover image goes from 20
+  cache queries to 1, and it no longer grows with the rows. States
+  found while listing are written together at the end
+  (`thumbnails.preloaded()`).
+- **Faster lists on large tables.** Filtered lists only use `DISTINCT`
+  when a filter crosses a to-many relation (a many-to-many field, a
+  reverse foreign key or a generic relation), which can repeat rows, or
+  when a custom `ListFilter` is active. `DISTINCT` makes the database
+  compare whole rows, long text and JSON included, before it can return
+  a page. A studio whose own `get_queryset` joins a to-many relation
+  has to call `.distinct()` itself.
+
 ### Fixes
 
+- **No more duplicate key errors in the Postgres log.** With a database
+  cache, recording that a session is in use (`content_studio.contrib.sessions`)
+  ran an INSERT that failed on nearly every request, leaving an error in
+  the database's log and a dead row. It now reads the cache first.
 - **Restoring a backup on PostgreSQL inside a transaction.** When the
   restore ran in a transaction that had already written rows (such as a
   request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables

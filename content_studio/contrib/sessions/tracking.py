@@ -252,7 +252,14 @@ def touch(sid: str | None, request):
         return
 
     try:
-        if not _token_cache().add(_touch_key(sid), True, TOUCH_INTERVAL):
+        cache, key = _token_cache(), _touch_key(sid)
+
+        # Read first: on a database cache, add() of a key that exists is
+        # an INSERT that fails on the primary key (an error in the
+        # database's log and a dead row), and within the interval the key
+        # nearly always exists. add() still decides between two requests
+        # that arrive at the same moment.
+        if cache.get(key) or not cache.add(key, True, TOUCH_INTERVAL):
             return
 
         ip_address, _user_agent = _client(request)
@@ -339,7 +346,11 @@ def maybe_prune():
     from django.core.cache import cache
 
     try:
-        if cache.add(PRUNE_CACHE_KEY, True, PRUNE_INTERVAL):
+        # Read first, as in touch(): add() of a key that exists is a failed
+        # INSERT on a database cache.
+        if not cache.get(PRUNE_CACHE_KEY) and cache.add(
+            PRUNE_CACHE_KEY, True, PRUNE_INTERVAL
+        ):
             prune()
     except Exception:
         logger.warning("Could not prune the sessions.", exc_info=True)
