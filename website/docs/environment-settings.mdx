@@ -126,11 +126,33 @@ and `DEFAULT_AUTO_FIELD` is `BigAutoField`.
 | `DATABASE_URL` | `sqlite:///<base_dir>/db.sqlite3` | `DATABASES["default"]`: `postgres://user:password@host:5432/name` (also `postgresql://`, `pgsql://` and `postgis://` for PostGIS), or `sqlite:///relative.db` and `sqlite:////absolute/path.db`. Query parameters, such as `?sslmode=require`, become `OPTIONS`. |
 | `DATABASE_POOL` | `0` | psycopg's connection pool for Postgres. Ignored for SQLite. Needs the `[server]` extra; without `psycopg_pool`, startup fails with a message that says so. |
 | `DATABASE_POOL_SIZE` | `4` | The pool's maximum number of connections (at least 1). |
+| `DATABASE_POOL_TIMEOUT` | `10` | Seconds a request waits for a free connection from the pool before it fails. |
 
 `CONN_MAX_AGE` is always `0` and `CONN_HEALTH_CHECKS` is on. Under ASGI
 every request runs in a new thread, so a connection kept open is never
 reused and they pile up until Postgres refuses more. Use `DATABASE_POOL` to
-reuse connections.
+reuse connections. The pool checks a connection before a request gets it,
+and replaces one the server or the network closed.
+
+Postgres connections, Django's and those of the task queue, use TCP
+keepalives and timeouts, so a connection that a firewall, NAT gateway or
+managed database dropped without a word fails within seconds instead of
+hanging a request for minutes:
+
+| Option | Value |
+|---|---|
+| `keepalives` | `1` |
+| `keepalives_idle` | `30` seconds |
+| `keepalives_interval` | `10` seconds |
+| `keepalives_count` | `3` |
+| `tcp_user_timeout` | `5000` milliseconds |
+| `connect_timeout` | `10` seconds |
+
+A value in the `DATABASE_URL`'s query string wins, such as
+`?keepalives_idle=60`. `tcp_user_timeout` is how long sent data may stay
+unacknowledged, not a limit on how long a query runs, and only works on
+systems that support it, such as Linux. Connections over a Unix socket
+ignore these options.
 
 ### Cache
 

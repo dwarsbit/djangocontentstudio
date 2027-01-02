@@ -23,6 +23,16 @@
 
 ### Fixes
 
+- **Dropped database connections no longer hang the site.** On
+  Postgres, `contrib.settings.configure()` now gives connections TCP
+  keepalives and timeouts (`keepalives_idle` 30 s, `tcp_user_timeout`
+  5 s, `connect_timeout` 10 s and more), also those of the task queue
+  and its statistics. A connection a firewall or NAT gateway dropped
+  used to hang the next query for about 15 minutes, and a few of those
+  used up the pool. Values in the `DATABASE_URL`'s query string win.
+  With `DATABASE_POOL=1`, the pool now replaces a dead connection before
+  a request gets it, and gives up after 10 seconds instead of 30
+  (`DATABASE_POOL_TIMEOUT`).
 - **Restoring a backup on PostgreSQL inside a transaction.** When the
   restore ran in a transaction that had already written rows (such as a
   request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables

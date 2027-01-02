@@ -140,21 +140,68 @@ def database_pool(database: dict[str, Any], env: Env) -> dict[str, Any]:
             "django-content-studio[server]."
         )
 
+    from psycopg_pool import ConnectionPool
+
     size = env.int("DATABASE_POOL_SIZE", 4)
 
     if size is None or size < 1:
         raise ImproperlyConfigured("DATABASE_POOL_SIZE must be 1 or more.")
 
+    timeout = env.float("DATABASE_POOL_TIMEOUT", 10)
+
+    if timeout is None or timeout <= 0:
+        raise ImproperlyConfigured(
+            "DATABASE_POOL_TIMEOUT must be a number of seconds above 0."
+        )
+
     options = {
         **database.get("OPTIONS", {}),
-        "pool": {"min_size": 1, "max_size": size},
+        "pool": {
+            "min_size": 1,
+            "max_size": size,
+            # Give up on a free connection after this long (psycopg's
+            # default is 30 seconds), and replace a dead connection before
+            # a request gets it: one short round trip per checkout.
+            "timeout": timeout,
+            "check": ConnectionPool.check_connection,
+        },
     }
     return {**database, "OPTIONS": options}
 
 
+# libpq settings for Postgres connections, so that one the network dropped
+# without a word (a firewall, a NAT gateway, a managed database) fails in
+# seconds instead of after the operating system's ~15 minutes. Values in
+# the DATABASE_URL's query string win.
+CONNECTION_DEFAULTS = {
+    "keepalives": 1,
+    "keepalives_idle": 30,
+    "keepalives_interval": 10,
+    "keepalives_count": 3,
+    # Milliseconds that sent data may stay unacknowledged: not a limit on
+    # how long a query runs (Linux only).
+    "tcp_user_timeout": 5_000,
+    "connect_timeout": 10,
+}
+
+
+def with_connection_defaults(database: dict[str, Any]) -> dict[str, Any]:
+    """The DATABASES entry with CONNECTION_DEFAULTS for Postgres."""
+    if database.get("ENGINE") not in (
+        "django.db.backends.postgresql",
+        "django.contrib.gis.db.backends.postgis",
+    ):
+        return database
+
+    return {
+        **database,
+        "OPTIONS": {**CONNECTION_DEFAULTS, **database.get("OPTIONS", {})},
+    }
+
+
 def database(ctx: Context) -> dict[str, Any]:
     """DATABASES from DATABASE_URL, with the pool for DATABASE_POOL=1."""
-    default = parse_database_url(database_url(ctx))
+    default = with_connection_defaults(parse_database_url(database_url(ctx)))
 
     if ctx.env.bool("DATABASE_POOL", False):
         default = database_pool(default, ctx.env)
@@ -179,7 +226,7 @@ def huey_postgres_database(url: str) -> Any:
     """
     from .huey import postgres_database
 
-    return postgres_database(parse_database_url(url))
+    return postgres_database(with_connection_defaults(parse_database_url(url)))
 
 
 def task_settings(
