@@ -106,6 +106,15 @@ class DjangoContentStudioConfig(AppConfig):
         register_status()
         register_periodic_task()
 
+        # Finished Django task records leave Huey's storage after
+        # TASK_RECORD_RETENTION days.
+        from . import task_records
+
+        queue = task_records.register_periodic_task()
+
+        if queue is not None:
+            task_records.register_status(queue)
+
         # The worker heartbeat of the health checks, on the task
         # adapters' workers (Huey's consumer).
         from .health.heartbeat import connect_adapters

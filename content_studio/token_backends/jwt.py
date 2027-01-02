@@ -25,8 +25,8 @@ Tokens issued before ``sid`` and ``auth_time`` existed keep working: their
 
 With the sessions app (``content_studio.contrib.sessions``) each session
 also has a row: written at login, followed on refresh and while in use,
-ended at logout. A refresh of a session ended there is refused, even when
-the cache lost the revocation.
+ended at logout. A request or refresh of a session ended there is
+refused, even when the cache lost the revocation.
 
 All configuration lives in the ``CONTENT_STUDIO`` settings namespace and the
 tokens are signed with the project's own key, so consuming projects that run
@@ -372,6 +372,12 @@ class JsonWebTokenAuthentication(BaseAuthentication):
 
         sessions = _sessions()
         if sessions is not None:
+            # The cache's record of an ended session can be culled or
+            # flushed; the session's row decides too. A failing lookup
+            # fails the request, as reading the user does.
+            if sessions.session_ended(payload.get("sid")):
+                raise AuthenticationFailed("Invalid or expired token.")
+
             sessions.touch(payload.get("sid"), request)
 
         return user, parts[1]
