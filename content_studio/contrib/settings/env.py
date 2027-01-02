@@ -33,6 +33,7 @@ class Env:
         env.str("DJANGO_SECRET_KEY", required=True)
         env.bool("DJANGO_DEBUG")          # 1/true/yes/on, 0/false/no/off/""
         env.int("HUEY_WORKERS", 2)
+        env.float("HUEY_MAX_DELAY", 2)
         env.list("ALLOWED_HOSTS")         # comma separated
     """
 
@@ -69,6 +70,17 @@ class Env:
         except ValueError as error:
             raise ImproperlyConfigured(
                 f"{name} must be a whole number, not {value!r}."
+            ) from error
+
+    def float(self, name: str, default: float | None = None) -> float | None:
+        value = self.environ.get(name)
+        if value is None or value == "":
+            return default
+        try:
+            return float(value)
+        except ValueError as error:
+            raise ImproperlyConfigured(
+                f"{name} must be a number, not {value!r}."
             ) from error
 
     def list(self, name: str, default: list[str] | None = None) -> list[str]:

@@ -238,6 +238,17 @@ def task_settings(
             "database": queue_database,
             "create_tables": False,
         }
+
+        # An idle worker backs off between polls up to max_delay (Huey's
+        # default is 10 seconds): the longest a new task waits.
+        max_delay = env.float("HUEY_MAX_DELAY", 2)
+
+        if max_delay is None or max_delay < 0.1:
+            raise ImproperlyConfigured(
+                "HUEY_MAX_DELAY must be a number of seconds of 0.1 or more."
+            )
+
+        consumer["max_delay"] = max_delay
     else:
         raise ImproperlyConfigured(
             f"TASKS_URL has an unsupported scheme {scheme!r}; use db://, "

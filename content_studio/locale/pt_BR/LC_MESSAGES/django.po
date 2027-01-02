@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 10:02+0000\n"
+"POT-Creation-Date: 2027-01-02 11:29+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -105,6 +105,7 @@ msgstr "%(count)s itens agendados."
 #: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
 #: notifications/tasks.py:162 publishing.py:741 task_records.py:257
+#: webhooks/tasks.py:149 webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -2429,7 +2430,7 @@ msgstr "A data de despublicação deve ser posterior à de publicação."
 msgid "Scheduled publishing"
 msgstr "Publicação agendada"
 
-#: publishing.py:739
+#: publishing.py:739 webhooks/tasks.py:147
 msgid "Every minute"
 msgstr "A cada minuto"
 
@@ -3209,3 +3210,19 @@ msgstr "Status da resposta"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Resposta"
+
+#: webhooks/tasks.py:146
+msgid "Webhook retries"
+msgstr "Novas tentativas de webhooks"
+
+#: webhooks/tasks.py:153
+msgid "Webhook delivery pruning"
+msgstr "Limpeza de entregas de webhooks"
+
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40 UTC"
+msgstr "Diariamente às 04:40 UTC"
+
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40"
+msgstr "Diariamente às 04:40"

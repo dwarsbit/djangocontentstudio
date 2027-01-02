@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 10:02+0000\n"
+"POT-Creation-Date: 2027-01-02 11:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -112,6 +112,7 @@ msgstr "%(count)s items ingepland."
 #: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
 #: notifications/tasks.py:162 publishing.py:741 task_records.py:257
+#: webhooks/tasks.py:149 webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -2437,7 +2438,7 @@ msgstr "De datum voor offline halen moet na de publicatiedatum liggen."
 msgid "Scheduled publishing"
 msgstr "Geplande publicatie"
 
-#: publishing.py:739
+#: publishing.py:739 webhooks/tasks.py:147
 msgid "Every minute"
 msgstr "Elke minuut"
 
@@ -3217,3 +3218,19 @@ msgstr "Antwoordstatus"
 #: webhooks/models.py:147
 msgid "Response"
 msgstr "Antwoord"
+
+#: webhooks/tasks.py:146
+msgid "Webhook retries"
+msgstr "Webhook-pogingen"
+
+#: webhooks/tasks.py:153
+msgid "Webhook delivery pruning"
+msgstr "Opruimen van webhook-leveringen"
+
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40 UTC"
+msgstr "Dagelijks om 04:40 UTC"
+
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40"
+msgstr "Dagelijks om 04:40"

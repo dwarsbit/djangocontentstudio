@@ -202,6 +202,11 @@ DEFAULTS = {
     # as stale. The heartbeat beats every minute, from a thread of the
     # worker process, also while every worker is busy.
     "HEALTH_WORKER_STALE_AFTER": 180,
+    # Whether Huey's schedulers claim each periodic task and minute in the
+    # default cache before they enqueue it, so that the task runs once
+    # however many workers there are (content_studio.periodic). The cache
+    # must be shared by the workers.
+    "PERIODIC_TASK_CLAIMS": True,
     # Automatic backups (content_studio.contrib.backups): the alias in
     # Django's STORAGES the backups are saved in, and the folder there.
     "BACKUP_STORAGE": "default",

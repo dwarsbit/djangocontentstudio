@@ -121,6 +121,11 @@ class DjangoContentStudioConfig(AppConfig):
 
         connect_adapters()
 
+        # Huey's periodic tasks run once per minute, not once per worker.
+        from .periodic import register as claim_periodic_tasks
+
+        claim_periodic_tasks()
+
         # Warnings and errors of Content Studio's loggers show in the
         # developer tools while they are on.
         install_log_handler()

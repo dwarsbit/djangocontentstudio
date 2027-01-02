@@ -20,8 +20,10 @@ without a webhook.
    ```
 
 2. Run `manage.py migrate` to create its tables.
-3. Schedule the delivery command, which retries failed requests and removes
-   old ones. For example, every minute from cron:
+3. With [Huey](/docs/environment-settings#tasks) installed, its worker
+   retries failed requests and removes old ones by itself. Without Huey,
+   schedule the delivery command instead, for example every minute from
+   cron:
 
    ```text
    * * * * * /srv/mysite/venv/bin/python /srv/mysite/manage.py content_studio_deliver_webhooks
@@ -233,19 +235,24 @@ backend, such as [Huey](/docs/dashboard#huey); on Django 5.2, this needs the
 `django-tasks` package.
 
 A response with a 2xx status code counts as delivered. Anything else, such as
-a timeout or a 503, is retried by `content_studio_deliver_webhooks`, after 1,
-4, 16 and 64 minutes. After [`WEBHOOK_MAX_ATTEMPTS`](/docs/settings#webhook_max_attempts)
+a timeout or a 503, is retried after 1, 4, 16 and 64 minutes: by the Huey
+worker every minute (at most 50 deliveries a run), or without Huey by
+`content_studio_deliver_webhooks`. After [`WEBHOOK_MAX_ATTEMPTS`](/docs/settings#webhook_max_attempts)
 attempts, the delivery is marked as failed and a warning is logged to the
 `content_studio.webhooks` logger. With the [notifications app](/docs/notifications#built-in-events)
 installed, editors who may change the webhook are also notified. **Retry** in the delivery log makes one
-more attempt. The same command removes finished
-deliveries after [`WEBHOOK_DELIVERY_RETENTION`](/docs/settings#webhook_delivery_retention)
-days.
+more attempt. Finished deliveries are removed after
+[`WEBHOOK_DELIVERY_RETENTION`](/docs/settings#webhook_delivery_retention)
+days, by the worker daily at 04:40 or by the same command. With the
+[system status page](/docs/system-status), both show under Content Studio
+with their last run.
 
 :::caution
-Without the scheduled command, a delivery that fails once is never retried,
-and with a task backend that only stores tasks, nothing is sent at all.
-Schedule the command in every deployment that uses webhooks.
+Without Huey and without the scheduled command, a delivery that fails once
+is never retried, and with a task backend that only stores tasks, nothing is
+sent at all. Schedule the command in every deployment that uses webhooks
+without Huey. A cron job next to Huey does no harm: each attempt is claimed
+once.
 :::
 
 ## Security
