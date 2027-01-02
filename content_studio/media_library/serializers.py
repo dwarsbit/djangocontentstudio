@@ -3,6 +3,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from content_studio.file_types import extension_of, is_active_file
+from content_studio.serializers import ThumbnailListSerializer
 from content_studio.settings import cs_settings
 
 from content_studio.thumbnails import get_thumbnail_url
@@ -65,6 +66,10 @@ def validate_media_upload(file):
     return file
 
 
+class MediaListSerializer(ThumbnailListSerializer):
+    thumbnail_sizes = ("small", "large")
+
+
 def build_media_item_serializer(media_model):
     """
     Build a serializer for the given media model at call time, so the
@@ -81,6 +86,9 @@ def build_media_item_serializer(media_model):
         class Meta:
             model = media_model
             fields = admin_site.get_media_serializer_fields(media_model)
+            # The library's grid reads both thumbnail sizes of every item
+            # with one cache call.
+            list_serializer_class = MediaListSerializer
             # Metadata is read from the file, never edited.
             read_only_fields = [get_metadata_attr()] if get_metadata_attr() else []
 

@@ -419,3 +419,90 @@ class UserAgentTests(TestCase):
             device_kind("Mozilla/5.0 (Linux; Android 14; SM-X710) Safari/537.36"),
             "tablet",
         )
+
+
+DATABASE_CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "sessions_test_cache",
+    }
+}
+
+
+@override_settings(CACHES=DATABASE_CACHES)
+class DatabaseCacheTouchTests(TestCase):
+    """
+    On a database cache, add() of a key that exists is an INSERT that
+    fails on the primary key: touch() reads first.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # In the class's transaction: rolled back with it.
+        call_command("createcachetable", verbosity=0)
+
+    def setUp(self):
+        caches["default"].clear()
+        self.user = get_user_model().objects.create_user(
+            username="alex", password="old-Secret-42", is_staff=True
+        )
+        self.session = UserSession.objects.create(
+            user=self.user,
+            sid="b" * 32,
+            fingerprint="",
+            expires_at=timezone.now() + datetime.timedelta(days=1),
+            last_active_at=timezone.now() - datetime.timedelta(hours=1),
+        )
+        from django.test import RequestFactory
+
+        self.request = RequestFactory().get("/")
+
+    def inserts_into_the_cache(self, queries) -> list:
+        return [
+            query["sql"]
+            for query in queries
+            if "INSERT" in query["sql"].upper()
+            and "sessions_test_cache" in query["sql"]
+        ]
+
+    def test_a_second_touch_in_the_interval_does_not_insert(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        tracking.touch(self.session.sid, self.request)
+        self.session.refresh_from_db()
+        touched = self.session.last_active_at
+        self.assertGreater(touched, timezone.now() - datetime.timedelta(minutes=1))
+
+        with CaptureQueriesContext(connection) as queries:
+            tracking.touch(self.session.sid, self.request)
+
+        self.assertEqual(self.inserts_into_the_cache(queries.captured_queries), [])
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.last_active_at, touched)
+
+    def test_the_interval_is_decided_by_add_when_the_read_misses(self):
+        # Another request set the key between this one's get() and add().
+        cache = caches["default"]
+        key = tracking._touch_key(self.session.sid)
+        cache.set(key, True, tracking.TOUCH_INTERVAL)
+        before = self.session.last_active_at
+
+        with patch.object(type(cache), "get", return_value=None):
+            tracking.touch(self.session.sid, self.request)
+
+        self.session.refresh_from_db()
+        self.assertEqual(self.session.last_active_at, before)
+
+    def test_pruning_reads_first(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with patch.object(tracking, "prune") as prune:
+            tracking.maybe_prune()
+            with CaptureQueriesContext(connection) as queries:
+                tracking.maybe_prune()
+
+        prune.assert_called_once()
+        self.assertEqual(self.inserts_into_the_cache(queries.captured_queries), [])

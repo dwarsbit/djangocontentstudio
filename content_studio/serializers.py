@@ -387,6 +387,25 @@ class RangeSerializerField(serializers.Field):
         return self.child.run_validation(value)
 
 
+class ThumbnailListSerializer(serializers.ListSerializer):
+    """
+    A list that reads the thumbnail states of its rows' files at once
+    (thumbnails.preloaded()), instead of one cache call per file.
+    """
+
+    thumbnail_sizes = ("small",)
+
+    def to_representation(self, data):
+        from .thumbnails import files_of, preloaded
+
+        items = list(
+            data.all() if isinstance(data, models.manager.BaseManager) else data
+        )
+
+        with preloaded(files_of(items), self.thumbnail_sizes):
+            return super().to_representation(items)
+
+
 class ContentSerializer(serializers.ModelSerializer):
     __str__ = serializers.CharField(read_only=True)
     serializer_related_field = ContentRelatedField
@@ -396,6 +415,15 @@ class ContentSerializer(serializers.ModelSerializer):
     # exclude field list: properties are never serialized implicitly, so a
     # computed value stays out of the admin unless a studio asks for it.
     named_properties: frozenset[str] = frozenset()
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        # A list of rows reads its thumbnail states at once; the studios'
+        # serializers declare a Meta of their own.
+        meta = cls.__dict__.get("Meta")
+
+        if meta is not None and not hasattr(meta, "list_serializer_class"):
+            meta.list_serializer_class = ThumbnailListSerializer
 
     # The fields edited with a write-only PasswordWidget: their values
     # are never serialized, in any view.

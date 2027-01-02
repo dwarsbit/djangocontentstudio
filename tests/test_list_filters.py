@@ -620,3 +620,93 @@ def test_fields_the_list_cannot_filter_on_warn():
     assert len(warnings) == 2
     assert "'details', a JSONField" in str(warnings[0])
     assert "'manual', a FileField" in str(warnings[1])
+
+
+# DISTINCT only where a join can repeat rows
+
+
+@pytest.fixture
+def categorized(articles):
+    from tests.testapp.models import Category
+
+    news = Category.objects.create(name="News")
+    sport = Category.objects.create(name="Sport")
+    first = Article.objects.get(title="First")
+    first.categories.add(news, sport)
+    Review.objects.create(article=first, text="Fine", stars=4)
+    return {"news": news, "sport": sport}
+
+
+def sql(queryset) -> str:
+    return str(queryset.query).upper()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "query_string, list_filter",
+    [
+        ("", ["title"]),
+        ("title=First", ["title"]),
+        ("author__username=ann", ["author__username"]),
+        ("author=1", ["author"]),
+        ("~categories__name=News", ["categories__name"]),
+    ],
+)
+def test_no_distinct_without_a_to_many_join(categorized, query_string, list_filter):
+    assert "DISTINCT" not in sql(run(Article, query_string, list_filter))
+
+
+@pytest.mark.django_db
+def test_distinct_for_a_many_to_many_filter(categorized):
+    result = run(Article, "categories__name__in=News,Sport", ["categories__name"])
+
+    assert "DISTINCT" in sql(result)
+    assert list(result.values_list("title", flat=True)) == ["First"]
+    assert result.count() == 1
+
+
+@pytest.mark.django_db
+def test_distinct_for_a_reverse_foreign_key_filter(categorized):
+    result = run(Article, "review__stars__gte=1", ["review__stars"])
+
+    assert "DISTINCT" in sql(result)
+    assert result.count() == 1
+
+
+@pytest.mark.django_db
+def test_distinct_for_a_to_many_relation_behind_a_foreign_key(categorized):
+    from tests.testapp.models import Category
+
+    result = run(Category, "article__review__stars__gte=1", ["article__review__stars"])
+
+    assert "DISTINCT" in sql(result)
+    assert sorted(result.values_list("name", flat=True)) == ["News", "Sport"]
+
+
+@pytest.mark.django_db
+def test_custom_filters_keep_distinct(categorized):
+    class CategoryFilter(ListFilter):
+        title = "Category"
+        parameter_name = "category"
+        options = [("any", "Any")]
+
+        def queryset(self, request, queryset, value):
+            return queryset.filter(categories__isnull=False)
+
+    result = run(Article, "category=any", [CategoryFilter])
+
+    assert "DISTINCT" in sql(result)
+    assert result.count() == 1
+
+
+def test_crosses_to_many():
+    from content_studio.filters import crosses_to_many
+    from tests.testapp.models import Category
+
+    assert not crosses_to_many(Article, "title__icontains")
+    assert not crosses_to_many(Article, "author__username")
+    assert not crosses_to_many(Article, "pk__in")
+    assert crosses_to_many(Article, "categories")
+    assert crosses_to_many(Article, "categories__name__in")
+    assert crosses_to_many(Article, "review__stars")
+    assert crosses_to_many(Category, "article__title")
