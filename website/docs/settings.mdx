@@ -523,6 +523,19 @@ How many days delivered and failed webhook deliveries are kept.
 `content_studio_deliver_webhooks` removes older ones; pending deliveries are
 always kept. Default: `30`. `None` keeps every delivery.
 
+## Tasks
+
+### TASK_RECORD_RETENTION {#task_record_retention}
+
+How many days the records of finished Django tasks stay in Huey's storage.
+Huey's Django tasks backend keeps a record of every task, with its arguments
+and result, and never removes it. With Huey installed, a periodic task
+removes the finished records that are older, daily at 04:50 (in Huey's time
+zone, UTC by default), and shows on the
+[system status page](/docs/system-status). Records of tasks that have not
+finished are kept, and so is everything else in the storage. Default: `7`.
+`None` keeps the records.
+
 ## System status
 
 ### STATUS_CACHE_TIMEOUT {#status_cache_timeout}

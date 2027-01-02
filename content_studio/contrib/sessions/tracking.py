@@ -136,7 +136,9 @@ def started(
     if new_browser and cs_settings.SESSIONS_NEW_DEVICE_EMAIL:
         from .emails import notify_new_login
 
-        notify_new_login(user, request, user_agent=user_agent, ip_address=ip_address)
+        notify_new_login(
+            user, request, user_agent=user_agent, ip_address=ip_address, sid=sid
+        )
 
     maybe_prune()
 
