@@ -147,6 +147,7 @@ cache. In production, use `db://` or Redis so every process shares them.
 |---|---|---|
 | `TASKS_URL` | a Redis `CACHE_URL`, else `immediate://` | `HUEY` and Django's `TASKS`: `db://` (a queue in the database), `redis://` or `valkey://`, or `immediate://` (no worker: tasks run in the request). |
 | `HUEY_WORKERS` | `2` | The worker's number of threads. |
+| `HUEY_MAX_DELAY` | `2` | With `db://`: the most seconds an idle worker waits between checks of the queue, so the longest a new task waits. Lower starts tasks sooner at the cost of more queries (at least `0.1`). |
 
 With `db://`, the queue's tables are named `huey_*` and `migrate` creates
 them; the web process never creates tables on import. It needs a Postgres or
@@ -155,8 +156,12 @@ in the request whatever `TASKS_URL` says.
 
 The worker also runs Content Studio's own periodic tasks: the
 [scheduled publishing](/docs/publishing#the-scheduled-run) run, and with
-the notifications app the [digest and pruning](/docs/notifications). So a
-`db://` queue needs only the database, with no cron.
+their apps [scheduled backups](/docs/backups), the notifications
+[digest and pruning](/docs/notifications) and
+[webhook retries](/docs/webhooks#delivery-and-retries). So a `db://` queue
+needs only the database, with no cron. With several workers, or an old and
+a new one during a deploy, each periodic task still runs once a minute:
+see [`PERIODIC_TASK_CLAIMS`](/docs/settings#periodic_task_claims).
 
 With a Postgres database, `HUEY_STATS` stores Huey's task statistics there,
 so the web and worker processes share them, unless you set `HUEY_STATS`

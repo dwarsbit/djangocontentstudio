@@ -352,9 +352,30 @@ def test_tasks_in_the_database():
     assert s["HUEY"]["create_tables"] is False
     assert s["HUEY"]["immediate"] is False
     assert s["HUEY"]["name"] == "site"
+    # A task waits at most 2 seconds for an idle worker, not Huey's 10.
+    assert s["HUEY"]["consumer"] == {
+        "workers": 2,
+        "worker_type": "thread",
+        "max_delay": 2,
+    }
     assert s["TASKS"]["default"]["BACKEND"] == (
         "huey.contrib.djhuey.tasks_backend.HueyBackend"
     )
+
+
+def test_huey_max_delay():
+    env = {**POSTGRES, "TASKS_URL": "db://"}
+
+    assert run({**env, "HUEY_MAX_DELAY": "0.5"})["HUEY"]["consumer"]["max_delay"] == 0.5
+    # SQLite polls too.
+    assert run({"TASKS_URL": "db://"})["HUEY"]["consumer"]["max_delay"] == 2
+    # Redis blocks until a task arrives: no polling to shorten.
+    redis = run({**env, "TASKS_URL": "redis://cache:6379/0"})
+    assert "max_delay" not in redis["HUEY"]["consumer"]
+
+    for value in ("soon", "0", "-1"):
+        with pytest.raises(ImproperlyConfigured, match="HUEY_MAX_DELAY"):
+            run({**env, "HUEY_MAX_DELAY": value})
 
 
 @pytest.mark.parametrize("scheme", ["postgresql", "pgsql", "postgis"])

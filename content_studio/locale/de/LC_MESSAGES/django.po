@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 07:06+0000\n"
+"POT-Creation-Date: 2027-01-02 09:31+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -16,15 +16,15 @@ msgstr ""
 msgid "This field is required."
 msgstr "Dieses Feld ist erforderlich."
 
-#: actions.py:197
+#: actions.py:213
 msgid "Delete"
 msgstr "Löschen"
 
-#: actions.py:199
+#: actions.py:215
 msgid "Are you sure you want to delete the selected items?"
 msgstr "Möchten Sie die ausgewählten Elemente wirklich löschen?"
 
-#: actions.py:208
+#: actions.py:224
 msgid ""
 "The selected items will be moved to the trash, where they can be restored. "
 "Are you sure you want to delete?"
@@ -32,15 +32,19 @@ msgstr ""
 "Die ausgewählten Elemente werden in den Papierkorb verschoben, wo sie "
 "wiederhergestellt werden können. Möchten Sie sie wirklich löschen?"
 
-#: actions.py:237
+#: actions.py:253 templates/content_studio/previews/banner.html:13
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: actions.py:293
 msgid "Export"
 msgstr "Exportieren"
 
-#: actions.py:248
+#: actions.py:304
 msgid "Are you sure you want to delete this item?"
 msgstr "Möchten Sie dieses Element wirklich löschen?"
 
-#: actions.py:257
+#: actions.py:313
 msgid ""
 "The item will be moved to the trash, where it can be restored. Are you sure "
 "you want to delete it?"
@@ -48,23 +52,23 @@ msgstr ""
 "Das Element wird in den Papierkorb verschoben, wo es wiederhergestellt "
 "werden kann. Möchten Sie es wirklich löschen?"
 
-#: actions.py:265
+#: actions.py:321
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: actions.py:289
+#: actions.py:345
 msgid "Publish now"
 msgstr "Jetzt veröffentlichen"
 
-#: actions.py:291
+#: actions.py:347
 msgid "Publish the selected items now?"
 msgstr "Die ausgewählten Einträge jetzt veröffentlichen?"
 
-#: actions.py:297
+#: actions.py:353
 msgid "Unpublish"
 msgstr "Zurückziehen"
 
-#: actions.py:300
+#: actions.py:356
 msgid ""
 "The selected items go back to being drafts and leave the site. Unpublish "
 "them?"
@@ -72,40 +76,41 @@ msgstr ""
 "Die ausgewählten Einträge werden wieder zu Entwürfen und verschwinden von "
 "der Website. Zurückziehen?"
 
-#: actions.py:363
+#: actions.py:419
 #, python-format
 msgid "Published %(count)s items."
 msgstr "%(count)s Einträge veröffentlicht."
 
-#: actions.py:371
+#: actions.py:427
 #, python-format
 msgid "Unpublished %(count)s items."
 msgstr "%(count)s Einträge zurückgezogen."
 
-#: actions.py:379
+#: actions.py:435
 msgid "Publish on"
 msgstr "Veröffentlichen am"
 
-#: actions.py:388
+#: actions.py:444
 msgid "Unpublish on"
 msgstr "Zurückziehen am"
 
-#: actions.py:394
+#: actions.py:450
 msgid "Schedule…"
 msgstr "Planen…"
 
-#: actions.py:409
+#: actions.py:465
 #, python-format
 msgid "Scheduled %(count)s items."
 msgstr "%(count)s Einträge geplant."
 
-#: admin.py:838 admin.py:839 contrib/backups/status.py:21
+#: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
-#: notifications/tasks.py:162 publishing.py:726
+#: notifications/tasks.py:162 publishing.py:741 webhooks/tasks.py:149
+#: webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2201 publishing.py:734 review/models.py:45 user_studios.py:296
+#: admin.py:2320 publishing.py:749 review/models.py:45 user_studios.py:334
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Status"
@@ -215,47 +220,54 @@ msgstr "ggü. dem Vorzeitraum"
 msgid "Top pages"
 msgstr "Top-Seiten"
 
-#: blocks.py:279
+#: blocks.py:456
+#, python-format
+msgid "Blocks go at most %(depth)d level deep."
+msgid_plural "Blocks go at most %(depth)d levels deep."
+msgstr[0] ""
+msgstr[1] ""
+
+#: blocks.py:482
 msgid "Unknown related item."
 msgstr "Unbekanntes verknüpftes Element."
 
-#: blocks.py:320
+#: blocks.py:523
 #, python-format
 msgid "block %(number)s"
 msgstr "Block %(number)s"
 
-#: blocks.py:322
+#: blocks.py:525
 #, python-format
 msgid "Block %(number)s"
 msgstr "Block %(number)s"
 
-#: blocks.py:528
+#: blocks.py:783
 msgid "Enter a list of blocks."
 msgstr "Geben Sie eine Liste von Blöcken ein."
 
-#: blocks.py:538
+#: blocks.py:793
 #, python-format
 msgid "Block %(number)s is not a valid block."
 msgstr "Block %(number)s ist kein gültiger Block."
 
-#: blocks.py:542
+#: blocks.py:797
 #, python-format
 msgid "Block %(number)s has an unknown type: %(type)s."
 msgstr "Block %(number)s hat einen unbekannten Typ: %(type)s."
 
-#: blocks.py:547
+#: blocks.py:802
 #, python-format
 msgid "Block %(number)s has the same id as another block."
 msgstr "Block %(number)s hat dieselbe ID wie ein anderer Block."
 
-#: blocks.py:558
+#: blocks.py:813
 #, python-format
 msgid "Add at least %(num)d block."
 msgid_plural "Add at least %(num)d blocks."
 msgstr[0] "Fügen Sie mindestens %(num)d Block hinzu."
 msgstr[1] "Fügen Sie mindestens %(num)d Blöcke hinzu."
 
-#: blocks.py:568
+#: blocks.py:823
 #, python-format
 msgid "Use at most %(num)d block."
 msgid_plural "Use at most %(num)d blocks."
@@ -282,6 +294,23 @@ msgstr "Staging"
 msgid "Acceptance"
 msgstr "Abnahme"
 
+#: bulk_edit.py:151
+msgid "Pick a field to change."
+msgstr "Wähle ein Feld zum Ändern."
+
+#: bulk_edit.py:162
+msgid "This field cannot be changed in bulk."
+msgstr "Dieses Feld kann nicht in großen Mengen geändert werden."
+
+#: bulk_edit.py:174
+msgid "Unknown change."
+msgstr "Unbekannte Änderung."
+
+#: bulk_edit.py:302
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "Nichts gespeichert: %(count)s Einträge konnten nicht geändert werden."
+
 #: comments/apps.py:11
 msgid "Comments"
 msgstr "Kommentare"
@@ -296,7 +325,7 @@ msgstr "Kommentare"
 
 #: comments/models.py:26 contrib/audit_log/views.py:351
 #: notifications/models.py:74 notifications/models.py:169
-#: notifications/models.py:214 review/models.py:39
+#: notifications/models.py:214 preferences/models.py:59 review/models.py:39
 msgid "Model"
 msgstr "Modell"
 
@@ -389,6 +418,7 @@ msgstr "Grund"
 
 #: contrib/audit_log/models.py:42 contrib/audit_log/views.py:358
 #: contrib/sessions/models.py:43
+#: templates/content_studio/sessions/new_login.html:8
 #: templates/content_studio/sessions/new_login.txt:6
 msgid "IP address"
 msgstr "IP-Adresse"
@@ -428,12 +458,14 @@ msgid "This cursor is not valid."
 msgstr "Dieser Cursor ist ungültig."
 
 #: contrib/audit_log/views.py:348
+#: templates/content_studio/sessions/new_login.html:9
 #: templates/content_studio/sessions/new_login.txt:7
 msgid "Time"
 msgstr "Zeit"
 
 #: contrib/audit_log/views.py:349 notifications/models.py:161
 #: notifications/models.py:208 preferences/models.py:24
+#: preferences/models.py:56
 msgid "User"
 msgstr "Benutzer"
 
@@ -441,7 +473,7 @@ msgstr "Benutzer"
 msgid "Action"
 msgstr "Aktion"
 
-#: contrib/audit_log/views.py:352
+#: contrib/audit_log/views.py:352 preferences/models.py:62
 msgid "Object"
 msgstr "Objekt"
 
@@ -466,11 +498,13 @@ msgid "Reason"
 msgstr "Grund"
 
 #: contrib/audit_log/views.py:359
+#: templates/content_studio/sessions/new_login.html:7
 #: templates/content_studio/sessions/new_login.txt:5
 msgid "Browser"
 msgstr "Browser"
 
-#: contrib/audit_log/views.py:395 webhooks/models.py:34
+#: contrib/audit_log/views.py:395 preferences/models.py:70
+#: webhooks/models.py:34
 msgid "Created"
 msgstr "Erstellt"
 
@@ -837,7 +871,7 @@ msgstr "Bestätigen Sie, dass Sie ein Mensch sind."
 msgid "Email activity"
 msgstr "E-Mail-Aktivität"
 
-#: contrib/email_activity/backends.py:170 contrib/email_activity/views.py:189
+#: contrib/email_activity/backends.py:170 contrib/email_activity/views.py:190
 msgid "The email backend did not send it."
 msgstr "Das E-Mail-Backend hat sie nicht gesendet."
 
@@ -953,16 +987,16 @@ msgstr "gesendete E-Mail"
 msgid "sent emails"
 msgstr "gesendete E-Mails"
 
-#: contrib/email_activity/views.py:160
+#: contrib/email_activity/views.py:159
 msgid "Enter a valid email address."
 msgstr "Gib eine gültige E-Mail-Adresse ein."
 
-#: contrib/email_activity/views.py:172
+#: contrib/email_activity/views.py:171
 #, python-format
 msgid "Test email from %(site)s"
 msgstr "Test-E-Mail von %(site)s"
 
-#: contrib/email_activity/views.py:195
+#: contrib/email_activity/views.py:196
 #, python-format
 msgid "Test email sent to %(email)s."
 msgstr "Test-E-Mail an %(email)s gesendet."
@@ -1009,19 +1043,21 @@ msgstr ""
 "Aufgaben warten seit %(minutes)s Minuten, und kein Worker hat eine "
 "übernommen. Läuft der Consumer?"
 
-#: contrib/password_reset/tasks.py:68
+#: contrib/password_reset/tasks.py:73
 msgid "Your password reset code"
 msgstr "Ihr Code zum Zurücksetzen des Passworts"
 
-#: contrib/password_reset/tasks.py:69
+#: contrib/password_reset/tasks.py:77
+#: templates/content_studio/password_reset/code.html:2
 msgid "Your password reset code is: "
 msgstr "Ihr Code zum Zurücksetzen des Passworts lautet: "
 
-#: contrib/password_reset/tasks.py:88
+#: contrib/password_reset/tasks.py:95
 msgid "Your password has been reset"
 msgstr "Ihr Passwort wurde zurückgesetzt"
 
-#: contrib/password_reset/tasks.py:90
+#: contrib/password_reset/tasks.py:100
+#: templates/content_studio/password_reset/confirmation.html:2
 msgid ""
 "Your password has been reset. If you did not do this, please contact your "
 "administrator."
@@ -1033,15 +1069,15 @@ msgstr ""
 msgid "Sessions"
 msgstr "Sitzungen"
 
-#: contrib/sessions/emails.py:72
+#: contrib/sessions/emails.py:71
 msgid "Unknown browser"
 msgstr "Unbekannter Browser"
 
-#: contrib/sessions/emails.py:73
+#: contrib/sessions/emails.py:72
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: contrib/sessions/emails.py:83
+#: contrib/sessions/emails.py:81
 #, python-format
 msgid "New login to %(site)s"
 msgstr "Neue Anmeldung bei %(site)s"
@@ -1360,7 +1396,7 @@ msgid "unread ones older than %(days)s days"
 msgstr "ungelesene älter als %(days)s Tage"
 
 #: contrib/status/builtin_commands.py:242 notifications/apps.py:11
-#: notifications/dashboard.py:48 notifications/models.py:24
+#: notifications/dashboard.py:48 notifications/models.py:24 user_studios.py:300
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
@@ -1532,7 +1568,7 @@ msgstr "Wiederherstellungscode"
 msgid "recovery codes"
 msgstr "Wiederherstellungscodes"
 
-#: contrib/two_factor/service.py:197
+#: contrib/two_factor/service.py:195
 #, python-format
 msgid "Your two-factor login for %(site)s was reset"
 msgstr "Ihre Zwei-Faktor-Anmeldung für %(site)s wurde zurückgesetzt"
@@ -1684,13 +1720,18 @@ msgstr "Fehlerberichte"
 msgid "Error"
 msgstr "Fehler"
 
-#: export.py:212 importing.py:991
+#: export.py:221 importing.py:1021
 msgid "Yes"
 msgstr "Ja"
 
-#: export.py:212 importing.py:994
+#: export.py:221 importing.py:1024
 msgid "No"
 msgstr "Nein"
+
+#: favorites.py:226
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Sie können bis zu %(count)s Favoriten behalten."
 
 #: fields.py:113
 msgid "Only accepts letters, numbers, underscores, hyphens and slashes."
@@ -1764,15 +1805,15 @@ msgstr "Versionen"
 msgid "unpublished changes"
 msgstr "unveröffentlichte Änderungen"
 
-#: importing.py:539
+#: importing.py:552
 msgid "Excel files cannot be imported on this site."
 msgstr "Excel-Dateien können auf dieser Website nicht importiert werden."
 
-#: importing.py:545
+#: importing.py:558
 msgid "Choose a CSV, Excel (.xlsx) or JSON file."
 msgstr "Wählen Sie eine CSV-, Excel- (.xlsx) oder JSON-Datei."
 
-#: importing.py:576
+#: importing.py:589
 #, python-format
 msgid ""
 "The file has more than %(max)s rows; at most %(max)s can be imported at "
@@ -1781,61 +1822,61 @@ msgstr ""
 "Die Datei hat mehr als %(max)s Zeilen; höchstens %(max)s können auf einmal "
 "importiert werden. Teile sie in kleinere Dateien auf."
 
-#: importing.py:606
+#: importing.py:619
 #, python-format
 msgid "The file has more than %(max)s columns."
 msgstr "Die Datei hat mehr als %(max)s Spalten."
 
-#: importing.py:643 importing.py:711
+#: importing.py:656 importing.py:724
 msgid "The file is empty."
 msgstr "Die Datei ist leer."
 
-#: importing.py:645 importing.py:657
+#: importing.py:658 importing.py:670
 msgid "The file is not a valid CSV file."
 msgstr "Die Datei ist keine gültige CSV-Datei."
 
-#: importing.py:686 importing.py:700
+#: importing.py:699 importing.py:713
 msgid "The file is not a valid Excel file."
 msgstr "Die Datei ist keine gültige Excel-Datei."
 
-#: importing.py:689
+#: importing.py:702
 msgid "The Excel file is too large to import."
 msgstr "Die Excel-Datei ist zu groß zum Importieren."
 
-#: importing.py:731
+#: importing.py:744
 msgid "The file is not valid JSON."
 msgstr "Die Datei ist kein gültiges JSON."
 
-#: importing.py:734
+#: importing.py:747
 msgid "A JSON file must hold a list of objects."
 msgstr "Eine JSON-Datei muss eine Liste von Objekten enthalten."
 
-#: importing.py:960
+#: importing.py:990
 msgid "Enter valid JSON."
 msgstr "Geben Sie gültiges JSON ein."
 
-#: importing.py:997
+#: importing.py:1027
 msgid "Enter true or false."
 msgstr "Geben Sie true oder false ein."
 
-#: importing.py:1033
+#: importing.py:1063
 #, python-format
 msgid "No %(model)s with %(field)s %(value)s."
 msgstr "Kein(e) %(model)s mit %(field)s %(value)s."
 
-#: importing.py:1044
+#: importing.py:1074
 #, python-format
 msgid "More than one %(model)s has %(field)s %(value)s."
 msgstr "Mehr als ein(e) %(model)s hat %(field)s %(value)s."
 
-#: importing.py:1130
+#: importing.py:1160
 #, python-format
 msgid "The file needs the column %(columns)s to match rows."
 msgid_plural "The file needs the columns %(columns)s to match rows."
 msgstr[0] "Die Datei braucht die Spalte %(columns)s, um Zeilen zuzuordnen."
 msgstr[1] "Die Datei braucht die Spalten %(columns)s, um Zeilen zuzuordnen."
 
-#: importing.py:1140
+#: importing.py:1170
 msgid ""
 "The file has no column this import can set. Download the template for the "
 "columns."
@@ -1843,39 +1884,39 @@ msgstr ""
 "Die Datei hat keine Spalte, die dieser Import setzen kann. Laden Sie die "
 "Vorlage für die Spalten herunter."
 
-#: importing.py:1234
+#: importing.py:1264
 #, python-format
 msgid "You may not create %(model)s."
 msgstr "Sie dürfen kein(e) %(model)s erstellen."
 
-#: importing.py:1247
+#: importing.py:1277
 #, python-format
 msgid "You may not change this %(model)s."
 msgstr "Sie dürfen diese(s) %(model)s nicht ändern."
 
-#: importing.py:1325
+#: importing.py:1355
 #, python-format
 msgid "The row matches more than one %(model)s."
 msgstr "Die Zeile passt zu mehr als einem/einer %(model)s."
 
-#: importing.py:1335
+#: importing.py:1365
 #, python-format
 msgid "No %(model)s with id %(value)s. Leave the id empty to create one."
 msgstr ""
 "Kein(e) %(model)s mit der ID %(value)s. Lassen Sie die ID leer, um eine(n) "
 "zu erstellen."
 
-#: importing.py:1588
+#: importing.py:1621
 msgid "This model cannot be imported."
 msgstr "Dieses Modell kann nicht importiert werden."
 
-#: importing.py:1622
+#: importing.py:1655
 msgid "The import failed. Try again, or ask a developer to check the logs."
 msgstr ""
 "Der Import ist fehlgeschlagen. Versuchen Sie es erneut oder bitten Sie einen "
 "Entwickler, die Logs zu prüfen."
 
-#: importing.py:1679
+#: importing.py:1712
 msgid "Import from a file"
 msgstr "Aus einer Datei importieren"
 
@@ -1889,72 +1930,72 @@ msgstr ""
 msgid "Media Library"
 msgstr "Mediathek"
 
-#: media_library/models.py:25 media_library/models.py:26
+#: media_library/models.py:45 media_library/models.py:46
 msgid "Media"
 msgstr "Medien"
 
-#: media_library/models.py:28 media_library/models.py:77
+#: media_library/models.py:48 media_library/models.py:97
 msgid "File"
 msgstr "Datei"
 
-#: media_library/models.py:31 media_library/models.py:133 webhooks/models.py:55
+#: media_library/models.py:51 media_library/models.py:153 webhooks/models.py:55
 msgid "Name"
 msgstr "Name"
 
-#: media_library/models.py:38
+#: media_library/models.py:58
 msgid "Alt text"
 msgstr "Alternativtext"
 
-#: media_library/models.py:39
+#: media_library/models.py:59
 msgid "Describes a picture for screen readers"
 msgstr "Beschreibt ein Bild für Screenreader"
 
-#: media_library/models.py:42
+#: media_library/models.py:62
 msgid "Tags"
 msgstr "Tags"
 
-#: media_library/models.py:50 media_library/models.py:128
+#: media_library/models.py:70 media_library/models.py:148
 msgid "Folder"
 msgstr "Ordner"
 
-#: media_library/models.py:54
+#: media_library/models.py:74
 msgid "File size"
 msgstr "Dateigröße"
 
-#: media_library/models.py:61
+#: media_library/models.py:81
 msgid "Metadata"
 msgstr "Metadaten"
 
-#: media_library/models.py:62
+#: media_library/models.py:82
 msgid "Read from the file, such as an image's width and height."
 msgstr "Aus der Datei gelesen, etwa Breite und Höhe eines Bildes."
 
-#: media_library/models.py:68
+#: media_library/models.py:88
 msgid "Properties"
 msgstr "Eigenschaften"
 
-#: media_library/models.py:69
+#: media_library/models.py:89
 msgid "Set by editors for some types of media, such as a focal point."
 msgstr ""
 "Von Redakteuren für manche Medienarten festgelegt, etwa ein Fokuspunkt."
 
-#: media_library/models.py:74
+#: media_library/models.py:94
 msgid "Image"
 msgstr "Bild"
 
-#: media_library/models.py:75
+#: media_library/models.py:95
 msgid "Video"
 msgstr "Video"
 
-#: media_library/models.py:76
+#: media_library/models.py:96
 msgid "Audio"
 msgstr "Audio"
 
-#: media_library/models.py:80
+#: media_library/models.py:100
 msgid "File type"
 msgstr "Dateityp"
 
-#: media_library/models.py:129
+#: media_library/models.py:149
 msgid "Folders"
 msgstr "Ordner"
 
@@ -2005,102 +2046,102 @@ msgstr "Singleton"
 msgid "Your latest notifications"
 msgstr "Ihre neuesten Benachrichtigungen"
 
-#: notifications/digest.py:124
+#: notifications/digest.py:123
 msgid "Someone"
 msgstr "Jemand"
 
-#: notifications/digest.py:138
+#: notifications/digest.py:137
 #, python-format
 msgid "%(actor)s created the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) erstellt"
 
-#: notifications/digest.py:139
+#: notifications/digest.py:138
 #, python-format
 msgid "%(actor)s updated the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) aktualisiert"
 
-#: notifications/digest.py:140
+#: notifications/digest.py:139
 #, python-format
 msgid "%(actor)s deleted the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) gelöscht"
 
-#: notifications/digest.py:141
+#: notifications/digest.py:140
 #, python-format
 msgid "%(actor)s restored the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) wiederhergestellt"
 
-#: notifications/digest.py:142
+#: notifications/digest.py:141
 #, python-format
 msgid "%(actor)s moved the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) verschoben"
 
-#: notifications/digest.py:143
+#: notifications/digest.py:142
 #, python-format
 msgid "%(actor)s published the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) veröffentlicht"
 
-#: notifications/digest.py:144
+#: notifications/digest.py:143
 #, python-format
 msgid "%(actor)s unpublished the %(model)s %(object)s"
 msgstr "%(actor)s hat %(object)s (%(model)s) zurückgezogen"
 
-#: notifications/digest.py:149
+#: notifications/digest.py:148
 #, python-format
 msgid "%(actor)s created %(count)s %(models)s"
 msgid_plural "%(actor)s created %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s erstellt"
 msgstr[1] "%(actor)s hat %(count)s %(models)s erstellt"
 
-#: notifications/digest.py:154
+#: notifications/digest.py:153
 #, python-format
 msgid "%(actor)s updated %(count)s %(models)s"
 msgid_plural "%(actor)s updated %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s aktualisiert"
 msgstr[1] "%(actor)s hat %(count)s %(models)s aktualisiert"
 
-#: notifications/digest.py:159
+#: notifications/digest.py:158
 #, python-format
 msgid "%(actor)s deleted %(count)s %(models)s"
 msgid_plural "%(actor)s deleted %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s gelöscht"
 msgstr[1] "%(actor)s hat %(count)s %(models)s gelöscht"
 
-#: notifications/digest.py:164
+#: notifications/digest.py:163
 #, python-format
 msgid "%(actor)s restored %(count)s %(models)s"
 msgid_plural "%(actor)s restored %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s wiederhergestellt"
 msgstr[1] "%(actor)s hat %(count)s %(models)s wiederhergestellt"
 
-#: notifications/digest.py:169
+#: notifications/digest.py:168
 #, python-format
 msgid "%(actor)s reordered %(count)s %(models)s"
 msgid_plural "%(actor)s reordered %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s neu sortiert"
 msgstr[1] "%(actor)s hat %(count)s %(models)s neu sortiert"
 
-#: notifications/digest.py:174
+#: notifications/digest.py:173
 #, python-format
 msgid "%(actor)s published %(count)s %(models)s"
 msgid_plural "%(actor)s published %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s veröffentlicht"
 msgstr[1] "%(actor)s hat %(count)s %(models)s veröffentlicht"
 
-#: notifications/digest.py:179
+#: notifications/digest.py:178
 #, python-format
 msgid "%(actor)s unpublished %(count)s %(models)s"
 msgid_plural "%(actor)s unpublished %(count)s %(models)s"
 msgstr[0] "%(actor)s hat %(count)s %(models)s zurückgezogen"
 msgstr[1] "%(actor)s hat %(count)s %(models)s zurückgezogen"
 
-#: notifications/digest.py:248
+#: notifications/digest.py:247
 #, python-format
 msgid "%(count)s change"
 msgid_plural "%(count)s changes"
 msgstr[0] "%(count)s Änderung"
 msgstr[1] "%(count)s Änderungen"
 
-#: notifications/digest.py:268
+#: notifications/digest.py:267
 #, python-format
 msgid "and %(count)s more"
 msgid_plural "and %(count)s more"
@@ -2108,7 +2149,7 @@ msgstr[0] "und %(count)s weitere"
 msgstr[1] "und %(count)s weitere"
 
 #: notifications/digest.py:296
-#: templates/content_studio/notifications/digest.html:12
+#: templates/content_studio/notifications/digest.html:2
 #, python-format
 msgid "You have %(count)s unread notification"
 msgid_plural "You have %(count)s unread notifications"
@@ -2211,26 +2252,26 @@ msgstr "Der Anbieter hat keine Vorschau für diese Adresse."
 msgid "The provider did not answer."
 msgstr "Der Anbieter hat nicht geantwortet."
 
-#: password_links.py:177
+#: password_links.py:176
 #, python-format
 msgid "%(count)d day"
 msgid_plural "%(count)d days"
 msgstr[0] "%(count)d Tag"
 msgstr[1] "%(count)d Tagen"
 
-#: password_links.py:179
+#: password_links.py:178
 #, python-format
 msgid "%(count)d hour"
 msgid_plural "%(count)d hours"
 msgstr[0] "%(count)d Stunde"
 msgstr[1] "%(count)d Stunden"
 
-#: password_links.py:200
+#: password_links.py:199
 #, python-format
 msgid "You are invited to %(site)s"
 msgstr "Sie sind zu %(site)s eingeladen"
 
-#: password_links.py:203
+#: password_links.py:202
 #, python-format
 msgid "Set a new password for %(site)s"
 msgstr "Neues Passwort für %(site)s festlegen"
@@ -2239,7 +2280,7 @@ msgstr "Neues Passwort für %(site)s festlegen"
 msgid "This link is no longer valid."
 msgstr "Dieser Link ist nicht mehr gültig."
 
-#: permission_matrix.py:199
+#: permission_matrix.py:234
 #, python-format
 msgid ""
 "You can only grant or revoke permissions you have yourself. Not allowed: "
@@ -2248,7 +2289,7 @@ msgstr ""
 "Sie können nur Berechtigungen vergeben oder entziehen, die Sie selbst haben. "
 "Nicht erlaubt: %(permissions)s."
 
-#: permission_matrix.py:217
+#: permission_matrix.py:252
 #, python-format
 msgid ""
 "You can only add or remove groups whose permissions you all have yourself. "
@@ -2257,7 +2298,7 @@ msgstr ""
 "Sie können nur Gruppen hinzufügen oder entfernen, deren Berechtigungen Sie "
 "alle selbst haben. Nicht erlaubt: %(groups)s."
 
-#: preferences/apps.py:8
+#: preferences/apps.py:9
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -2277,9 +2318,29 @@ msgstr "Speichern und schließen"
 msgid "Default save action"
 msgstr "Standard-Speicheraktion"
 
-#: preferences/models.py:36 preferences/models.py:37
+#: preferences/models.py:36
+msgid "Show recent pages"
+msgstr "Zuletzt geöffnete Seiten anzeigen"
+
+#: preferences/models.py:39 preferences/models.py:40
 msgid "user preferences"
 msgstr "Benutzereinstellungen"
+
+#: preferences/models.py:67 webhooks/models.py:83
+msgid "Tenant"
+msgstr "Mandant"
+
+#: preferences/models.py:69
+msgid "Position"
+msgstr "Position"
+
+#: preferences/models.py:73
+msgid "menu favorite"
+msgstr "Menüfavorit"
+
+#: preferences/models.py:74
+msgid "menu favorites"
+msgstr "Menüfavoriten"
 
 #: previews/apps.py:16
 msgid "Previews"
@@ -2325,20 +2386,20 @@ msgstr "geteilte Entwurfslinks"
 msgid "Enter your current password to confirm."
 msgstr "Gib zur Bestätigung dein aktuelles Passwort ein."
 
-#: profile.py:151 profile.py:455
+#: profile.py:151 profile.py:458
 msgid "Your current password is not correct."
 msgstr "Ihr aktuelles Passwort ist nicht korrekt."
 
-#: profile.py:191
+#: profile.py:189
 #, python-format
 msgid "Your email address for %(site)s was changed"
 msgstr "Deine E-Mail-Adresse für %(site)s wurde geändert"
 
-#: profile.py:461
+#: profile.py:464
 msgid "Enter a new password."
 msgstr "Geben Sie ein neues Passwort ein."
 
-#: profile.py:518
+#: profile.py:521
 msgid "Use Log out to end this session."
 msgstr "Verwende Abmelden, um diese Sitzung zu beenden."
 
@@ -2346,59 +2407,59 @@ msgstr "Verwende Abmelden, um diese Sitzung zu beenden."
 msgid "Draft"
 msgstr "Entwurf"
 
-#: publishing.py:345
+#: publishing.py:360
 msgid "Enter a valid date and time."
 msgstr "Geben Sie ein gültiges Datum mit Uhrzeit ein."
 
-#: publishing.py:395
+#: publishing.py:410
 msgid "Pick when to publish."
 msgstr "Wählen Sie, wann veröffentlicht wird."
 
-#: publishing.py:398
+#: publishing.py:413
 msgid "Pick a time in the future."
 msgstr "Wählen Sie eine Zeit in der Zukunft."
 
-#: publishing.py:418
+#: publishing.py:433
 msgid "This model has no unpublish date."
 msgstr "Dieses Modell hat kein Datum zum Zurückziehen."
 
-#: publishing.py:422
+#: publishing.py:437
 msgid "Publish or schedule the object before setting an unpublish date."
 msgstr ""
 "Veröffentlichen oder planen Sie das Objekt, bevor Sie ein Datum zum "
 "Zurückziehen festlegen."
 
-#: publishing.py:438
+#: publishing.py:453
 #, python-format
 msgid "Unknown publishing action %(action)s."
 msgstr "Unbekannte Veröffentlichungsaktion %(action)s."
 
-#: publishing.py:478
+#: publishing.py:493
 msgid "The unpublish date must be after the publish date."
 msgstr ""
 "Das Datum zum Zurückziehen muss nach dem Veröffentlichungsdatum liegen."
 
-#: publishing.py:723
+#: publishing.py:738
 msgid "Scheduled publishing"
 msgstr "Geplante Veröffentlichung"
 
-#: publishing.py:724
+#: publishing.py:739 webhooks/tasks.py:147
 msgid "Every minute"
 msgstr "Jede Minute"
 
-#: publishing.py:747
+#: publishing.py:762
 msgid "Unpublished changes"
 msgstr "Unveröffentlichte Änderungen"
 
-#: publishing.py:753 review/models.py:21
+#: publishing.py:768 review/models.py:21
 msgid "In review"
 msgstr "In Prüfung"
 
-#: publishing.py:754 review/models.py:23 review/notifying.py:41
+#: publishing.py:769 review/models.py:23 review/notifying.py:41
 msgid "Changes requested"
 msgstr "Änderungen angefordert"
 
-#: publishing.py:755
+#: publishing.py:770
 msgid "Waiting for my review"
 msgstr "Wartet auf meine Prüfung"
 
@@ -2410,19 +2471,19 @@ msgstr "Prüfung"
 msgid "This object is already in review."
 msgstr "Dieses Objekt ist bereits in Prüfung."
 
-#: review/dashboard.py:88
+#: review/dashboard.py:130
 msgid "Waiting for your review"
 msgstr "Wartet auf deine Prüfung"
 
-#: review/dashboard.py:89
+#: review/dashboard.py:131
 msgid "Submitted for review, oldest first"
 msgstr "Zur Prüfung eingereicht, älteste zuerst"
 
-#: review/dashboard.py:92
+#: review/dashboard.py:134
 msgid "Your review requests"
 msgstr "Deine Prüfanfragen"
 
-#: review/dashboard.py:93
+#: review/dashboard.py:135
 msgid "In review or with changes requested"
 msgstr "In Prüfung oder mit angeforderten Änderungen"
 
@@ -2506,6 +2567,12 @@ msgstr "Der Anfang darf nicht nach dem Ende liegen."
 msgid "The start must be before the end."
 msgstr "Der Anfang muss vor dem Ende liegen."
 
+#: templates/content_studio/email/base.html:18
+#, python-format
+msgid "Sent by %(site_title)s"
+msgstr "Gesendet von %(site_title)s"
+
+#: templates/content_studio/email_activity/test.html:2
 #: templates/content_studio/email_activity/test.txt:1
 #, python-format
 msgid ""
@@ -2515,17 +2582,18 @@ msgstr ""
 "Dies ist eine Test-E-Mail von %(site_title)s, gesendet von %(sender)s über "
 "die Seite E-Mail-Aktivität."
 
+#: templates/content_studio/email_activity/test.html:3
 #: templates/content_studio/email_activity/test.txt:3
 msgid "If you can read this, email from the site is delivered."
 msgstr "Wenn du dies lesen kannst, werden E-Mails der Website zugestellt."
 
-#: templates/content_studio/notifications/digest.html:13
+#: templates/content_studio/notifications/digest.html:3
 #: templates/content_studio/notifications/digest.txt:1
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Hallo %(name)s,"
 
-#: templates/content_studio/notifications/digest.html:22
+#: templates/content_studio/notifications/digest.html:11
 #: templates/content_studio/notifications/digest.txt:9
 #, python-format
 msgid "And %(count)s more."
@@ -2533,16 +2601,16 @@ msgid_plural "And %(count)s more."
 msgstr[0] "Und %(count)s weitere."
 msgstr[1] "Und %(count)s weitere."
 
-#: templates/content_studio/notifications/digest.html:25
+#: templates/content_studio/notifications/digest.html:13
 msgid "See all notifications"
 msgstr "Alle Benachrichtigungen ansehen"
 
-#: templates/content_studio/notifications/digest.html:28
+#: templates/content_studio/notifications/digest.html:16
 msgid "You get this email because these notifications are unread."
 msgstr ""
 "Sie erhalten diese E-Mail, weil diese Benachrichtigungen ungelesen sind."
 
-#: templates/content_studio/notifications/digest.html:28
+#: templates/content_studio/notifications/digest.html:16
 msgid "Turn these emails off in your notification settings."
 msgstr ""
 "Sie können diese E-Mails in Ihren Benachrichtigungseinstellungen abschalten."
@@ -2589,10 +2657,7 @@ msgstr "Geteilt von %(name)s"
 msgid "Link expires %(date)s"
 msgstr "Link läuft ab am %(date)s"
 
-#: templates/content_studio/previews/banner.html:13
-msgid "Edit"
-msgstr "Bearbeiten"
-
+#: templates/content_studio/sessions/new_login.html:2
 #: templates/content_studio/sessions/new_login.txt:1
 #, python-format
 msgid ""
@@ -2606,10 +2671,12 @@ msgstr ""
 "gerade hat sich jemand mit deinem Konto bei %(site_title)s angemeldet, aus "
 "einem Browser, der in den letzten 30 Tagen nicht dafür verwendet wurde."
 
+#: templates/content_studio/sessions/new_login.html:11
 #: templates/content_studio/sessions/new_login.txt:9
 msgid "Was this you? Then there is nothing to do."
 msgstr "Warst du das? Dann musst du nichts tun."
 
+#: templates/content_studio/sessions/new_login.html:11
 #: templates/content_studio/sessions/new_login.txt:11
 #, python-format
 msgid ""
@@ -2619,6 +2686,11 @@ msgstr ""
 "Warst du das nicht? Melde diese Sitzung ab und ändere dein Passwort:\n"
 "%(url)s"
 
+#: templates/content_studio/sessions/new_login.html:13
+msgid "Review your sessions"
+msgstr "Sitzungen ansehen"
+
+#: templates/content_studio/users/email_changed.html:2
 #: templates/content_studio/users/email_changed.txt:1
 #, python-format
 msgid ""
@@ -2634,11 +2706,13 @@ msgstr ""
 "eine andere Adresse geändert. Passwort-Links und Benachrichtigungen gehen "
 "jetzt an die neue Adresse."
 
+#: templates/content_studio/users/email_changed.html:6
 #: templates/content_studio/users/email_changed.txt:5
 msgid "If you did not change it, contact your administrator right away."
 msgstr ""
 "Wenn du sie nicht geändert hast, wende dich sofort an deinen Administrator."
 
+#: templates/content_studio/users/invite.html:2
 #: templates/content_studio/users/invite.txt:1
 #, python-format
 msgid ""
@@ -2651,6 +2725,7 @@ msgstr ""
 "%(sender)s hat Sie zu %(site_title)s eingeladen. Legen Sie Ihr Passwort "
 "fest, um sich anzumelden:"
 
+#: templates/content_studio/users/invite.html:4
 #: templates/content_studio/users/invite.txt:7
 #, python-format
 msgid ""
@@ -2660,6 +2735,11 @@ msgstr ""
 "Ihr Benutzername ist %(username)s. Der Link funktioniert einmal und läuft in "
 "%(expires)s ab. Ist er abgelaufen, bitten Sie %(sender)s um einen neuen."
 
+#: templates/content_studio/users/invite.html:6
+msgid "Set your password"
+msgstr "Passwort festlegen"
+
+#: templates/content_studio/users/password_link.html:2
 #: templates/content_studio/users/password_link.txt:1
 #, python-format
 msgid ""
@@ -2672,6 +2752,7 @@ msgstr ""
 "%(sender)s hat Ihnen einen Link geschickt, um ein neues Passwort für "
 "%(site_title)s festzulegen:"
 
+#: templates/content_studio/users/password_link.html:4
 #: templates/content_studio/users/password_link.txt:7
 #, python-format
 msgid ""
@@ -2682,6 +2763,11 @@ msgstr ""
 "%(expires)s ab. Wenn Sie diese E-Mail nicht erwartet haben, wenden Sie sich "
 "an Ihren Administrator."
 
+#: templates/content_studio/users/password_link.html:6
+msgid "Set a new password"
+msgstr "Neues Passwort festlegen"
+
+#: templates/content_studio/users/two_factor_reset.html:2
 #: templates/content_studio/users/two_factor_reset.txt:1
 #, python-format
 msgid ""
@@ -2698,10 +2784,40 @@ msgstr ""
 "Wiederherstellungscodes funktionieren nicht mehr. Ist die Zwei-Faktor-"
 "Anmeldung Pflicht, richten Sie sie bei der nächsten Anmeldung neu ein."
 
+#: templates/content_studio/users/two_factor_reset.html:6
 #: templates/content_studio/users/two_factor_reset.txt:5
 msgid "If you did not ask for this, contact your administrator."
 msgstr ""
 "Wenn Sie das nicht angefordert haben, wenden Sie sich an Ihren Administrator."
+
+#: third_party.py:157
+msgid "Enter an amount."
+msgstr "Geben Sie einen Betrag ein."
+
+#: third_party.py:158
+msgid "Choose a currency from the list."
+msgstr "Wählen Sie eine Währung aus der Liste."
+
+#: third_party.py:279
+msgid "Choose countries from the list."
+msgstr "Wählen Sie Länder aus der Liste."
+
+#: third_party.py:280
+#, python-brace-format
+msgid "\"{input}\" is not a country in the list."
+msgstr "„{input}“ ist kein Land in der Liste."
+
+#: third_party.py:281
+msgid "Choose at least one country."
+msgstr "Wählen Sie mindestens ein Land."
+
+#: third_party.py:352
+msgid "Enter tags as a list of names."
+msgstr "Geben Sie Tags als Liste von Namen ein."
+
+#: third_party.py:353
+msgid "Add at least one tag."
+msgstr "Fügen Sie mindestens einen Tag hinzu."
 
 #: translations.py:532
 msgid "Missing translation"
@@ -2720,45 +2836,45 @@ msgstr "Der Upload ist ungültig."
 msgid "%(browser)s on %(system)s"
 msgstr "%(browser)s unter %(system)s"
 
-#: user_studios.py:67
+#: user_studios.py:76
 msgid "This user has not logged in yet."
 msgstr "Dieser Benutzer hat sich noch nicht angemeldet."
 
-#: user_studios.py:73
+#: user_studios.py:82
 msgid "**Resend invite** in the more actions menu sends the invite again."
 msgstr ""
 "**Einladung erneut senden** im Menü Weitere Aktionen sendet die Einladung "
 "noch einmal."
 
-#: user_studios.py:96
+#: user_studios.py:105
 msgid "Two-factor login is on."
 msgstr "Die Zwei-Faktor-Anmeldung ist an."
 
-#: user_studios.py:103
+#: user_studios.py:112
 msgid "Lost their phone? **Reset two-factor login** in the more actions menu."
 msgstr ""
 "Handy verloren? **Zwei-Faktor-Anmeldung zurücksetzen** finden Sie im Menü "
 "mit weiteren Aktionen."
 
-#: user_studios.py:122
+#: user_studios.py:131
 msgid "Two-factor login is required: this user sets it up at their next login."
 msgstr ""
 "Die Zwei-Faktor-Anmeldung ist Pflicht: Dieser Benutzer richtet sie bei der "
 "nächsten Anmeldung ein."
 
-#: user_studios.py:214
+#: user_studios.py:244
 msgid "Account"
 msgstr "Konto"
 
-#: user_studios.py:226
+#: user_studios.py:256
 msgid "Personal info"
 msgstr "Persönliche Daten"
 
-#: user_studios.py:234
+#: user_studios.py:264
 msgid "Details"
 msgstr "Details"
 
-#: user_studios.py:246
+#: user_studios.py:276
 msgid ""
 "A superuser has every permission. To pick permissions one by one, turn off "
 "superuser status first."
@@ -2766,23 +2882,23 @@ msgstr ""
 "Ein Superuser hat alle Berechtigungen. Um Berechtigungen einzeln "
 "auszuwählen, schalten Sie zuerst den Superuser-Status ab."
 
-#: user_studios.py:262
+#: user_studios.py:292
 msgid "Profile"
 msgstr "Profil"
 
-#: user_studios.py:265
+#: user_studios.py:295
 msgid "Permissions"
 msgstr "Berechtigungen"
 
-#: user_studios.py:275
+#: user_studios.py:313
 msgid "Inactive users cannot log in."
 msgstr "Inaktive Benutzer können sich nicht anmelden."
 
-#: user_studios.py:284
+#: user_studios.py:322
 msgid "Only staff users can log in to the admin."
 msgstr "Nur Mitarbeiter können sich in der Administration anmelden."
 
-#: user_studios.py:307
+#: user_studios.py:345
 msgid "Important dates"
 msgstr "Wichtige Daten"
 
@@ -2829,30 +2945,30 @@ msgstr "Geben Sie eine gültige Farbe ein."
 msgid "Transparent colors are not allowed."
 msgstr "Transparente Farben sind nicht erlaubt."
 
-#: views.py:319
+#: views.py:332
 msgid "Pass the address to preview as url."
 msgstr "Übergeben Sie die Adresse für die Vorschau als url."
 
-#: views.py:389
+#: views.py:402
 msgid "This language is not available."
 msgstr "Diese Sprache ist nicht verfügbar."
 
-#: views.py:474
+#: views.py:487
 msgid "Content"
 msgstr "Inhalte"
 
-#: viewsets.py:314
+#: viewsets.py:318
 msgid "The object could not be saved: it conflicts with an existing object."
 msgstr ""
 "Das Objekt konnte nicht gespeichert werden: Es steht im Konflikt mit einem "
 "vorhandenen Objekt."
 
-#: viewsets.py:809
+#: viewsets.py:813
 #, python-format
 msgid "The file is too large; it can be %(size)s at most."
 msgstr "Die Datei ist zu groß; sie darf höchstens %(size)s groß sein."
 
-#: viewsets.py:848
+#: viewsets.py:852
 #, python-format
 msgid ""
 "The file has %(count)s rows; at most %(max)s can be imported at once. Split "
@@ -2861,70 +2977,70 @@ msgstr ""
 "Die Datei hat %(count)s Zeilen; höchstens %(max)s können auf einmal "
 "importiert werden. Teilen Sie sie in kleinere Dateien auf."
 
-#: viewsets.py:944
+#: viewsets.py:948
 msgid "The object could not be restored: it conflicts with an existing object."
 msgstr ""
 "Das Objekt konnte nicht wiederhergestellt werden: Es steht im Konflikt mit "
 "einem vorhandenen Objekt."
 
-#: viewsets.py:1013
+#: viewsets.py:1017
 msgid "This model is published after review: submit it for review."
 msgstr ""
 "Dieses Modell wird nach einer Prüfung veröffentlicht: reiche es zur Prüfung "
 "ein."
 
-#: viewsets.py:1034
+#: viewsets.py:1038
 msgid "There are no unpublished changes."
 msgstr "Es gibt keine unveröffentlichten Änderungen."
 
-#: viewsets.py:1224
+#: viewsets.py:1228
 msgid "There are no unpublished changes to review."
 msgstr "Es gibt keine unveröffentlichten Änderungen zu prüfen."
 
-#: viewsets.py:1243
+#: viewsets.py:1247
 msgid "This person cannot review it."
 msgstr "Diese Person kann es nicht prüfen."
 
-#: viewsets.py:1259
+#: viewsets.py:1263
 msgid "This object is not in review."
 msgstr "Dieses Objekt ist nicht in Prüfung."
 
-#: viewsets.py:1271
+#: viewsets.py:1275
 #, python-format
 msgid "Unknown review action %(action)s."
 msgstr "Unbekannte Prüfaktion %(action)s."
 
-#: viewsets.py:1279
+#: viewsets.py:1283
 msgid "Say what to change."
 msgstr "Sag, was geändert werden soll."
 
-#: viewsets.py:1294
+#: viewsets.py:1298
 msgid "It changed since you opened it. Look at the changes again."
 msgstr ""
 "Es wurde geändert, seit du es geöffnet hast. Sieh dir die Änderungen erneut "
 "an."
 
-#: viewsets.py:1307
+#: viewsets.py:1311
 msgid "Live content is approved to publish now."
 msgstr "Live-Inhalte werden zur sofortigen Veröffentlichung freigegeben."
 
-#: viewsets.py:1368
+#: viewsets.py:1372
 msgid "Unknown language."
 msgstr "Unbekannte Sprache."
 
-#: viewsets.py:1411
+#: viewsets.py:1415
 msgid "This is live: copy its link instead of sharing a draft link."
 msgstr "Das ist live: Kopiere den Link, statt einen Entwurfslink zu teilen."
 
-#: viewsets.py:1430
+#: viewsets.py:1434
 msgid "Enter a valid date."
 msgstr "Gib ein gültiges Datum ein."
 
-#: viewsets.py:1437
+#: viewsets.py:1441
 msgid "Pick a date in the future."
 msgstr "Wähle ein Datum in der Zukunft."
 
-#: viewsets.py:2174
+#: viewsets.py:2187
 msgid "Changed by someone else since you loaded the list."
 msgstr "Seit dem Laden der Liste von jemand anderem geändert."
 
@@ -3072,10 +3188,6 @@ msgstr "Modelle"
 msgid "The models whose changes trigger the webhook; empty for all."
 msgstr "Die Modelle, deren Änderungen den Webhook auslösen; leer für alle."
 
-#: webhooks/models.py:83
-msgid "Tenant"
-msgstr "Mandant"
-
 #: webhooks/models.py:84
 msgid "Only changes in this tenant trigger the webhook; empty for all."
 msgstr ""
@@ -3113,85 +3225,18 @@ msgstr "Antwortstatus"
 msgid "Response"
 msgstr "Antwort"
 
-#: preferences/models.py:66
-msgid "Position"
-msgstr "Position"
+#: webhooks/tasks.py:146
+msgid "Webhook retries"
+msgstr "Webhook-Wiederholungen"
 
-#: preferences/models.py:70
-msgid "menu favorite"
-msgstr "Menüfavorit"
+#: webhooks/tasks.py:153
+msgid "Webhook delivery pruning"
+msgstr "Bereinigung der Webhook-Zustellungen"
 
-#: preferences/models.py:71
-msgid "menu favorites"
-msgstr "Menüfavoriten"
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40 UTC"
+msgstr "Täglich um 04:40 UTC"
 
-#: favorites.py:205
-#, python-format
-msgid "You can keep up to %(count)s favorites."
-msgstr "Sie können bis zu %(count)s Favoriten behalten."
-
-#: preferences/models.py:38
-msgid "Show recent pages"
-msgstr "Zuletzt geöffnete Seiten anzeigen"
-
-#: bulk_edit.py
-msgid "Pick a field to change."
-msgstr "Wähle ein Feld zum Ändern."
-
-#: bulk_edit.py
-msgid "This field cannot be changed in bulk."
-msgstr "Dieses Feld kann nicht in großen Mengen geändert werden."
-
-#: bulk_edit.py
-msgid "Unknown change."
-msgstr "Unbekannte Änderung."
-
-#: bulk_edit.py
-#, python-format
-msgid "Nothing was saved: %(count)s items could not be changed."
-msgstr "Nichts gespeichert: %(count)s Einträge konnten nicht geändert werden."
-
-#: third_party.py
-msgid "Enter an amount."
-msgstr "Geben Sie einen Betrag ein."
-
-#: third_party.py
-msgid "Choose a currency from the list."
-msgstr "Wählen Sie eine Währung aus der Liste."
-
-#: third_party.py
-msgid "Choose countries from the list."
-msgstr "Wählen Sie Länder aus der Liste."
-
-#: third_party.py
-msgid "\"{input}\" is not a country in the list."
-msgstr "„{input}“ ist kein Land in der Liste."
-
-#: third_party.py
-msgid "Choose at least one country."
-msgstr "Wählen Sie mindestens ein Land."
-
-#: third_party.py
-msgid "Enter tags as a list of names."
-msgstr "Geben Sie Tags als Liste von Namen ein."
-
-#: third_party.py
-msgid "Add at least one tag."
-msgstr "Fügen Sie mindestens einen Tag hinzu."
-
-#: templates/content_studio/email/base.html
-#, python-format
-msgid "Sent by %(site_title)s"
-msgstr "Gesendet von %(site_title)s"
-
-#: templates/content_studio/users/invite.html
-msgid "Set your password"
-msgstr "Passwort festlegen"
-
-#: templates/content_studio/users/password_link.html
-msgid "Set a new password"
-msgstr "Neues Passwort festlegen"
-
-#: templates/content_studio/sessions/new_login.html
-msgid "Review your sessions"
-msgstr "Sitzungen ansehen"
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40"
+msgstr "Täglich um 04:40"

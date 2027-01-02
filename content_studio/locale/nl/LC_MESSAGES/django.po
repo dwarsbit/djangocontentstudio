@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 07:06+0000\n"
+"POT-Creation-Date: 2027-01-02 09:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,15 +22,15 @@ msgstr ""
 msgid "This field is required."
 msgstr "Dit veld is verplicht."
 
-#: actions.py:197
+#: actions.py:213
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: actions.py:199
+#: actions.py:215
 msgid "Are you sure you want to delete the selected items?"
 msgstr "Weet je zeker dat je de geselecteerde items wilt verwijderen?"
 
-#: actions.py:208
+#: actions.py:224
 msgid ""
 "The selected items will be moved to the trash, where they can be restored. "
 "Are you sure you want to delete?"
@@ -38,15 +38,19 @@ msgstr ""
 "De geselecteerde items worden verplaatst naar de prullenbak, waar ze "
 "hersteld kunnen worden. Weet je zeker dat je ze wilt verwijderen?"
 
-#: actions.py:237
+#: actions.py:253 templates/content_studio/previews/banner.html:13
+msgid "Edit"
+msgstr "Bewerken"
+
+#: actions.py:293
 msgid "Export"
 msgstr "Exporteren"
 
-#: actions.py:248
+#: actions.py:304
 msgid "Are you sure you want to delete this item?"
 msgstr "Weet je zeker dat je dit item wilt verwijderen?"
 
-#: actions.py:257
+#: actions.py:313
 msgid ""
 "The item will be moved to the trash, where it can be restored. Are you sure "
 "you want to delete it?"
@@ -54,23 +58,23 @@ msgstr ""
 "Het item wordt verplaatst naar de prullenbak, waar het hersteld kan worden. "
 "Weet je zeker dat je het wilt verwijderen?"
 
-#: actions.py:265
+#: actions.py:321
 msgid "Duplicate"
 msgstr "Dupliceren"
 
-#: actions.py:289
+#: actions.py:345
 msgid "Publish now"
 msgstr "Nu publiceren"
 
-#: actions.py:291
+#: actions.py:347
 msgid "Publish the selected items now?"
 msgstr "De geselecteerde items nu publiceren?"
 
-#: actions.py:297
+#: actions.py:353
 msgid "Unpublish"
 msgstr "Publicatie intrekken"
 
-#: actions.py:300
+#: actions.py:356
 msgid ""
 "The selected items go back to being drafts and leave the site. Unpublish "
 "them?"
@@ -78,40 +82,41 @@ msgstr ""
 "De geselecteerde items worden weer concepten en verdwijnen van de site. "
 "Publicatie intrekken?"
 
-#: actions.py:363
+#: actions.py:419
 #, python-format
 msgid "Published %(count)s items."
 msgstr "%(count)s items gepubliceerd."
 
-#: actions.py:371
+#: actions.py:427
 #, python-format
 msgid "Unpublished %(count)s items."
 msgstr "Publicatie van %(count)s items ingetrokken."
 
-#: actions.py:379
+#: actions.py:435
 msgid "Publish on"
 msgstr "Publiceren op"
 
-#: actions.py:388
+#: actions.py:444
 msgid "Unpublish on"
 msgstr "Offline halen op"
 
-#: actions.py:394
+#: actions.py:450
 msgid "Schedule…"
 msgstr "Inplannen…"
 
-#: actions.py:409
+#: actions.py:465
 #, python-format
 msgid "Scheduled %(count)s items."
 msgstr "%(count)s items ingepland."
 
-#: admin.py:838 admin.py:839 contrib/backups/status.py:21
+#: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
-#: notifications/tasks.py:162 publishing.py:726
+#: notifications/tasks.py:162 publishing.py:741 webhooks/tasks.py:149
+#: webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
-#: admin.py:2201 publishing.py:734 review/models.py:45 user_studios.py:296
+#: admin.py:2320 publishing.py:749 review/models.py:45 user_studios.py:334
 #: webhooks/models.py:140
 msgid "Status"
 msgstr "Status"
@@ -221,47 +226,54 @@ msgstr "t.o.v. de vorige periode"
 msgid "Top pages"
 msgstr "Toppagina's"
 
-#: blocks.py:279
+#: blocks.py:456
+#, python-format
+msgid "Blocks go at most %(depth)d level deep."
+msgid_plural "Blocks go at most %(depth)d levels deep."
+msgstr[0] ""
+msgstr[1] ""
+
+#: blocks.py:482
 msgid "Unknown related item."
 msgstr "Onbekend gerelateerd item."
 
-#: blocks.py:320
+#: blocks.py:523
 #, python-format
 msgid "block %(number)s"
 msgstr "blok %(number)s"
 
-#: blocks.py:322
+#: blocks.py:525
 #, python-format
 msgid "Block %(number)s"
 msgstr "Blok %(number)s"
 
-#: blocks.py:528
+#: blocks.py:783
 msgid "Enter a list of blocks."
 msgstr "Voer een lijst met blokken in."
 
-#: blocks.py:538
+#: blocks.py:793
 #, python-format
 msgid "Block %(number)s is not a valid block."
 msgstr "Blok %(number)s is geen geldig blok."
 
-#: blocks.py:542
+#: blocks.py:797
 #, python-format
 msgid "Block %(number)s has an unknown type: %(type)s."
 msgstr "Blok %(number)s heeft een onbekend type: %(type)s."
 
-#: blocks.py:547
+#: blocks.py:802
 #, python-format
 msgid "Block %(number)s has the same id as another block."
 msgstr "Blok %(number)s heeft dezelfde id als een ander blok."
 
-#: blocks.py:558
+#: blocks.py:813
 #, python-format
 msgid "Add at least %(num)d block."
 msgid_plural "Add at least %(num)d blocks."
 msgstr[0] "Voeg minstens %(num)d blok toe."
 msgstr[1] "Voeg minstens %(num)d blokken toe."
 
-#: blocks.py:568
+#: blocks.py:823
 #, python-format
 msgid "Use at most %(num)d block."
 msgid_plural "Use at most %(num)d blocks."
@@ -288,6 +300,23 @@ msgstr "Staging"
 msgid "Acceptance"
 msgstr "Acceptatie"
 
+#: bulk_edit.py:151
+msgid "Pick a field to change."
+msgstr "Kies een veld om te wijzigen."
+
+#: bulk_edit.py:162
+msgid "This field cannot be changed in bulk."
+msgstr "Dit veld kan niet in bulk worden gewijzigd."
+
+#: bulk_edit.py:174
+msgid "Unknown change."
+msgstr "Onbekende wijziging."
+
+#: bulk_edit.py:302
+#, python-format
+msgid "Nothing was saved: %(count)s items could not be changed."
+msgstr "Niets opgeslagen: %(count)s items konden niet worden gewijzigd."
+
 #: comments/apps.py:11
 msgid "Comments"
 msgstr "Opmerkingen"
@@ -302,7 +331,7 @@ msgstr "opmerkingen"
 
 #: comments/models.py:26 contrib/audit_log/views.py:351
 #: notifications/models.py:74 notifications/models.py:169
-#: notifications/models.py:214 review/models.py:39
+#: notifications/models.py:214 preferences/models.py:59 review/models.py:39
 msgid "Model"
 msgstr "Model"
 
@@ -394,6 +423,7 @@ msgstr "reden"
 
 #: contrib/audit_log/models.py:42 contrib/audit_log/views.py:358
 #: contrib/sessions/models.py:43
+#: templates/content_studio/sessions/new_login.html:8
 #: templates/content_studio/sessions/new_login.txt:6
 msgid "IP address"
 msgstr "IP-adres"
@@ -433,12 +463,14 @@ msgid "This cursor is not valid."
 msgstr "Deze cursor is ongeldig."
 
 #: contrib/audit_log/views.py:348
+#: templates/content_studio/sessions/new_login.html:9
 #: templates/content_studio/sessions/new_login.txt:7
 msgid "Time"
 msgstr "Tijd"
 
 #: contrib/audit_log/views.py:349 notifications/models.py:161
 #: notifications/models.py:208 preferences/models.py:24
+#: preferences/models.py:56
 msgid "User"
 msgstr "Gebruiker"
 
@@ -446,7 +478,7 @@ msgstr "Gebruiker"
 msgid "Action"
 msgstr "Actie"
 
-#: contrib/audit_log/views.py:352
+#: contrib/audit_log/views.py:352 preferences/models.py:62
 msgid "Object"
 msgstr "Object"
 
@@ -471,11 +503,13 @@ msgid "Reason"
 msgstr "Reden"
 
 #: contrib/audit_log/views.py:359
+#: templates/content_studio/sessions/new_login.html:7
 #: templates/content_studio/sessions/new_login.txt:5
 msgid "Browser"
 msgstr "Browser"
 
-#: contrib/audit_log/views.py:395 webhooks/models.py:34
+#: contrib/audit_log/views.py:395 preferences/models.py:70
+#: webhooks/models.py:34
 msgid "Created"
 msgstr "Aangemaakt"
 
@@ -842,7 +876,7 @@ msgstr "Bevestig dat je een mens bent."
 msgid "Email activity"
 msgstr "E-mailactiviteit"
 
-#: contrib/email_activity/backends.py:170 contrib/email_activity/views.py:189
+#: contrib/email_activity/backends.py:170 contrib/email_activity/views.py:190
 msgid "The email backend did not send it."
 msgstr "De e-mailbackend heeft hem niet verstuurd."
 
@@ -956,16 +990,16 @@ msgstr "verstuurde e-mail"
 msgid "sent emails"
 msgstr "verstuurde e-mails"
 
-#: contrib/email_activity/views.py:160
+#: contrib/email_activity/views.py:159
 msgid "Enter a valid email address."
 msgstr "Vul een geldig e-mailadres in."
 
-#: contrib/email_activity/views.py:172
+#: contrib/email_activity/views.py:171
 #, python-format
 msgid "Test email from %(site)s"
 msgstr "Test-e-mail van %(site)s"
 
-#: contrib/email_activity/views.py:195
+#: contrib/email_activity/views.py:196
 #, python-format
 msgid "Test email sent to %(email)s."
 msgstr "Test-e-mail verstuurd naar %(email)s."
@@ -1012,19 +1046,21 @@ msgstr ""
 "Taken wachten al %(minutes)s minuten en geen worker heeft er een opgepakt. "
 "Draait de consumer?"
 
-#: contrib/password_reset/tasks.py:68
+#: contrib/password_reset/tasks.py:73
 msgid "Your password reset code"
 msgstr "Je wachtwoord-herstelcode"
 
-#: contrib/password_reset/tasks.py:69
+#: contrib/password_reset/tasks.py:77
+#: templates/content_studio/password_reset/code.html:2
 msgid "Your password reset code is: "
 msgstr "Je wachtwoord-herstelcode is: "
 
-#: contrib/password_reset/tasks.py:88
+#: contrib/password_reset/tasks.py:95
 msgid "Your password has been reset"
 msgstr "Je wachtwoord is gewijzigd"
 
-#: contrib/password_reset/tasks.py:90
+#: contrib/password_reset/tasks.py:100
+#: templates/content_studio/password_reset/confirmation.html:2
 msgid ""
 "Your password has been reset. If you did not do this, please contact your "
 "administrator."
@@ -1036,15 +1072,15 @@ msgstr ""
 msgid "Sessions"
 msgstr "Sessies"
 
-#: contrib/sessions/emails.py:72
+#: contrib/sessions/emails.py:71
 msgid "Unknown browser"
 msgstr "Onbekende browser"
 
-#: contrib/sessions/emails.py:73
+#: contrib/sessions/emails.py:72
 msgid "Unknown"
 msgstr "Onbekend"
 
-#: contrib/sessions/emails.py:83
+#: contrib/sessions/emails.py:81
 #, python-format
 msgid "New login to %(site)s"
 msgstr "Nieuwe login bij %(site)s"
@@ -1363,7 +1399,7 @@ msgid "unread ones older than %(days)s days"
 msgstr "ongelezen ouder dan %(days)s dagen"
 
 #: contrib/status/builtin_commands.py:242 notifications/apps.py:11
-#: notifications/dashboard.py:48 notifications/models.py:24
+#: notifications/dashboard.py:48 notifications/models.py:24 user_studios.py:300
 msgid "Notifications"
 msgstr "Meldingen"
 
@@ -1533,7 +1569,7 @@ msgstr "herstelcode"
 msgid "recovery codes"
 msgstr "herstelcodes"
 
-#: contrib/two_factor/service.py:197
+#: contrib/two_factor/service.py:195
 #, python-format
 msgid "Your two-factor login for %(site)s was reset"
 msgstr "Je tweestapsverificatie voor %(site)s is gereset"
@@ -1683,13 +1719,18 @@ msgstr "Foutrapporten"
 msgid "Error"
 msgstr "Fout"
 
-#: export.py:212 importing.py:991
+#: export.py:221 importing.py:1021
 msgid "Yes"
 msgstr "Ja"
 
-#: export.py:212 importing.py:994
+#: export.py:221 importing.py:1024
 msgid "No"
 msgstr "Nee"
+
+#: favorites.py:226
+#, python-format
+msgid "You can keep up to %(count)s favorites."
+msgstr "Je kunt maximaal %(count)s favorieten bewaren."
 
 #: fields.py:113
 msgid "Only accepts letters, numbers, underscores, hyphens and slashes."
@@ -1763,15 +1804,15 @@ msgstr "versies"
 msgid "unpublished changes"
 msgstr "niet-gepubliceerde wijzigingen"
 
-#: importing.py:539
+#: importing.py:552
 msgid "Excel files cannot be imported on this site."
 msgstr "Excel-bestanden kunnen op deze site niet worden geïmporteerd."
 
-#: importing.py:545
+#: importing.py:558
 msgid "Choose a CSV, Excel (.xlsx) or JSON file."
 msgstr "Kies een CSV-, Excel- (.xlsx) of JSON-bestand."
 
-#: importing.py:576
+#: importing.py:589
 #, python-format
 msgid ""
 "The file has more than %(max)s rows; at most %(max)s can be imported at "
@@ -1780,54 +1821,54 @@ msgstr ""
 "Het bestand heeft meer dan %(max)s rijen; er kunnen er hoogstens %(max)s "
 "tegelijk worden geïmporteerd. Splits het in kleinere bestanden."
 
-#: importing.py:606
+#: importing.py:619
 #, python-format
 msgid "The file has more than %(max)s columns."
 msgstr "Het bestand heeft meer dan %(max)s kolommen."
 
-#: importing.py:643 importing.py:711
+#: importing.py:656 importing.py:724
 msgid "The file is empty."
 msgstr "Het bestand is leeg."
 
-#: importing.py:645 importing.py:657
+#: importing.py:658 importing.py:670
 msgid "The file is not a valid CSV file."
 msgstr "Het bestand is geen geldig CSV-bestand."
 
-#: importing.py:686 importing.py:700
+#: importing.py:699 importing.py:713
 msgid "The file is not a valid Excel file."
 msgstr "Het bestand is geen geldig Excel-bestand."
 
-#: importing.py:689
+#: importing.py:702
 msgid "The Excel file is too large to import."
 msgstr "Het Excel-bestand is te groot om te importeren."
 
-#: importing.py:731
+#: importing.py:744
 msgid "The file is not valid JSON."
 msgstr "Het bestand is geen geldige JSON."
 
-#: importing.py:734
+#: importing.py:747
 msgid "A JSON file must hold a list of objects."
 msgstr "Een JSON-bestand moet een lijst van objecten bevatten."
 
-#: importing.py:960
+#: importing.py:990
 msgid "Enter valid JSON."
 msgstr "Vul geldige JSON in."
 
-#: importing.py:997
+#: importing.py:1027
 msgid "Enter true or false."
 msgstr "Vul true of false in."
 
-#: importing.py:1033
+#: importing.py:1063
 #, python-format
 msgid "No %(model)s with %(field)s %(value)s."
 msgstr "Geen %(model)s met %(field)s %(value)s."
 
-#: importing.py:1044
+#: importing.py:1074
 #, python-format
 msgid "More than one %(model)s has %(field)s %(value)s."
 msgstr "Meer dan één %(model)s heeft %(field)s %(value)s."
 
-#: importing.py:1130
+#: importing.py:1160
 #, python-format
 msgid "The file needs the column %(columns)s to match rows."
 msgid_plural "The file needs the columns %(columns)s to match rows."
@@ -1835,7 +1876,7 @@ msgstr[0] "Het bestand heeft de kolom %(columns)s nodig om rijen te koppelen."
 msgstr[1] ""
 "Het bestand heeft de kolommen %(columns)s nodig om rijen te koppelen."
 
-#: importing.py:1140
+#: importing.py:1170
 msgid ""
 "The file has no column this import can set. Download the template for the "
 "columns."
@@ -1843,37 +1884,37 @@ msgstr ""
 "Het bestand heeft geen kolom die deze import kan vullen. Download het "
 "sjabloon voor de kolommen."
 
-#: importing.py:1234
+#: importing.py:1264
 #, python-format
 msgid "You may not create %(model)s."
 msgstr "Je mag geen %(model)s maken."
 
-#: importing.py:1247
+#: importing.py:1277
 #, python-format
 msgid "You may not change this %(model)s."
 msgstr "Je mag deze %(model)s niet wijzigen."
 
-#: importing.py:1325
+#: importing.py:1355
 #, python-format
 msgid "The row matches more than one %(model)s."
 msgstr "De rij past bij meer dan één %(model)s."
 
-#: importing.py:1335
+#: importing.py:1365
 #, python-format
 msgid "No %(model)s with id %(value)s. Leave the id empty to create one."
 msgstr "Geen %(model)s met id %(value)s. Laat het id leeg om er een te maken."
 
-#: importing.py:1588
+#: importing.py:1621
 msgid "This model cannot be imported."
 msgstr "Dit model kan niet worden geïmporteerd."
 
-#: importing.py:1622
+#: importing.py:1655
 msgid "The import failed. Try again, or ask a developer to check the logs."
 msgstr ""
 "De import is mislukt. Probeer het opnieuw, of vraag een developer de logs te "
 "bekijken."
 
-#: importing.py:1679
+#: importing.py:1712
 msgid "Import from a file"
 msgstr "Importeren uit een bestand"
 
@@ -1886,73 +1927,73 @@ msgstr ""
 msgid "Media Library"
 msgstr "Mediabibliotheek"
 
-#: media_library/models.py:25 media_library/models.py:26
+#: media_library/models.py:45 media_library/models.py:46
 msgid "Media"
 msgstr "Media"
 
-#: media_library/models.py:28 media_library/models.py:77
+#: media_library/models.py:48 media_library/models.py:97
 msgid "File"
 msgstr "Bestand"
 
-#: media_library/models.py:31 media_library/models.py:133 webhooks/models.py:55
+#: media_library/models.py:51 media_library/models.py:153 webhooks/models.py:55
 msgid "Name"
 msgstr "Naam"
 
-#: media_library/models.py:38
+#: media_library/models.py:58
 msgid "Alt text"
 msgstr "Alt-tekst"
 
-#: media_library/models.py:39
+#: media_library/models.py:59
 msgid "Describes a picture for screen readers"
 msgstr "Beschrijft een afbeelding voor schermlezers"
 
-#: media_library/models.py:42
+#: media_library/models.py:62
 msgid "Tags"
 msgstr "Tags"
 
-#: media_library/models.py:50 media_library/models.py:128
+#: media_library/models.py:70 media_library/models.py:148
 msgid "Folder"
 msgstr "Map"
 
-#: media_library/models.py:54
+#: media_library/models.py:74
 msgid "File size"
 msgstr "Bestandsgrootte"
 
-#: media_library/models.py:61
+#: media_library/models.py:81
 msgid "Metadata"
 msgstr "Metadata"
 
-#: media_library/models.py:62
+#: media_library/models.py:82
 msgid "Read from the file, such as an image's width and height."
 msgstr ""
 "Uit het bestand gelezen, zoals de breedte en hoogte van een afbeelding."
 
-#: media_library/models.py:68
+#: media_library/models.py:88
 msgid "Properties"
 msgstr "Eigenschappen"
 
-#: media_library/models.py:69
+#: media_library/models.py:89
 msgid "Set by editors for some types of media, such as a focal point."
 msgstr ""
 "Door redacteuren ingesteld voor sommige soorten media, zoals een focuspunt."
 
-#: media_library/models.py:74
+#: media_library/models.py:94
 msgid "Image"
 msgstr "Afbeelding"
 
-#: media_library/models.py:75
+#: media_library/models.py:95
 msgid "Video"
 msgstr "Video"
 
-#: media_library/models.py:76
+#: media_library/models.py:96
 msgid "Audio"
 msgstr "Audio"
 
-#: media_library/models.py:80
+#: media_library/models.py:100
 msgid "File type"
 msgstr "Bestandstype"
 
-#: media_library/models.py:129
+#: media_library/models.py:149
 msgid "Folders"
 msgstr "Mappen"
 
@@ -2002,102 +2043,102 @@ msgstr "Singleton"
 msgid "Your latest notifications"
 msgstr "Je laatste meldingen"
 
-#: notifications/digest.py:124
+#: notifications/digest.py:123
 msgid "Someone"
 msgstr "Iemand"
 
-#: notifications/digest.py:138
+#: notifications/digest.py:137
 #, python-format
 msgid "%(actor)s created the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) aangemaakt"
 
-#: notifications/digest.py:139
+#: notifications/digest.py:138
 #, python-format
 msgid "%(actor)s updated the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) bijgewerkt"
 
-#: notifications/digest.py:140
+#: notifications/digest.py:139
 #, python-format
 msgid "%(actor)s deleted the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) verwijderd"
 
-#: notifications/digest.py:141
+#: notifications/digest.py:140
 #, python-format
 msgid "%(actor)s restored the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) hersteld"
 
-#: notifications/digest.py:142
+#: notifications/digest.py:141
 #, python-format
 msgid "%(actor)s moved the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) verplaatst"
 
-#: notifications/digest.py:143
+#: notifications/digest.py:142
 #, python-format
 msgid "%(actor)s published the %(model)s %(object)s"
 msgstr "%(actor)s heeft %(object)s (%(model)s) gepubliceerd"
 
-#: notifications/digest.py:144
+#: notifications/digest.py:143
 #, python-format
 msgid "%(actor)s unpublished the %(model)s %(object)s"
 msgstr "%(actor)s heeft de publicatie van %(object)s (%(model)s) ingetrokken"
 
-#: notifications/digest.py:149
+#: notifications/digest.py:148
 #, python-format
 msgid "%(actor)s created %(count)s %(models)s"
 msgid_plural "%(actor)s created %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s aangemaakt"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s aangemaakt"
 
-#: notifications/digest.py:154
+#: notifications/digest.py:153
 #, python-format
 msgid "%(actor)s updated %(count)s %(models)s"
 msgid_plural "%(actor)s updated %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s bijgewerkt"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s bijgewerkt"
 
-#: notifications/digest.py:159
+#: notifications/digest.py:158
 #, python-format
 msgid "%(actor)s deleted %(count)s %(models)s"
 msgid_plural "%(actor)s deleted %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s verwijderd"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s verwijderd"
 
-#: notifications/digest.py:164
+#: notifications/digest.py:163
 #, python-format
 msgid "%(actor)s restored %(count)s %(models)s"
 msgid_plural "%(actor)s restored %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s hersteld"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s hersteld"
 
-#: notifications/digest.py:169
+#: notifications/digest.py:168
 #, python-format
 msgid "%(actor)s reordered %(count)s %(models)s"
 msgid_plural "%(actor)s reordered %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s herordend"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s herordend"
 
-#: notifications/digest.py:174
+#: notifications/digest.py:173
 #, python-format
 msgid "%(actor)s published %(count)s %(models)s"
 msgid_plural "%(actor)s published %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft %(count)s %(models)s gepubliceerd"
 msgstr[1] "%(actor)s heeft %(count)s %(models)s gepubliceerd"
 
-#: notifications/digest.py:179
+#: notifications/digest.py:178
 #, python-format
 msgid "%(actor)s unpublished %(count)s %(models)s"
 msgid_plural "%(actor)s unpublished %(count)s %(models)s"
 msgstr[0] "%(actor)s heeft de publicatie van %(count)s %(models)s ingetrokken"
 msgstr[1] "%(actor)s heeft de publicatie van %(count)s %(models)s ingetrokken"
 
-#: notifications/digest.py:248
+#: notifications/digest.py:247
 #, python-format
 msgid "%(count)s change"
 msgid_plural "%(count)s changes"
 msgstr[0] "%(count)s wijziging"
 msgstr[1] "%(count)s wijzigingen"
 
-#: notifications/digest.py:268
+#: notifications/digest.py:267
 #, python-format
 msgid "and %(count)s more"
 msgid_plural "and %(count)s more"
@@ -2105,7 +2146,7 @@ msgstr[0] "en %(count)s meer"
 msgstr[1] "en %(count)s meer"
 
 #: notifications/digest.py:296
-#: templates/content_studio/notifications/digest.html:12
+#: templates/content_studio/notifications/digest.html:2
 #, python-format
 msgid "You have %(count)s unread notification"
 msgid_plural "You have %(count)s unread notifications"
@@ -2208,26 +2249,26 @@ msgstr "De aanbieder heeft geen voorbeeld voor dit adres."
 msgid "The provider did not answer."
 msgstr "De aanbieder gaf geen antwoord."
 
-#: password_links.py:177
+#: password_links.py:176
 #, python-format
 msgid "%(count)d day"
 msgid_plural "%(count)d days"
 msgstr[0] "%(count)d dag"
 msgstr[1] "%(count)d dagen"
 
-#: password_links.py:179
+#: password_links.py:178
 #, python-format
 msgid "%(count)d hour"
 msgid_plural "%(count)d hours"
 msgstr[0] "%(count)d uur"
 msgstr[1] "%(count)d uur"
 
-#: password_links.py:200
+#: password_links.py:199
 #, python-format
 msgid "You are invited to %(site)s"
 msgstr "Je bent uitgenodigd voor %(site)s"
 
-#: password_links.py:203
+#: password_links.py:202
 #, python-format
 msgid "Set a new password for %(site)s"
 msgstr "Stel een nieuw wachtwoord in voor %(site)s"
@@ -2236,7 +2277,7 @@ msgstr "Stel een nieuw wachtwoord in voor %(site)s"
 msgid "This link is no longer valid."
 msgstr "Deze link is niet meer geldig."
 
-#: permission_matrix.py:199
+#: permission_matrix.py:234
 #, python-format
 msgid ""
 "You can only grant or revoke permissions you have yourself. Not allowed: "
@@ -2245,7 +2286,7 @@ msgstr ""
 "Je kunt alleen rechten geven of afnemen die je zelf hebt. Niet toegestaan: "
 "%(permissions)s."
 
-#: permission_matrix.py:217
+#: permission_matrix.py:252
 #, python-format
 msgid ""
 "You can only add or remove groups whose permissions you all have yourself. "
@@ -2254,7 +2295,7 @@ msgstr ""
 "Je kunt alleen groepen toevoegen of verwijderen waarvan je zelf alle rechten "
 "hebt. Niet toegestaan: %(groups)s."
 
-#: preferences/apps.py:8
+#: preferences/apps.py:9
 msgid "Preferences"
 msgstr "Voorkeuren"
 
@@ -2274,9 +2315,29 @@ msgstr "Opslaan en sluiten"
 msgid "Default save action"
 msgstr "Standaard opslagactie"
 
-#: preferences/models.py:36 preferences/models.py:37
+#: preferences/models.py:36
+msgid "Show recent pages"
+msgstr "Recente pagina's tonen"
+
+#: preferences/models.py:39 preferences/models.py:40
 msgid "user preferences"
 msgstr "gebruikersvoorkeuren"
+
+#: preferences/models.py:67 webhooks/models.py:83
+msgid "Tenant"
+msgstr "Tenant"
+
+#: preferences/models.py:69
+msgid "Position"
+msgstr "Positie"
+
+#: preferences/models.py:73
+msgid "menu favorite"
+msgstr "menufavoriet"
+
+#: preferences/models.py:74
+msgid "menu favorites"
+msgstr "menufavorieten"
 
 #: previews/apps.py:16
 msgid "Previews"
@@ -2322,20 +2383,20 @@ msgstr "gedeelde conceptlinks"
 msgid "Enter your current password to confirm."
 msgstr "Vul je huidige wachtwoord in om te bevestigen."
 
-#: profile.py:151 profile.py:455
+#: profile.py:151 profile.py:458
 msgid "Your current password is not correct."
 msgstr "Je huidige wachtwoord is niet juist."
 
-#: profile.py:191
+#: profile.py:189
 #, python-format
 msgid "Your email address for %(site)s was changed"
 msgstr "Je e-mailadres voor %(site)s is gewijzigd"
 
-#: profile.py:461
+#: profile.py:464
 msgid "Enter a new password."
 msgstr "Vul een nieuw wachtwoord in."
 
-#: profile.py:518
+#: profile.py:521
 msgid "Use Log out to end this session."
 msgstr "Gebruik Uitloggen om deze sessie te beëindigen."
 
@@ -2343,57 +2404,57 @@ msgstr "Gebruik Uitloggen om deze sessie te beëindigen."
 msgid "Draft"
 msgstr "Concept"
 
-#: publishing.py:345
+#: publishing.py:360
 msgid "Enter a valid date and time."
 msgstr "Vul een geldige datum en tijd in."
 
-#: publishing.py:395
+#: publishing.py:410
 msgid "Pick when to publish."
 msgstr "Kies wanneer je wilt publiceren."
 
-#: publishing.py:398
+#: publishing.py:413
 msgid "Pick a time in the future."
 msgstr "Kies een tijd in de toekomst."
 
-#: publishing.py:418
+#: publishing.py:433
 msgid "This model has no unpublish date."
 msgstr "Dit model heeft geen datum voor offline halen."
 
-#: publishing.py:422
+#: publishing.py:437
 msgid "Publish or schedule the object before setting an unpublish date."
 msgstr ""
 "Publiceer of plan het object voordat je een datum voor offline halen instelt."
 
-#: publishing.py:438
+#: publishing.py:453
 #, python-format
 msgid "Unknown publishing action %(action)s."
 msgstr "Onbekende publicatieactie %(action)s."
 
-#: publishing.py:478
+#: publishing.py:493
 msgid "The unpublish date must be after the publish date."
 msgstr "De datum voor offline halen moet na de publicatiedatum liggen."
 
-#: publishing.py:723
+#: publishing.py:738
 msgid "Scheduled publishing"
 msgstr "Geplande publicatie"
 
-#: publishing.py:724
+#: publishing.py:739 webhooks/tasks.py:147
 msgid "Every minute"
 msgstr "Elke minuut"
 
-#: publishing.py:747
+#: publishing.py:762
 msgid "Unpublished changes"
 msgstr "Niet-gepubliceerde wijzigingen"
 
-#: publishing.py:753 review/models.py:21
+#: publishing.py:768 review/models.py:21
 msgid "In review"
 msgstr "In review"
 
-#: publishing.py:754 review/models.py:23 review/notifying.py:41
+#: publishing.py:769 review/models.py:23 review/notifying.py:41
 msgid "Changes requested"
 msgstr "Wijzigingen gevraagd"
 
-#: publishing.py:755
+#: publishing.py:770
 msgid "Waiting for my review"
 msgstr "Wacht op mijn review"
 
@@ -2405,19 +2466,19 @@ msgstr "Review"
 msgid "This object is already in review."
 msgstr "Dit object is al in review."
 
-#: review/dashboard.py:88
+#: review/dashboard.py:130
 msgid "Waiting for your review"
 msgstr "Wacht op jouw review"
 
-#: review/dashboard.py:89
+#: review/dashboard.py:131
 msgid "Submitted for review, oldest first"
 msgstr "Ter review aangeboden, oudste eerst"
 
-#: review/dashboard.py:92
+#: review/dashboard.py:134
 msgid "Your review requests"
 msgstr "Jouw reviewverzoeken"
 
-#: review/dashboard.py:93
+#: review/dashboard.py:135
 msgid "In review or with changes requested"
 msgstr "In review of met gevraagde wijzigingen"
 
@@ -2501,6 +2562,12 @@ msgstr "Het begin mag niet na het einde liggen."
 msgid "The start must be before the end."
 msgstr "Het begin moet voor het einde liggen."
 
+#: templates/content_studio/email/base.html:18
+#, python-format
+msgid "Sent by %(site_title)s"
+msgstr "Verstuurd door %(site_title)s"
+
+#: templates/content_studio/email_activity/test.html:2
 #: templates/content_studio/email_activity/test.txt:1
 #, python-format
 msgid ""
@@ -2510,17 +2577,18 @@ msgstr ""
 "Dit is een test-e-mail van %(site_title)s, verstuurd door %(sender)s vanaf "
 "de pagina E-mailactiviteit."
 
+#: templates/content_studio/email_activity/test.html:3
 #: templates/content_studio/email_activity/test.txt:3
 msgid "If you can read this, email from the site is delivered."
 msgstr "Als je dit kunt lezen, wordt e-mail van de site afgeleverd."
 
-#: templates/content_studio/notifications/digest.html:13
+#: templates/content_studio/notifications/digest.html:3
 #: templates/content_studio/notifications/digest.txt:1
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Hallo %(name)s,"
 
-#: templates/content_studio/notifications/digest.html:22
+#: templates/content_studio/notifications/digest.html:11
 #: templates/content_studio/notifications/digest.txt:9
 #, python-format
 msgid "And %(count)s more."
@@ -2528,15 +2596,15 @@ msgid_plural "And %(count)s more."
 msgstr[0] "En %(count)s meer."
 msgstr[1] "En %(count)s meer."
 
-#: templates/content_studio/notifications/digest.html:25
+#: templates/content_studio/notifications/digest.html:13
 msgid "See all notifications"
 msgstr "Alle meldingen bekijken"
 
-#: templates/content_studio/notifications/digest.html:28
+#: templates/content_studio/notifications/digest.html:16
 msgid "You get this email because these notifications are unread."
 msgstr "Je krijgt deze e-mail omdat deze meldingen ongelezen zijn."
 
-#: templates/content_studio/notifications/digest.html:28
+#: templates/content_studio/notifications/digest.html:16
 msgid "Turn these emails off in your notification settings."
 msgstr "Zet deze e-mails uit in je instellingen voor meldingen."
 
@@ -2582,10 +2650,7 @@ msgstr "Gedeeld door %(name)s"
 msgid "Link expires %(date)s"
 msgstr "Link verloopt %(date)s"
 
-#: templates/content_studio/previews/banner.html:13
-msgid "Edit"
-msgstr "Bewerken"
-
+#: templates/content_studio/sessions/new_login.html:2
 #: templates/content_studio/sessions/new_login.txt:1
 #, python-format
 msgid ""
@@ -2599,10 +2664,12 @@ msgstr ""
 "Er is zojuist ingelogd op %(site_title)s met jouw account, vanuit een "
 "browser die er de afgelopen 30 dagen niet voor is gebruikt."
 
+#: templates/content_studio/sessions/new_login.html:11
 #: templates/content_studio/sessions/new_login.txt:9
 msgid "Was this you? Then there is nothing to do."
 msgstr "Was jij dit? Dan hoef je niets te doen."
 
+#: templates/content_studio/sessions/new_login.html:11
 #: templates/content_studio/sessions/new_login.txt:11
 #, python-format
 msgid ""
@@ -2612,6 +2679,11 @@ msgstr ""
 "Was jij dit niet? Log die sessie uit en wijzig je wachtwoord:\n"
 "%(url)s"
 
+#: templates/content_studio/sessions/new_login.html:13
+msgid "Review your sessions"
+msgstr "Bekijk je sessies"
+
+#: templates/content_studio/users/email_changed.html:2
 #: templates/content_studio/users/email_changed.txt:1
 #, python-format
 msgid ""
@@ -2627,11 +2699,13 @@ msgstr ""
 "%(email)s naar een ander adres. Wachtwoordlinks en meldingen gaan voortaan "
 "naar het nieuwe adres."
 
+#: templates/content_studio/users/email_changed.html:6
 #: templates/content_studio/users/email_changed.txt:5
 msgid "If you did not change it, contact your administrator right away."
 msgstr ""
 "Heb je dit niet zelf gewijzigd? Neem dan meteen contact op met je beheerder."
 
+#: templates/content_studio/users/invite.html:2
 #: templates/content_studio/users/invite.txt:1
 #, python-format
 msgid ""
@@ -2644,6 +2718,7 @@ msgstr ""
 "%(sender)s heeft je uitgenodigd voor %(site_title)s. Stel je wachtwoord in "
 "om in te loggen:"
 
+#: templates/content_studio/users/invite.html:4
 #: templates/content_studio/users/invite.txt:7
 #, python-format
 msgid ""
@@ -2653,6 +2728,11 @@ msgstr ""
 "Je gebruikersnaam is %(username)s. De link werkt één keer en verloopt over "
 "%(expires)s. Is hij verlopen, vraag %(sender)s dan om een nieuwe."
 
+#: templates/content_studio/users/invite.html:6
+msgid "Set your password"
+msgstr "Stel je wachtwoord in"
+
+#: templates/content_studio/users/password_link.html:2
 #: templates/content_studio/users/password_link.txt:1
 #, python-format
 msgid ""
@@ -2665,6 +2745,7 @@ msgstr ""
 "%(sender)s heeft je een link gestuurd om een nieuw wachtwoord in te stellen "
 "voor %(site_title)s:"
 
+#: templates/content_studio/users/password_link.html:4
 #: templates/content_studio/users/password_link.txt:7
 #, python-format
 msgid ""
@@ -2675,6 +2756,11 @@ msgstr ""
 "%(expires)s. Verwachtte je deze e-mail niet, neem dan contact op met je "
 "beheerder."
 
+#: templates/content_studio/users/password_link.html:6
+msgid "Set a new password"
+msgstr "Stel een nieuw wachtwoord in"
+
+#: templates/content_studio/users/two_factor_reset.html:2
 #: templates/content_studio/users/two_factor_reset.txt:1
 #, python-format
 msgid ""
@@ -2691,9 +2777,39 @@ msgstr ""
 "meer. Is tweestapsverificatie verplicht, dan stel je het de volgende keer "
 "dat je inlogt opnieuw in."
 
+#: templates/content_studio/users/two_factor_reset.html:6
 #: templates/content_studio/users/two_factor_reset.txt:5
 msgid "If you did not ask for this, contact your administrator."
 msgstr "Heb je hier niet om gevraagd? Neem dan contact op met je beheerder."
+
+#: third_party.py:157
+msgid "Enter an amount."
+msgstr "Vul een bedrag in."
+
+#: third_party.py:158
+msgid "Choose a currency from the list."
+msgstr "Kies een valuta uit de lijst."
+
+#: third_party.py:279
+msgid "Choose countries from the list."
+msgstr "Kies landen uit de lijst."
+
+#: third_party.py:280
+#, python-brace-format
+msgid "\"{input}\" is not a country in the list."
+msgstr "\"{input}\" is geen land in de lijst."
+
+#: third_party.py:281
+msgid "Choose at least one country."
+msgstr "Kies minstens één land."
+
+#: third_party.py:352
+msgid "Enter tags as a list of names."
+msgstr "Vul tags in als een lijst van namen."
+
+#: third_party.py:353
+msgid "Add at least one tag."
+msgstr "Voeg minstens één tag toe."
 
 #: translations.py:532
 msgid "Missing translation"
@@ -2712,45 +2828,45 @@ msgstr "De upload is niet geldig."
 msgid "%(browser)s on %(system)s"
 msgstr "%(browser)s op %(system)s"
 
-#: user_studios.py:67
+#: user_studios.py:76
 msgid "This user has not logged in yet."
 msgstr "Deze gebruiker heeft nog niet ingelogd."
 
-#: user_studios.py:73
+#: user_studios.py:82
 msgid "**Resend invite** in the more actions menu sends the invite again."
 msgstr ""
 "Met **Uitnodiging opnieuw sturen** in het menu Meer acties stuur je de "
 "uitnodiging nogmaals."
 
-#: user_studios.py:96
+#: user_studios.py:105
 msgid "Two-factor login is on."
 msgstr "Tweestapsverificatie staat aan."
 
-#: user_studios.py:103
+#: user_studios.py:112
 msgid "Lost their phone? **Reset two-factor login** in the more actions menu."
 msgstr ""
 "Telefoon kwijt? **Tweestapsverificatie resetten** staat in het menu met meer "
 "acties."
 
-#: user_studios.py:122
+#: user_studios.py:131
 msgid "Two-factor login is required: this user sets it up at their next login."
 msgstr ""
 "Tweestapsverificatie is verplicht: deze gebruiker stelt het in bij de "
 "volgende login."
 
-#: user_studios.py:214
+#: user_studios.py:244
 msgid "Account"
 msgstr "Account"
 
-#: user_studios.py:226
+#: user_studios.py:256
 msgid "Personal info"
 msgstr "Persoonlijke gegevens"
 
-#: user_studios.py:234
+#: user_studios.py:264
 msgid "Details"
 msgstr "Details"
 
-#: user_studios.py:246
+#: user_studios.py:276
 msgid ""
 "A superuser has every permission. To pick permissions one by one, turn off "
 "superuser status first."
@@ -2758,23 +2874,23 @@ msgstr ""
 "Een supergebruiker heeft alle rechten. Zet de supergebruikerstatus eerst uit "
 "om rechten afzonderlijk te kiezen."
 
-#: user_studios.py:262
+#: user_studios.py:292
 msgid "Profile"
 msgstr "Profiel"
 
-#: user_studios.py:265
+#: user_studios.py:295
 msgid "Permissions"
 msgstr "Rechten"
 
-#: user_studios.py:275
+#: user_studios.py:313
 msgid "Inactive users cannot log in."
 msgstr "Inactieve gebruikers kunnen niet inloggen."
 
-#: user_studios.py:284
+#: user_studios.py:322
 msgid "Only staff users can log in to the admin."
 msgstr "Alleen stafgebruikers kunnen inloggen op de admin."
 
-#: user_studios.py:307
+#: user_studios.py:345
 msgid "Important dates"
 msgstr "Belangrijke datums"
 
@@ -2819,29 +2935,29 @@ msgstr "Voer een geldige kleur in."
 msgid "Transparent colors are not allowed."
 msgstr "Transparante kleuren zijn niet toegestaan."
 
-#: views.py:319
+#: views.py:332
 msgid "Pass the address to preview as url."
 msgstr "Geef het adres voor het voorbeeld mee als url."
 
-#: views.py:389
+#: views.py:402
 msgid "This language is not available."
 msgstr "Deze taal is niet beschikbaar."
 
-#: views.py:474
+#: views.py:487
 msgid "Content"
 msgstr "Content"
 
-#: viewsets.py:314
+#: viewsets.py:318
 msgid "The object could not be saved: it conflicts with an existing object."
 msgstr ""
 "Het object kon niet worden opgeslagen: het botst met een bestaand object."
 
-#: viewsets.py:809
+#: viewsets.py:813
 #, python-format
 msgid "The file is too large; it can be %(size)s at most."
 msgstr "Het bestand is te groot; het mag hoogstens %(size)s zijn."
 
-#: viewsets.py:848
+#: viewsets.py:852
 #, python-format
 msgid ""
 "The file has %(count)s rows; at most %(max)s can be imported at once. Split "
@@ -2850,65 +2966,65 @@ msgstr ""
 "Het bestand heeft %(count)s rijen; er kunnen er hoogstens %(max)s tegelijk "
 "worden geïmporteerd. Splits het op in kleinere bestanden."
 
-#: viewsets.py:944
+#: viewsets.py:948
 msgid "The object could not be restored: it conflicts with an existing object."
 msgstr ""
 "Het object kon niet worden hersteld: het botst met een bestaand object."
 
-#: viewsets.py:1013
+#: viewsets.py:1017
 msgid "This model is published after review: submit it for review."
 msgstr "Dit model wordt na review gepubliceerd: bied het ter review aan."
 
-#: viewsets.py:1034
+#: viewsets.py:1038
 msgid "There are no unpublished changes."
 msgstr "Er zijn geen niet-gepubliceerde wijzigingen."
 
-#: viewsets.py:1224
+#: viewsets.py:1228
 msgid "There are no unpublished changes to review."
 msgstr "Er zijn geen ongepubliceerde wijzigingen om te reviewen."
 
-#: viewsets.py:1243
+#: viewsets.py:1247
 msgid "This person cannot review it."
 msgstr "Deze persoon kan het niet reviewen."
 
-#: viewsets.py:1259
+#: viewsets.py:1263
 msgid "This object is not in review."
 msgstr "Dit object is niet in review."
 
-#: viewsets.py:1271
+#: viewsets.py:1275
 #, python-format
 msgid "Unknown review action %(action)s."
 msgstr "Onbekende reviewactie %(action)s."
 
-#: viewsets.py:1279
+#: viewsets.py:1283
 msgid "Say what to change."
 msgstr "Zeg wat er moet veranderen."
 
-#: viewsets.py:1294
+#: viewsets.py:1298
 msgid "It changed since you opened it. Look at the changes again."
 msgstr "Het is gewijzigd sinds je het opende. Bekijk de wijzigingen opnieuw."
 
-#: viewsets.py:1307
+#: viewsets.py:1311
 msgid "Live content is approved to publish now."
 msgstr "Live content wordt goedgekeurd om nu te publiceren."
 
-#: viewsets.py:1368
+#: viewsets.py:1372
 msgid "Unknown language."
 msgstr "Onbekende taal."
 
-#: viewsets.py:1411
+#: viewsets.py:1415
 msgid "This is live: copy its link instead of sharing a draft link."
 msgstr "Dit is live: kopieer de link in plaats van een conceptlink te delen."
 
-#: viewsets.py:1430
+#: viewsets.py:1434
 msgid "Enter a valid date."
 msgstr "Voer een geldige datum in."
 
-#: viewsets.py:1437
+#: viewsets.py:1441
 msgid "Pick a date in the future."
 msgstr "Kies een datum in de toekomst."
 
-#: viewsets.py:2174
+#: viewsets.py:2187
 msgid "Changed by someone else since you loaded the list."
 msgstr "Iemand anders heeft dit gewijzigd sinds je de lijst hebt geladen."
 
@@ -3054,10 +3170,6 @@ msgstr "Modellen"
 msgid "The models whose changes trigger the webhook; empty for all."
 msgstr "De modellen waarvan wijzigingen de webhook aanroepen; leeg voor alle."
 
-#: webhooks/models.py:83
-msgid "Tenant"
-msgstr "Tenant"
-
 #: webhooks/models.py:84
 msgid "Only changes in this tenant trigger the webhook; empty for all."
 msgstr ""
@@ -3095,85 +3207,18 @@ msgstr "Antwoordstatus"
 msgid "Response"
 msgstr "Antwoord"
 
-#: preferences/models.py:66
-msgid "Position"
-msgstr "Positie"
+#: webhooks/tasks.py:146
+msgid "Webhook retries"
+msgstr "Webhook-pogingen"
 
-#: preferences/models.py:70
-msgid "menu favorite"
-msgstr "menufavoriet"
+#: webhooks/tasks.py:153
+msgid "Webhook delivery pruning"
+msgstr "Opruimen van webhook-leveringen"
 
-#: preferences/models.py:71
-msgid "menu favorites"
-msgstr "menufavorieten"
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40 UTC"
+msgstr "Dagelijks om 04:40 UTC"
 
-#: favorites.py:205
-#, python-format
-msgid "You can keep up to %(count)s favorites."
-msgstr "Je kunt maximaal %(count)s favorieten bewaren."
-
-#: preferences/models.py:38
-msgid "Show recent pages"
-msgstr "Recente pagina's tonen"
-
-#: bulk_edit.py
-msgid "Pick a field to change."
-msgstr "Kies een veld om te wijzigen."
-
-#: bulk_edit.py
-msgid "This field cannot be changed in bulk."
-msgstr "Dit veld kan niet in bulk worden gewijzigd."
-
-#: bulk_edit.py
-msgid "Unknown change."
-msgstr "Onbekende wijziging."
-
-#: bulk_edit.py
-#, python-format
-msgid "Nothing was saved: %(count)s items could not be changed."
-msgstr "Niets opgeslagen: %(count)s items konden niet worden gewijzigd."
-
-#: third_party.py
-msgid "Enter an amount."
-msgstr "Vul een bedrag in."
-
-#: third_party.py
-msgid "Choose a currency from the list."
-msgstr "Kies een valuta uit de lijst."
-
-#: third_party.py
-msgid "Choose countries from the list."
-msgstr "Kies landen uit de lijst."
-
-#: third_party.py
-msgid "\"{input}\" is not a country in the list."
-msgstr "\"{input}\" is geen land in de lijst."
-
-#: third_party.py
-msgid "Choose at least one country."
-msgstr "Kies minstens één land."
-
-#: third_party.py
-msgid "Enter tags as a list of names."
-msgstr "Vul tags in als een lijst van namen."
-
-#: third_party.py
-msgid "Add at least one tag."
-msgstr "Voeg minstens één tag toe."
-
-#: templates/content_studio/email/base.html
-#, python-format
-msgid "Sent by %(site_title)s"
-msgstr "Verstuurd door %(site_title)s"
-
-#: templates/content_studio/users/invite.html
-msgid "Set your password"
-msgstr "Stel je wachtwoord in"
-
-#: templates/content_studio/users/password_link.html
-msgid "Set a new password"
-msgstr "Stel een nieuw wachtwoord in"
-
-#: templates/content_studio/sessions/new_login.html
-msgid "Review your sessions"
-msgstr "Bekijk je sessies"
+#: webhooks/tasks.py:154
+msgid "Daily at 04:40"
+msgstr "Dagelijks om 04:40"

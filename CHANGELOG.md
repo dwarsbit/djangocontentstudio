@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.45.0 (unreleased)
+
+### Changes
+
+- **Tasks start sooner.** With `TASKS_URL=db://`, a new task waits at
+  most 2 seconds for an idle worker instead of Huey's 10.
+  `HUEY_MAX_DELAY` changes this.
+
+### Fixes
+
+- **Periodic tasks run once with several workers.** Each Huey worker's
+  scheduler enqueued every periodic task that was due, so with two
+  workers, or an old and a new one during a deploy, scheduled backups
+  were made twice and scheduled publishing ran twice. The schedulers now
+  claim each task and minute in the default cache first. This covers
+  scheduled publishing, backups, the notification digest and pruning,
+  and a project's own periodic Huey tasks; the worker heartbeat still
+  beats on every worker. The cache must be shared by the workers.
+  `PERIODIC_TASK_CLAIMS = False` turns it off.
+- **Webhooks are retried without cron.** Only the
+  `content_studio_deliver_webhooks` command retried failed deliveries
+  and removed old ones, so without a cron job one timeout meant the
+  webhook was never delivered. With Huey installed, the worker now
+  retries due deliveries every minute (at most 50 a run) and removes
+  old ones daily; both show on the system status page with their last
+  run. The command stays for projects without Huey.
+
 ## 1.44.1 (2026-12-31)
 
 ### Changes

@@ -533,6 +533,20 @@ How many seconds after the worker's last heartbeat the
 the status page's Worker row and `content_studio_worker_alive`. Default:
 `180`. The heartbeat beats every minute.
 
+## Tasks
+
+### PERIODIC_TASK_CLAIMS {#periodic_task_claims}
+
+Whether a periodic Huey task runs once a minute however many workers share
+the queue. Each worker has a scheduler of its own that enqueues every
+periodic task that is due, so with two workers scheduled backups were made
+twice. With this on, the schedulers claim each task and minute in the
+default cache first, and only the one that gets the claim enqueues the task.
+It covers your own periodic tasks too; the worker heartbeat still beats on
+every worker. The default cache must be shared by the workers, such as
+`db://` or Redis: with a per-process cache each worker claims for itself.
+Default: `True`.
+
 ## Backups
 
 These settings take effect with
