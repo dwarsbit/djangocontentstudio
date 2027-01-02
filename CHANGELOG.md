@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.45.0 (unreleased)
+
+### Changes
+
+- **Faster activity log.** A migration adds an index to Django's
+  `django_admin_log` table for the entries of one object, newest first,
+  which the activity panel, edit conflicts, scheduled publishing and the
+  notifications look up. On a log of 200,000 entries Postgres read the
+  whole table for this. Run `manage.py migrate`: on Postgres the index is
+  made with `CREATE INDEX CONCURRENTLY`, so saving goes on meanwhile,
+  and an index an interrupted run left invalid is made again. On MySQL
+  no index is added. This is the core `content_studio` app's first
+  migration.
+
 ## 1.44.1 (2026-12-31)
 
 ### Changes
