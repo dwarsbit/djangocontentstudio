@@ -35,6 +35,11 @@
   retries due deliveries every minute (at most 50 a run) and removes
   old ones daily; both show on the system status page with their last
   run. The command stays for projects without Huey.
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
 
 ## 1.44.1 (2026-12-31)
 
