@@ -14,6 +14,11 @@
   With `DATABASE_POOL=1`, the pool now replaces a dead connection before
   a request gets it, and gives up after 10 seconds instead of 30
   (`DATABASE_POOL_TIMEOUT`).
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
 
 ## 1.44.1 (2026-12-31)
 

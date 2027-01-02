@@ -53,6 +53,57 @@ jobs:
       - name: Run tests
         run: poetry run pytest tests/
 
+  # The test suite on PostgreSQL (tests/settings.py reads
+  # TEST_POSTGRES_HOST): row locks, failed INSERTs, query plans and
+  # dropped connections behave differently on SQLite, and the tests that
+  # prove them skip there.
+  backend-postgres:
+    name: backend on PostgreSQL 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: content_studio
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      # As in the backend job.
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          if ! apt-cache show ffmpeg > /dev/null 2>&1; then
+            codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+            for pocket in "" -updates -security; do
+              echo "deb http://archive.ubuntu.com/ubuntu ${codename}${pocket} main universe"
+            done | sudo tee /etc/apt/sources.list.d/ubuntu-archive.list
+            sudo apt-get update
+          fi
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+
+      - name: Install dependencies
+        run: poetry install --all-extras
+
+      - name: Run tests
+        run: poetry run pytest tests/
+
   # The package ships its type hints (py.typed): typical project code in
   # tests/typing must pass mypy and Pyright, so a hint change cannot
   # give users false errors.
