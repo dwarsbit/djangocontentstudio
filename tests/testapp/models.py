@@ -642,3 +642,9 @@ class UUIDUser(AbstractBaseUser):
 
     def has_module_perms(self, app_label):
         return self.is_active and self.is_superuser
+
+
+class SpecialArticle(Article):
+    """Multi-table inheritance: the row lock covers the child's table."""
+
+    note = models.CharField(max_length=100, blank=True)

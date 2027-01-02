@@ -2,8 +2,8 @@ import json
 import logging
 import operator
 import uuid
-from contextlib import nullcontext
-from functools import reduce
+from contextlib import contextmanager, nullcontext
+from functools import reduce, wraps
 
 from django.apps import apps
 from django.contrib.admin.models import LogEntry
@@ -94,6 +94,21 @@ def _is_true(value) -> bool:
 def request_user_pk(request):
     user = getattr(request, "user", None)
     return getattr(user, "pk", None)
+
+
+def locks_row(method):
+    """
+    Run a viewset method that reads the object and saves it in a
+    transaction holding the object's row lock (BaseModelViewSet.locked_row),
+    so two such requests for one object take turns.
+    """
+
+    @wraps(method)
+    def inner(self, request, *args, **kwargs):
+        with self.locked_row():
+            return method(self, request, *args, **kwargs)
+
+    return inner
 
 
 class BaseModelViewSet(ModelViewSet):
@@ -335,6 +350,36 @@ class BaseModelViewSet(ModelViewSet):
             self._with_saved(self._with_pending(serializer.data, instance), instance)
         )
 
+    @contextmanager
+    def locked_row(self):
+        """
+        A transaction holding a lock on the object's row (SELECT ... FOR
+        UPDATE), taken before the object is read. Two saves of one object
+        at the same moment then take turns: the second reads what the
+        first saved, and is compared with it, instead of both reading the
+        old values and the last overwriting the first. The lock is a plain
+        query by primary key: a studio's get_queryset may use joins,
+        DISTINCT or GROUP BY, which FOR UPDATE does not allow; the object
+        is still read through get_queryset after it. SQLite has no row
+        locks and ignores it.
+        """
+        model = self._model
+        using = router.db_for_write(model)
+
+        with transaction.atomic(using=using):
+            rows = model._base_manager.using(using).select_for_update()
+
+            try:
+                if not self.is_singleton:
+                    rows = rows.filter(pk=self.kwargs[self.lookup_url_kwarg])
+
+                list(rows.values_list("pk", flat=True))
+            except (TypeError, ValueError, DjangoValidationError):
+                raise NotFound()
+
+            yield
+
+    @locks_row
     def update(self, request, *args, **kwargs):
         """
         Save the object; on a studio with pending_changes, an edit of a
@@ -917,6 +962,7 @@ class BaseModelViewSet(ModelViewSet):
         return export_format
 
     @action(methods=["post"], detail=True, url_path="restore")
+    @locks_row
     def restore(self, request, id):
         """
         Restore a soft-deleted object: clears the soft delete field and
@@ -955,6 +1001,7 @@ class BaseModelViewSet(ModelViewSet):
         return Response({"id": instance.pk, "__str__": str(instance)})
 
     @action(methods=["post"], detail=True, url_path="publishing")
+    @locks_row
     def publishing(self, request, id):
         """
         Change the object's publishing, for the Publishing card:
@@ -2132,6 +2179,7 @@ class BaseModelViewSet(ModelViewSet):
             raise NotFound()
 
     @action(methods=["post"], detail=True, url_path="table-edit")
+    @locks_row
     def table_edit(self, request, id):
         """
         Save table cells edited in place: {"values": {key: value},

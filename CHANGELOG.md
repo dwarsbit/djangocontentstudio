@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.45.0 (unreleased)
+
+### Fixes
+
+- **Saving at the same moment.** When two editors saved the same object
+  at the same moment, both saves could read the old values, find no
+  conflict, and the last one overwrote the first without a warning. A
+  save now locks the object's row before reading it, so the second save
+  waits for the first and is compared with it: a field both changed
+  gives the conflict dialog, other fields are both kept. The same goes
+  for table edits, publishing, restoring from the trash and bulk edits
+  (which lock their rows in primary key order). The whole save runs in
+  one transaction, so a studio's `save_model` and other save hooks hold
+  the lock while they run: send mail and call other services from
+  `transaction.on_commit`. SQLite has no row locks.
+
 ## 1.44.1 (2026-12-31)
 
 ### Changes
