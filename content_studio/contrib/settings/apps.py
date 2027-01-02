@@ -8,12 +8,15 @@ def create_tables(sender, using="default", **kwargs):
     from django.conf import settings
     from django.core.management import call_command
 
-    from .sections import SQL_HUEY
+    from .sections import POSTGRES_HUEY, SQL_HUEY
 
     call_command("createcachetable", database=using, verbosity=0)
 
     huey = getattr(settings, "HUEY", None)
-    sql_queue = isinstance(huey, dict) and huey.get("huey_class") == SQL_HUEY
+    sql_queue = isinstance(huey, dict) and huey.get("huey_class") in (
+        SQL_HUEY,
+        POSTGRES_HUEY,
+    )
 
     if using == "default" and sql_queue:
         from huey.contrib.djhuey import HUEY

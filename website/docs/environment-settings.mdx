@@ -147,12 +147,21 @@ cache. In production, use `db://` or Redis so every process shares them.
 |---|---|---|
 | `TASKS_URL` | a Redis `CACHE_URL`, else `immediate://` | `HUEY` and Django's `TASKS`: `db://` (a queue in the database), `redis://` or `valkey://`, or `immediate://` (no worker: tasks run in the request). |
 | `HUEY_WORKERS` | `2` | The worker's number of threads. |
-| `HUEY_MAX_DELAY` | `2` | With `db://`: the most seconds an idle worker waits between checks of the queue, so the longest a new task waits. Lower starts tasks sooner at the cost of more queries (at least `0.1`). |
+| `HUEY_MAX_DELAY` | `2` | With `db://` on SQLite, or on PostgreSQL with `HUEY_LISTEN` off: the most seconds an idle worker waits between checks of the queue, so the longest a new task waits. Lower starts tasks sooner at the cost of more queries (at least `0.1`). |
+| `HUEY_LISTEN` | `true` | With `db://` on PostgreSQL: an idle worker waits for a notification (`LISTEN`/`NOTIFY`) instead of checking the queue, so a new task starts at once. `false` checks every `HUEY_MAX_DELAY` seconds instead. |
+| `HUEY_LISTEN_FALLBACK` | `10` | With `HUEY_LISTEN`: seconds between the checks a listening worker still makes, in case a notification was lost (at least `1`). |
 
 With `db://`, the queue's tables are named `huey_*` and `migrate` creates
 them; the web process never creates tables on import. It needs a Postgres or
 SQLite `DATABASE_URL`. Without Huey installed (the `[huey]` extra), tasks run
 in the request whatever `TASKS_URL` says.
+
+On PostgreSQL, each worker process keeps one extra connection open to listen
+for new tasks, and opens it again if the server drops it. A pooler in
+transaction mode, such as PgBouncer with `pool_mode = transaction`, doesn't
+pass notifications on: a task then waits up to `HUEY_LISTEN_FALLBACK`
+seconds. Point the worker at the database directly, or set
+`HUEY_LISTEN=false` and use `HUEY_MAX_DELAY`.
 
 The worker also runs Content Studio's own periodic tasks: the
 [scheduled publishing](/docs/publishing#the-scheduled-run) run, and with

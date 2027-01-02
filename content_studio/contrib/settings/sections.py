@@ -59,6 +59,7 @@ REDIS_SCHEMES = ("redis", "rediss", "valkey", "valkeys")
 POSTGRES_SCHEMES = ("postgres", "postgresql", "pgsql", "postgis")
 
 SQL_HUEY = "content_studio.contrib.settings.huey.SqlHuey"
+POSTGRES_HUEY = "content_studio.contrib.settings.huey.PostgresHuey"
 
 
 @dataclass(frozen=True)
@@ -232,12 +233,24 @@ def task_settings(
                 "TASKS_URL=db:// needs a postgres:// or sqlite:// DATABASE_URL."
             )
 
-        # Polls the database; migrate creates the huey_* tables.
+        # migrate creates the huey_* tables.
         huey = {
             "huey_class": SQL_HUEY,
             "database": queue_database,
             "create_tables": False,
         }
+
+        # On PostgreSQL, idle workers wait for a NOTIFY instead of polling,
+        # and check the table every HUEY_LISTEN_FALLBACK seconds anyway.
+        if database_scheme in POSTGRES_SCHEMES and env.bool("HUEY_LISTEN", True):
+            fallback = env.float("HUEY_LISTEN_FALLBACK", 10)
+
+            if fallback is None or fallback < 1:
+                raise ImproperlyConfigured(
+                    "HUEY_LISTEN_FALLBACK must be a number of seconds of 1 or more."
+                )
+
+            huey.update(huey_class=POSTGRES_HUEY, listen_fallback=fallback)
 
         # An idle worker backs off between polls up to max_delay (Huey's
         # default is 10 seconds): the longest a new task waits.
