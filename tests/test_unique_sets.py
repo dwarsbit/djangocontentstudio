@@ -316,7 +316,14 @@ class NullsNotDistinctTests(TestCase):
             fields=["number", "language"], nulls_distinct=False, name="n"
         )
 
-        with mock.patch.object(Edition._meta, "constraints", [constraint]):
+        with (
+            mock.patch.object(Edition._meta, "constraints", [constraint]),
+            mock.patch.object(
+                connection.features,
+                "supports_nulls_distinct_unique_constraints",
+                False,
+            ),
+        ):
             (unique_set,) = get_unique_sets(Edition)[1:]
 
         self.assertFalse(unique_set.nulls_equal)

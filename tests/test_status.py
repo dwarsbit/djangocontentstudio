@@ -9,6 +9,7 @@ from datetime import timedelta
 from unittest import mock
 
 import pytest
+from django.db import connection
 from django.contrib.auth import models as auth_models
 from django.core import mail
 from django.test import override_settings
@@ -232,7 +233,7 @@ def test_the_database_check_names_the_database():
     result = builtin.check_database()
 
     assert result.status == "ok"
-    assert result.detail.startswith("SQLite 3.")
+    assert result.detail.startswith(f"{connection.display_name} ")
 
 
 def test_the_cache_check_stores_and_reads_a_value():
@@ -300,7 +301,12 @@ def test_an_unreachable_smtp_server_is_down(clean_registry):
 
 @pytest.mark.django_db
 def test_the_migrations_check_counts_unapplied_migrations():
-    assert builtin.check_migrations().status == "ok"
+    # On PostgreSQL the test database is made without migrations.
+    with mock.patch(
+        "django.db.migrations.executor.MigrationExecutor.migration_plan",
+        return_value=[],
+    ):
+        assert builtin.check_migrations().status == "ok"
 
     with mock.patch(
         "django.db.migrations.executor.MigrationExecutor.migration_plan",
@@ -568,7 +574,12 @@ def test_the_endpoints_serve_the_services_and_the_summary(clean_registry, superu
 
 
 def test_the_builtin_checks_run_through_the_endpoint(superuser):
-    data = client_for(superuser).get("/api/status").json()
+    # On PostgreSQL the test database is made without migrations.
+    with mock.patch(
+        "django.db.migrations.executor.MigrationExecutor.migration_plan",
+        return_value=[],
+    ):
+        data = client_for(superuser).get("/api/status").json()
     services = by_key(data)
 
     assert services["content_studio.database"]["status"] == "ok"

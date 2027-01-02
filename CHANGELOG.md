@@ -26,6 +26,11 @@
   cache, recording that a session is in use (`content_studio.contrib.sessions`)
   ran an INSERT that failed on nearly every request, leaving an error in
   the database's log and a dead row. It now reads the cache first.
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
 
 ## 1.44.1 (2026-12-31)
 
