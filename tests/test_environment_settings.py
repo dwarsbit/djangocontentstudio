@@ -853,3 +853,11 @@ def test_logging_variables():
 def test_logging_refuses_unknown_values(env, message):
     with pytest.raises(ImproperlyConfigured, match=message):
         run(env)
+
+
+def test_a_database_cache_holds_many_entries():
+    """Django's default of 300 culls security records in key order."""
+    config = parse_cache_url("db://", key_prefix="site")
+
+    assert config["OPTIONS"] == {"MAX_ENTRIES": 100_000}
+    assert "OPTIONS" not in parse_cache_url("redis://cache:6379/0")

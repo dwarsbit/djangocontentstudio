@@ -136,7 +136,7 @@ reuse connections.
 
 | Variable | Default | Sets |
 |---|---|---|
-| `CACHE_URL` | `locmem://` | `CACHES["default"]`: `locmem://` (per process), `db://` (a `django_cache` table that `migrate` creates), `redis://host:6379/0` or `valkey://host:6379/0` (also `rediss://` and `valkeys://` with TLS), or `dummy://` (keeps nothing). The key prefix is `PROJECT_NAME`. |
+| `CACHE_URL` | `locmem://` | `CACHES["default"]`: `locmem://` (per process), `db://` (a `django_cache` table that `migrate` creates, holding up to 100,000 entries), `redis://host:6379/0` or `valkey://host:6379/0` (also `rediss://` and `valkeys://` with TLS), or `dummy://` (keeps nothing). The key prefix is `PROJECT_NAME`. |
 
 Login limits, ended sessions and [presence](/docs/presence) are kept in the
 cache. In production, use `db://` or Redis so every process shares them.

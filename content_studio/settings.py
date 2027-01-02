@@ -190,6 +190,9 @@ DEFAULTS = {
     "WEBHOOK_TIMEOUT": 5,
     # Days finished webhook deliveries are kept; None keeps them.
     "WEBHOOK_DELIVERY_RETENTION": 30,
+    # Days Huey keeps the records of finished Django tasks (their
+    # arguments and results); None keeps them.
+    "TASK_RECORD_RETENTION": 7,
     # Seconds the status page (content_studio.contrib.status) remembers
     # the services' results before checking them again; 0 checks on
     # every request.

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 09:31+0000\n"
+"POT-Creation-Date: 2027-01-02 11:29+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
@@ -103,8 +103,8 @@ msgstr "%(count)s elementi programmati."
 
 #: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
-#: notifications/tasks.py:162 publishing.py:741 webhooks/tasks.py:149
-#: webhooks/tasks.py:156
+#: notifications/tasks.py:162 publishing.py:741 task_records.py:257
+#: webhooks/tasks.py:149 webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -1046,11 +1046,11 @@ msgstr "Il tuo codice per reimpostare la password"
 msgid "Your password reset code is: "
 msgstr "Il tuo codice per reimpostare la password è: "
 
-#: contrib/password_reset/tasks.py:95
+#: contrib/password_reset/tasks.py:110
 msgid "Your password has been reset"
 msgstr "La tua password è stata reimpostata"
 
-#: contrib/password_reset/tasks.py:100
+#: contrib/password_reset/tasks.py:115
 #: templates/content_studio/password_reset/confirmation.html:2
 msgid ""
 "Your password has been reset. If you did not do this, please contact your "
@@ -1063,15 +1063,15 @@ msgstr ""
 msgid "Sessions"
 msgstr "Sessioni"
 
-#: contrib/sessions/emails.py:71
+#: contrib/sessions/emails.py:110
 msgid "Unknown browser"
 msgstr "Browser sconosciuto"
 
-#: contrib/sessions/emails.py:72
+#: contrib/sessions/emails.py:111
 msgid "Unknown"
 msgstr "Sconosciuto"
 
-#: contrib/sessions/emails.py:81
+#: contrib/sessions/emails.py:120
 #, python-format
 msgid "New login to %(site)s"
 msgstr "Nuovo accesso a %(site)s"
@@ -2238,31 +2238,31 @@ msgstr "Il provider non ha un’anteprima per questo indirizzo."
 msgid "The provider did not answer."
 msgstr "Il provider non ha risposto."
 
-#: password_links.py:176
+#: password_links.py:193
 #, python-format
 msgid "%(count)d day"
 msgid_plural "%(count)d days"
 msgstr[0] "%(count)d giorno"
 msgstr[1] "%(count)d giorni"
 
-#: password_links.py:178
+#: password_links.py:195
 #, python-format
 msgid "%(count)d hour"
 msgid_plural "%(count)d hours"
 msgstr[0] "%(count)d ora"
 msgstr[1] "%(count)d ore"
 
-#: password_links.py:199
+#: password_links.py:222
 #, python-format
 msgid "You are invited to %(site)s"
 msgstr "Sei stato invitato su %(site)s"
 
-#: password_links.py:202
+#: password_links.py:225
 #, python-format
 msgid "Set a new password for %(site)s"
 msgstr "Imposta una nuova password per %(site)s"
 
-#: password_links.py:241
+#: password_links.py:264
 msgid "This link is no longer valid."
 msgstr "Questo link non è più valido."
 
@@ -2372,20 +2372,20 @@ msgstr "link condivisi alle bozze"
 msgid "Enter your current password to confirm."
 msgstr "Inserisci la password attuale per confermare."
 
-#: profile.py:151 profile.py:458
+#: profile.py:151 profile.py:471
 msgid "Your current password is not correct."
 msgstr "La password attuale non è corretta."
 
-#: profile.py:189
+#: profile.py:202
 #, python-format
 msgid "Your email address for %(site)s was changed"
 msgstr "Il tuo indirizzo email per %(site)s è stato cambiato"
 
-#: profile.py:464
+#: profile.py:477
 msgid "Enter a new password."
 msgstr "Inserisci una nuova password."
 
-#: profile.py:521
+#: profile.py:534
 msgid "Use Log out to end this session."
 msgstr "Usa Esci per terminare questa sessione."
 
@@ -2549,6 +2549,18 @@ msgstr "L'inizio non può essere dopo la fine."
 #: serializers.py:323
 msgid "The start must be before the end."
 msgstr "L'inizio deve essere prima della fine."
+
+#: task_records.py:254
+msgid "Task record pruning"
+msgstr "Pulizia dei record delle attività"
+
+#: task_records.py:255
+msgid "Daily at 04:50 UTC"
+msgstr "Ogni giorno alle 04:50 UTC"
+
+#: task_records.py:255
+msgid "Daily at 04:50"
+msgstr "Ogni giorno alle 04:50"
 
 #: templates/content_studio/email/base.html:18
 #, python-format

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 09:31+0000\n"
+"POT-Creation-Date: 2027-01-02 11:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -111,8 +111,8 @@ msgstr "%(count)s items ingepland."
 
 #: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
-#: notifications/tasks.py:162 publishing.py:741 webhooks/tasks.py:149
-#: webhooks/tasks.py:156
+#: notifications/tasks.py:162 publishing.py:741 task_records.py:257
+#: webhooks/tasks.py:149 webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -1055,11 +1055,11 @@ msgstr "Je wachtwoord-herstelcode"
 msgid "Your password reset code is: "
 msgstr "Je wachtwoord-herstelcode is: "
 
-#: contrib/password_reset/tasks.py:95
+#: contrib/password_reset/tasks.py:110
 msgid "Your password has been reset"
 msgstr "Je wachtwoord is gewijzigd"
 
-#: contrib/password_reset/tasks.py:100
+#: contrib/password_reset/tasks.py:115
 #: templates/content_studio/password_reset/confirmation.html:2
 msgid ""
 "Your password has been reset. If you did not do this, please contact your "
@@ -1072,15 +1072,15 @@ msgstr ""
 msgid "Sessions"
 msgstr "Sessies"
 
-#: contrib/sessions/emails.py:71
+#: contrib/sessions/emails.py:110
 msgid "Unknown browser"
 msgstr "Onbekende browser"
 
-#: contrib/sessions/emails.py:72
+#: contrib/sessions/emails.py:111
 msgid "Unknown"
 msgstr "Onbekend"
 
-#: contrib/sessions/emails.py:81
+#: contrib/sessions/emails.py:120
 #, python-format
 msgid "New login to %(site)s"
 msgstr "Nieuwe login bij %(site)s"
@@ -2249,31 +2249,31 @@ msgstr "De aanbieder heeft geen voorbeeld voor dit adres."
 msgid "The provider did not answer."
 msgstr "De aanbieder gaf geen antwoord."
 
-#: password_links.py:176
+#: password_links.py:193
 #, python-format
 msgid "%(count)d day"
 msgid_plural "%(count)d days"
 msgstr[0] "%(count)d dag"
 msgstr[1] "%(count)d dagen"
 
-#: password_links.py:178
+#: password_links.py:195
 #, python-format
 msgid "%(count)d hour"
 msgid_plural "%(count)d hours"
 msgstr[0] "%(count)d uur"
 msgstr[1] "%(count)d uur"
 
-#: password_links.py:199
+#: password_links.py:222
 #, python-format
 msgid "You are invited to %(site)s"
 msgstr "Je bent uitgenodigd voor %(site)s"
 
-#: password_links.py:202
+#: password_links.py:225
 #, python-format
 msgid "Set a new password for %(site)s"
 msgstr "Stel een nieuw wachtwoord in voor %(site)s"
 
-#: password_links.py:241
+#: password_links.py:264
 msgid "This link is no longer valid."
 msgstr "Deze link is niet meer geldig."
 
@@ -2383,20 +2383,20 @@ msgstr "gedeelde conceptlinks"
 msgid "Enter your current password to confirm."
 msgstr "Vul je huidige wachtwoord in om te bevestigen."
 
-#: profile.py:151 profile.py:458
+#: profile.py:151 profile.py:471
 msgid "Your current password is not correct."
 msgstr "Je huidige wachtwoord is niet juist."
 
-#: profile.py:189
+#: profile.py:202
 #, python-format
 msgid "Your email address for %(site)s was changed"
 msgstr "Je e-mailadres voor %(site)s is gewijzigd"
 
-#: profile.py:464
+#: profile.py:477
 msgid "Enter a new password."
 msgstr "Vul een nieuw wachtwoord in."
 
-#: profile.py:521
+#: profile.py:534
 msgid "Use Log out to end this session."
 msgstr "Gebruik Uitloggen om deze sessie te beëindigen."
 
@@ -2561,6 +2561,18 @@ msgstr "Het begin mag niet na het einde liggen."
 #: serializers.py:323
 msgid "The start must be before the end."
 msgstr "Het begin moet voor het einde liggen."
+
+#: task_records.py:254
+msgid "Task record pruning"
+msgstr "Opschonen van taakgegevens"
+
+#: task_records.py:255
+msgid "Daily at 04:50 UTC"
+msgstr "Dagelijks om 04:50 UTC"
+
+#: task_records.py:255
+msgid "Daily at 04:50"
+msgstr "Dagelijks om 04:50"
 
 #: templates/content_studio/email/base.html:18
 #, python-format
