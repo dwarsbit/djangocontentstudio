@@ -203,9 +203,9 @@ class PasswordResetSubmissionView(APIView):
 
         existing.delete()
 
-        language = get_language()
+        language, user_id = get_language(), user.pk
         transaction.on_commit(
-            lambda: send_reset_confirmation.enqueue(user.email, language)
+            lambda: send_reset_confirmation.enqueue(language=language, user_id=user_id)
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)

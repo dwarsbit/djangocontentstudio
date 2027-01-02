@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-content-studio\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 09:31+0000\n"
+"POT-Creation-Date: 2027-01-02 11:29+0000\n"
 "PO-Revision-Date: 2026-11-15 22:00+0100\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -106,8 +106,8 @@ msgstr "%(count)s éléments planifiés."
 
 #: admin.py:924 admin.py:925 contrib/backups/status.py:21
 #: contrib/status/builtin.py:30 notifications/tasks.py:155
-#: notifications/tasks.py:162 publishing.py:741 webhooks/tasks.py:149
-#: webhooks/tasks.py:156
+#: notifications/tasks.py:162 publishing.py:741 task_records.py:257
+#: webhooks/tasks.py:149 webhooks/tasks.py:156
 msgid "Content Studio"
 msgstr "Content Studio"
 
@@ -1058,11 +1058,11 @@ msgstr "Votre code de réinitialisation du mot de passe"
 msgid "Your password reset code is: "
 msgstr "Votre code de réinitialisation du mot de passe est : "
 
-#: contrib/password_reset/tasks.py:95
+#: contrib/password_reset/tasks.py:110
 msgid "Your password has been reset"
 msgstr "Votre mot de passe a été réinitialisé"
 
-#: contrib/password_reset/tasks.py:100
+#: contrib/password_reset/tasks.py:115
 #: templates/content_studio/password_reset/confirmation.html:2
 msgid ""
 "Your password has been reset. If you did not do this, please contact your "
@@ -1075,15 +1075,15 @@ msgstr ""
 msgid "Sessions"
 msgstr "Sessions"
 
-#: contrib/sessions/emails.py:71
+#: contrib/sessions/emails.py:110
 msgid "Unknown browser"
 msgstr "Navigateur inconnu"
 
-#: contrib/sessions/emails.py:72
+#: contrib/sessions/emails.py:111
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: contrib/sessions/emails.py:81
+#: contrib/sessions/emails.py:120
 #, python-format
 msgid "New login to %(site)s"
 msgstr "Nouvelle connexion à %(site)s"
@@ -2281,7 +2281,7 @@ msgstr "Le fournisseur n’a pas d’aperçu pour cette adresse."
 msgid "The provider did not answer."
 msgstr "Le fournisseur n’a pas répondu."
 
-#: password_links.py:176
+#: password_links.py:193
 #, python-format
 msgid "%(count)d day"
 msgid_plural "%(count)d days"
@@ -2289,7 +2289,7 @@ msgstr[0] "%(count)d jour"
 msgstr[1] "%(count)d jours"
 msgstr[2] "%(count)d jours"
 
-#: password_links.py:178
+#: password_links.py:195
 #, python-format
 msgid "%(count)d hour"
 msgid_plural "%(count)d hours"
@@ -2297,17 +2297,17 @@ msgstr[0] "%(count)d heure"
 msgstr[1] "%(count)d heures"
 msgstr[2] "%(count)d heures"
 
-#: password_links.py:199
+#: password_links.py:222
 #, python-format
 msgid "You are invited to %(site)s"
 msgstr "Vous êtes invité sur %(site)s"
 
-#: password_links.py:202
+#: password_links.py:225
 #, python-format
 msgid "Set a new password for %(site)s"
 msgstr "Définissez un nouveau mot de passe pour %(site)s"
 
-#: password_links.py:241
+#: password_links.py:264
 msgid "This link is no longer valid."
 msgstr "Ce lien n’est plus valide."
 
@@ -2417,20 +2417,20 @@ msgstr "liens vers des brouillons"
 msgid "Enter your current password to confirm."
 msgstr "Saisissez votre mot de passe actuel pour confirmer."
 
-#: profile.py:151 profile.py:458
+#: profile.py:151 profile.py:471
 msgid "Your current password is not correct."
 msgstr "Votre mot de passe actuel est incorrect."
 
-#: profile.py:189
+#: profile.py:202
 #, python-format
 msgid "Your email address for %(site)s was changed"
 msgstr "Votre adresse e-mail pour %(site)s a été modifiée"
 
-#: profile.py:464
+#: profile.py:477
 msgid "Enter a new password."
 msgstr "Saisissez un nouveau mot de passe."
 
-#: profile.py:521
+#: profile.py:534
 msgid "Use Log out to end this session."
 msgstr "Utilisez Se déconnecter pour terminer cette session."
 
@@ -2597,6 +2597,18 @@ msgstr "Le début ne doit pas être après la fin."
 #: serializers.py:323
 msgid "The start must be before the end."
 msgstr "Le début doit être avant la fin."
+
+#: task_records.py:254
+msgid "Task record pruning"
+msgstr "Nettoyage des enregistrements de tâches"
+
+#: task_records.py:255
+msgid "Daily at 04:50 UTC"
+msgstr "Tous les jours à 04:50 UTC"
+
+#: task_records.py:255
+msgid "Daily at 04:50"
+msgstr "Tous les jours à 04:50"
 
 #: templates/content_studio/email/base.html:18
 #, python-format
