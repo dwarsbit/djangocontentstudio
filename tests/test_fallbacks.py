@@ -394,10 +394,10 @@ def test_list_rows_show_values_of_every_kind(superuser, relaunch, people):
         "source": "Project › Deadline",
     }
     assert row["__fallbacks__"]["priority"]["value"] == "high"
-    assert [user["__str__"] for user in row["__fallbacks__"]["watchers"]["value"]] == [
-        "jonas",
-        "priya",
-    ]
+    # Many-to-many values come in the database's order.
+    assert sorted(
+        user["__str__"] for user in row["__fallbacks__"]["watchers"]["value"]
+    ) == ["jonas", "priya"]
 
 
 def test_a_many_to_many_field_with_items_of_its_own_needs_no_fallback(

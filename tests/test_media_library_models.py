@@ -12,6 +12,7 @@ from django.db import connection
 from django.db.migrations.recorder import MigrationRecorder
 
 from content_studio.media_library.models import Folder, Media
+from tests.databases import needs_migrations
 
 
 def test_models_belong_to_the_media_library_app():
@@ -19,6 +20,7 @@ def test_models_belong_to_the_media_library_app():
     assert Media._meta.app_label == "content_studio_media_library"
 
 
+@needs_migrations
 @pytest.mark.django_db
 def test_migration_applied_and_models_usable():
     """The shipped migration creates the tables, ready to use."""
