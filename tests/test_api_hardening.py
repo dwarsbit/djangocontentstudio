@@ -34,7 +34,7 @@ class PageLink(models.Model):
     page = models.ForeignKey(Page, on_delete=models.CASCADE)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def client_for(user):
@@ -439,7 +439,7 @@ class CategoryGuard(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class CategoryLock(models.Model):
@@ -448,7 +448,7 @@ class CategoryLock(models.Model):
     category = models.ForeignKey(Category, on_delete=models.RESTRICT)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class PageGuard(models.Model):
@@ -457,7 +457,7 @@ class PageGuard(models.Model):
     page = models.ForeignKey(Page, on_delete=models.PROTECT)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 @pytest.mark.django_db

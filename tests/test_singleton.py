@@ -18,14 +18,14 @@ class MarkerModel(models.Model):
     is_singleton = True
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class FieldModel(models.Model):
     is_singleton = models.BooleanField(default=False)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def make_request(user):

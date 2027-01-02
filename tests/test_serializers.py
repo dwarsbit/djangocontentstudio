@@ -22,7 +22,7 @@ class MinimalUser(models.Model):
     USERNAME_FIELD = "username"
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def test_session_user_serializer_is_built_lazily():

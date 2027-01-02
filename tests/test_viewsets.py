@@ -18,7 +18,7 @@ class EditedItem(models.Model):
     edited_at = models.DateTimeField(null=True)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class StubSerializer:

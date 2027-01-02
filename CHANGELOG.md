@@ -21,6 +21,18 @@
   first run removes the records that still hold a link. Tasks enqueued
   by an older version still send their mail.
 
+### Changes
+
+- **Faster activity log.** A migration adds an index to Django's
+  `django_admin_log` table for the entries of one object, newest first,
+  which the activity panel, edit conflicts, scheduled publishing and the
+  notifications look up. On a log of 200,000 entries Postgres read the
+  whole table for this. Run `manage.py migrate`: on Postgres the index is
+  made with `CREATE INDEX CONCURRENTLY`, so saving goes on meanwhile,
+  and an index an interrupted run left invalid is made again. On MySQL
+  no index is added. This is the core `content_studio` app's first
+  migration.
+
 ### Fixes
 
 - **Restoring a backup on PostgreSQL inside a transaction.** When the

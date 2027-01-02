@@ -19,14 +19,14 @@ class NoCharModel(models.Model):
     num = models.IntegerField()
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 class ParentModel(models.Model):
     fk = models.ForeignKey(NoCharModel, on_delete=models.CASCADE)
 
     class Meta:
-        app_label = "content_studio"
+        app_label = "testapp"
 
 
 def make_viewset(user, parent_model, search="", admin_model=None, **data):
