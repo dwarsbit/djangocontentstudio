@@ -333,8 +333,18 @@ def test_import_reads_arrays_hstore_and_ranges():
 
 @pytest.fixture
 def pg_showcase_table(db):
+    from django.contrib.postgres.signals import (
+        get_hstore_oids,
+        register_type_handlers,
+    )
+
     with connection.cursor() as cursor:
         cursor.execute("CREATE EXTENSION IF NOT EXISTS hstore")
+
+    # The connection looked for hstore when it opened, before the
+    # extension existed: look again, as a new connection would.
+    get_hstore_oids.cache_clear()
+    register_type_handlers(connection)
 
     with connection.schema_editor() as editor:
         editor.create_model(PgShowcase)

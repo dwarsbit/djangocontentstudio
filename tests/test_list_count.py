@@ -165,7 +165,8 @@ def test_the_trash_counts_exactly(articles):
 
 
 def test_estimate_count_is_none_on_other_databases(db):
-    assert estimate_count(Article.objects.all()) is None
+    with mock.patch.object(connection, "vendor", "sqlite"):
+        assert estimate_count(Article.objects.all()) is None
 
 
 def test_estimate_count_reads_the_postgres_plan(db):

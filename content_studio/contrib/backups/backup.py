@@ -914,6 +914,12 @@ def restore(
 
         try:
             with transaction.atomic(using=alias):
+                # PostgreSQL refuses to TRUNCATE a table with deferred
+                # constraint checks still pending from rows written
+                # earlier in the same transaction: run them first.
+                if connections[alias].vendor == "postgresql":
+                    with connections[alias].cursor() as cursor:
+                        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
                 call_command("flush", database=alias, interactive=False, verbosity=0)
                 # Migrate's handlers made the content types again, with
                 # new ids: nothing may use the ones cached before.
