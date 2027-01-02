@@ -15,6 +15,11 @@
   one transaction, so a studio's `save_model` and other save hooks hold
   the lock while they run: send mail and call other services from
   `transaction.on_commit`. SQLite has no row locks.
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
 
 ## 1.44.1 (2026-12-31)
 
