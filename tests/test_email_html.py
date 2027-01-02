@@ -99,11 +99,12 @@ def maya(db):
 def test_link_emails(maya, kind, picture, label):
     from content_studio.password_links import _send_link_mail
 
-    _send_link_mail(maya.pk, kind, "https://example.com/set/abc", "Leon")
+    _send_link_mail(maya.pk, kind, "https://example.com/studio/", "Leon")
 
     message = mail.outbox[0]
-    assert "https://example.com/set/abc" in message.body
-    assert 'href="https://example.com/set/abc"' in html_of(message)
+    link = "https://example.com/studio/set-password?uid="
+    assert link in message.body
+    assert f'href="{link}' in html_of(message)
     assert label in html_of(message)
     assert "Leon" in html_of(message)
     assert_html_with_picture(message, picture)

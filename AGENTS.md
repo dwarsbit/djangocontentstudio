@@ -53,7 +53,7 @@ content_studio/
 ├── custom_components.py # CustomWidget/CustomFormat: name and script rules, script URLs, the import map of the admin page and E069's lookups
 ├── formats.py           # Format definitions for field display
 ├── postgres.py          # django.contrib.postgres fields (ArrayField, HStoreField, ranges), imported lazily: the range helpers (inclusive upper end for integer/date ranges, stored [)) used by RangeSerializerField, exports and imports
-├── checks.py            # System checks (content_studio.E001-E064, E068-E075, W001-W039, W044-W049; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
+├── checks.py            # System checks (content_studio.E001-E064, E068-E075, W001-W039, W044-W050; E065/W040-W042 in contrib/settings, E066/W043 in contrib/captcha; E067 for contrib/audit_log)
 ├── utils.py             # Utility functions
 ├── actions.py           # Bulk actions (@bulk_action decorator, resolution), row_actions and edit_actions
 ├── action_forms.py      # Action input forms: fields= on @bulk_action/Button, serialized for the dialog and validated (model fields through the serializer, form fields through form_field.clean)
@@ -69,7 +69,8 @@ content_studio/
 ├── conflicts.py         # Edit conflicts (DETECT_CONFLICTS, ModelStudio.detect_conflicts): the edit page's save sends __base__/__changed__; merge() keeps fields only others changed and raises EditConflict (409) for fields both changed; save markers in the presence cache (mark_saved from record_change, get_saved for the heartbeat and __saved__ on detail/save responses); frontend lib/conflicts.ts, ConflictDialog, NewerSaveBanner
 ├── profile.py           # The profile page of the signed-in user: profile_fields (get_profile_fields), the activity overview and recent content from LogEntry, the password change, the sessions endpoints of contrib/sessions (api/profile)
 ├── users.py             # Managing other users: Set password (api/content/<user model>/<id>/password) and the guard for staff who are not superusers: is_superuser, and may_manage_account (password, link, two-factor reset, email only on accounts holding a subset of their permissions)
-├── password_links.py    # Invite and password links: Django's default_token_generator, the emails (a Django task, templates in templates/content_studio/users) and the public set-password endpoints (api/set-password)
+├── password_links.py    # Invite and password links: Django's default_token_generator, the emails (a Django task that gets the admin's root URL and makes the link itself, so no token is stored with the task; templates in templates/content_studio/users) and the public set-password endpoints (api/set-password)
+├── task_records.py      # Removes finished records of Huey's Django tasks backend (djt.<id> keys) after TASK_RECORD_RETENTION days, and at once those holding a set-password link: the daily task_record_pruning periodic task and its status page row
 ├── permission_matrix.py # The permission matrix's options (api/content/<model>/permissions/<field>) and the guard: staff who are not superusers only grant permissions (and groups) they have
 ├── user_studios.py      # The default UserStudio and GroupStudio, registered when a project registers none
 ├── extensions.py        # Extension base classes
