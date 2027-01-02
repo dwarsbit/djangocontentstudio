@@ -151,7 +151,9 @@ def test_a_held_lock_skips_the_digest(huey, caplog):
 # Pruning
 
 
-@pytest.mark.django_db
+# The task closes the connection around its run, which ends a test's
+# transaction on PostgreSQL.
+@pytest.mark.django_db(transaction=True)
 def test_the_huey_task_prunes_old_read_notifications(huey):
     anna = User.objects.create_user(username="anna", password="x", is_staff=True)
     old = Notification.objects.create(

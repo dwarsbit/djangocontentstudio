@@ -14,6 +14,14 @@
   no index is added. This is the core `content_studio` app's first
   migration.
 
+### Fixes
+
+- **Restoring a backup on PostgreSQL inside a transaction.** When the
+  restore ran in a transaction that had already written rows (such as a
+  request with `ATOMIC_REQUESTS`), PostgreSQL refused to empty the tables
+  ("cannot TRUNCATE ... because it has pending trigger events"). The
+  pending checks now run before the tables are emptied.
+
 ## 1.44.1 (2026-12-31)
 
 ### Changes
